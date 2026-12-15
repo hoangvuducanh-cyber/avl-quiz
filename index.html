@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luyện AVL tính giờ</title>
+<meta name="claude:search" content="Trò chơi luyện cây AVL có đồng hồ đếm ngược: 7 ải từ hệ số cân bằng, tìm nút lệch, gọi tên 4 ca quay, mẹo trung vị đến chèn cả dãy khóa. Câu hỏi sinh ngẫu nhiên, có mạng, combo, điểm và mở khóa ải. Sau mỗi câu có lời giải bằng hình cây từng bước và bản nháp kiểu người làm giỏi. Giống một quiz game ôn thi cấu trúc dữ liệu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Patrick+Hand&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf3,#17140a);--card:light-dark(#fff,#241f10);--ink:light-dark(#1f1a05,#fff6d6);--mute:light-dark(#7a6f45,#c9bb86);--line:light-dark(#f3e6b0,#3d3515);--pu:#ffc400;--pt:light-dark(#8a5a00,#ffd23f);--on:#1b1500;--pu2:light-dark(#fff4cc,#3a3014);--co:#ff5d73;--ye:#ffd166;--gr:#2fb350;--grb:light-dark(#e6f8ea,#18361f);--reb:light-dark(#ffe9ec,#3d1a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+code{font-family:"JetBrains Mono",monospace;background:var(--pu2);padding:1px 6px;border-radius:6px;font-size:.92em;overflow-wrap:anywhere}
+.wrap{max-width:980px;margin:auto;padding:16px max(16px,4vw) 40px}
+.hand{font-family:"Patrick Hand",cursive}
+/* thanh trên */
+header{background:var(--pu);color:var(--on);padding:14px max(16px,4vw);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:clamp(22px,4vw,30px);margin:0;line-height:1.05;font-weight:800}
+header .sub{font-size:14px;opacity:.85}
+.stats{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.6);border-radius:30px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+/* bản đồ */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;margin:8px 0 18px}
+.say{display:flex;gap:10px;align-items:flex-end}
+.bub{background:var(--card);border:3px solid var(--pu);border-radius:18px 18px 18px 4px;padding:10px 14px;font-family:"Patrick Hand",cursive;font-size:20px;line-height:1.25}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.lv{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px;position:relative;transition:transform .15s}
+.lv:not([disabled]):hover{transform:translateY(-3px);border-color:var(--pu)}
+.lv[disabled]{opacity:.45;cursor:not-allowed}
+.lv .no{width:38px;height:38px;border-radius:50%;background:var(--pu);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:18px}
+.lv b{font-size:17px}.lv span{font-size:14px;color:var(--mute)}
+.stars{color:var(--ye);font-size:20px;letter-spacing:2px;margin-top:auto}
+.lv.boss .no{background:var(--co);color:#fff}
+/* màn chơi */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.back{padding:10px 14px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-weight:700}
+.hearts{font-size:22px;letter-spacing:2px}
+.combo{font-weight:800;color:var(--co)}
+.prog{margin-left:auto;font-weight:700;color:var(--mute)}
+.timer{height:14px;border-radius:10px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gr),var(--ye));border-radius:10px}
+.timer.hot i{background:var(--co)}
+.tleft{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:20px;min-width:3.2em;text-align:right}
+.q{background:var(--card);border-radius:20px;padding:18px;border:2px solid var(--line)}
+.tag{display:inline-block;background:var(--pu2);color:var(--pt);font-weight:800;font-size:13px;border-radius:20px;padding:3px 10px;margin-bottom:6px}
+.stem{font-size:18px;margin:4px 0 10px}
+.fig{overflow-x:auto;text-align:center;margin:6px 0}
+.fig svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;padding:12px 14px;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-family:"JetBrains Mono",monospace;font-size:15px;transition:transform .1s}
+.opt:not([disabled]):hover{border-color:var(--pu);transform:translateY(-2px)}
+.opt .L{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--pu);color:var(--pt);display:grid;place-items:center;font-family:"Be Vietnam Pro";font-weight:800}
+.opt.ok{background:var(--grb);border-color:var(--gr)}.opt.ok .L{background:var(--gr);border-color:var(--gr);color:#fff}
+.opt.no{background:var(--reb);border-color:var(--co)}.opt.no .L{background:var(--co);border-color:var(--co);color:#fff}
+.opt .w{display:block;font-family:"Be Vietnam Pro";font-size:13px;color:var(--mute);margin-top:2px}
+@media(max-width:620px){.opts{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}}
+/* lời giải */
+.sol{margin-top:14px;display:grid;gap:12px}
+.verdict{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 16px;font-weight:800;font-size:19px}
+.verdict.good{background:var(--grb);color:var(--gr)}.verdict.bad{background:var(--reb);color:var(--co)}
+.verdict .gain{margin-left:auto;font-size:16px}
+.box{background:var(--card);border-radius:18px;padding:14px 16px;border:2px solid var(--line)}
+.box h3{margin:0 0 6px;font-size:16px}
+.eye{display:flex;gap:10px;align-items:flex-start}
+.draft{background:light-dark(#fffbe8,#2e2a17);border:2px dashed #e0b400;border-radius:14px;padding:10px 14px;font-family:"Patrick Hand",cursive;font-size:19px;line-height:1.35;color:light-dark(#3d3300,#ffe9a3)}
+.draft div::before{content:"✎ ";opacity:.6}
+.film{display:grid;gap:8px}
+.stage{background:light-dark(#fffaea,#1d180a);border-radius:14px;padding:10px;text-align:center;overflow-x:auto;min-height:150px}
+.stage svg{max-width:100%;height:auto}
+.cap{font-weight:700;text-align:center;font-size:15px}
+.ctl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.ctl button{min-width:44px;min-height:44px;border-radius:12px;background:var(--pu2);color:var(--pt);font-weight:800;padding:0 14px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--pu)}
+.tip{background:var(--pu2);border-radius:14px;padding:10px 14px;font-size:15px}
+.next{justify-self:end;background:var(--pu);color:var(--on);font-weight:800;padding:14px 22px;border-radius:14px;font-size:17px;min-height:48px}
+.cheat{background:var(--card);border:3px solid var(--pu);border-radius:20px;padding:18px}
+.cheat h2{margin:0 0 8px;font-size:clamp(22px,3.5vw,30px);line-height:1.1}
+.cheat li{margin:6px 0}
+.big{background:var(--pu);color:var(--on);font-weight:800;padding:14px 24px;border-radius:14px;font-size:18px;min-height:52px;margin-top:10px}
+.end{text-align:center}
+.end .stars{font-size:46px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.kpis div{background:var(--pu2);border-radius:14px;padding:10px}.kpis b{display:block;font-size:26px;color:var(--pt)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;margin-top:6px}
+.legend span{border:2px solid var(--ink);border-radius:20px;padding:1px 9px;font-weight:700}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Luyện AVL tính giờ</h1><div class="sub">Bài v05 · từ số 0 đến 10 điểm</div></div>
+ <div class="stats"><span class="pill" id="sxp">0 XP</span><span class="pill" id="sbest">Kỷ lục trùm: 0</span></div>
+</header>
+<main class="wrap" id="app"><p>Đang tải…</p></main>
+<script>// Lõi AVL + bộ sinh câu hỏi. Dùng chung cho trang (nhúng inline) và cho test bằng node.
+// Quy ước slide BK: cây 1 nút cao 1, cây rỗng cao 0, BF = h(trái) − h(phải).
+const A = (() => {
+  const N = (k, l = null, r = null) => ({ k, l, r });
+  const cl = t => t ? { k: t.k, l: cl(t.l), r: cl(t.r) } : null;
+  const H = t => t ? 1 + Math.max(H(t.l), H(t.r)) : 0;
+  const BF = t => H(t.l) - H(t.r);
+  const rotR = t => { const x = t.l; t.l = x.r; x.r = t; return x; };
+  const rotL = t => { const x = t.r; t.r = x.l; x.l = t; return x; };
+  const fix = t => {
+    const b = BF(t);
+    if (b > 1) { if (BF(t.l) < 0) t.l = rotL(t.l); return rotR(t); }
+    if (b < -1) { if (BF(t.r) > 0) t.r = rotR(t.r); return rotL(t); }
+    return t;
+  };
+  const ins = (t, k) => { if (!t) return N(k); if (k < t.k) t.l = ins(t.l, k); else t.r = ins(t.r, k); return fix(t); };
+  const bst = (t, k) => { if (!t) return N(k); if (k < t.k) t.l = bst(t.l, k); else t.r = bst(t.r, k); return t; };
+  const pre = t => t ? [t.k, ...pre(t.l), ...pre(t.r)] : [];
+  const ino = t => t ? [...ino(t.l), t.k, ...ino(t.r)] : [];
+  const post = t => t ? [...post(t.l), ...post(t.r), t.k] : [];
+  const lvl = (t, d) => !t ? [] : d === 0 ? [t.k] : [...lvl(t.l, d - 1), ...lvl(t.r, d - 1)];
+  const leaves = t => !t ? [] : (!t.l && !t.r) ? [t.k] : [...leaves(t.l), ...leaves(t.r)];
+  const nodes = t => t ? [t, ...nodes(t.l), ...nodes(t.r)] : [];
+  const find = (t, k) => !t ? null : t.k === k ? t : find(k < t.k ? t.l : t.r, k);
+  const isAVL = t => !t || (Math.abs(BF(t)) <= 1 && isAVL(t.l) && isAVL(t.r));
+  const build = ks => ks.reduce((t, k) => ins(t, k), null);
+  const buildBST = ks => ks.reduce((t, k) => bst(t, k), null);
+  // thay nút khóa k trong cây bằng fn(nút)
+  const at = (t, k, fn) => !t ? t : t.k === k ? fn(t) : (k < t.k ? (t.l = at(t.l, k, fn)) : (t.r = at(t.r, k, fn)), t);
+  const minN = h => { const a = [0, 1, 2]; while (a.length <= h) a.push(a.at(-1) + a.at(-2) + 1); return a[h]; };
+
+  // Phân tích 1 lần chèn: đường đi, nút lệch thấp nhất z, con y, cháu x, ca, cây kết quả.
+  function analyze(t, k) {
+    const b = bst(cl(t), k);
+    const path = [];
+    for (let p = b; p; p = k < p.k ? p.l : p.r) { path.push(p); if (p.k === k) break; }
+    let zi = -1;
+    for (let i = path.length - 2; i >= 0; i--) if (Math.abs(BF(path[i])) > 1) { zi = i; break; }
+    const after = ins(cl(t), k);
+    if (zi < 0) return { b, path, after, z: null };
+    const z = path[zi], y = path[zi + 1], x = path[zi + 2];
+    const cas = (y === z.l ? 'L' : 'R') + (x === y.l ? 'L' : 'R');
+    const mid = [z.k, y.k, x.k].sort((p, q) => p - q)[1];
+    return { b, path, after, z: z.k, y: y.k, x: x.k, cas, mid, bfz: BF(z) };
+  }
+  const CASES = {
+    LL: 'LL → quay phải tại nút lệch',
+    RR: 'RR → quay trái tại nút lệch',
+    LR: 'LR → quay trái tại con, rồi quay phải tại nút lệch',
+    RL: 'RL → quay phải tại con, rồi quay trái tại nút lệch',
+  };
+
+  // ---------- ngẫu nhiên ----------
+  let seed = Date.now() % 2147483647;
+  const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const keys = n => { const s = new Set(); while (s.size < n) s.add(ri(1, 19) * 5); return [...s]; };
+  const fmt = v => Array.isArray(v) ? v.join(', ') : String(v);
+  const swapVar = v => { const a = [...v]; const i = ri(1, a.length - 2); [a[i], a[i + 1]] = [a[i + 1], a[i]]; return a; };
+
+  // gom đáp án: đúng + 3 sai khác nhau, trộn vị trí
+  function pack(right, wrong) {
+    const out = [[fmt(right), 'Đúng.']], seen = new Set([out[0][0]]);
+    for (const [v, w] of wrong) {
+      const s = fmt(v);
+      if (!seen.has(s)) { seen.add(s); out.push([s, w]); }
+      if (out.length === 4) break;
+    }
+    if (out.length < 4) return null;
+    const idx = shuffle([0, 1, 2, 3]);
+    return { opts: idx.map(i => out[i]), ans: idx.indexOf(0) };
+  }
+
+  // nháp 1 lần chèn, kiểu viết tay
+  function draft(t, k, a) {
+    const L = [];
+    const turns = [];
+    for (let i = 0; i < a.path.length - 1; i++) turns.push(`${k}${k < a.path[i].k ? '<' : '>'}${a.path[i].k}`);
+    L.push(`chèn ${k}: ${turns.join(' · ') || 'cây rỗng'} → đặt ${k}`);
+    const hs = a.path.slice(0, -1).reverse().map(p => `${p.k}(${BF(p) > 0 ? '+' : ''}${BF(p)})`);
+    if (hs.length) L.push(`BF đi ngược lên: ${hs.join(' ← ')}`);
+    if (a.z === null) { L.push('không ai |BF| = 2 → xong, khỏi quay'); return L; }
+    L.push(`nút lệch đầu tiên: ${a.z} · rẽ ${a.cas[0] === 'L' ? 'trái' : 'phải'} rồi ${a.cas[1] === 'L' ? 'trái' : 'phải'} → ca ${a.cas}`);
+    const s = [a.z, a.y, a.x].sort((p, q) => p - q);
+    L.push(`3 nút ${a.z}, ${a.y}, ${a.x} → xếp ${s.join(' < ')} → ${a.mid} lên làm cha, ${s[0]} trái, ${s[2]} phải`);
+    return L;
+  }
+
+  // khung hình cho 1 lần chèn
+  function insFrames(t, k, a) {
+    const F = [];
+    const path = Object.fromEntries(a.path.map(p => [p.k, 'path']));
+    F.push({ t: a.b, hl: { ...path, [k]: 'new' }, bf: true, cap: `Chèn ${k} như BST, tô vàng đường đi` });
+    if (a.z !== null) {
+      F.push({ t: a.b, hl: { [a.z]: 'bad', [a.y]: 'path', [a.x]: 'path', [k]: 'new' }, bf: true, cap: `${a.z} có BF = ${a.bfz > 0 ? '+' : ''}${a.bfz} → ca ${a.cas}. Ba nút ${a.z}, ${a.y}, ${a.x}` });
+      F.push({ t: a.after, hl: { [a.mid]: 'mid' }, cap: `Trung vị ${a.mid} lên làm cha → cân bằng` });
+    } else F.push({ t: a.after, hl: { [k]: 'new' }, bf: true, cap: 'Mọi BF trong {−1, 0, 1}: không quay' });
+    return F;
+  }
+
+  // khung hình + nháp cho cả dãy chèn
+  function seqFrames(ks) {
+    let t = null; const F = [], marks = [];
+    for (const k of ks) {
+      const a = analyze(t, k);
+      if (a.z !== null) {
+        F.push({ t: a.b, hl: { [a.z]: 'bad', [a.y]: 'path', [a.x]: 'path', [k]: 'new' }, bf: true, cap: `Chèn ${k} → ${a.z} lệch, ca ${a.cas}` });
+        F.push({ t: a.after, hl: { [a.mid]: 'mid' }, cap: `Trung vị (${[a.z, a.y, a.x].sort((p, q) => p - q).join(', ')}) = ${a.mid} lên` });
+        marks.push(`${k}✗ ${a.cas} ở ${a.z} → ${a.mid} lên`);
+      } else marks.push(`${k}✓`);
+      t = a.after;
+    }
+    F.push({ t, hl: {}, cap: 'Cây cuối cùng' });
+    return { t, F, marks };
+  }
+
+  // ---------- 7 ải ----------
+  const GEN = [];
+
+  // Ải 1: chiều cao, BF, công thức
+  GEN[0] = () => {
+    if (rnd() < 0.25) {
+      const h = ri(3, 7);
+      const maxQ = rnd() < 0.4;
+      const right = maxQ ? 2 ** h - 1 : minN(h);
+      const p = maxQ
+        ? pack(right, [[minN(h), 'Đó là số nút ÍT nhất.'], [2 ** h, 'Quên trừ 1.'], [2 ** (h - 1), 'Đó là số nút ở tầng cuối.'], [2 ** h + 1, 'Cộng thừa.']])
+        : pack(right, [[minN(h - 1), `Đó là N(${h - 1}), lệch 1 tầng.`], [2 ** h - 1, 'Đó là số nút TỐI ĐA (cây đầy).'], [2 ** (h - 1), 'Không có công thức 2^(h−1) cho AVL.'], [minN(h + 1), `Đó là N(${h + 1}).`]]);
+      const seq = [1, 2, 3, 4, 5, 6, 7].map(i => `N(${i})=${minN(i)}`).join(' · ');
+      return p && {
+        ...p, type: 'Công thức',
+        stem: maxQ ? `Cây AVL cao <b>${h}</b> (cây 1 nút cao 1) có <b>tối đa</b> bao nhiêu nút?` : `Cây AVL cao <b>${h}</b> (cây 1 nút cao 1) có <b>ít nhất</b> bao nhiêu nút?`,
+        pro: maxQ ? 'Tối đa = cây nhị phân đầy: 2^h − 1. AVL không đổi gì.' : 'Ít nhất = cây "Fibonacci": N(h) = N(h−1) + N(h−2) + 1. Viết dãy ra là xong.',
+        draft: maxQ ? [`2^${h} − 1 = ${2 ** h} − 1 = ${right}`] : ['N(1)=1, N(2)=2, mỗi số = 2 số trước cộng nhau + 1', seq],
+        tip: 'Đề ghi "cây 1 nút cao 0" thì dịch dãy đi 1 bậc. Luôn đọc quy ước trước.',
+        frames: [],
+      };
+    }
+    const ks = keys(ri(6, 8));
+    const t = buildBST(ks);
+    const cand = nodes(t).filter(n => n.l || n.r);
+    const n = pick(cand);
+    const hl = H(n.l), hr = H(n.r), right = hl - hr;
+    const p = pack(right, [[-right, 'Lấy phải trừ trái: ngược dấu.'], [right + 1, 'Đếm chiều cao lệch 1 (quên lá cao 1?).'], [right - 1, 'Đếm chiều cao lệch 1.'], [hl, 'Đó mới là h(trái).'], [right + 2, 'Đếm cạnh thay vì nút.']]);
+    return p && {
+      ...p, type: 'Hệ số cân bằng',
+      stem: `Cây BST trong hình. <b>BF</b> của nút <b>${n.k}</b> (BF = h(trái) − h(phải), cây 1 nút cao 1) là:`,
+      fig: { t, hl: { [n.k]: 'bad' } },
+      pro: 'Không cần cả cây. Chỉ nhìn 2 cây con của nút được hỏi, đếm số TẦNG mỗi bên.',
+      draft: [`cây con trái của ${n.k}: ${n.l ? 'cao ' + hl : 'rỗng → 0'}`, `cây con phải của ${n.k}: ${n.r ? 'cao ' + hr : 'rỗng → 0'}`, `BF = ${hl} − ${hr} = ${right}`],
+      tip: 'Ghi chiều cao từ lá đi lên: lá = 1, cha = 1 + max(2 con). Nhanh hơn đếm từ trên xuống.',
+      frames: [{ t, hl: { [n.k]: 'bad' }, h: true, cap: `Số tím cạnh mỗi nút là chiều cao. ${n.k}: trái ${hl}, phải ${hr}` }],
+    };
+  };
+
+  // cây AVL + khóa chèn gây lệch
+  function unbalancedCase(n, need = true) {
+    for (let tries = 0; tries < 80; tries++) {
+      const t = build(keys(n));
+      const used = new Set(ino(t));
+      const k = ri(1, 19) * 5 + pick([-2, 2]);
+      if (used.has(k)) continue;
+      const a = analyze(t, k);
+      if (!need || a.z !== null) return { t, k, a };
+    }
+    return null;
+  }
+
+  // Ải 2: tìm nút lệch
+  GEN[1] = () => {
+    const c = unbalancedCase(ri(4, 7), rnd() < 0.85);
+    if (!c) return null;
+    const { t, k, a } = c;
+    const par = a.path.at(-2)?.k;
+    const right = a.z === null ? 'Không có nút lệch' : a.z;
+    const p = pack(right, [
+      [a.b.k !== a.z ? a.b.k : 'Không có nút lệch', a.b.k !== a.z ? 'Gốc: chưa chắc lệch. Phải tìm từ DƯỚI lên.' : 'Có nút lệch.'],
+      [par, 'Cha của nút mới không bao giờ lệch.'],
+      [a.y ?? 'Không có nút lệch', a.z === null ? 'Có nút lệch đâu.' : 'Đó là con của nút lệch.'],
+      [a.z === null ? a.b.k : 'Không có nút lệch', a.z === null ? 'Gốc vẫn cân bằng.' : `${a.z} có BF = ${a.bfz}.`],
+      [a.path[0].k, 'Đó là gốc.'],
+    ]);
+    return p && {
+      ...p, type: 'Tìm nút lệch',
+      stem: `Chèn <b>${k}</b> vào cây AVL dưới (chưa cân bằng lại). Nút <b>mất cân bằng đầu tiên</b> (thấp nhất) cần sửa là:`,
+      fig: { t },
+      pro: 'Chỉ các nút trên ĐƯỜNG ĐI từ gốc xuống nút mới bị đổi chiều cao. Đi ngược từ nút mới lên, gặp |BF| = 2 đầu tiên là dừng.',
+      draft: draft(t, k, a),
+      tip: 'Cha trực tiếp của nút mới không bao giờ lệch. Bắt đầu soi từ ông trở lên.',
+      frames: insFrames(t, k, a).slice(0, 2),
+    };
+  };
+
+  // Ải 3: gọi tên ca
+  GEN[2] = () => {
+    let t, k, a;
+    if (rnd() < 0.35) {
+      const cas = pick(['LL', 'RR', 'LR', 'RL']);
+      const off = ri(0, 6) * 5, base = { LL: [30, 20, 10], RR: [10, 20, 30], LR: [30, 10, 20], RL: [10, 30, 20] }[cas].map(v => v + off);
+      t = build(base.slice(0, 2)); k = base[2]; a = analyze(t, k);
+    } else {
+      const c = unbalancedCase(ri(4, 7));
+      if (!c) return null;
+      ({ t, k, a } = c);
+    }
+    const p = pack(CASES[a.cas], Object.entries(CASES).filter(([c]) => c !== a.cas).map(([c, v]) => [v, `Đường rẽ thật là ${a.cas[0] === 'L' ? 'trái' : 'phải'}–${a.cas[1] === 'L' ? 'trái' : 'phải'}, không phải ${c}.`]));
+    return p && {
+      ...p, type: 'Gọi tên ca',
+      stem: `Chèn <b>${k}</b> vào cây AVL dưới. Đây là ca nào và phải quay thế nào?`,
+      fig: { t },
+      pro: 'Tìm nút lệch, rồi nhìn đúng 2 bước rẽ từ nó xuống phía nút mới. Hai chữ cái đó là tên ca.',
+      draft: draft(t, k, a),
+      tip: '"Right of Left" = lệch TRÁI, con trái nghiêng PHẢI = LR. Ca chéo (LR, RL) luôn quay 2 lần.',
+      frames: insFrames(t, k, a),
+    };
+  };
+
+  // Ải 4: trung vị lên ngôi
+  GEN[3] = () => {
+    const c = unbalancedCase(ri(4, 8));
+    if (!c) return null;
+    const { t, k, a } = c;
+    const other = ino(a.b).filter(v => ![a.z, a.y, a.x].includes(v));
+    const s = [a.z, a.y, a.x];
+    const p = pack(a.mid, [
+      ...s.filter(v => v !== a.mid).map(v => [v, v === a.y ? 'Quay đơn đưa con lên: chỉ đúng với ca thẳng (LL/RR).' : v === a.z ? 'Nút lệch luôn bị đẩy xuống.' : 'Không phải số giữa của 3 nút.']),
+      [other.length ? pick(other) : a.b.k, 'Nút này không nằm trong 3 nút bị quay.'],
+    ]);
+    return p && {
+      ...p, type: 'Trung vị lên ngôi',
+      stem: `Chèn <b>${k}</b> vào cây AVL dưới. Sau khi cân bằng lại, nút nào đứng vào <b>chỗ cũ của nút lệch</b>?`,
+      fig: { t },
+      pro: 'Quên LL/LR đi. Lấy 3 nút trên đường từ nút lệch xuống (nút lệch, con, cháu), xếp tăng dần: số GIỮA lên.',
+      draft: draft(t, k, a),
+      tip: 'Mẹo trung vị đúng cho cả 4 ca. Các cây con còn lại treo vào khe trống theo đúng thứ tự BST.',
+      frames: insFrames(t, k, a),
+    };
+  };
+
+  // phương án sai cho câu "cây kết quả"
+  function wrongTrees(t, k, a, read) {
+    const W = [];
+    W.push([read(a.b), 'Chèn như BST, quên cân bằng lại.']);
+    if (a.z !== null && (a.cas === 'LR' || a.cas === 'RL')) {
+      const s = at(cl(a.b), a.z, n => a.cas[0] === 'L' ? rotR(n) : rotL(n));
+      W.push([read(s), 'Ca chéo mà chỉ quay 1 lần.']);
+    }
+    if (a.z !== null && a.z !== a.b.k) {
+      const s = cl(a.b);
+      const side = a.cas[0] === 'L' ? s.l : s.r;
+      if (side) W.push([read(a.cas[0] === 'L' ? rotR(s) : rotL(s)), 'Quay ở gốc thay vì ở nút lệch thấp nhất.']);
+    }
+    return W;
+  }
+
+  const READS = [
+    ['Preorder (NLR)', pre, 'Preorder luôn bắt đầu bằng gốc: biết gốc là loại được ngay 1–2 đáp án.'],
+    ['Postorder (LRN)', post, 'Postorder luôn kết thúc bằng gốc.'],
+    ['các nút ở level 2 (gốc là level 0), tăng dần', t => lvl(t, 2).sort((p, q) => p - q), 'Hỏi level 2 thì chỉ cần vẽ đúng 3 tầng đầu của cây cuối.'],
+  ];
+
+  // Ải 5: chèn 1 phát
+  GEN[4] = () => {
+    const c = unbalancedCase(ri(5, 8), rnd() < 0.85);
+    if (!c) return null;
+    const { t, k, a } = c;
+    const [name, read, tip] = pick(READS.slice(0, 2));
+    const right = read(a.after);
+    const W = [...wrongTrees(t, k, a, read), [read === pre ? post(a.after) : pre(a.after), read === pre ? 'Đó là Postorder.' : 'Đó là Preorder.'], [swapVar(right), 'Đúng gốc, sai thứ tự 1 nhánh.'], [swapVar(right), 'Đảo 2 nút kề nhau.']];
+    const p = pack(right, W);
+    return p && {
+      ...p, type: 'Chèn 1 phát',
+      stem: `Chèn <b>${k}</b> vào cây AVL dưới. <b>${name}</b> của cây sau khi cân bằng là:`,
+      fig: { t },
+      pro: 'Ba việc: đặt như BST → tìm nút lệch thấp nhất → trung vị lên. Các nhánh không dính đường đi thì giữ nguyên, chép lại.',
+      draft: draft(t, k, a), tip,
+      frames: insFrames(t, k, a),
+    };
+  };
+
+  function seqQ(nMin, nMax, minRot, label) {
+    for (let tries = 0; tries < 60; tries++) {
+      const ks = keys(ri(nMin, nMax));
+      const S = seqFrames(ks);
+      const rot = S.marks.filter(m => m.includes('✗')).length;
+      if (rot < minRot) continue;
+      const [name, read, tip] = pick(READS);
+      const right = read(S.t);
+      if (!right.length) continue;
+      const bstT = buildBST(ks);
+      const W = [[read(bstT), 'Chèn như BST, quên quay.']];
+      if (read === pre) W.push([post(S.t), 'Đó là Postorder.'], [ino(S.t), 'Đó là Inorder (dãy tăng dần).']);
+      if (read === post) W.push([pre(S.t), 'Đó là Preorder.']);
+      if (read !== pre && read !== post) W.push([lvl(S.t, 1).sort((p, q) => p - q), 'Đó là level 1.'], [lvl(S.t, 3).sort((p, q) => p - q), 'Đó là level 3.']);
+      W.push([swapVar(right.length > 2 ? right : [...right, S.t.k]), 'Sai thứ tự 1 nhánh.'], [swapVar(right.length > 2 ? right : [...right, S.t.k]), 'Đảo 2 nút kề nhau.']);
+      const p = pack(right, W);
+      if (!p) continue;
+      return {
+        ...p, type: label,
+        stem: `Chèn lần lượt <code>${ks.join(', ')}</code> vào cây AVL rỗng. <b>${name}</b> của cây cuối là:`,
+        pro: 'Đề chỉ hỏi cây CUỐI. Nháp 1 dòng dãy số, đánh ✓ lần chèn yên ổn, ✗ lần phải quay. Chỉ vẽ lại cây ở dấu ✗.',
+        draft: S.marks, tip,
+        frames: S.F,
+      };
+    }
+    return null;
+  }
+  GEN[5] = () => seqQ(5, 7, 2, 'Chuỗi chèn');
+  GEN[6] = () => seqQ(8, 10, 3, 'Trùm cuối');
+
+  function gen(level) {
+    for (let i = 0; i < 40; i++) { const q = GEN[level](); if (q) return q; }
+    throw new Error('không sinh được câu ở ải ' + level);
+  }
+
+  return { N, H, BF, build, buildBST, analyze, pre, ino, post, lvl, isAVL, minN, gen, fmt, nodes, setSeed: s => { seed = s; } };
+})();
+if (typeof module !== 'undefined') module.exports = A;
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const KEY = 'avl-quiz-v1';
+const LEVELS = [
+  { name: 'Chiều cao & BF', d: 'Đếm tầng, tính hệ số cân bằng, công thức N(h).', time: 35,
+    rules: ['Lá cao 1, cây rỗng cao 0 (slide BK).', 'BF = h(trái) − h(phải). AVL khi MỌI nút có BF ∈ {−1, 0, 1}.', 'Số nút ít nhất: N(h) = N(h−1) + N(h−2) + 1 → 1, 2, 4, 7, 12, 20, 33…', 'Số nút nhiều nhất: 2^h − 1.'] },
+  { name: 'Săn nút lệch', d: 'Chèn xong, ai là nút lệch thấp nhất?', time: 35,
+    rules: ['Chỉ nút trên ĐƯỜNG ĐI từ gốc tới nút mới mới đổi chiều cao.', 'Đi NGƯỢC từ nút mới lên, gặp |BF| = 2 đầu tiên là nó.', 'Cha trực tiếp của nút mới không bao giờ lệch.'] },
+  { name: 'Gọi tên 4 ca', d: 'LL, RR, LR, RL và quay thế nào.', time: 35,
+    rules: ['Từ nút lệch nhìn 2 bước rẽ xuống phía nút mới: 2 chữ cái đó là tên ca.', 'LL → quay phải. RR → quay trái.', 'LR → quay trái ở con, rồi quay phải ở nút lệch. RL ngược lại.', '"Right of Left" = LR. Ca chéo luôn quay 2 lần.'] },
+  { name: 'Trung vị lên ngôi', d: 'Mẹo 3 nút thay cho mọi phép quay.', time: 40,
+    rules: ['Lấy 3 nút: nút lệch, con, cháu (trên đường chèn).', 'Xếp tăng dần: số GIỮA lên làm cha, nhỏ sang trái, lớn sang phải.', 'Các cây con còn lại treo vào khe trống đúng thứ tự BST.', 'Đúng cho cả LL, RR, LR, RL: khỏi nhớ chiều quay.'] },
+  { name: 'Chèn 1 phát', d: 'Cây có sẵn, chèn 1 khóa, đọc Pre/Post.', time: 75,
+    rules: ['Đặt như BST → tìm nút lệch thấp nhất → trung vị lên.', 'Nhánh không dính đường chèn: chép nguyên.', 'Preorder bắt đầu bằng gốc, Postorder kết thúc bằng gốc: loại đáp án trước khi trace.'] },
+  { name: 'Chuỗi chèn', d: 'Chèn 5–7 khóa vào cây rỗng.', time: 120,
+    rules: ['Nháp 1 dòng dãy số: ✓ chèn yên, ✗ phải quay.', 'Chỉ vẽ lại cây ở dấu ✗. Còn lại thêm lá vào là xong.', 'Dãy tăng liền 3 số → chắc chắn quay trái (RR).'] },
+  { name: 'Trùm cuối', d: 'Chèn 8–10 khóa, ít nhất 3 lần quay.', time: 150, boss: true,
+    rules: ['Như ải 6 nhưng dài hơn: đừng vẽ lại cả cây mỗi lần, chỉ sửa cây con quanh nút lệch.', 'Hỏi level 2 thì chỉ cần 3 tầng đầu của cây cuối.', 'Quá 2/3 thời gian thì loại đáp án theo gốc rồi chọn.'] },
+];
+const PER = 6, PASS = 4;
+const CHEER = ['Ngon! Phản xạ thế là chuẩn.', 'Đúng rồi, giữ nhịp này.', 'Chuẩn pro luôn.', 'Lên tay rồi đấy.', 'Mắt pro đã mở.'];
+const BOO = ['Sai rồi. Xem nháp của tao rồi làm câu sau.', 'Trượt. Chạy lại phim từng bước đi.', 'Chưa đúng. Soi lại đường chèn.'];
+
+let save = { stars: [], xp: 0, best: 0 };
+try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+const unlocked = i => i === 0 || (save.stars[i - 1] || 0) > 0;
+let S = null, tick = null, film = null, play = null;
+
+// ---------- vẽ ----------
+const CLR = { new: ['#ff5d73', '#fff'], bad: ['#ff5d73', '#fff'], path: ['#ffd166', '#1d1747'], mid: ['#2fb350', '#fff'] };
+function tree(t, o = {}) {
+  const hl = o.hl || {}, pos = []; let c = 0;
+  (function lay(n, d) { if (!n) return; lay(n.l, d + 1); pos.push({ n, c: c++, d }); lay(n.r, d + 1); })(t, 0);
+  const at = new Map(pos.map(p => [p.n, p]));
+  const dx = 44, dy = 58, W = Math.max(c, 1) * dx + 24, Hh = (A.H(t) || 1) * dy + 14;
+  const X = p => 12 + dx / 2 + p.c * dx, Y = p => 26 + p.d * dy;
+  let s = '';
+  for (const p of pos) for (const ch of [p.n.l, p.n.r]) if (ch) { const q = at.get(ch); s += `<line x1="${X(p)}" y1="${Y(p)}" x2="${X(q)}" y2="${Y(q)}" stroke="currentColor" stroke-width="2.4" opacity=".7"/>`; }
+  for (const p of pos) {
+    const k = hl[p.n.k], [f, tc] = CLR[k] || ['var(--card)', 'currentColor'];
+    if (k === 'bad') s += `<circle cx="${X(p)}" cy="${Y(p)}" r="25" fill="none" stroke="#ff5d73" stroke-width="3" stroke-dasharray="5 4"/>`;
+    s += `<circle cx="${X(p)}" cy="${Y(p)}" r="19" fill="${f}" stroke="currentColor" stroke-width="2.4"/><text x="${X(p)}" y="${Y(p) + 5.5}" text-anchor="middle" font-size="15" font-weight="800" fill="${tc}">${p.n.k}</text>`;
+    if (o.bf || o.h) {
+      const v = o.h ? A.H(p.n) : A.BF(p.n), lab = o.h ? 'h' + v : (v > 0 ? '+' : '') + v;
+      const hot = !o.h && Math.abs(v) > 1;
+      s += `<text x="${X(p) + 21}" y="${Y(p) - 15}" font-size="12.5" font-weight="800" fill="${hot ? '#ff5d73' : '#b45309'}">${lab}</text>`;
+    }
+  }
+  return `<svg viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" style="color:var(--ink)" role="img" aria-label="cây">${s}</svg>`;
+}
+const cat = sz => `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><path d="M18,40 L22,8 L44,28 Z" fill="#495057"/><path d="M82,40 L78,8 L56,28 Z" fill="#495057"/><circle cx="50" cy="55" r="36" fill="#868e96"/><ellipse cx="50" cy="68" rx="20" ry="14" fill="#dee2e6"/><rect x="20" y="42" width="26" height="14" rx="6" fill="#111"/><rect x="54" y="42" width="26" height="14" rx="6" fill="#111"/><rect x="44" y="46" width="12" height="3" fill="#111"/><path d="M24,45 L34,45" stroke="#fff" stroke-width="2"/><path d="M44,70 Q50,76 58,68" stroke="#111" stroke-width="3" fill="none"/><circle cx="50" cy="63" r="3" fill="#ff8787"/></svg>`;
+const kid = sz => `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="56" r="34" fill="#ffd8a8"/><path d="M18,48 Q20,14 50,16 Q82,14 84,48 Q74,30 62,36 Q56,24 46,34 Q34,26 18,48Z" fill="#5c3d2e"/><circle cx="38" cy="56" r="7" fill="#fff"/><circle cx="62" cy="56" r="7" fill="#fff"/><circle cx="39" cy="57" r="3.5" fill="#111"/><circle cx="61" cy="57" r="3.5" fill="#111"/><ellipse cx="50" cy="75" rx="7" ry="5" fill="#c92a2a"/><path d="M82,40 Q88,50 82,54 Q76,50 82,40Z" fill="#74c0fc"/></svg>`;
+const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function head() { $('#sxp').textContent = save.xp + ' XP'; $('#sbest').textContent = 'Kỷ lục trùm: ' + save.best; }
+
+// ---------- bản đồ ----------
+function home() {
+  stop(); S = null; head();
+  const done = save.stars.filter(Boolean).length;
+  const next = LEVELS.findIndex((_, i) => unlocked(i) && !save.stars[i]);
+  app.innerHTML = `
+  <div class="hero">
+    <div class="say">${cat(74)}<div class="bub">${done === 0 ? 'Mỗi ải 6 câu, có đồng hồ. Đúng ' + PASS + '/6 là qua ải. Sai 3 câu là chết. Đi từ ải 1, đừng nhảy cóc.' : done < 7 ? `Mày qua ${done}/7 ải rồi. Làm tiếp ải ${next + 1} đi, đang có đà.` : 'Qua hết 7 ải. Vào Tử chiến: 1 mạng, đồng hồ càng lúc càng nhanh.'}</div></div>
+    ${kid(66)}
+  </div>
+  <div class="map">${LEVELS.map((L, i) => `<button class="lv ${L.boss ? 'boss' : ''}" data-i="${i}" ${unlocked(i) ? '' : 'disabled'}>
+      <span class="no">${i + 1}</span><b>${L.name}</b><span>${L.d}</span><span>⏱ ${L.time} giây mỗi câu</span>
+      <span class="stars">${unlocked(i) ? stars(save.stars[i] || 0) : '🔒'}</span></button>`).join('')}
+    <button class="lv boss" data-i="7" ${save.stars[6] ? '' : 'disabled'}><span class="no">∞</span><b>Tử chiến</b><span>Câu ải 5–7 trộn lẫn, 1 mạng, mỗi câu đúng đồng hồ ngắn lại 6%.</span><span class="stars">${save.stars[6] ? 'Kỷ lục: ' + save.best : '🔒 qua ải 7'}</span></button>
+  </div>`;
+  app.querySelectorAll('.lv').forEach(b => b.onclick = () => +b.dataset.i === 7 ? start(7) : cheat(+b.dataset.i));
+}
+
+// ---------- bí kíp trước ải ----------
+function cheat(i) {
+  const L = LEVELS[i];
+  app.innerHTML = `<button class="back" id="bk">← Bản đồ</button>
+  <div class="cheat pop" style="margin-top:12px"><span class="tag">Ải ${i + 1} · bí kíp 30 giây</span><h2>${L.name}</h2>
+   <ul>${L.rules.map(r => `<li>${r}</li>`).join('')}</ul>
+   <div class="legend"><span style="background:#ff5d73;color:#fff">mới chèn / nút lệch</span><span style="background:#ffd166;color:#1d1747">đường đi</span><span style="background:#2fb350;color:#fff">trung vị lên</span><span style="color:#b45309">số tím = BF hoặc h</span></div>
+   <button class="big" id="go">Vào ải (${PER} câu · ${L.time}s/câu)</button></div>`;
+  $('#bk').onclick = home; $('#go').onclick = () => start(i);
+  $('#go').focus();
+}
+
+// ---------- chơi ----------
+function start(i) {
+  S = { lv: i, n: 0, ok: 0, hearts: i === 7 ? 1 : 3, combo: 0, xp: 0, times: [], tmul: 1 };
+  ask();
+}
+function ask() {
+  stop();
+  const boss = S.lv === 7;
+  const lv = boss ? 4 + Math.floor(Math.random() * 3) : S.lv;
+  S.q = A.gen(lv);
+  S.limit = Math.round(LEVELS[lv].time * S.tmul);
+  S.t0 = performance.now(); S.done = false;
+  const q = S.q;
+  app.innerHTML = `
+  <div class="top"><button class="back" id="bk">← Thoát</button>
+    <span class="hearts" aria-label="mạng">${'❤️'.repeat(S.hearts)}${'🖤'.repeat((boss ? 1 : 3) - S.hearts)}</span>
+    <span class="combo">${S.combo >= 2 ? '🔥 combo x' + S.combo : ''}</span>
+    <span class="prog">${boss ? 'Tử chiến · câu ' + (S.n + 1) : `Ải ${S.lv + 1} · câu ${S.n + 1}/${PER}`}</span>
+    <span class="tleft" id="tl">${S.limit}s</span></div>
+  <div class="timer" id="tm"><i id="tb"></i></div>
+  <div class="q pop"><span class="tag">${q.type}</span>
+    <div class="stem">${q.stem}</div>
+    ${q.fig ? `<div class="fig">${tree(q.fig.t, { hl: q.fig.hl })}</div>` : ''}
+    <div class="opts">${q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="L">${'ABCD'[j]}</span><span>${esc(o[0])}</span></button>`).join('')}</div>
+  </div><div id="sol"></div>`;
+  $('#bk').onclick = home;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.j));
+  const tb = $('#tb'), tl = $('#tl'), tm = $('#tm');
+  tick = setInterval(() => {
+    const left = S.limit - (performance.now() - S.t0) / 1000;
+    tb.style.width = Math.max(0, left / S.limit * 100) + '%';
+    tl.textContent = Math.max(0, Math.ceil(left)) + 's';
+    tm.classList.toggle('hot', left < S.limit * 0.25);
+    if (left <= 0) answer(-1);
+  }, 100);
+}
+function stop() { clearInterval(tick); clearInterval(play); tick = play = null; }
+
+function answer(j) {
+  if (S.done) return;
+  S.done = true; stop();
+  const q = S.q, sec = (performance.now() - S.t0) / 1000, good = j === q.ans;
+  S.times.push(sec);
+  let gain = 0;
+  if (good) {
+    S.ok++; S.combo++;
+    gain = Math.round((100 + 100 * Math.max(0, 1 - sec / S.limit)) * (1 + 0.25 * Math.min(S.combo - 1, 8)));
+    S.xp += gain; save.xp += gain; store();
+    if (S.lv === 7) S.tmul *= 0.94;
+  } else { S.hearts--; S.combo = 0; }
+  app.querySelectorAll('.opt').forEach((b, k) => {
+    b.disabled = true;
+    if (k === q.ans) b.classList.add('ok'); else if (k === j) b.classList.add('no');
+    b.lastElementChild.insertAdjacentHTML('beforeend', `<span class="w">${k === q.ans ? 'Đúng' : esc(q.opts[k][1])}</span>`);
+  });
+  head();
+  const last = S.lv === 7 ? S.hearts === 0 : (S.n + 1 >= PER || S.hearts === 0);
+  const msg = j === -1 ? 'Hết giờ! Đáp án đúng là ' + 'ABCD'[q.ans] : good ? CHEER[S.combo % CHEER.length] : BOO[S.n % BOO.length];
+  $('#sol').innerHTML = `<div class="sol">
+    <div class="verdict ${good ? 'good' : 'bad'} ${good ? 'pop' : 'shake'}">${good ? '✔' : '✘'} ${msg}<span class="gain">${good ? '+' + gain + ' XP · ' + sec.toFixed(1) + 's' : ''}</span></div>
+    <div class="box eye">${cat(52)}<div><h3>Pro đọc đề thế này</h3>${q.pro}</div></div>
+    <div class="box"><h3>Nháp của Pro</h3><div class="draft">${q.draft.map(l => `<div>${esc(l)}</div>`).join('')}</div></div>
+    ${q.frames.length ? `<div class="box film"><h3>Phim từng bước</h3><div class="stage" id="stg"></div><div class="cap" id="cap"></div>
+      <div class="ctl"><button id="pv" aria-label="Khung trước">◀</button><span class="dots" id="dt"></span><button id="nx" aria-label="Khung sau">▶</button><button id="pl">▶ Chạy</button></div></div>` : ''}
+    ${q.tip ? `<div class="tip">💡 <b>Mẹo:</b> ${q.tip}</div>` : ''}
+    <button class="next" id="nq">${last ? 'Xem kết quả →' : 'Câu tiếp →'} <small>(Enter)</small></button></div>`;
+  if (q.frames.length) { film = { i: 0, F: q.frames }; show(); $('#pv').onclick = () => go(-1); $('#nx').onclick = () => go(1); $('#pl').onclick = auto; if (!good) auto(); }
+  $('#nq').onclick = () => { S.n++; last ? finish() : ask(); };
+  $('#sol').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function show() {
+  const f = film.F[film.i];
+  $('#stg').innerHTML = tree(f.t, f);
+  $('#cap').textContent = `${film.i + 1}/${film.F.length} · ${f.cap}`;
+  $('#dt').innerHTML = film.F.map((_, k) => `<i class="${k === film.i ? 'on' : ''}"></i>`).join('');
+}
+function go(d) { clearInterval(play); play = null; film.i = (film.i + d + film.F.length) % film.F.length; show(); }
+function auto() {
+  clearInterval(play); film.i = 0; show();
+  play = setInterval(() => { if (film.i >= film.F.length - 1) { clearInterval(play); play = null; return; } film.i++; show(); }, 1700);
+}
+
+function finish() {
+  stop();
+  const boss = S.lv === 7;
+  const avg = S.times.reduce((a, b) => a + b, 0) / Math.max(S.times.length, 1);
+  let st = 0, line;
+  if (boss) { save.best = Math.max(save.best, S.ok); line = `Tử chiến dừng ở ${S.ok} câu đúng liên tiếp.`; }
+  else {
+    st = S.hearts === 0 || S.ok < PASS ? 0 : S.ok === 6 ? 3 : S.ok === 5 ? 2 : 1;
+    save.stars[S.lv] = Math.max(save.stars[S.lv] || 0, st);
+    line = st ? (st === 3 ? 'Tuyệt đối. Mày thành pro ải này rồi.' : `Qua ải! Làm lại để lấy đủ 3 sao (6/6).`) : `Chưa qua: cần đúng ${PASS}/6 và còn mạng. Đọc lại bí kíp rồi đánh lại.`;
+  }
+  store(); head();
+  const canNext = !boss && st && S.lv < 6;
+  app.innerHTML = `<div class="cheat end pop">${cat(90)}
+    <h2>${boss ? 'Kết thúc Tử chiến' : 'Ải ' + (S.lv + 1) + ': ' + LEVELS[S.lv].name}</h2>
+    ${boss ? '' : `<div class="stars">${stars(st)}</div>`}
+    <p class="hand" style="font-size:22px">${line}</p>
+    <div class="kpis"><div><b>${S.ok}/${boss ? S.n : PER}</b>câu đúng</div><div><b>${avg.toFixed(1)}s</b>trung bình/câu</div><div><b>+${S.xp}</b>XP</div></div>
+    <button class="big" id="again">${boss ? 'Đánh lại' : 'Chơi lại ải'}</button>
+    ${canNext ? `<button class="big" id="nxt" style="background:var(--co);color:#fff;margin-left:8px">Ải ${S.lv + 2} →</button>` : ''}
+    <div><button class="back" id="bk" style="margin-top:12px">← Bản đồ</button></div></div>`;
+  const lv = S.lv;
+  $('#again').onclick = () => lv === 7 ? start(7) : start(lv);
+  if (canNext) $('#nxt').onclick = () => cheat(lv + 1);
+  $('#bk').onclick = home;
+  ($('#nxt') || $('#again')).focus();
+}
+
+document.addEventListener('keydown', e => {
+  if (!S || e.target.tagName === 'INPUT') return;
+  const k = e.key.toUpperCase();
+  if (!S.done && 'ABCD1234'.includes(k) && k.length === 1) { answer('ABCD'.includes(k) ? 'ABCD'.indexOf(k) : +k - 1); }
+  else if (S.done && e.key === 'Enter' && $('#nq')) { e.preventDefault(); $('#nq').click(); }
+  else if (S.done && film && $('#stg')) { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }
+});
+home();
+}
+</script>
+</body>
+</html>
