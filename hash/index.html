@@ -193,6 +193,7 @@ a.pill:active{transform:translateY(1px)}
 /* nháp */
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;background:var(--moss);color:var(--on-moss);border:1.5px solid var(--edge);font-weight:800;font-size:16.5px;padding:0 22px;min-height:54px;border-radius:var(--r-pill);box-shadow:0 4px 14px rgba(23,36,28,.22);transition:transform var(--t-fast) var(--ease-out)}
 .fab:active{transform:translateY(1px)}
+.fab2{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 66px);background:var(--card);color:var(--ink)}
 .sheet{position:fixed;left:0;right:0;bottom:0;height:min(74dvh,640px);z-index:50;background:var(--bg);border-top:2px solid var(--edge);border-radius:var(--r-card) var(--r-card) 0 0;box-shadow:0 -10px 30px rgba(23,36,28,.2);transform:translateY(105%);transition:transform var(--t-mid) var(--ease-out);overflow:hidden;user-select:none;-webkit-user-select:none;padding:10px max(14px,3vw) calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
 .sheet>*{flex:none}
 .sheet.open{transform:none}
@@ -1583,8 +1584,6 @@ const Draft = (() => {
      <button class="sh-x" id="shMax" aria-label="Phóng to hoặc thu nhỏ bảng nháp">⛶</button>
      <button class="sh-x" id="shMin" aria-label="Đóng nháp">▾</button></div>
    <div class="sh-stem" id="shStem"></div>
-   <div id="pHash">
-     <div class="chips" id="chips"></div>
      <div class="mcalc" aria-label="Máy tính mod">
        <div class="mc-top"><span class="mc-t">🧮 Máy tính mod</span><div class="mc-scr"><span id="mcE" class="mc-e"></span><b id="mcV" class="mc-v"></b></div></div>
        <div class="mc-keys" id="mcK">
@@ -1595,6 +1594,8 @@ const Draft = (() => {
        </div>
        <div class="mc-hist" id="mcH" aria-live="polite"></div>
      </div>
+   <div id="pHash">
+     <div class="chips" id="chips"></div>
      <div class="tools">
        <button id="mkDel" title="Đánh dấu ô đang chọn là đã xóa ✕">✕ Đã xóa</button>
        <button id="rmKey" title="Gỡ khóa đang chọn về khay">Gỡ khóa</button>
@@ -1633,7 +1634,10 @@ const Draft = (() => {
   document.body.append(sheet);
   const fab = document.createElement('button');
   fab.className = 'fab'; fab.id = 'fab'; fab.innerHTML = '✎ Nháp'; fab.hidden = true;
-  document.body.append(fab);
+  const fab2 = document.createElement('button');
+  fab2.className = 'fab fab2'; fab2.innerHTML = '🧮 Bấm mod'; fab2.hidden = true;
+  document.body.append(fab, fab2);
+  const setFab = h => { fab.hidden = h; fab2.hidden = h; };
   const g = id => sheet.querySelector('#' + id);
 
   // ----- hỗ trợ trạng thái bảng băm -----
@@ -2105,11 +2109,12 @@ const Draft = (() => {
   function size() { sheet.classList.toggle('full', D.full); document.body.classList.toggle('dfull', D.full); }
   g('shMax').onclick = () => { D.full = !D.full; size(); drawBoard(); };
   function show(o) {
-    D.open = o; size(); sheet.classList.toggle('open', o); document.body.classList.toggle('drafting', o); fab.hidden = o || !D.q;
+    D.open = o; size(); sheet.classList.toggle('open', o); document.body.classList.toggle('drafting', o); setFab(o || !D.q);
     if (o) drawBoard();
     if (o && D.tab === 'pen') requestAnimationFrame(fit);
   }
   fab.onclick = () => show(true);
+  fab2.onclick = () => { show(true); sheet.querySelector('.mcalc').scrollIntoView({ block: 'nearest' }); };
   g('shMin').onclick = () => show(false);
 
   return {
@@ -2125,11 +2130,11 @@ const Draft = (() => {
       g('tbH').hidden = !hashUseful;
       tab(hashUseful ? (D.pick || 'hash') : 'pen');   // câu không có khóa tự sang Vẽ tay, nhưng không làm mất lựa chọn của người dùng
       drawBoard(); readOut(false); redraw();
-      fab.hidden = D.open; show(D.open);
+      setFab(D.open); show(D.open);
     },
     time(s) { g('shTime').textContent = Math.max(0, Math.ceil(s)) + 's'; },
-    done() { g('shAns').innerHTML = ''; g('shTime').textContent = ''; sheet.classList.remove('open'); document.body.classList.remove('drafting'); fab.hidden = false; },
-    hide() { D.q = null; fab.hidden = true; sheet.classList.remove('open'); document.body.classList.remove('drafting'); },
+    done() { g('shAns').innerHTML = ''; g('shTime').textContent = ''; sheet.classList.remove('open'); document.body.classList.remove('drafting'); setFab(false); },
+    hide() { D.q = null; setFab(true); sheet.classList.remove('open'); document.body.classList.remove('drafting'); },
     get open() { return D.open; },
   };
 })();
