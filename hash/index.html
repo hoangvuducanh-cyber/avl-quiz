@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luyện BĂM tính giờ</title>
+<meta name="claude:search" content="Trò chơi luyện bảng băm (Hashing) có đồng hồ đếm ngược cho sinh viên BK: 7 ải từ hàm băm (mod, gấp số, bình phương giữa, trích chữ số, quay chữ số, α), đụng độ và nối chuỗi, dò tuyến tính, dò bậc hai, băm kép, tìm kiếm và xóa tombstone đến trùm cuối. Kèm bảng nháp Bảng băm kéo thả ghi vệt đụng độ và tab Vẽ tay cho iPad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Patrick+Hand&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf3,#17140a);--card:light-dark(#fff,#241f10);--ink:light-dark(#1f1a05,#fff6d6);--mute:light-dark(#7a6f45,#c9bb86);--line:light-dark(#f3e6b0,#3d3515);--pu:#ffc400;--pt:light-dark(#8a5a00,#ffd23f);--on:#1b1500;--pu2:light-dark(#fff4cc,#3a3014);--co:#ff5d73;--ye:#ffd166;--gr:#2fb350;--grb:light-dark(#e6f8ea,#18361f);--reb:light-dark(#ffe9ec,#3d1a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+code{font-family:"JetBrains Mono",monospace;background:var(--pu2);padding:1px 6px;border-radius:6px;font-size:.92em;overflow-wrap:anywhere}
+.wrap{max-width:980px;margin:auto;padding:16px max(16px,4vw) 40px}
+.hand{font-family:"Patrick Hand",cursive}
+/* thanh trên */
+header{background:var(--pu);color:var(--on);padding:14px max(16px,4vw);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:clamp(22px,4vw,30px);margin:0;line-height:1.05;font-weight:800}
+header .sub{font-size:14px;opacity:.85}
+.stats{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{background:rgba(255,255,255,.65);color:#1b1500;border-radius:30px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap;text-decoration:none}
+a.pill:hover{background:rgba(255,255,255,.9)}
+/* bản đồ */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;margin:8px 0 18px}
+.say{display:flex;gap:10px;align-items:flex-end}
+.bub{background:var(--card);border:3px solid var(--pu);border-radius:18px 18px 18px 4px;padding:10px 14px;font-family:"Patrick Hand",cursive;font-size:20px;line-height:1.25}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.lv{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px;position:relative;transition:transform .15s}
+.lv:not([disabled]):hover{transform:translateY(-3px);border-color:var(--pu)}
+.lv[disabled]{opacity:.45;cursor:not-allowed}
+.lv .no{width:38px;height:38px;border-radius:50%;background:var(--pu);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:18px}
+.lv b{font-size:17px}.lv span{font-size:14px;color:var(--mute)}
+.stars{color:var(--ye);font-size:20px;letter-spacing:2px;margin-top:auto}
+.lv.boss .no{background:var(--co);color:#fff}
+/* màn chơi */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.back{padding:10px 14px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-weight:700}
+.hearts{font-size:22px;letter-spacing:2px}
+.combo{font-weight:800;color:var(--co)}
+.prog{margin-left:auto;font-weight:700;color:var(--mute)}
+.timer{height:14px;border-radius:10px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gr),var(--ye));border-radius:10px}
+.timer.hot i{background:var(--co)}
+.tleft{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:20px;min-width:3.2em;text-align:right}
+.q{background:var(--card);border-radius:20px;padding:18px;border:2px solid var(--line)}
+.tag{display:inline-block;background:var(--pu2);color:var(--pt);font-weight:800;font-size:13px;border-radius:20px;padding:3px 10px;margin-bottom:6px}
+.stem{font-size:18px;margin:4px 0 10px}
+.fig{overflow-x:auto;text-align:center;margin:8px 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;padding:12px 14px;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-family:"JetBrains Mono",monospace;font-size:15px;transition:transform .1s}
+.opt:not([disabled]):hover{border-color:var(--pu);transform:translateY(-2px)}
+.opt .L{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--pu);color:var(--pt);display:grid;place-items:center;font-family:"Be Vietnam Pro";font-weight:800}
+.opt.ok{background:var(--grb);border-color:var(--gr)}.opt.ok .L{background:var(--gr);border-color:var(--gr);color:#fff}
+.opt.no{background:var(--reb);border-color:var(--co)}.opt.no .L{background:var(--co);border-color:var(--co);color:#fff}
+.opt .w{display:block;font-family:"Be Vietnam Pro";font-size:13px;color:var(--mute);margin-top:2px}
+@media(max-width:620px){.opts{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}}
+/* vẽ bảng băm trong đề và phim */
+.htable{display:inline-flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:100%;padding:6px 4px}
+.htcell{min-width:52px;min-height:58px;border:2px solid var(--line);border-radius:12px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 6px;position:relative;font-family:"JetBrains Mono",monospace}
+.htcell .ix{font-size:11px;font-weight:700;color:var(--mute)}
+.htcell .vl{font-size:16px;font-weight:800}
+.htcell .pr{font-size:10px;font-weight:700;color:var(--pt);line-height:1}
+.htcell.empty .vl{color:var(--mute);opacity:.55}
+.htcell.del{border-style:dashed;border-color:var(--co);background:var(--reb)}
+.htcell.del .vl{color:var(--co)}
+.htcell.hl-new{background:var(--grb);border-color:var(--gr);color:var(--ink)}
+.htcell.hl-bad{background:var(--reb);border-color:var(--co)}
+.htcell.hl-path{background:var(--pu2);border-color:var(--pu)}
+.htcell.hl-mid{background:var(--grb);border-color:var(--gr);box-shadow:0 0 0 2px var(--gr)}
+.htcell.hl-del{background:var(--reb);border-color:var(--co);border-style:dashed}
+.htchains{display:inline-flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:100%;padding:6px 4px}
+.htcol{min-width:54px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:"JetBrains Mono",monospace}
+.htcol .ix{font-size:11px;font-weight:700;color:var(--mute);border-bottom:1px solid var(--line);width:100%;text-align:center;padding-bottom:2px}
+.htcol .chitem{background:var(--pu2);color:var(--ink);border-radius:8px;padding:2px 8px;font-size:14px;font-weight:800;width:100%;text-align:center}
+.htcol .chempty{font-size:14px;color:var(--mute);opacity:.5;padding:4px 0}
+.htcol.hl-new,.htcol.hl-mid{border-color:var(--gr);background:var(--grb)}
+.htcol.hl-bad{border-color:var(--co);background:var(--reb)}
+.htcol.hl-path{border-color:var(--pu);background:var(--pu2)}
+/* lời giải */
+.sol{margin-top:14px;display:grid;gap:12px}
+.verdict{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 16px;font-weight:800;font-size:19px}
+.verdict.good{background:var(--grb);color:var(--gr)}.verdict.bad{background:var(--reb);color:var(--co)}
+.verdict .gain{margin-left:auto;font-size:16px}
+.box{background:var(--card);border-radius:18px;padding:14px 16px;border:2px solid var(--line)}
+.box h3{margin:0 0 6px;font-size:16px}
+.eye{display:flex;gap:10px;align-items:flex-start}
+.draft{background:light-dark(#fffbe8,#2e2a17);border:2px dashed #e0b400;border-radius:14px;padding:10px 14px;font-family:"Patrick Hand",cursive;font-size:19px;line-height:1.35;color:light-dark(#3d3300,#ffe9a3)}
+.draft div::before{content:"✎ ";opacity:.6}
+.film{display:grid;gap:8px}
+.stage{background:light-dark(#fffaea,#1d180a);border-radius:14px;padding:10px;text-align:center;overflow-x:auto;min-height:110px;display:grid;place-items:center}
+.cap{font-weight:700;text-align:center;font-size:15px}
+.ctl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.ctl button{min-width:44px;min-height:44px;border-radius:12px;background:var(--pu2);color:var(--pt);font-weight:800;padding:0 14px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--pu)}
+.tip{background:var(--pu2);border-radius:14px;padding:10px 14px;font-size:15px}
+.next{justify-self:end;background:var(--pu);color:var(--on);font-weight:800;padding:14px 22px;border-radius:14px;font-size:17px;min-height:48px}
+.cheat{background:var(--card);border:3px solid var(--pu);border-radius:20px;padding:18px}
+.cheat h2{margin:0 0 8px;font-size:clamp(22px,3.5vw,30px);line-height:1.1}
+.cheat li{margin:6px 0}
+.big{background:var(--pu);color:var(--on);font-weight:800;padding:14px 24px;border-radius:14px;font-size:18px;min-height:52px;margin-top:10px}
+.end{text-align:center}
+.end .stars{font-size:46px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.kpis div{background:var(--pu2);border-radius:14px;padding:10px}.kpis b{display:block;font-size:26px;color:var(--pt)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;margin-top:6px}
+.legend span{border:2px solid var(--ink);border-radius:20px;padding:1px 9px;font-weight:700}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* nháp */
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;background:var(--pu);color:var(--on);font-weight:800;font-size:17px;padding:0 20px;min-height:54px;border-radius:30px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.sheet{position:fixed;left:0;right:0;bottom:0;height:min(74dvh,640px);z-index:50;background:var(--card);border-top:4px solid var(--pu);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);transform:translateY(105%);transition:transform .25s;overflow-y:auto;user-select:none;-webkit-user-select:none;padding:10px max(14px,3vw) calc(16px + env(safe-area-inset-bottom))}
+.sheet.open{transform:none}
+body.drafting main{padding-bottom:76dvh}
+@media(min-width:1000px){.sheet{left:auto;top:0;width:480px;height:100%;border-radius:0;border-top:0;border-left:4px solid var(--pu);transform:translateX(105%)}body.drafting main{padding-bottom:40px;margin-right:480px}body.drafting header{margin-right:480px}}
+.sh-top{display:flex;align-items:center;gap:10px;position:sticky;top:-10px;background:var(--card);padding:4px 0 8px;z-index:2}
+.sh-top b{font-size:19px}
+.tabs{display:flex;background:var(--pu2);border-radius:12px;padding:3px}
+.tabs button{padding:8px 14px;border-radius:10px;font-weight:700;min-height:40px}
+.tabs button.on{background:var(--pu);color:var(--on)}
+.sh-x{margin-left:auto;width:44px;height:44px;border-radius:12px;background:var(--pu2);font-size:20px}
+.sh-stem{font-size:14px;color:var(--mute);margin-bottom:8px;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.chip{min-width:52px;min-height:48px;padding:4px 10px;border-radius:20px;background:var(--pu);color:var(--on);font-weight:800;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 0 #b88a00;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.chip .csub{font-size:11px;font-weight:700;font-family:"JetBrains Mono",monospace;opacity:.85}
+.chip.on{outline:3px solid var(--co);outline-offset:2px}
+.chip.used{background:var(--line);color:var(--mute);box-shadow:none}
+.add{display:flex;gap:4px}.add input{width:84px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:16px "Be Vietnam Pro"}
+.add button{width:44px;border-radius:12px;background:var(--pu2);font-weight:800;font-size:20px}
+.hint{font-size:13px;color:var(--mute);flex-basis:100%}
+.modcalc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px 10px;margin-bottom:6px;font-size:14px;font-weight:700}
+.modcalc input{width:68px;min-height:36px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;font:15px "JetBrains Mono",monospace;text-align:center}
+.modcalc b{font-family:"JetBrains Mono",monospace;font-size:17px;color:var(--pt);min-width:24px}
+.hboard{border-radius:14px;padding:10px 8px;min-height:100px;background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px}
+.hgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.hcell{min-width:52px;min-height:60px;padding:4px 6px;border-radius:12px;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;transition:transform .1s,background .15s;touch-action:none}
+.hcell .hidx{font-size:11px;font-weight:700;color:var(--mute);font-family:"JetBrains Mono",monospace}
+.hcell .hval{font-size:17px;font-weight:800;font-family:"JetBrains Mono",monospace}
+.hcell.empty .hval{color:var(--mute);opacity:.55}
+.hcell.occ{border-color:var(--pu);background:var(--pu2)}
+.hcell.del{border-style:dashed;border-color:var(--co);background:var(--reb)}
+.hcell.del .hval{color:var(--co)}
+.hcell.sel{outline:3px solid var(--pt);outline-offset:2px}
+.hcell.over{border-color:#e8a200;background:#fff4cc;transform:scale(1.05)}
+.hcell.hit-coll{background:var(--co)!important;color:#fff;border-color:var(--co);animation:shake .35s}
+.hcell.hit-coll .hidx{color:#fff}
+.hcell.hint-hl,.hcol.hint-hl{outline:3px solid #1c7ed6;outline-offset:2px;box-shadow:0 0 0 4px rgba(28,126,214,.25)}
+.hchains{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.hcol{min-width:56px;min-height:92px;padding:4px 6px;border-radius:12px;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.hcol.over{border-color:#e8a200;background:#fff4cc}
+.hcol .hidx{font-size:11px;font-weight:700;color:var(--mute);border-bottom:1px solid var(--line);width:100%;text-align:center}
+.hcol .hlist{display:flex;flex-direction:column;gap:4px;width:100%;align-items:center}
+.hcol .hnode{background:var(--pu);color:var(--on);font-weight:800;font-family:"JetBrains Mono",monospace;font-size:14px;padding:4px 8px;border-radius:8px;width:100%;text-align:center;cursor:grab;touch-action:none}
+.hcol .hnode.sel{outline:3px solid var(--co)}
+.hcol .hempty{color:var(--mute);opacity:.5;font-family:"JetBrains Mono",monospace}
+.hcol .hplus{font-size:13px;color:var(--mute);margin-top:auto}
+.warn{color:var(--co);font-weight:700;font-size:14px;min-height:4px;margin:4px 0}
+.sheet .tools{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.sheet .tools button{min-height:44px;padding:0 12px;border-radius:12px;background:var(--pu2);font-weight:700;font-size:14px}
+.sheet .tools button:disabled{opacity:.4;cursor:default}
+.tg{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;padding:0 6px}.tg input{width:20px;height:20px;accent-color:#e8a200}
+.reads{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;font-weight:700;margin-top:4px}
+.reads button{min-height:42px;padding:0 14px;border-radius:20px;border:2px solid var(--pu);font-weight:700;font-size:14px}
+.coll-badge{background:var(--pu2);color:var(--pt);border-radius:20px;padding:4px 12px;font-family:"JetBrains Mono",monospace;font-weight:800}
+.readout{margin-top:8px;font-size:15px;line-height:1.6}
+.hit{background:var(--grb);color:var(--gr);font-weight:800;border-radius:20px;padding:2px 10px;white-space:nowrap}
+.miss{color:var(--mute);font-size:13px}
+.sw{width:44px;height:44px;border-radius:50%!important;background:var(--c)!important;border:3px solid transparent}
+.sw.on,#ers.on{outline:3px solid var(--pu);outline-offset:2px}
+#cv{display:block;width:100%;height:min(52dvh,460px);border-radius:14px;touch-action:none;background-color:light-dark(#fffdf3,#1d180a);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+.trash{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;padding:18px;text-align:center;border-radius:16px;border:3px dashed var(--co);background:var(--reb);color:var(--co);font-weight:800}
+.trash.over{background:var(--co);color:#fff}
+.trash[hidden]{display:none}
+.chips.over{outline:3px dashed var(--co);border-radius:12px}
+.how{font-size:14px;color:var(--mute);margin:4px 0 8px}.how summary{cursor:pointer;font-weight:700;min-height:32px}.how ul{margin:4px 0;padding-left:18px}
+@media(min-width:1000px){.trash{left:auto;width:448px}}
+.sh-time{margin-left:auto;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:20px}
+.sh-time+.sh-x{margin-left:0}
+.sheet{display:flex;flex-direction:column}.sheet>*{flex:none}
+.sheet>[hidden]{display:none}
+.sh-ans{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));margin:auto -4px 0;padding:8px 4px;background:var(--card);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;z-index:2}
+.sh-ans button{display:flex;gap:8px;align-items:center;text-align:left;min-height:46px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);font:13px/1.3 "JetBrains Mono",monospace}
+.sh-ans b{color:var(--pt);font-family:"Be Vietnam Pro";font-size:15px}
+.sheet.full{top:0;left:0;right:0;width:auto;height:100%;border-radius:0;border:0;padding-top:calc(10px + env(safe-area-inset-top))}
+body.dfull main,body.dfull header{margin-right:0}
+.sheet.full .sh-stem{font-size:17px;color:var(--ink)}
+.sheet.full .hboard{min-height:28dvh;display:flex;justify-content:center;align-items:center}
+.sheet.full .hcell{min-width:min(84px,calc((100vw - 80px) / 8));min-height:92px;padding:8px 6px}.sheet.full .hcell .hval{font-size:24px}.sheet.full .hcell .hidx{font-size:14px}
+.sheet.full .hcol{min-width:min(84px,calc((100vw - 80px) / 8))}.sheet.full .hcol .hidx{font-size:14px}
+.sheet.full .chip{min-width:58px;min-height:54px;font-size:18px}
+.sheet.full #pPen{flex:1 0 auto;display:flex;flex-direction:column}
+.sheet.full #pPen[hidden]{display:none}
+.sheet.full #cv{flex:1;height:auto;min-height:55dvh}
+@media(min-width:700px){.sheet.full .sh-ans{grid-template-columns:repeat(4,minmax(0,1fr))}}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+.pen-hint{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.ghost{position:fixed;left:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--pu);color:var(--on);display:grid;place-items:center;font-weight:800;z-index:100;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Luyện BĂM tính giờ</h1><div class="sub">DSA BK · từ số 0 đến 10 điểm</div></div>
+ <div class="stats">
+   <a class="pill" href="../">← Luyện AVL</a>
+   <span class="pill" id="sxp">0 XP</span>
+   <span class="pill" id="sbest">Kỷ lục trùm: 0</span>
+ </div>
+</header>
+<main class="wrap" id="app"><p>Đang tải…</p></main>
+<script>// Lõi Băm (Hash) + bộ sinh câu hỏi. Dùng chung cho trang (nhúng inline) và cho test bằng node.
+// Quy ước đề BK: dò bậc hai cộng dương h(k,i)=(h(k)+c2*i^2) mod m; băm kép (h1+i*h2) mod m;
+// xóa dùng đánh dấu 'DEL' (✕), tìm thất bại dừng ở ô trống null (_), đi xuyên qua DEL.
+const HS = (() => {
+  const DEL = 'DEL';
+  const cl = a => Array.isArray(a) ? a.map(x => Array.isArray(x) ? [...x] : x) : a;
+  const fmt = v => Array.isArray(v) ? v.join(', ') : String(v);
+  const fmtTable = cells => cells.map(v => v === null ? '_' : v === DEL ? '✕' : String(v)).join(', ');
+  const fmtChains = chains => chains.map((c, i) => `${i}:[${c.join(',')}]`).join(' ');
+
+  // ---------- ngẫu nhiên có seed ----------
+  let seed = Date.now() % 2147483647;
+  const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const uniqKeys = (n, min = 10, max = 99) => { const s = new Set(); while (s.size < n) s.add(ri(min, max)); return [...s]; };
+
+  // gom đáp án: đúng + tối thiểu 3 phương án sai khác nhau, trộn vị trí
+  function pack(right, wrong) {
+    const out = [[fmt(right), 'Đúng.']], seen = new Set([out[0][0]]);
+    for (const [v, w] of wrong) {
+      if (v === undefined || v === null) continue;
+      const s = fmt(v);
+      if (!seen.has(s)) { seen.add(s); out.push([s, w]); }
+      if (out.length === 4) break;
+    }
+    if (out.length < 4) return null;
+    const idx = shuffle([0, 1, 2, 3]);
+    return { opts: idx.map(i => out[i]), ans: idx.indexOf(0) };
+  }
+
+  // ---------- lõi tính toán hàm băm & thăm dò ----------
+  function mod(x, m) { return ((x % m) + m) % m; }
+
+  function hashVal(k, probe) {
+    const m = probe.m, a = probe.a ?? 1, b = probe.b ?? 0;
+    return mod(a * k + b, m);
+  }
+
+  function step2(k, probe) {
+    if (!probe.h2) return 1;
+    const q = probe.h2.q;
+    return probe.h2.kind === 'subMod' ? q - mod(k, q) : 1 + mod(k, q);
+  }
+
+  function probeAt(k, i, probe) {
+    const m = probe.m, h1 = hashVal(k, probe);
+    if (probe.kind === 'linear') return mod(h1 + i, m);
+    if (probe.kind === 'quad') {
+      const c1 = probe.c1 ?? 0, c2 = probe.c2 ?? 1;
+      return mod(h1 + c1 * i + c2 * i * i, m);
+    }
+    if (probe.kind === 'double') return mod(h1 + i * step2(k, probe), m);
+    return h1;
+  }
+
+  function probeFormula(p) {
+    const base = (p.a && p.a !== 1) || p.b
+      ? `(${p.a === 1 ? 'k' : `${p.a}k`}${p.b ? ` + ${p.b}` : ''}) mod ${p.m}`
+      : `k mod ${p.m}`;
+    if (p.kind === 'linear') return `h(k) = ${base}, dò tuyến tính h(k, i) = (h(k) + i) mod ${p.m}`;
+    if (p.kind === 'quad') {
+      const c1 = p.c1 ? (p.c1 === 1 ? ' + i' : ` + ${p.c1}i`) : '';
+      const c2 = (p.c2 ?? 1) === 1 ? 'i²' : `${p.c2}i²`;
+      return `h(k) = ${base}, dò bậc hai h(k, i) = (h(k)${c1} + ${c2}) mod ${p.m}`;
+    }
+    const h2s = p.h2.kind === 'subMod' ? `${p.h2.q} − (k mod ${p.h2.q})` : `1 + (k mod ${p.h2.q})`;
+    return `h₁(k) = ${base}, h₂(k) = ${h2s}, băm kép h(k, i) = (h₁(k) + i·h₂(k)) mod ${p.m}`;
+  }
+
+  // Mô phỏng chèn dãy khóa vào bảng địa chỉ mở (có thể có sẵn initCells)
+  function simOpen(keys, probe, initCells = null) {
+    const m = probe.m;
+    const cells = initCells ? [...initCells] : Array(m).fill(null);
+    let totalColl = 0;
+    const steps = [];
+    for (const k of keys) {
+      const tried = [];
+      let placed = -1, reusedDel = false;
+      for (let i = 0; i < m; i++) {
+        const idx = probeAt(k, i, probe);
+        tried.push(idx);
+        if (cells[idx] === null || cells[idx] === DEL) {
+          reusedDel = cells[idx] === DEL;
+          cells[idx] = k;
+          placed = idx;
+          break;
+        }
+        totalColl++;
+      }
+      steps.push({ k, h1: hashVal(k, probe), h2: probe.kind === 'double' ? step2(k, probe) : null, tried, placed, coll: tried.length - 1, reusedDel, cells: [...cells] });
+    }
+    return { cells, totalColl, steps };
+  }
+
+  // Mô phỏng nối chuỗi
+  function simChain(keys, m) {
+    const chains = Array.from({ length: m }, () => []);
+    let totalColl = 0;
+    const steps = [];
+    for (const k of keys) {
+      const idx = mod(k, m);
+      if (chains[idx].length > 0) totalColl++;
+      chains[idx].push(k);
+      steps.push({ k, idx, coll: chains[idx].length > 1, chains: cl(chains) });
+    }
+    return { chains, totalColl, steps };
+  }
+
+  // Mô phỏng tìm kiếm trong bảng địa chỉ mở
+  function simSearch(cells, target, probe) {
+    const m = probe.m, tried = [];
+    let foundAt = -1;
+    for (let i = 0; i < m; i++) {
+      const idx = probeAt(target, i, probe);
+      tried.push(idx);
+      if (cells[idx] === target) { foundAt = idx; break; }
+      if (cells[idx] === null) break; // gặp ô trống mới dừng, KHÔNG dừng ở DEL
+    }
+    return { tried, foundAt, probes: tried.length };
+  }
+
+  // Hàm băm đặc thù theo quy ước BK
+  function foldParts(kStr, d) {
+    const out = [];
+    for (let i = 0; i < kStr.length; i += d) out.push(kStr.slice(i, i + d));
+    return out;
+  }
+  function foldShift(k, d = 3) {
+    const parts = foldParts(String(k), d), M = 10 ** d;
+    const sum = parts.reduce((s, p) => s + Number(p), 0);
+    return { parts, sum, val: sum % M, M };
+  }
+  function foldBoundary(k, d = 3) {
+    const parts = foldParts(String(k), d), M = 10 ** d;
+    const rev = parts.map((p, idx) => (idx === 0 || idx === parts.length - 1) ? p.split('').reverse().join('') : p);
+    const sum = rev.reduce((s, p) => s + Number(p), 0);
+    return { parts, rev, sum, val: sum % M, M };
+  }
+  function midSquare(k, d = 2) {
+    const sq = String(k * k);
+    const pad = sq.length < d ? sq.padStart(d, '0') : ((sq.length - d) % 2 === 1 ? '0' + sq : sq);
+    const start = (pad.length - d) / 2;
+    return { sq, pad, start, midStr: pad.slice(start, start + d), val: Number(pad.slice(start, start + d)) };
+  }
+  function digitExtract(k, pos1Based) {
+    const s = String(k);
+    const picked = pos1Based.map(p => s[p - 1]).join('');
+    return { s, picked, val: Number(picked) };
+  }
+  function rotLeft(k, r, m) {
+    const s = String(k), k2 = r % s.length;
+    const rotStr = s.slice(k2) + s.slice(0, k2);
+    const rotNum = Number(rotStr);
+    return { rotStr, rotNum, val: rotNum % m };
+  }
+
+  // Tạo nhiễu số gần đúng không trùng
+  function nearInts(right, cands) {
+    return cands.map(([v, w]) => [v, w]).filter(([v]) => Number.isFinite(v) && v >= 0);
+  }
+
+  // ---------- Ải 1: Hàm băm & Hệ số tải ----------
+  function genLevel0() {
+    const sub = ri(0, 6);
+    if (sub === 0) {
+      // k mod m hoặc (a*k + b) mod m
+      const affine = rnd() < 0.5;
+      const m = pick([7, 11, 13, 16, 19]);
+      const a = affine ? pick([2, 3, 5]) : 1, b = affine ? ri(1, 5) : 0;
+      const k = ri(20, 140);
+      const ans = mod(a * k + b, m);
+      const rawVal = a * k + b;
+      const p = pack(ans, nearInts(ans, [
+        [mod(ans + 1, m), 'Chia lấy dư bị lệch 1.'],
+        [mod(ans - 1, m), 'Chia lấy dư bị lệch 1.'],
+        [affine ? mod(k + b, m) : Math.floor(k / m), affine ? 'Quên nhân hệ số a trước khi cộng.' : 'Lấy thương nguyên thay vì phần dư.'],
+        [affine ? mod(a * k, m) : mod(k, m - 1), affine ? 'Quên cộng hằng số b.' : `Chia nhầm cho ${m - 1} thay vì ${m}.`],
+        [affine && rawVal >= m ? rawVal : mod(ans + 2, m), 'Quên lấy mod m ở bước cuối.'],
+      ]));
+      if (!p) return null;
+      const fnStr = affine ? `h(k) = (${a}k + ${b}) mod ${m}` : `h(k) = k mod ${m}`;
+      return {
+        ...p, type: 'Hàm băm chia dư', mode: 'open', probe: { kind: 'linear', m, a, b }, keys: null, fig: null, frames: [],
+        stem: `Cho hàm băm <code>${fnStr}</code>. Giá trị băm của khóa <b>k = ${k}</b> là:`,
+        pro: affine ? `Thay k = ${k} vào biểu thức ${a}·${k} + ${b} rồi mới lấy phần dư khi chia ${m}.` : `Tìm bội của ${m} gần ${k} nhất và nhỏ hơn hoặc bằng ${k}, phần dư chính là hiệu.`,
+        draft: affine
+          ? [`${a} × ${k} + ${b} = ${rawVal}`, `${rawVal} = ${Math.floor(rawVal / m)}×${m} + ${ans} → h(${k}) = ${ans}`]
+          : [`${k} = ${Math.floor(k / m)}×${m} + ${ans}`, `dư = ${ans}`],
+        tip: `Kết quả của phép mod ${m} luôn nằm trong đoạn 0..${m - 1}.`,
+        raw: { op: affine ? 'hash_affine' : 'hash_mod', k, m, a, b }
+      };
+    }
+    if (sub === 1 || sub === 2) {
+      // Shift folding hoặc Boundary folding (3 khúc 3 chữ số, M = 1000)
+      const isBound = sub === 2;
+      const c1 = ri(120, 489), c2 = ri(210, 789), c3 = ri(123, 879);
+      const k = Number(`${c1}${c2}${c3}`);
+      const sh = foldShift(k, 3), bd = foldBoundary(k, 3);
+      const res = isBound ? bd : sh;
+      const other = isBound ? sh : bd;
+      const midRev = (Number(bd.parts[0]) + Number(bd.parts[1].split('').reverse().join('')) + Number(bd.parts[2])) % 1000;
+      const p = pack(res.val, [
+        [res.sum, 'Quên cắt phần nhớ (quên mod 1000) để lấy địa chỉ 3 chữ số.'],
+        [other.val, isBound ? 'Đó là Shift folding (chưa đảo 2 khúc biên).' : 'Đó là Boundary folding (lỡ đảo chữ số 2 khúc biên).'],
+        [midRev, 'Đảo nhầm khúc giữa thay vì 2 khúc ngoài cùng.'],
+        [mod(res.val + 100, 1000), 'Cộng nhầm hàng trăm.'],
+      ]);
+      if (!p) return null;
+      return {
+        ...p, type: isBound ? 'Gấp số biên (Boundary)' : 'Gấp số dịch (Shift)', mode: 'open', probe: { kind: 'linear', m: 1000 }, keys: null, fig: null, frames: [],
+        stem: `Dùng phương pháp <b>${isBound ? 'Boundary folding' : 'Shift folding'}</b> cho khóa <code>${k}</code>, cắt từ trái sang phải thành các khúc <b>3 chữ số</b>, địa chỉ 3 chữ số (<code>mod 1000</code>).${isBound ? ' (Đảo ngược khúc đầu và khúc cuối, giữ nguyên khúc giữa rồi cộng.)' : ' (Cộng trực tiếp các khúc rồi lấy mod 1000.)'} Giá trị băm là:`,
+        pro: isBound ? `Cắt thành 3 khúc ${res.parts.join(' | ')}. Đảo khúc 1 & 3 thành ${res.rev.join(' + ')}, cộng lại rồi bỏ chữ số hàng nghìn.` : `Cắt thành 3 khúc ${res.parts.join(' + ')}, cộng lại rồi chỉ giữ 3 chữ số cuối.`,
+        draft: isBound
+          ? [`cắt: ${res.parts.join(' | ')}`, `đảo biên: ${res.rev.join(' + ')} = ${res.sum}`, `mod 1000 → ${res.val}`]
+          : [`cắt: ${res.parts.join(' + ')} = ${res.sum}`, `mod 1000 → ${res.val}`],
+        tip: 'Boundary folding chỉ đảo các khúc ở 2 đầu (khúc giữa giữ nguyên). Đừng quên lấy mod 10^d ở bước cuối!',
+        raw: { op: isBound ? 'hash_fold_bound' : 'hash_fold_shift', k, d: 3 }
+      };
+    }
+    if (sub === 3) {
+      // Bình phương giữa (Mid-square) lấy 2 chữ số giữa
+      const k = ri(15, 95);
+      const ms = midSquare(k, 2);
+      const len = ms.pad.length;
+      const left2 = Number(ms.pad.slice(0, 2)), right2 = Number(ms.pad.slice(-2));
+      const p = pack(ms.val, [
+        [left2, 'Lấy 2 chữ số đầu thay vì 2 chữ số giữa.'],
+        [right2, 'Lấy 2 chữ số cuối thay vì 2 chữ số giữa.'],
+        [Number(ms.sq) % 100, 'Chỉ lấy k² mod 100 thay vì chữ số ở giữa.'],
+        [(ms.val + 10) % 100, 'Cắt lệch vị trí ở giữa.'],
+      ]);
+      if (!p) return null;
+      return {
+        ...p, type: 'Bình phương giữa (Mid-square)', mode: 'open', probe: { kind: 'linear', m: 100 }, keys: null, fig: null, frames: [],
+        stem: `Dùng phương pháp <b>bình phương giữa (Mid-square)</b> với khóa <b>k = ${k}</b>: tính <code>k²</code>${ms.pad.length > ms.sq.length ? ' (đệm 0 bên trái cho đủ số chữ số chẵn)' : ''}, lấy <b>2 chữ số chính giữa</b>. Địa chỉ băm là:`,
+        pro: `Tính nhẩm ${k}² = ${ms.sq}${ms.pad.length > ms.sq.length ? ' → đệm 0 thành ' + ms.pad : ''}. Bỏ đều hai đầu để lấy đúng 2 chữ số giữa.`,
+        draft: [`${k}² = ${ms.sq}` + (ms.pad !== ms.sq ? ` → ${ms.pad}` : ''), `2 chữ số giữa: ${ms.midStr} → ${ms.val}`],
+        tip: 'Gặp bình phương có số chữ số lẻ (vd 3 chữ số), đệm thêm số 0 ở đầu cho đủ chẵn rồi lấy 2 chữ số giữa.',
+        raw: { op: 'hash_midsq', k, d: 2 }
+      };
+    }
+    if (sub === 4) {
+      // Trích chữ số (Digit extraction)
+      const k = ri(123456, 987654);
+      const pos = pick([[1, 3, 5], [2, 4, 6], [1, 4, 6], [2, 3, 5]]);
+      const ex = digitExtract(k, pos);
+      const revPick = Number(ex.picked.split('').reverse().join(''));
+      const sumDig = pos.reduce((s, idx) => s + Number(ex.s[idx - 1]), 0);
+      const p0 = digitExtract(k, pos.map(v => Math.max(1, v - 1))).val;
+      const p = pack(ex.val, [
+        [revPick, 'Ghép ngược thứ tự các chữ số đã trích.'],
+        [sumDig, 'Cộng các chữ số lại thay vì ghép chuỗi chữ số.'],
+        [p0, 'Đếm vị trí từ 0 (0-based) thay vì từ 1 (1-based).'],
+        [(ex.val + 11) % 1000, 'Nhìn nhầm vị trí chữ số.'],
+      ]);
+      if (!p) return null;
+      return {
+        ...p, type: 'Trích chữ số (Digit Extraction)', mode: 'open', probe: { kind: 'linear', m: 1000 }, keys: null, fig: null, frames: [],
+        stem: `Dùng phương pháp <b>trích chữ số</b> (đánh số vị trí từ <b>1</b>, trái sang phải) lấy các chữ số ở vị trí <b>${pos.join(', ')}</b> của khóa <code>${k}</code>. Kết quả là:`,
+        pro: `Đánh số 1..6 dưới từng chữ số của ${k}, nhặt đúng vị trí ${pos.join(', ')} ghép lại.`,
+        draft: [`${k} → vị trí ${pos.join(',')}: ${pos.map(x => ex.s[x - 1]).join(' | ')}`, `ghép lại = ${ex.val}`],
+        tip: 'Kiểm tra kỹ đề đánh số vị trí từ 1 hay từ 0, và từ trái sang hay phải sang.',
+        raw: { op: 'hash_extract', k, pos }
+      };
+    }
+    if (sub === 5) {
+      // Quay trái r chữ số rồi mod M (kiểu đề CO2317)
+      const r = 2, m = pick([107, 101, 97]);
+      const k = ri(1011, 1989);
+      const rt = rotLeft(k, r, m);
+      const rightRot = Number(String(k).slice(-r) + String(k).slice(0, -r)) % m;
+      const noRot = k % m;
+      const p = pack(rt.val, [
+        [rt.rotNum, `Quay xong quên lấy mod ${m}.`],
+        [noRot, `Quên quay ${r} chữ số, lấy thẳng ${k} mod ${m}.`],
+        [rightRot, 'Quay sang PHẢI thay vì quay sang TRÁI.'],
+        [mod(rt.val + 7, m), 'Tính nhầm phép chia dư.'],
+      ]);
+      if (!p) return null;
+      return {
+        ...p, type: 'Quay chữ số (Rotation)', mode: 'open', probe: { kind: 'linear', m }, keys: null, fig: null, frames: [],
+        stem: `Cho hàm băm <code>h(k, M) = rot(k, ${r}) mod M</code>, trong đó <code>rot(k, ${r})</code> là phép <b>quay sang trái ${r} chữ số</b>. Với <b>k = ${k}</b> và <b>M = ${m}</b>, <code>h(${k}, ${m})</code> bằng:`,
+        pro: `Chuyển ${r} chữ số đầu của "${k}" ra cuối thành ${rt.rotStr}, rồi chia lấy dư cho ${m}.`,
+        draft: [`rot(${k}, ${r}) = ${rt.rotStr} (${rt.rotNum})`, `${rt.rotNum} mod ${m} = ${rt.val}`],
+        tip: 'Quay trái 2 chữ số của số 4 chữ số thực chất là đổi nửa đầu và nửa cuối cho nhau.',
+        raw: { op: 'hash_rot', k, r, m }
+      };
+    }
+    // sub === 6: Hệ số tải alpha = n / m
+    const m = pick([10, 16, 20, 25, 40, 50]);
+    const mult = pick([0.4, 0.5, 0.6, 0.75, 0.8, 1.2, 1.5, 2.5]);
+    const n = Math.round(m * mult);
+    const alpha = +(n / m).toFixed(4);
+    const p = pack(alpha, [
+      [+(m / n).toFixed(4), 'Chia ngược m / n (đúng phải là α = n / m).'],
+      [+(alpha * 10).toFixed(4), 'Nhầm dấu thập phân khi chia.'],
+      [n - m >= 0 ? n - m : m - n, 'Lấy hiệu n và m thay vì tỉ số n / m.'],
+      [+((n + m) / m).toFixed(4), 'Cộng nhầm kích thước bảng vào tử số.'],
+    ]);
+    if (!p) return null;
+    return {
+      ...p, type: 'Hệ số tải α', mode: 'open', probe: { kind: 'linear', m }, keys: null, fig: null, frames: [],
+      stem: `Một bảng băm có kích thước <b>m = ${m}</b> ô đang chứa <b>n = ${n}</b> phần tử. <b>Hệ số tải (load factor) α</b> của bảng là:`,
+      pro: 'Công thức duy nhất: α = số phần tử / số ô = n / m.',
+      draft: [`α = n / m = ${n} / ${m} = ${alpha}`],
+      tip: 'Địa chỉ mở luôn có α ≤ 1; nối chuỗi (chaining) thì α có thể lớn hơn 1.',
+      raw: { op: 'load_factor', n, m }
+    };
+  }
+
+  // ---------- Ải 2: Đụng độ & Nối chuỗi ----------
+  function genLevel1() {
+    const sub = ri(0, 3);
+    if (sub === 0) {
+      // Chọn dãy khóa gây ít / nhiều đụng độ nhất (kiểu CK-HK221, CO2317, F-191)
+      const m = pick([7, 11, 13, 19]);
+      const askLeast = rnd() < 0.5;
+      const len = 5;
+      const base = uniqKeys(len, 1, m - 1);
+      const seq0 = base.map(r => r + m * ri(0, 3)); // 0 collisions
+      const seq1 = [base[0], base[0] + m, base[1], base[2], base[3] + m]; // 2 collisions
+      const seq2 = [base[0], base[0] + m, base[0] + 2 * m, base[1], base[1] + m]; // 3 collisions
+      const seq3 = [base[0], base[0] + m, base[0] + 2 * m, base[0] + 3 * m, base[1]]; // 3 or more? let's make 4 collisions!
+      const seq4 = [base[0], base[0] + m, base[0] + 2 * m, base[0] + 3 * m, base[0] + 4 * m]; // 4 collisions
+      const items = [
+        [seq0, 0, 'Các khóa cho phần dư đôi một khác nhau (0 đụng độ).'],
+        [seq1, 2, 'Có 2 cặp trùng phần dư (2 đụng độ).'],
+        [seq2, 3, 'Có tới 3 lần trùng ô (3 đụng độ).'],
+        [seq4, 4, 'Cả 5 khóa cùng 1 phần dư (4 đụng độ).'],
+      ];
+      const best = askLeast ? items[0] : items[3];
+      const p = pack(best[0].join(', '), items.filter(x => x !== best).map(x => [x[0].join(', '), x[2]]));
+      if (!p) return null;
+      return {
+        ...p, type: 'Đếm đụng độ', mode: 'chain', probe: { kind: 'linear', m }, keys: null, fig: null, frames: [],
+        stem: `Chèn lần lượt các dãy khóa sau vào bảng băm rỗng kích thước <b>m = ${m}</b> với <code>h(k) = k mod ${m}</code>. Dãy nào xảy ra <b>${askLeast ? 'ÍT' : 'NHIỀU'} đụng độ nhất</b>?`,
+        pro: `Tính nhẩm k mod ${m} của từng số trong mỗi dãy: hễ gặp số dư đã xuất hiện trước đó là tính 1 lần đụng độ.`,
+        draft: items.map(x => `[${x[0].join(', ')}] mod ${m} = [${x[0].map(v => v % m).join(', ')}] → ${x[1]} đụng độ`),
+        tip: 'Hai khóa khác nhau có cùng h(k) khi và chỉ khi hiệu của chúng chia hết cho m.',
+        raw: { op: 'min_coll_seq', m, askLeast, seqs: items.map(x => x[0]) }
+      };
+    }
+
+    const m = sub === 1 ? 10 : pick([5, 7]);
+    const ks = uniqKeys(ri(7, 9), 10, 89);
+    const sim = simChain(ks, m);
+
+    if (sub === 1) {
+      // Khe có danh sách dài nhất (kiểu HK211 Q11)
+      const lens = sim.chains.map(c => c.length);
+      const maxLen = Math.max(...lens);
+      const winners = lens.map((l, i) => l === maxLen ? i : -1).filter(i => i >= 0);
+      if (winners.length !== 1 || maxLen < 2) return null;
+      const win = winners[0];
+      const nonEmpty = lens.map((l, i) => ({ i, l })).filter(x => x.i !== win && x.l > 0).sort((a, b) => b.l - a.l);
+      if (nonEmpty.length < 2) return null;
+      const zeroSlot = lens.findIndex(l => l === 0);
+      const p = pack(win, [
+        [nonEmpty[0].i, `Khe ${nonEmpty[0].i} chỉ có ${nonEmpty[0].l} phần tử [${sim.chains[nonEmpty[0].i].join(', ')}].`],
+        [nonEmpty[1].i, `Khe ${nonEmpty[1].i} chỉ có ${nonEmpty[1].l} phần tử [${sim.chains[nonEmpty[1].i].join(', ')}].`],
+        [zeroSlot >= 0 ? zeroSlot : (win + 1) % m, zeroSlot >= 0 ? `Khe ${zeroSlot} hoàn toàn rỗng.` : `Khe ${(win + 1) % m} có ít phần tử hơn.`],
+        [sim.chains[win][0], 'Nhầm giữa giá trị khóa và chỉ số khe.'],
+      ]);
+      if (!p) return null;
+      const frames = sim.steps.map(st => ({
+        m, mode: 'chain', chains: st.chains, hl: { [st.idx]: st.coll ? 'bad' : 'new' },
+        cap: `Chèn ${st.k}: ${st.k} mod ${m} = ${st.idx} → thêm vào chuỗi khe ${st.idx}`
+      }));
+      frames.push({ m, mode: 'chain', chains: sim.chains, hl: { [win]: 'mid' }, cap: `Hoàn tất: khe ${win} dài nhất (${maxLen} khóa)` });
+      return {
+        ...p, type: 'Nối chuỗi (Chaining)', mode: 'chain', probe: { kind: 'linear', m }, keys: ks, fig: null, frames,
+        stem: `Chèn lần lượt <code>${ks.join(', ')}</code> vào bảng băm rỗng kích thước <b>m = ${m}</b> dùng <code>h(k) = k mod ${m}</code> và <b>nối chuỗi (chaining)</b>. Khe (chỉ số 0..${m - 1}) nào có danh sách <b>nhiều phần tử nhất</b>?`,
+        pro: `Khi m = ${m}, k mod ${m} chính là chữ số tận cùng! Đếm xem chữ số cuối nào lặp lại nhiều nhất.`,
+        draft: [
+          `chỉ cần nhìn chữ số tận cùng mod ${m}: ${ks.map(k => `${k}→${k % m}`).join(' · ')}`,
+          `khe ${win} chứa [${sim.chains[win].join(', ')}] (${maxLen} khóa) → nhiều nhất`
+        ],
+        tip: 'Nối chuỗi không đẩy khóa sang khe kế bên khi đụng độ — đụng ở đâu nối thẳng vào danh sách ở khe đó.',
+        raw: { op: 'chain_longest', m, keys: ks }
+      };
+    }
+
+    if (sub === 2) {
+      // Hỏi danh sách ở 1 khe cụ thể (giả sử thêm vào cuối danh sách)
+      const candidates = sim.chains.map((c, i) => ({ i, c })).filter(x => x.c.length >= 2);
+      if (!candidates.length) return null;
+      const tgt = pick(candidates);
+      const right = tgt.c.join(', ');
+      const rev = [...tgt.c].reverse().join(', ');
+      const missOne = tgt.c.slice(0, -1).join(', ');
+      const other = sim.chains.find((c, idx) => idx !== tgt.i && c.length > 0);
+      const p = pack(right, [
+        [rev, 'Ngược thứ tự chèn (nếu nối vào cuối danh sách thì số vào trước đứng trước).'],
+        [missOne, 'Bỏ sót một khóa có cùng phần dư.'],
+        [other ? other.join(', ') : 'Trống', 'Đó là danh sách của khe khác.'],
+        [tgt.c.map(v => v + 1).join(', '), 'Tính nhầm phần dư mod m.'],
+      ]);
+      if (!p) return null;
+      const frames = sim.steps.map(st => ({
+        m, mode: 'chain', chains: st.chains, hl: { [st.idx]: st.idx === tgt.i ? 'new' : 'path' },
+        cap: `Chèn ${st.k} → ${st.k} mod ${m} = ${st.idx}`
+      }));
+      frames.push({ m, mode: 'chain', chains: sim.chains, hl: { [tgt.i]: 'mid' }, cap: `Chuỗi tại khe ${tgt.i}: [${tgt.c.join(', ')}]` });
+      return {
+        ...p, type: 'Danh sách tại khe', mode: 'chain', probe: { kind: 'linear', m }, keys: ks, fig: null, frames,
+        stem: `Chèn lần lượt <code>${ks.join(', ')}</code> vào bảng băm rỗng <b>m = ${m}</b> dùng <code>h(k) = k mod ${m}</code>, nối chuỗi (mỗi khóa mới thêm vào <b>cuối</b> danh sách). Danh sách tại <b>khe ${tgt.i}</b> là:`,
+        pro: `Chỉ cần lọc trong dãy những số chia ${m} dư ${tgt.i}, giữ nguyên thứ tự xuất hiện.`,
+        draft: [
+          `lọc các số k mod ${m} = ${tgt.i}: ` + ks.map(k => `${k}(${k % m})`).join(' '),
+          `khe ${tgt.i}: ${right}`
+        ],
+        tip: 'Nối chuỗi rất dễ: khe i chỉ phụ thuộc các khóa có h(k) = i, các khóa khác không làm phiền nó.',
+        raw: { op: 'chain_bucket', m, keys: ks, slot: tgt.i }
+      };
+    }
+
+    // sub === 3: toàn bộ bảng nối chuỗi m = 5
+    const m5 = 5, ks5 = uniqKeys(ri(6, 7), 10, 69);
+    const sim5 = simChain(ks5, m5);
+    if (sim5.totalColl < 1) return null;
+    const right = fmtChains(sim5.chains);
+    // Tạo nhiễu: bỏ 1 khóa, đảo thứ tự 1 chuỗi, hoặc đẩy sang khe kế như linear probing
+    const chRev = cl(sim5.chains);
+    const bigIdx = chRev.findIndex(c => c.length >= 2);
+    if (bigIdx < 0) return null;
+    chRev[bigIdx].reverse();
+    const chLin = cl(sim5.chains);
+    const moved = chLin[bigIdx].pop();
+    chLin[(bigIdx + 1) % m5].push(moved);
+    const chMiss = cl(sim5.chains);
+    chMiss[bigIdx].pop();
+    const p = pack(right, [
+      [fmtChains(chLin), 'Nhầm sang dò tuyến tính (đẩy khóa đụng độ sang khe bên cạnh).'],
+      [fmtChains(chRev), `Đảo ngược thứ tự trong khe ${bigIdx}.`],
+      [fmtChains(chMiss), 'Bỏ sót hoặc ghi đè khóa khi đụng độ.'],
+    ]);
+    if (!p) return null;
+    const frames = sim5.steps.map(st => ({
+      m: m5, mode: 'chain', chains: st.chains, hl: { [st.idx]: st.coll ? 'bad' : 'new' },
+      cap: `Chèn ${st.k}: ${st.k} mod ${m5} = ${st.idx}`
+    }));
+    frames.push({ m: m5, mode: 'chain', chains: sim5.chains, hl: {}, cap: 'Bảng nối chuỗi hoàn chỉnh' });
+    return {
+      ...p, type: 'Bảng nối chuỗi', mode: 'chain', probe: { kind: 'linear', m: m5 }, keys: ks5, fig: null, frames,
+      stem: `Chèn lần lượt <code>${ks5.join(', ')}</code> vào bảng băm rỗng <b>m = ${m5}</b> với <code>h(k) = k mod ${m5}</code>, nối chuỗi (thêm vào cuối danh sách). Bảng kết quả (dạng <code>chỉ_số:[danh_sách]</code>) là:`,
+      pro: `Chia lấy dư cho ${m5} rồi xếp từng số vào đúng cột của nó.`,
+      draft: ks5.map(k => `${k} mod ${m5} = ${k % m5} → khe ${k % m5}`),
+      tip: 'Với m = 5, chỉ cần nhìn chữ số cuối mod 5 (0,5→0; 1,6→1; 2,7→2; 3,8→3; 4,9→4).',
+      raw: { op: 'chain_table', m: m5, keys: ks5 }
+    };
+  }
+
+  // ---------- Sinh khung hình địa chỉ mở ----------
+  function openFrames(sim, probe, initCells = null) {
+    const F = [];
+    if (initCells) F.push({ m: probe.m, mode: 'open', cells: [...initCells], hl: {}, cap: 'Bảng ban đầu' });
+    for (const st of sim.steps) {
+      const hl = {};
+      for (let i = 0; i < st.tried.length - 1; i++) hl[st.tried[i]] = 'bad';
+      hl[st.placed] = 'new';
+      const stepNote = probe.kind === 'double' ? ` (h₁=${st.h1}, h₂=${st.h2})` : ` (h=${st.h1})`;
+      const collNote = st.coll ? `đụng ${st.coll} lần (${st.tried.join('→')})` : 'trống ngay ✓';
+      F.push({
+        m: probe.m, mode: 'open', cells: st.cells, hl, probe: st.tried,
+        cap: `Chèn ${st.k}${stepNote}: ${collNote} → ô ${st.placed}`
+      });
+    }
+    F.push({ m: probe.m, mode: 'open', cells: sim.cells, hl: {}, cap: `Bảng cuối (${sim.totalColl} lần đụng độ)` });
+    return F;
+  }
+
+  function openDraft(sim, probe) {
+    return sim.steps.map(st => {
+      const hinfo = probe.kind === 'double' ? `h₁=${st.h1}, h₂=${st.h2}` : `h=${st.h1}`;
+      if (!st.coll) return `${st.k}: ${hinfo} → ô ${st.placed} ${st.reusedDel ? '(tái dùng ✕)' : 'trống ✓'}`;
+      return `${st.k}: ${hinfo} → thử ${st.tried.join('→')} → ô ${st.placed} (đụng ${st.coll})`;
+    });
+  }
+
+  // Tạo dãy khóa có chủ đích tạo đụng độ cho probe
+  function makeCollidingKeys(m, count, minColl = 2) {
+    for (let t = 0; t < 50; t++) {
+      const ks = [];
+      const used = new Set();
+      const bases = uniqKeys(Math.max(2, Math.floor(count / 2)), 1, m - 1);
+      while (ks.length < count) {
+        const b = pick(bases);
+        const k = b + m * ri(1, 6);
+        if (!used.has(k)) { used.add(k); ks.push(k); }
+      }
+      if (ks.length === count) return ks;
+    }
+    return uniqKeys(count, 10, 89);
+  }
+
+  // ---------- Ải 3: Dò tuyến tính ----------
+  function genLevel2() {
+    const sub = ri(0, 3);
+    const m = sub === 2 ? 7 : pick([7, 11]);
+    const probe = { kind: 'linear', m };
+    const nKeys = m === 7 ? ri(4, 5) : ri(6, 7);
+    const ks = makeCollidingKeys(m, nKeys);
+    const sim = simOpen(ks, probe);
+    if (sim.totalColl < 2) return null;
+    const lastStep = sim.steps.at(-1);
+    const frames = openFrames(sim, probe);
+
+    if (sub === 0) {
+      // Vị trí khóa cuối
+      const ans = lastStep.placed;
+      const p = pack(ans, nearInts(ans, [
+        [lastStep.h1, 'Chưa xử lý đụng độ: lấy ngay h(k) ban đầu dù ô đã bận.'],
+        [mod(ans + 1, m), 'Đếm thừa 1 bước dò.'],
+        [mod(ans - 1, m), 'Dừng thiếu 1 bước hoặc không xét ô hiện tại.'],
+        [mod(lastStep.h1 + lastStep.coll * lastStep.coll, m), 'Nhầm sang công thức dò bậc hai (+ i²).'],
+      ]));
+      if (!p) return null;
+      return {
+        ...p, type: 'Dò tuyến tính — vị trí khóa', mode: 'open', probe, keys: ks, fig: null, frames,
+        stem: `Chèn lần lượt <code>${ks.join(', ')}</code> vào bảng băm rỗng kích thước <b>m = ${m}</b> dùng <code>${probeFormula(probe)}</code>. Khóa cuối cùng <b>${lastStep.k}</b> nằm ở ô nào?`,
+        pro: `Cứ tính h(k) = k mod ${m}. Nếu ô đó có số rồi thì bước sang phải +1 từng ô một (quá ${m - 1} thì vòng về 0).`,
+        draft: openDraft(sim, probe),
+        tip: `Vẽ nháp dải ô 0..${m - 1} hoặc dùng tab "Bảng băm" thả thẳng từng số vào ô.`,
+        raw: { op: 'open_last_pos', m, keys: ks, probe }
+      };
+    }
+    if (sub === 1) {
+      // Tổng số lần đụng độ
+      const ans = sim.totalColl;
+      const chainColl = simChain(ks, m).totalColl;
+      const p = pack(ans, nearInts(ans, [
+        [chainColl, 'Chỉ đếm đụng độ ở bước i=0 (bỏ qua đụng độ dây chuyền khi dò tiếp).'],
+        [ans + 1, 'Đếm nhầm cả lần đặt thành công cuối cùng là 1 lần đụng độ.'],
+        [Math.max(0, ans - 1), 'Đếm thiếu 1 lần đụng độ dây chuyền.'],
+        [ans + 2, 'Đếm dư số lần thăm dò.'],
+      ]));
+      if (!p) return null;
+      return {
+        ...p, type: 'Dò tuyến tính — đếm đụng độ', mode: 'open', probe, keys: ks, fig: null, frames,
+        stem: `Chèn lần lượt <code>${ks.join(', ')}</code> vào bảng băm rỗng <b>m = ${m}</b> dùng <code>${probeFormula(probe)}</code>. <b>Tổng số lần đụng độ</b> (số lần đụng vào ô đã có khóa) là:`,
+        pro: 'Mỗi lần thử một ô mà thấy ô đó ĐÃ BẬN thì cộng 1 đụng độ. Khóa dò 3 ô mới đặt được nghĩa là đụng 2 lần.',
+        draft: [...openDraft(sim, probe), `tổng đụng độ = ${ans}`],
+        tip: 'Dò tuyến tính dễ tạo đụng độ dây chuyền (primary clustering): ô sau bị dồn làm khóa tiếp theo đụng lây.',
+        raw: { op: 'open_coll', m, keys: ks, probe }
+      };
+    }
+    if (sub === 2) {
+      // Toàn bộ bảng cuối (m = 7)
+      const right = fmtTable(sim.cells);
+      const noWrap = Array(m).fill(null);
+      for (const k of ks) { let pos = hashVal(k, probe); while (pos < m && noWrap[pos] !== null) pos++; if (pos < m) noWrap[pos] = k; }
+      const overwrite = Array(m).fill(null);
+      for (const k of ks) overwrite[hashVal(k, probe)] = k;
+      const quadSim = simOpen(ks, { kind: 'quad', m });
+      const swap2 = [...sim.cells];
+      const occ = swap2.map((v, i) => v !== null ? i : -1).filter(i => i >= 0);
+      if (occ.length >= 2) [swap2[occ[0]], swap2[occ[1]]] = [swap2[occ[1]], swap2[occ[0]]];
+      const p = pack(right, [
+        [fmtTable(quadSim.cells), 'Nhầm sang dò bậc hai (+ i²) thay vì (+ i).'],
+        [fmtTable(overwrite), 'Ghi đè lên ô cũ khi đụng độ thay vì dò tiếp.'],
+        [fmtTable(noWrap), 'Quên vòng về 0 khi vượt quá m−1 (hoặc mất khóa).'],
+        [fmtTable(swap2), 'Đặt nhầm thứ tự 2 ô.'],
+      ]);
+      if (!p) return null;
+      return {
+        ...p, type: 'Dò tuyến tính — bảng cuối', mode: 'open', probe, keys: ks, fig: null, frames,
+        stem: `Chèn lần lượt <code>${ks.join(', ')}</code> vào bảng băm rỗng <b>m = ${m}</b> dùng <code>${probeFormula(probe)}</code>. Trạng thái bảng cuối cùng (<code>_</code> là ô trống) là:`,
+        pro: `Làm từng khóa một theo đúng thứ tự đề cho — thứ tự khác nhau sẽ cho bảng khác nhau.`,
+        draft: [...openDraft(sim, probe), `bảng: ${right}`],
+        tip: 'Nên kiểm tra lại số phần tử khác _ trong đáp án phải bằng đúng số khóa đề cho.',
+        raw: { op: 'open_table', m, keys: ks, probe }
+      };
+    }
+    // sub === 3: Tổng các khóa trong dải chỉ số [L..R] (kiểu đề HK211 Q21)
+    const L = Math.floor(m / 2), R = m - 1;
+    let sum = 0;
+    for (let i = L; i <= R; i++) if (sim.cells[i] !== null) sum += sim.cells[i];
+    if (sum === 0) return null;
+    const wrongSumOff = sim.cells.slice(L - 1, R).reduce((s, v) => s + (v || 0), 0);
+    const wrongSumAll = ks.reduce((s, v) => s + v, 0);
+    const quadSum = simOpen(ks, { kind: 'quad', m }).cells.slice(L, R + 1).reduce((s, v) => s + (v || 0), 0);
+    const p = pack(sum, [
+      [quadSum, 'Dùng nhầm dò bậc hai thay vì dò tuyến tính.'],
+      [wrongSumOff, `Cộng nhầm dải chỉ số ${L - 1}..${R - 1} (lệch 1 ô).`],
+      [wrongSumAll, 'Cộng toàn bộ các khóa thay vì chỉ các khe được hỏi.'],
+      [sum + lastStep.k, 'Cộng thừa một khóa nằm ngoài dải.'],
+      [Math.max(1, sum - lastStep.k), 'Tính thiếu một khóa nằm trong dải.'],
+    ]);
+    if (!p) return null;
+    return {
+      ...p, type: 'Dò tuyến tính — tổng khe', mode: 'open', probe, keys: ks, fig: null, frames,
+      stem: `Chèn lần lượt <code>${ks.join(', ')}</code> vào bảng băm rỗng <b>m = ${m}</b> dùng <code>${probeFormula(probe)}</code>. <b>Tổng các khóa nằm trong các ô từ chỉ số ${L} đến ${R}</b> là:`,
+      pro: 'Kiểu câu đặc trưng của BK để chống đoán mò: phải dựng đủ bảng rồi mới cộng các ô được hỏi.',
+      draft: [...openDraft(sim, probe), `ô ${L}..${R}: ${sim.cells.slice(L, R + 1).map(v => v ?? '_').join(' + ')} = ${sum}`],
+      tip: 'Cẩn thận biên: "từ chỉ số L đến R" là tính cả ô L và ô R.',
+      raw: { op: 'open_sum_range', m, keys: ks, probe, L, R }
+    };
+  }
+
+  // ---------- Ải 4: Dò bậc hai ----------
+  function genLevel3() {
+    const m = pick([7, 11]);
+    const c2 = rnd() < 0.75 ? 1 : 2;
+    const probe = { kind: 'quad', m, c1: 0, c2 };
+    const nKeys = m === 7 ? 4 : ri(5, 6);
+    const ks = makeCollidingKeys(m, nKeys);
+    const sim = simOpen(ks, probe);
+    const maxI = Math.max(...sim.steps.map(s => s.coll));
+    // Đảm bảo có ít nhất 1 khóa phải dò tới i >= 2 để thấy rõ i^2 khác i
+    if (maxI < 2) return null;
+
+    const linSim = simOpen(ks, { kind: 'linear', m });
+    const frames = openFrames(sim, probe);
+    const askTable = m === 7 && rnd() < 0.45;
+    const last = sim.steps.at(-1);
+
+    if (askTable) {
+      const right = fmtTable(sim.cells);
+      const twiceSim = simOpen(ks, { kind: 'quad', m, c1: 2, c2: 0 }); // nhầm i^2 thành 2*i
+      const subSim = Array(m).fill(null);
+      for (const k of ks) {
+        for (let i = 0; i < m; i++) {
+          const idx = mod(hashVal(k, probe) - c2 * i * i, m);
+          if (subSim[idx] === null) { subSim[idx] = k; break; }
+        }
+      }
+      const p = pack(right, [
+        [fmtTable(linSim.cells), 'Nhầm sang dò tuyến tính (+ i) thay vì (+ ' + (c2 === 1 ? 'i²' : `${c2}i²`) + ').'],
+        [fmtTable(twiceSim.cells), 'Nhân nhầm 2·i thay vì bình phương i².'],
+        [fmtTable(subSim), 'Trừ i² thay vì cộng i².'],
+      ]);
+      if (!p) return null;
+      return {
+        ...p, type: 'Dò bậc hai — bảng cuối', mode: 'open', probe, keys: ks, fig: null, frames,
+        stem: `Chèn lần lượt <code>${ks.join(', ')}</code> vào bảng băm rỗng <b>m = ${m}</b> dùng <code>${probeFormula(probe)}</code>. Bảng kết quả là:`,
+        pro: `Khi đụng ở i=0, bước thử tiếp theo luôn tính từ gốc h(k) ban đầu cộng ${c2 === 1 ? '1, 4, 9…' : '2, 8, 18…'}, KHÔNG cộng dồn vào ô vừa đụng!`,
+        draft: [...openDraft(sim, probe), `bảng: ${right}`],
+        tip: 'Lỗi chết người hay gặp: lấy ô vừa đụng + i² thay vì h(k) + i². Luôn quay lại cộng từ h(k) gốc!',
+        raw: { op: 'open_table', m, keys: ks, probe }
+      };
+    }
+
+    // Hỏi vị trí của khóa có bước dò i >= 2 (chọn khóa cuối nếu nó dò >= 1, hoặc chọn chính khóa dò sâu nhất)
+    const targetStep = last.coll >= 2 ? last : sim.steps.find(s => s.coll >= 2);
+    const linAtTarget = linSim.steps.find(s => s.k === targetStep.k)?.placed;
+    const ans = targetStep.placed;
+    const wrong2i = mod(targetStep.h1 + 2 * targetStep.coll, m);
+    const wrongAccum = mod(targetStep.h1 + Array.from({ length: targetStep.coll + 1 }, (_, i) => c2 * i * i).reduce((a, b) => a + b, 0), m);
+    const wrongMinus = mod(targetStep.h1 - c2 * targetStep.coll * targetStep.coll, m);
+    const p = pack(ans, nearInts(ans, [
+      [linAtTarget, 'Dùng nhầm dò tuyến tính (+ i) thay vì dò bậc hai.'],
+      [wrong2i, 'Tính nhầm i² thành 2i (ở i=2 thì 2²=4, hay bị nhầm bằng 2 hoặc 2·2).'],
+      [wrongAccum, 'Cộng dồn i² vào ô vừa đụng thay vì cộng vào h(k) ban đầu.'],
+      [wrongMinus, 'Trừ i² thay vì cộng i².'],
+      [mod(ans + 1, m), 'Đếm sai số bước dò i.'],
+    ]));
+    if (!p) return null;
+    return {
+      ...p, type: 'Dò bậc hai — vị trí khóa', mode: 'open', probe, keys: ks, fig: null, frames,
+      stem: `Chèn lần lượt <code>${ks.join(', ')}</code> vào bảng băm rỗng <b>m = ${m}</b> dùng <code>${probeFormula(probe)}</code>. Khóa <b>${targetStep.k}</b> được đặt ở ô nào?`,
+      pro: `Viết sẵn dãy bình phương ${c2 === 1 ? '0, 1, 4, 9, 16' : '0, 2, 8, 18'}. Đụng ở i=0 thì thử (h+1), đụng nữa thì (h+4), rồi lấy mod ${m}.`,
+      draft: openDraft(sim, probe),
+      tip: 'Dò bậc hai tránh được primary clustering (dồn cục bậc 1), nhưng các khóa có cùng h(k) vẫn đi chung một đường dò (secondary clustering).',
+      raw: { op: 'open_key_pos', m, keys: ks, probe, targetKey: targetStep.k }
+    };
+  }
+
+  // ---------- Ải 5: Băm kép ----------
+  function genLevel4() {
+    const [m, q] = pick([[7, 5], [11, 7], [13, 11]]);
+    const h2Kind = rnd() < 0.7 ? 'onePlusMod' : 'subMod';
+    const probe = { kind: 'double', m, h2: { kind: h2Kind, q } };
+    const nKeys = m === 7 ? 5 : 6;
+    const ks = makeCollidingKeys(m, nKeys);
+    const sim = simOpen(ks, probe);
+    // Đảm bảo có ít nhất 1 khóa đụng độ với bước h2 > 1
+    const interesting = sim.steps.filter(s => s.coll >= 1 && s.h2 > 1);
+    if (!interesting.length || sim.steps.some(s => s.placed < 0)) return null;
+
+    const frames = openFrames(sim, probe);
+    const askTable = m === 7 && rnd() < 0.4;
+    if (askTable) {
+      const right = fmtTable(sim.cells);
+      const linSim = simOpen(ks, { kind: 'linear', m });
+      const wrongM = simOpen(ks, { kind: 'double', m, h2: { kind: h2Kind, q: m } });
+      // Tạo nhiễu quên +1 ở h2 (nếu h2 = k mod q)
+      const noOneCells = Array(m).fill(null);
+      for (const k of ks) {
+        const h1 = mod(k, m), h2b = mod(k, q) || 1;
+        for (let i = 0; i < m; i++) { const p = mod(h1 + i * h2b, m); if (noOneCells[p] === null) { noOneCells[p] = k; break; } }
+      }
+      const p = pack(right, [
+        [fmtTable(linSim.cells), 'Dùng bước nhảy = 1 (dò tuyến tính) thay vì h₂(k).'],
+        [fmtTable(wrongM.cells), `Quên dùng ${q} trong h₂(k), chia nhầm cho m = ${m}.`],
+        [fmtTable(noOneCells), 'Quên "+ 1" (hoặc trừ) trong công thức h₂(k).'],
+      ]);
+      if (!p) return null;
+      return {
+        ...p, type: 'Băm kép — bảng cuối', mode: 'open', probe, keys: ks, fig: null, frames,
+        stem: `Chèn lần lượt <code>${ks.join(', ')}</code> vào bảng băm rỗng <b>m = ${m}</b> dùng <code>${probeFormula(probe)}</code>. Bảng cuối cùng là:`,
+        pro: `Khi một khóa đụng ở i=0 mới cần tính h₂(k). Không đụng thì khỏi tính h₂ cho đỡ tốn công!`,
+        draft: [...openDraft(sim, probe), `bảng: ${right}`],
+        tip: 'h₂(k) luôn phải ≠ 0 và nguyên tố cùng nhau với m; nhờ "+ 1" và q < m mà h₂ luôn nằm trong [1..q].',
+        raw: { op: 'open_table', m, keys: ks, probe }
+      };
+    }
+
+    const tgt = interesting.at(-1);
+    const ans = tgt.placed;
+    const forgotI = mod(tgt.h1 + tgt.h2, m);
+    const forgotModMInH2 = mod(tgt.h1 + tgt.coll * (h2Kind === 'subMod' ? q - mod(tgt.k, m) : 1 + mod(tgt.k, m)), m);
+    const forgotOne = mod(tgt.h1 + tgt.coll * mod(tgt.k, q), m);
+    const linPos = simOpen(ks, { kind: 'linear', m }).steps.find(s => s.k === tgt.k)?.placed;
+    const p = pack(ans, nearInts(ans, [
+      [linPos, 'Nhầm bước nhảy bằng 1 (dò tuyến tính) thay vì h₂(k).'],
+      [forgotM(tgt.h1, tgt.coll, tgt.h2, m), 'Quên lấy mod m khi cộng i·h₂(k).'],
+      [forgotModMInH2, `Tính h₂(k) lấy mod ${m} thay vì mod ${q}.`],
+      [forgotI, 'Quên nhân i với h₂(k) ở lần dò thứ i ≥ 2.'],
+      [forgotOne, 'Quên "+ 1" trong h₂(k) (hoặc lấy k mod q).'],
+      [mod(ans + 1, m), 'Tính nhầm phép cộng dò.'],
+    ]));
+    if (!p) return null;
+    return {
+      ...p, type: 'Băm kép — vị trí khóa', mode: 'open', probe, keys: ks, fig: null, frames,
+      stem: `Chèn lần lượt <code>${ks.join(', ')}</code> vào bảng băm rỗng <b>m = ${m}</b> dùng <code>${probeFormula(probe)}</code>. Khóa <b>${tgt.k}</b> nằm ở ô nào?`,
+      pro: `Chỉ khóa nào bị đụng mới tính h₂(k). Khóa ${tgt.k} có h₁ = ${tgt.h1}, bước nhảy h₂ = ${tgt.h2}, cứ cộng thêm ${tgt.h2} mỗi lần đụng rồi mod ${m}.`,
+      draft: openDraft(sim, probe),
+      tip: 'Công thức (h₁ + i·h₂) mod m bắt buộc có mod m ở ngoài cùng, nếu không sẽ tràn chỉ số bảng.',
+      raw: { op: 'open_key_pos', m, keys: ks, probe, targetKey: tgt.k }
+    };
+  }
+  function forgotM(h1, coll, h2, m) { const raw = h1 + coll * h2; return raw >= m ? raw : mod(raw + m, 999); }
+
+  // ---------- Ải 6: Tìm & Xóa (Tombstone) ----------
+  function genLevel5() {
+    const m = pick([7, 11]);
+    const probe = { kind: 'linear', m };
+    const sub = ri(0, 3);
+
+    // Dựng bảng có cụm liên tiếp ít nhất 3 phần tử
+    const baseR = ri(0, m - 1);
+    const chainKeys = [baseR + m, baseR + 2 * m, baseR + 3 * m];
+    const extraKs = uniqKeys(2, 10, 89).filter(k => mod(k, m) !== baseR && !chainKeys.includes(k));
+    const initKs = [chainKeys[0], chainKeys[1], chainKeys[2], ...extraKs];
+    const initSim = simOpen(initKs, probe);
+    const cells = [...initSim.cells];
+    // Đảm bảo có ít nhất 1 ô trống ngay sau cụm để search miss dừng rõ ràng
+    const emptySlots = cells.map((v, i) => v === null ? i : -1).filter(i => i >= 0);
+    if (!emptySlots.length) return null;
+
+    if (sub === 0) {
+      // Tìm khóa CÓ trong bảng → đếm số ô phải kiểm tra (số lần dò)
+      const target = chainKeys[2];
+      const sr = simSearch(cells, target, probe);
+      const ans = sr.probes;
+      const p = pack(ans, nearInts(ans, [
+        [ans - 1, 'Đếm số lần ĐỤNG ĐỘ (bỏ quên lần so sánh cuối thấy khóa).'],
+        [ans + 1, 'Đếm dư 1 bước.'],
+        [1, 'Tưởng chỉ kiểm tra đúng ô h(k) rồi thôi.'],
+        [sr.foundAt, 'Nhầm giữa chỉ số ô tìm thấy và số lần dò.'],
+      ]));
+      if (!p) return null;
+      const frames = sr.tried.map((idx, i) => ({
+        m, mode: 'open', cells: [...cells], hl: { [idx]: i === sr.tried.length - 1 ? 'mid' : 'bad' },
+        probe: sr.tried.slice(0, i + 1),
+        cap: i === sr.tried.length - 1 ? `Bước ${i + 1}: ô ${idx} chứa ${target} → TÌM THẤY!` : `Bước ${i + 1}: ô ${idx} chứa ${cells[idx]} ≠ ${target}, dò tiếp`
+      }));
+      return {
+        ...p, type: 'Tìm kiếm thành công', mode: 'open', probe, keys: [target], fig: { m, mode: 'open', cells: [...cells], hl: {} }, frames,
+        stem: `Cho bảng băm dưới (<b>m = ${m}</b>), dùng <code>${probeFormula(probe)}</code>. Để tìm khóa <b>${target}</b>, cần kiểm tra <b>bao nhiêu ô</b> (kể cả ô tìm thấy)?`,
+        pro: `Bắt đầu dò từ h(${target}) = ${hashVal(target, probe)}, đếm từng ô ghé qua cho đến khi chạm đúng ${target}.`,
+        draft: [`h(${target}) = ${target} mod ${m} = ${hashVal(target, probe)}`, `dãy ô kiểm tra: ${sr.tried.join(' → ')}`, `tổng: ${ans} ô`],
+        tip: 'Số lần dò = số lần đụng độ + 1 (tính cả ô cuối cùng tìm thấy hoặc ô trống kết thúc).',
+        raw: { op: 'search_probes', m, initCells: cells, probe, targetKey: target }
+      };
+    }
+
+    if (sub === 1) {
+      // Tìm khóa KHÔNG có trong bảng → dừng khi gặp ô trống đầu tiên
+      const missing = baseR + 4 * m;
+      const sr = simSearch(cells, missing, probe);
+      if (sr.foundAt !== -1 || sr.probes < 2) return null;
+      const ans = sr.probes;
+      const p = pack(ans, nearInts(ans, [
+        [ans - 1, 'Dừng sớm hoặc quên tính ô trống cuối cùng vừa kiểm tra.'],
+        [1, 'Tưởng không thấy ở h(k) là kết luận ngay mà không dò tiếp.'],
+        [m, 'Duyệt thừa cả bảng m ô dù đã gặp ô trống từ sớm.'],
+        [ans + 1, 'Đếm thừa 1 ô.'],
+      ]));
+      if (!p) return null;
+      const frames = sr.tried.map((idx, i) => ({
+        m, mode: 'open', cells: [...cells], hl: { [idx]: i === sr.tried.length - 1 ? 'path' : 'bad' },
+        probe: sr.tried.slice(0, i + 1),
+        cap: i === sr.tried.length - 1 ? `Bước ${i + 1}: ô ${idx} TRỐNG (_) → kết luận KHÔNG CÓ` : `Bước ${i + 1}: ô ${idx} chứa ${cells[idx]} ≠ ${missing}, dò tiếp`
+      }));
+      return {
+        ...p, type: 'Tìm kiếm thất bại', mode: 'open', probe, keys: [missing], fig: { m, mode: 'open', cells: [...cells], hl: {} }, frames,
+        stem: `Cho bảng băm dưới (<b>m = ${m}</b>), dùng <code>${probeFormula(probe)}</code>. Tìm kiếm khóa <b>${missing}</b> (không có trong bảng) phải kiểm tra <b>bao nhiêu ô</b> trước khi dừng?`,
+        pro: 'Tìm kiếm thất bại dừng NGAY KHI gặp ô trống (_) đầu tiên. Nhớ đếm cả ô trống đó vì thuật toán phải đọc nó mới biết là trống!',
+        draft: [`h(${missing}) = ${missing} mod ${m} = ${hashVal(missing, probe)}`, `dãy dò: ${sr.tried.map(i => `${i}(${cells[i] ?? '_'})`).join(' → ')}`, `gặp _ là dừng → ${ans} ô`],
+        tip: 'Ô trống đầu tiên trên đường dò chứng tỏ khóa chưa từng được chèn (hoặc đã bị tìm hết đường).',
+        raw: { op: 'search_probes', m, initCells: cells, probe, targetKey: missing }
+      };
+    }
+
+    if (sub === 2) {
+      // Xóa bằng ô đã xóa (✕), rồi TÌM khóa nằm sau nó trên đường dò
+      const delKey = chainKeys[1];
+      const target = chainKeys[2];
+      const delIdx = cells.indexOf(delKey);
+      const afterDel = [...cells];
+      afterDel[delIdx] = DEL;
+      const sr = simSearch(afterDel, target, probe);
+      if (sr.foundAt < 0) return null;
+      const ans = `Tìm thấy tại ô ${sr.foundAt} (sau ${sr.probes} lần dò)`;
+      const p = pack(ans, [
+        ['Không tìm thấy vì gặp ô đã xóa', 'Sai: thuật toán CHỈ dừng ở ô trống (_), phải đi xuyên qua ô đã xóa (✕).'],
+        [`Tìm thấy tại ô ${sr.foundAt} (sau ${sr.probes - 1} lần dò)`, 'Đếm thiếu lần kiểm tra ô đã xóa hoặc ô đích.'],
+        [`Tìm thấy tại ô ${delIdx} (sau 2 lần dò)`, `Ô ${delIdx} đã đánh dấu xóa ✕, khóa ${target} vẫn nằm ở ô ${sr.foundAt}.`],
+      ]);
+      if (!p) return null;
+      const frames = [
+        { m, mode: 'open', cells: [...cells], hl: { [delIdx]: 'bad' }, cap: `Bảng ban đầu — chuẩn bị xóa khóa ${delKey} ở ô ${delIdx}` },
+        { m, mode: 'open', cells: [...afterDel], hl: { [delIdx]: 'del' }, cap: `Đánh dấu ô ${delIdx} là đã xóa (✕) để không đứt đường dò` },
+        ...sr.tried.map((idx, i) => ({
+          m, mode: 'open', cells: [...afterDel],
+          hl: { [delIdx]: 'del', [idx]: idx === sr.foundAt ? 'mid' : 'path' },
+          probe: sr.tried.slice(0, i + 1),
+          cap: idx === sr.foundAt ? `Bước ${i + 1}: tới ô ${idx} → tìm thấy ${target}!` : `Bước ${i + 1}: qua ô ${idx} (${afterDel[idx] === DEL ? '✕ đi tiếp!' : afterDel[idx]}), dò tiếp`
+        }))
+      ];
+      return {
+        ...p, type: 'Xóa (✕) rồi tìm kiếm', mode: 'open', probe, keys: [target],
+        fig: { m, mode: 'open', cells: [...cells], hl: { [delIdx]: 'bad' } }, frames,
+        stem: `Cho bảng băm dưới (<b>m = ${m}</b>), dùng <code>${probeFormula(probe)}</code>. Thực hiện <b>xóa ${delKey}</b> (đánh dấu ô đó là <code>✕</code> đã xóa), sau đó <b>tìm ${target}</b>. Kết quả thế nào?`,
+        pro: `Khi xóa ${delKey} phải để lại dấu vết ✕ chứ không được xóa trắng thành _. Nhờ vậy khi tìm ${target}, gặp ✕ vẫn đi tiếp tới ô ${sr.foundAt}.`,
+        draft: [`xóa ${delKey} → ô ${delIdx} thành ✕`, `tìm ${target}: h=${hashVal(target, probe)} → qua ✕ ở ô ${delIdx} → tới ô ${sr.foundAt} thấy ${target} (${sr.probes} lần dò)`],
+        tip: 'Nếu xóa mà gán thẳng null (_), tìm khóa đứng sau sẽ dừng oan và báo "không thấy"!',
+        raw: { op: 'delete_then_search', m, initCells: cells, probe, delKey, targetKey: target }
+      };
+    }
+
+    // sub === 3: Xóa rồi CHÈN khóa mới → tái sử dụng ô ✕
+    const delKey = chainKeys[1];
+    const delIdx = cells.indexOf(delKey);
+    const afterDel = [...cells];
+    afterDel[delIdx] = DEL;
+    const newKey = baseR + 4 * m;
+    const simIns = simOpen([newKey], probe, afterDel);
+    const placed = simIns.steps[0].placed;
+    if (placed !== delIdx) return null;
+    // Khóa đi tiếp nếu bỏ qua DEL
+    let skipPos = -1;
+    for (let i = 0; i < m; i++) { const idx = probeAt(newKey, i, probe); if (afterDel[idx] === null) { skipPos = idx; break; } }
+    const right = fmtTable(simIns.cells);
+    const skipCells = [...afterDel];
+    if (skipPos >= 0) skipCells[skipPos] = newKey;
+    const p = pack(placed, [
+      [skipPos, 'Bỏ qua ô ✕ khi chèn mới (sai: chèn mới ĐƯỢC tái dùng ô đã xóa đầu tiên gặp).'],
+      [hashVal(newKey, probe), 'Ghi đè thẳng lên h(k) dù ô đó đang có khóa.'],
+      [mod(placed + 1, m), 'Đặt lệch 1 ô.'],
+    ]);
+    if (!p) return null;
+    const frames = [
+      { m, mode: 'open', cells: [...cells], hl: { [delIdx]: 'bad' }, cap: `Bảng ban đầu — chuẩn bị xóa ${delKey} tại ô ${delIdx}` },
+      { m, mode: 'open', cells: [...afterDel], hl: { [delIdx]: 'del' }, cap: `Ô ${delIdx} đánh dấu đã xóa (✕)` },
+      { m, mode: 'open', cells: simIns.cells, hl: { [placed]: 'new' }, probe: simIns.steps[0].tried, cap: `Chèn ${newKey}: dò tới ô ${placed} thấy ✕ → tái sử dụng đặt luôn vào ô ${placed}` },
+    ];
+    return {
+      ...p, type: 'Xóa (✕) rồi chèn mới', mode: 'open', probe, keys: [newKey],
+      fig: { m, mode: 'open', cells: [...afterDel], hl: { [delIdx]: 'del' } }, frames,
+      stem: `Bảng băm dưới (<b>m = ${m}</b>, <code>${probeFormula(probe)}</code>) vừa xóa khóa <b>${delKey}</b> (đánh dấu <code>✕</code> ở ô ${delIdx}). Nếu chèn thêm khóa <b>${newKey}</b>, nó được đặt vào ô nào?`,
+      pro: 'Quy tắc vàng: TÌM thì đi xuyên qua ✕, còn CHÈN thì gặp ✕ đầu tiên là chiếm chỗ luôn (miễn khóa chưa trùng trong bảng).',
+      draft: [`h(${newKey}) = ${hashVal(newKey, probe)}`, `dò ${simIns.steps[0].tried.join(' → ')}: gặp ✕ tại ô ${placed} → đặt vào ô ${placed}`],
+      tip: 'Cẩn thận hai thao tác ngược nhau ở ô ✕: Tìm đi qua, Chèn nhảy vào!',
+      raw: { op: 'delete_then_insert', m, initCells: afterDel, probe, newKey }
+    };
+  }
+
+  // ---------- Ải 7: Trùm cuối (dãy dài / trộn / lý thuyết đề BK) ----------
+  const THEORY = [
+    {
+      stem: 'Phát biểu nào sau đây <b>ĐÚNG</b> về <b>Quadratic probing</b> (dò bậc hai)?',
+      opts: [
+        ['Có thể dẫn đến Secondary clustering (gom cụm thứ cấp).', 'Đúng.'],
+        ['Có thể dẫn đến Primary clustering (gom cụm sơ cấp).', 'Sai: Primary clustering là nhược điểm của Linear probing.'],
+        ['Loại bỏ hoàn toàn mọi hiện tượng gom cụm.', 'Sai: các khóa cùng h(k) vẫn dò theo cùng một chuỗi ô.'],
+        ['Là một phương pháp hiện thực hàm băm (hash function).', 'Sai: đây là phương pháp giải quyết đụng độ, không phải hàm băm.'],
+      ],
+      pro: 'Đọc kỹ 2 từ: Linear → Primary; Quadratic → Secondary (do các khóa cùng h(k) đi chung đường i²); Double hashing → triệt cả hai.',
+      draft: ['Linear probing → Primary clustering', 'Quadratic probing → Secondary clustering', 'Double hashing → bước nhảy phụ thuộc k nên không gom cụm'],
+      tip: 'Câu tủ của BK (ra ở CK-HK221 và DSA_Quiz40).',
+    },
+    {
+      stem: 'Trong bảng băm dùng <b>open addressing</b> (địa chỉ mở), tại sao <b>không</b> được xóa khóa bằng cách gán thẳng ô đó thành rỗng (<code>null</code> / <code>_</code>)?',
+      opts: [
+        ['Có thể làm tìm sai "không có" với khóa nằm phía sau trên cùng đường dò.', 'Đúng.'],
+        ['Bảng băm sẽ tự động dồn các phần tử phía sau lên trên.', 'Sai: thao tác xóa tiêu chuẩn không dồn phần tử, mà đánh dấu đã xóa (tombstone).'],
+        ['Chỉ gây lỗi khi giải quyết đụng độ bằng nối chuỗi (chaining).', 'Sai: nối chuỗi xóa node trực tiếp trong danh sách liên kết bình thường.'],
+        ['Làm hàm băm h(k) đổi giá trị ở lần tính tiếp theo.', 'Sai: hàm băm chỉ phụ thuộc vào khóa k.'],
+      ],
+      pro: 'Nhớ quy tắc dừng của Search: thấy ô trống là DỪNG. Nếu tạo lỗ trống ở giữa đường dò, mọi khóa đứng sau lỗ trống đó sẽ bị "tàng hình".',
+      draft: ['Tìm kiếm dừng khi gặp _', 'Nếu xóa → _ ở giữa chuỗi dò → khóa phía sau không bao giờ tới được → phải đánh dấu ✕'],
+      tip: 'Đánh dấu ô đã xóa là "tombstone" (✕). Khi bảng quá nhiều ✕ thì cần rehash.',
+    },
+    {
+      stem: 'Trong các công thức thăm dò <b>băm kép (Double hashing)</b> dưới đây, công thức nào đúng chuẩn?',
+      opts: [
+        ['h(k, i) = (h₁(k) + i · h₂(k)) mod M', 'Đúng.'],
+        ['h(k, i) = h₁(k) + i · h₂(k)', 'Sai: thiếu mod M ngoài cùng nên chỉ số sẽ vượt quá kích thước bảng M.'],
+        ['h(k, i) = (h₁(k) + i² · h₂(k)) mod M', 'Sai: băm kép dùng bước nhảy tuyến tính i·h₂(k), không bình phương i.'],
+        ['h(k, i) = (h₁(k) + h₂(k)) mod M', 'Sai: thiếu i nên i ≥ 1 đều cho ra cùng một ô!'],
+      ],
+      pro: 'Bẫy hay ra trong đề CO2317: đáp án gần đúng cố tình bỏ ngoặc và bỏ "% M" ở ngoài cùng!',
+      draft: ['Cần 3 thứ: h₁(k), + i·h₂(k) với h₂(k) ≠ 0 và gcd(h₂(k), M) = 1, và mod M ngoài cùng'],
+      tip: 'Ngoài công thức có mod M, kích thước M thường chọn là số nguyên tố để h₂(k) luôn nguyên tố cùng nhau với M.',
+    },
+    {
+      stem: 'Phát biểu nào sau đây <b>ĐÚNG</b> về <b>hệ số tải α = n / m</b>?',
+      opts: [
+        ['Với open addressing luôn có α ≤ 1, còn với chaining α có thể lớn hơn 1.', 'Đúng.'],
+        ['Với open addressing α có thể lớn hơn 1 bình thường.', 'Sai: mỗi ô chỉ chứa tối đa 1 khóa nên n ≤ m → α ≤ 1.'],
+        ['Với chaining luôn bắt buộc α ≤ 1.', 'Sai: mỗi ô là một danh sách liên kết nên có thể chứa nhiều hơn 1 khóa.'],
+        ['Khi α càng tiến gần 1 trong open addressing, số lần dò càng giảm.', 'Sai: bảng càng đầy, xác suất đụng độ tăng vọt và số lần dò tăng mạnh.'],
+      ],
+      pro: 'So sánh 2 mô hình chứa dữ liệu: địa chỉ mở nhét tối đa 1 khóa/ô (n ≤ m); nối chuỗi treo được cả danh sách ở mỗi ô.',
+      draft: ['Open addressing: 1 ô tối đa 1 khóa → n ≤ m → α ≤ 1', 'Chaining: 1 ô là 1 list → n có thể > m → α > 1 được'],
+      tip: 'Trong thực tế, khi α vượt ngưỡng ~0.7 (open addressing), người ta thường rehash tăng gấp đôi kích thước bảng.',
+    },
+    {
+      stem: 'Phát biểu nào sau đây mô tả <b>ĐÚNG</b> hiện tượng <b>đụng độ (collision)</b> trong bảng băm?',
+      opts: [
+        ['Hai khóa khác nhau cho ra cùng một giá trị băm h(k₁) = h(k₂).', 'Đúng.'],
+        ['Hai khóa khác nhau cho ra hai giá trị băm khác nhau.', 'Sai: đó là trường hợp lý tưởng, không có đụng độ.'],
+        ['Hai khóa giống hệt nhau cho ra hai giá trị băm khác nhau.', 'Sai: hàm băm là hàm xác định, cùng khóa phải ra cùng giá trị.'],
+        ['Bảng băm bị đầy hết tất cả các ô.', 'Sai: đầy bảng là tràn (overflow), còn đụng độ xảy ra ngay cả khi bảng còn nhiều ô trống.'],
+      ],
+      pro: 'Câu cho điểm của đề CK-HK221: Đụng độ = k₁ ≠ k₂ nhưng h(k₁) = h(k₂).',
+      draft: ['k₁ ≠ k₂ mà h(k₁) = h(k₂) → đụng độ'],
+      tip: 'Đừng nhầm với "đồng nghĩa" hoặc "tràn bảng".',
+    },
+    {
+      stem: 'Về <b>độ phức tạp thời gian</b> tìm kiếm trong bảng băm (trường hợp trung bình và xấu nhất), phát biểu nào <b>ĐÚNG</b>?',
+      opts: [
+        ['Trung bình O(1), xấu nhất O(n) khi mọi khóa băm vào cùng cụm/chuỗi.', 'Đúng.'],
+        ['Luôn luôn O(1) trong mọi trường hợp kể cả khi mọi khóa trùng nhau.', 'Sai: nếu tất cả n khóa trùng h(k) thì phải duyệt hết n khóa → O(n).'],
+        ['Trung bình O(log n), xấu nhất O(n).', 'Sai: O(log n) là của cây tìm kiếm cân bằng (AVL/Red-Black), không phải bảng băm.'],
+        ['Trung bình O(1), xấu nhất O(log n).', 'Sai: bảng băm không có cấu trúc phân tầng log n ở trường hợp xấu nhất.'],
+      ],
+      pro: 'Hỏi độ phức tạp tổng quát của Hashing: trung bình O(1) nhờ α nhỏ và hàm băm đều; xấu nhất thoái hóa thành O(n).',
+      draft: ['Avg: O(1) · Worst: O(n)'],
+      tip: 'So sánh nhanh: BST cân bằng = O(log n) chắc chắn; Hash table = O(1) trung bình nhưng không hỗ trợ tìm theo khoảng có thứ tự tốt như B-Tree/AVL.',
+    },
+  ];
+
+  function genLevel6() {
+    const r = rnd();
+    if (r < 0.34) {
+      // Câu lý thuyết BK
+      const item = pick(THEORY);
+      const p = pack(item.opts[0][0], item.opts.slice(1));
+      if (!p) return null;
+      return {
+        ...p, type: 'Lý thuyết Trùm cuối', mode: 'open', probe: { kind: 'linear', m: 11 }, keys: null, fig: null, frames: [],
+        stem: item.stem, pro: item.pro, draft: item.draft, tip: item.tip,
+        raw: { op: 'theory', stem: item.stem }
+      };
+    }
+    if (r < 0.72) {
+      // Chuỗi dài m = 11 gần đầy (7-8 khóa), trộn kiểu dò (tuyến tính / bậc hai / băm kép)
+      const m = 11, q = 7;
+      const kind = pick(['linear', 'quad', 'double']);
+      const probe = kind === 'linear' ? { kind: 'linear', m }
+        : kind === 'quad' ? { kind: 'quad', m, c1: 0, c2: pick([1, 2]) }
+        : { kind: 'double', m, h2: { kind: 'onePlusMod', q } };
+      const ks = makeCollidingKeys(m, ri(7, 8));
+      const sim = simOpen(ks, probe);
+      if (sim.totalColl < 3 || sim.steps.some(s => s.placed < 0)) return null;
+      const frames = openFrames(sim, probe);
+      // Hỏi tổng 5 khe cuối có chứa khóa (y hệt câu HK211 Q7 / Q10)
+      const nonNull = sim.cells.filter(v => v !== null);
+      if (nonNull.length < 6) return null;
+      const takeFirst = rnd() < 0.5;
+      const ans = (takeFirst ? nonNull.slice(0, 5) : nonNull.slice(-5)).reduce((s, v) => s + v, 0);
+      const otherSim = simOpen(ks, kind === 'linear' ? { kind: 'quad', m } : { kind: 'linear', m });
+      const otherList = otherSim.cells.filter(v => v !== null);
+      const otherSum = (takeFirst ? otherList.slice(0, 5) : otherList.slice(-5)).reduce((s, v) => s + v, 0);
+      const oppSum = (takeFirst ? nonNull.slice(-5) : nonNull.slice(0, 5)).reduce((s, v) => s + v, 0);
+      const fourSum = (takeFirst ? nonNull.slice(0, 4) : nonNull.slice(-4)).reduce((s, v) => s + v, 0);
+      const p = pack(ans, nearInts(ans, [
+        [otherSum, 'Áp dụng nhầm kiểu thăm dò khác.'],
+        [oppSum, takeFirst ? 'Cộng nhầm 5 khe CUỐI thay vì 5 khe ĐẦU.' : 'Cộng nhầm 5 khe ĐẦU thay vì 5 khe CUỐI.'],
+        [fourSum, 'Chỉ cộng 4 khóa có mặt thay vì 5 khóa.'],
+        [ans + ks[0], 'Cộng thừa một khóa.'],
+        [Math.max(1, ans - ks[0]), 'Cộng thiếu một khóa.'],
+      ]));
+      if (!p) return null;
+      return {
+        ...p, type: 'Trùm cuối — chuỗi dài', mode: 'open', probe, keys: ks, fig: null, frames,
+        stem: `Bảng băm kích thước <b>m = ${m}</b> dùng <code>${probeFormula(probe)}</code>. Chèn lần lượt <code>${ks.join(', ')}</code>. <b>Tổng các khóa nằm ở 5 khe ${takeFirst ? 'đầu tiên' : 'cuối cùng'} có chứa khóa</b> là:`,
+        pro: `Kiểu câu thi thật HK211: chèn đủ ${ks.length} khóa vào bảng rồi lọc các ô khác trống từ trái sang phải, lấy 5 số ${takeFirst ? 'đầu' : 'cuối'} cộng lại.`,
+        draft: [...openDraft(sim, probe), `các khóa theo thứ tự bảng: ${nonNull.join(', ')}`, `5 số ${takeFirst ? 'đầu' : 'cuối'} = ${ans}`],
+        tip: 'Mẹo trùm cuối: mở tab Bảng băm, kéo lần lượt từng thẻ để bảng tự ghi vết đụng độ, khỏi lo nhẩm nhầm!',
+        raw: { op: 'open_first_last_k', m, keys: ks, probe, takeFirst, count: 5 }
+      };
+    }
+    // Còn lại: Ải 6 combo xóa + tìm/chèn nhưng dùng bậc hai hoặc băm kép ở m = 7/11
+    return genLevel5() || genLevel4();
+  }
+
+  const GEN = [genLevel0, genLevel1, genLevel2, genLevel3, genLevel4, genLevel5, genLevel6];
+
+  function gen(level) {
+    for (let i = 0; i < 60; i++) {
+      const q = GEN[level]();
+      if (q) return q;
+    }
+    throw new Error('không sinh được câu ở ải ' + level);
+  }
+
+  return { DEL, mod, hashVal, step2, probeAt, simOpen, simChain, simSearch, foldShift, foldBoundary, midSquare, digitExtract, rotLeft, fmt, fmtTable, fmtChains, gen, setSeed: s => { seed = s; } };
+})();
+if (typeof module !== 'undefined') module.exports = HS;
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const KEY = 'hash-quiz-v1';
+const LEVELS = [
+  { name: 'Hàm băm & α', d: 'Mod, gấp số (shift/boundary), bình phương giữa, trích, quay, α.', time: 45,
+    rules: ['Chia dư: h(k) = k mod m (luôn nằm trong 0..m−1).', 'Shift folding: cắt khúc rồi cộng, nhớ mod 10^d. Boundary folding: đảo ngược các khúc biên (3 khúc thì đảo khúc 1 và 3) rồi cộng.', 'Bình phương giữa: tính k², lấy d chữ số ở giữa. Quay trái r chữ số: dời r số đầu xuống cuối.', 'Hệ số tải: α = n / m (số phần tử chia số ô).'] },
+  { name: 'Đụng độ & Nối chuỗi', d: 'Soi đụng độ, danh sách tại khe, khe dài nhất.', time: 50,
+    rules: ['Đụng độ xảy ra khi k₁ ≠ k₂ nhưng h(k₁) = h(k₂).', 'Nối chuỗi (Chaining): đụng ở đâu nối thẳng vào danh sách tại khe đó, KHÔNG đẩy sang ô bên cạnh.', 'Khi m = 10, k mod 10 chỉ phụ thuộc chữ số hàng đơn vị.'] },
+  { name: 'Dò tuyến tính', d: 'h(k,i) = (h(k) + i) mod m, bảng cuối, đếm đụng.', time: 75,
+    rules: ['Đụng thì bước sang phải từng ô (+1), đụng đáy m−1 thì vòng về 0.', 'Mỗi lần ghé vào ô ĐÃ CÓ KHÓA là tính 1 lần đụng độ.', 'Cẩn thận câu hỏi "tổng các khe từ L đến R": phải dựng đủ bảng mới cộng được.'] },
+  { name: 'Dò bậc hai', d: 'h(k,i) = (h(k) + i²) mod m hoặc + 2i².', time: 80,
+    rules: ['Quy ước BK dùng cộng dương: h(k,i) = (h(k) + i²) mod m (hoặc đề ghi rõ c₂i²).', 'Luôn cộng i² vào h(k) BAN ĐẦU, KHÔNG cộng dồn vào ô vừa bị đụng!', 'Tránh được primary clustering, nhưng các khóa cùng h(k) vẫn gặp secondary clustering.'] },
+  { name: 'Băm kép', d: 'h(k,i) = (h₁(k) + i·h₂(k)) mod m.', time: 90,
+    rules: ['Chỉ cần tính h₂(k) khi khóa bị đụng ở lần thử đầu i = 0.', 'Mỗi bước dò nhảy thêm h₂(k) rồi lấy mod m ở ngoài cùng: (h₁ + i·h₂) mod m.', 'h₂(k) = 1 + (k mod q) đảm bảo bước nhảy luôn khác 0 và nguyên tố cùng nhau với m.'] },
+  { name: 'Tìm & Xóa (✕)', d: 'Số lần dò tìm thấy/hụt, xóa bằng ô đã xóa ✕.', time: 80,
+    rules: ['Tìm kiếm thất bại dừng ngay khi gặp ô TRỐNG (_), nhớ đếm cả ô trống vừa kiểm tra.', 'Không được gán trống (_) khi xóa — phải đánh dấu đã xóa (✕) để không đứt đường dò khóa phía sau.', 'Tìm kiếm đi XUYÊN QUA ✕; chèn mới ĐƯỢC tái sử dụng ô ✕ đầu tiên gặp.'] },
+  { name: 'Trùm cuối', d: 'Chuỗi dài gần đầy, tổng khe kiểu đề BK, lý thuyết gom cụm.', time: 120, boss: true,
+    rules: ['Dãy dài 7–8 khóa trên m = 11: mở tab Bảng băm kéo thả để bảng tự ghi vệt dò.', 'Câu lý thuyết: Linear → Primary clustering; Quadratic → Secondary clustering; Double hashing tránh cả hai.', 'Địa chỉ mở luôn có α ≤ 1; nối chuỗi α có thể > 1.'] },
+];
+const PER = 6, PASS = 4;
+const CHEER = ['Ngon! Phản xạ thế là chuẩn.', 'Đúng rồi, giữ nhịp này.', 'Chuẩn pro luôn.', 'Lên tay rồi đấy.', 'Mắt pro đã mở.'];
+const BOO = ['Sai rồi. Xem nháp của tao rồi làm câu sau.', 'Trượt. Chạy lại phim từng bước đi.', 'Chưa đúng. Soi lại dãy ô dò.'];
+
+let save = { stars: [], xp: 0, best: 0 };
+try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+const unlocked = () => true;
+let S = null, tick = null, film = null, play = null;
+
+// ---------- vẽ bảng băm cho đề (fig) và phim từng bước (frames) ----------
+function renderHash(f) {
+  if (!f) return '';
+  const hl = f.hl || {};
+  const m = f.m;
+  if (f.mode === 'chain' && f.chains) {
+    return `<div class="htchains" role="img" aria-label="Bảng băm nối chuỗi">${f.chains.map((ch, i) => {
+      const h = hl[i] ? `hl-${hl[i]}` : '';
+      return `<div class="htcol ${h}"><span class="ix">${i}</span>${ch.length ? ch.map(v => `<span class="chitem">${v}</span>`).join('') : '<span class="chempty">_</span>'}</div>`;
+    }).join('')}</div>`;
+  }
+  const cells = f.cells || Array(m).fill(null);
+  const probeOrder = {};
+  if (Array.isArray(f.probe)) f.probe.forEach((slotIdx, step) => {
+    probeOrder[slotIdx] = probeOrder[slotIdx] === undefined ? `i=${step}` : `${probeOrder[slotIdx]},${step}`;
+  });
+  return `<div class="htable" role="img" aria-label="Bảng băm địa chỉ mở">${cells.map((v, i) => {
+    const isDel = v === HS.DEL, isEmpty = v === null;
+    const h = hl[i] ? `hl-${hl[i]}` : '';
+    const cls = ['htcell', isDel ? 'del' : isEmpty ? 'empty' : '', h].filter(Boolean).join(' ');
+    const txt = isDel ? '✕' : isEmpty ? '_' : String(v);
+    const pr = probeOrder[i] ? `<span class="pr">${probeOrder[i]}</span>` : '';
+    return `<div class="${cls}"><span class="ix">${i}</span><span class="vl">${txt}</span>${pr}</div>`;
+  }).join('')}</div>`;
+}
+
+const cat = sz => `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><path d="M18,40 L22,8 L44,28 Z" fill="#495057"/><path d="M82,40 L78,8 L56,28 Z" fill="#495057"/><circle cx="50" cy="55" r="36" fill="#868e96"/><ellipse cx="50" cy="68" rx="20" ry="14" fill="#dee2e6"/><rect x="20" y="42" width="26" height="14" rx="6" fill="#111"/><rect x="54" y="42" width="26" height="14" rx="6" fill="#111"/><rect x="44" y="46" width="12" height="3" fill="#111"/><path d="M24,45 L34,45" stroke="#fff" stroke-width="2"/><path d="M44,70 Q50,76 58,68" stroke="#111" stroke-width="3" fill="none"/><circle cx="50" cy="63" r="3" fill="#ff8787"/></svg>`;
+const kid = sz => `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="56" r="34" fill="#ffd8a8"/><path d="M18,48 Q20,14 50,16 Q82,14 84,48 Q74,30 62,36 Q56,24 46,34 Q34,26 18,48Z" fill="#5c3d2e"/><circle cx="38" cy="56" r="7" fill="#fff"/><circle cx="62" cy="56" r="7" fill="#fff"/><circle cx="39" cy="57" r="3.5" fill="#111"/><circle cx="61" cy="57" r="3.5" fill="#111"/><ellipse cx="50" cy="75" rx="7" ry="5" fill="#c92a2a"/><path d="M82,40 Q88,50 82,54 Q76,50 82,40Z" fill="#74c0fc"/></svg>`;
+const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function head() { $('#sxp').textContent = save.xp + ' XP'; $('#sbest').textContent = 'Kỷ lục trùm: ' + save.best; }
+
+// ---------- bản đồ ----------
+function home() {
+  stop(); S = null; head(); Draft.hide();
+  const done = save.stars.filter(Boolean).length;
+  const next = LEVELS.findIndex((_, i) => unlocked(i) && !save.stars[i]);
+  app.innerHTML = `
+  <div class="hero">
+    <div class="say">${cat(74)}<div class="bub">${done === 0 ? 'Mỗi ải ' + PER + ' câu, có đồng hồ. Đúng ' + PASS + '/' + PER + ' là qua ải. Sai 3 câu là chết. Ải nào cũng mở, chọn chỗ mày đang ôn.' : done < 7 ? `Mày qua ${done}/7 ải rồi. Làm tiếp ải ${next + 1} đi, đang có đà.` : 'Qua hết 7 ải rồi. Vào Tử chiến: 1 mạng, đồng hồ ngắn dần mỗi câu.'}</div></div>
+    ${kid(66)}
+  </div>
+  <div class="map">${LEVELS.map((L, i) => `<button class="lv ${L.boss ? 'boss' : ''}" data-i="${i}" ${unlocked(i) ? '' : 'disabled'}>
+      <span class="no">${i + 1}</span><b>${L.name}</b><span>${L.d}</span><span>⏱ ${L.time} giây mỗi câu</span>
+      <span class="stars">${unlocked(i) ? stars(save.stars[i] || 0) : '🔒'}</span></button>`).join('')}
+    <button class="lv boss" data-i="7"><span class="no">∞</span><b>Tử chiến</b><span>Câu ải 5–7 trộn lẫn, 1 mạng, mỗi câu đúng đồng hồ ngắn lại 6%.</span><span class="stars">Kỷ lục: ${save.best}</span></button>
+  </div>`;
+  app.querySelectorAll('.lv').forEach(b => b.onclick = () => +b.dataset.i === 7 ? start(7) : cheat(+b.dataset.i));
+}
+
+// ---------- bí kíp trước ải ----------
+function cheat(i) {
+  Draft.hide();
+  const L = LEVELS[i];
+  app.innerHTML = `<button class="back" id="bk">← Bản đồ</button>
+  <div class="cheat pop" style="margin-top:12px"><span class="tag">Ải ${i + 1} · bí kíp 30 giây</span><h2>${L.name}</h2>
+   <ul>${L.rules.map(r => `<li>${r}</li>`).join('')}</ul>
+   <div class="legend"><span style="background:#e6f8ea;color:#1b1500;border-color:#2fb350">đặt mới / tìm thấy</span><span style="background:#fff4cc;color:#8a5a00;border-color:#ffc400">ô đang dò</span><span style="background:#ffe9ec;color:#ff5d73;border-color:#ff5d73">đụng độ / đã xóa ✕</span></div>
+   <button class="big" id="go">Vào ải (${PER} câu · ${L.time}s/câu)</button></div>`;
+  $('#bk').onclick = home; $('#go').onclick = () => start(i);
+  $('#go').focus();
+}
+
+// ---------- chơi ----------
+function start(i) {
+  S = { lv: i, n: 0, ok: 0, hearts: i === 7 ? 1 : 3, combo: 0, xp: 0, times: [], tmul: 1 };
+  ask();
+}
+function ask() {
+  stop();
+  const boss = S.lv === 7;
+  const lv = boss ? 4 + Math.floor(Math.random() * 3) : S.lv;
+  S.q = HS.gen(lv);
+  S.limit = Math.round(LEVELS[lv].time * S.tmul);
+  S.t0 = performance.now(); S.done = false;
+  const q = S.q;
+  app.innerHTML = `
+  <div class="top"><button class="back" id="bk">← Thoát</button>
+    <span class="hearts" aria-label="mạng">${'❤️'.repeat(S.hearts)}${'🖤'.repeat((boss ? 1 : 3) - S.hearts)}</span>
+    <span class="combo">${S.combo >= 2 ? '🔥 combo x' + S.combo : ''}</span>
+    <span class="prog">${boss ? 'Tử chiến · câu ' + (S.n + 1) : `Ải ${S.lv + 1} · câu ${S.n + 1}/${PER}`}</span>
+    <span class="tleft" id="tl">${S.limit}s</span></div>
+  <div class="timer" id="tm"><i id="tb"></i></div>
+  <div class="q pop"><span class="tag">${q.type}</span>
+    <div class="stem">${q.stem}</div>
+    ${q.fig ? `<div class="fig">${renderHash(q.fig)}</div>` : ''}
+    <div class="opts">${q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="L">${'ABCD'[j]}</span><span>${esc(o[0])}</span></button>`).join('')}</div>
+  </div><div id="sol"></div>`;
+  $('#bk').onclick = home;
+  Draft.reset(q, answer);
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.j));
+  const tb = $('#tb'), tl = $('#tl'), tm = $('#tm');
+  tick = setInterval(() => {
+    const left = S.limit - (performance.now() - S.t0) / 1000;
+    tb.style.width = Math.max(0, left / S.limit * 100) + '%';
+    tl.textContent = Math.max(0, Math.ceil(left)) + 's';
+    Draft.time(left);
+    tm.classList.toggle('hot', left < S.limit * 0.25);
+    if (left <= 0) answer(-1);
+  }, 100);
+}
+function stop() { clearInterval(tick); clearInterval(play); tick = play = null; }
+
+function answer(j) {
+  if (S.done) return;
+  S.done = true; stop(); Draft.done();
+  const q = S.q, sec = (performance.now() - S.t0) / 1000, good = j === q.ans;
+  S.times.push(sec);
+  let gain = 0;
+  if (good) {
+    S.ok++; S.combo++;
+    gain = Math.round((100 + 100 * Math.max(0, 1 - sec / S.limit)) * (1 + 0.25 * Math.min(S.combo - 1, 8)));
+    S.xp += gain; save.xp += gain; store();
+    if (S.lv === 7) S.tmul *= 0.94;
+  } else { S.hearts--; S.combo = 0; }
+  app.querySelectorAll('.opt').forEach((b, k) => {
+    b.disabled = true;
+    if (k === q.ans) b.classList.add('ok'); else if (k === j) b.classList.add('no');
+    b.lastElementChild.insertAdjacentHTML('beforeend', `<span class="w">${k === q.ans ? 'Đúng' : esc(q.opts[k][1])}</span>`);
+  });
+  head();
+  const last = S.lv === 7 ? S.hearts === 0 : (S.n + 1 >= PER || S.hearts === 0);
+  const msg = j === -1 ? 'Hết giờ! Đáp án đúng là ' + 'ABCD'[q.ans] : good ? CHEER[S.combo % CHEER.length] : BOO[S.n % BOO.length];
+  $('#sol').innerHTML = `<div class="sol">
+    <div class="verdict ${good ? 'good' : 'bad'} ${good ? 'pop' : 'shake'}">${good ? '✔' : '✘'} ${msg}<span class="gain">${good ? '+' + gain + ' XP · ' + sec.toFixed(1) + 's' : ''}</span></div>
+    <div class="box eye">${cat(52)}<div><h3>Pro đọc đề thế này</h3>${q.pro}</div></div>
+    <div class="box"><h3>Nháp của Pro</h3><div class="draft">${q.draft.map(l => `<div>${esc(l)}</div>`).join('')}</div></div>
+    ${q.frames.length ? `<div class="box film"><h3>Phim từng bước</h3><div class="stage" id="stg"></div><div class="cap" id="cap"></div>
+      <div class="ctl"><button id="pv" aria-label="Khung trước">◀</button><span class="dots" id="dt"></span><button id="nx" aria-label="Khung sau">▶</button><button id="pl">▶ Chạy</button></div></div>` : ''}
+    ${q.tip ? `<div class="tip">💡 <b>Mẹo:</b> ${q.tip}</div>` : ''}
+    <button class="next" id="nq">${last ? 'Xem kết quả →' : 'Câu tiếp →'} <small>(Enter)</small></button></div>`;
+  if (q.frames.length) { film = { i: 0, F: q.frames }; show(); $('#pv').onclick = () => go(-1); $('#nx').onclick = () => go(1); $('#pl').onclick = auto; if (!good) auto(); }
+  $('#nq').onclick = () => { S.n++; last ? finish() : ask(); };
+  $('#sol').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function show() {
+  const f = film.F[film.i];
+  $('#stg').innerHTML = renderHash(f);
+  $('#cap').textContent = `${film.i + 1}/${film.F.length} · ${f.cap}`;
+  $('#dt').innerHTML = film.F.map((_, k) => `<i class="${k === film.i ? 'on' : ''}"></i>`).join('');
+}
+function go(d) { clearInterval(play); play = null; film.i = (film.i + d + film.F.length) % film.F.length; show(); }
+function auto() {
+  clearInterval(play); film.i = 0; show();
+  play = setInterval(() => { if (film.i >= film.F.length - 1) { clearInterval(play); play = null; return; } film.i++; show(); }, 1700);
+}
+
+function finish() {
+  stop(); Draft.hide();
+  const boss = S.lv === 7;
+  const avg = S.times.reduce((a, b) => a + b, 0) / Math.max(S.times.length, 1);
+  let st = 0, line;
+  if (boss) { save.best = Math.max(save.best, S.ok); line = `Tử chiến dừng ở ${S.ok} câu đúng liên tiếp.`; }
+  else {
+    st = S.hearts === 0 || S.ok < PASS ? 0 : S.ok === 6 ? 3 : S.ok === 5 ? 2 : 1;
+    save.stars[S.lv] = Math.max(save.stars[S.lv] || 0, st);
+    line = st ? (st === 3 ? 'Tuyệt đối. Mày thành pro ải này rồi.' : `Qua ải! Làm lại để lấy đủ 3 sao (6/6).`) : `Chưa qua: cần đúng ${PASS}/6 và còn mạng. Đọc lại bí kíp rồi đánh lại.`;
+  }
+  store(); head();
+  const canNext = !boss && st && S.lv < 6;
+  app.innerHTML = `<div class="cheat end pop">${cat(90)}
+    <h2>${boss ? 'Kết thúc Tử chiến' : 'Ải ' + (S.lv + 1) + ': ' + LEVELS[S.lv].name}</h2>
+    ${boss ? '' : `<div class="stars">${stars(st)}</div>`}
+    <p class="hand" style="font-size:22px">${line}</p>
+    <div class="kpis"><div><b>${S.ok}/${boss ? S.n : PER}</b>câu đúng</div><div><b>${avg.toFixed(1)}s</b>trung bình/câu</div><div><b>+${S.xp}</b>XP</div></div>
+    <button class="big" id="again">${boss ? 'Đánh lại' : 'Chơi lại ải'}</button>
+    ${canNext ? `<button class="big" id="nxt" style="background:var(--co);color:#fff;margin-left:8px">Ải ${S.lv + 2} →</button>` : ''}
+    <div><button class="back" id="bk" style="margin-top:12px">← Bản đồ</button></div></div>`;
+  const lv = S.lv;
+  $('#again').onclick = () => lv === 7 ? start(7) : start(lv);
+  if (canNext) $('#nxt').onclick = () => cheat(lv + 1);
+  $('#bk').onclick = home;
+  ($('#nxt') || $('#again')).focus();
+}
+
+document.addEventListener('keydown', e => {
+  if (!S || e.target.tagName === 'INPUT' || e.target.closest?.('.sheet')) return;
+  const k = e.key.toUpperCase();
+  if (!S.done && 'ABCD1234'.includes(k) && k.length === 1) { answer('ABCD'.includes(k) ? 'ABCD'.indexOf(k) : +k - 1); }
+  else if (S.done && e.key === 'Enter' && $('#nq')) { e.preventDefault(); $('#nq').click(); }
+  else if (S.done && film && $('#stg')) { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }
+});
+// ---------- bảng nháp: Bảng băm kéo thả + Vẽ tay (giữ nguyên khung & Vẽ tay của AVL) ----------
+const Draft = (() => {
+  const D = {
+    full: matchMedia('(min-width:700px) and (min-height:600px)').matches,
+    q: null, m: 11, mode: 'open',
+    cells: [], chains: [], coll: 0, traces: {},
+    hist: [], redo: [],
+    selKey: null, selCell: null,
+    showH: false, hintOn: false, hintStep: 0, hintIdx: -1,
+    tab: 'hash', open: false, extra: [],
+    strokes: [], pen: 'ink', erase: false
+  };
+
+  const sheet = document.createElement('section');
+  sheet.className = 'sheet'; sheet.setAttribute('aria-label', 'Bảng nháp');
+  sheet.innerHTML = `
+   <div class="sh-top"><b>Nháp</b>
+     <div class="tabs"><button data-tab="hash" id="tbH">Bảng băm</button><button data-tab="pen" id="tbP">Vẽ tay</button></div>
+     <span class="sh-time" id="shTime"></span>
+     <button class="sh-x" id="shMax" aria-label="Phóng to hoặc thu nhỏ bảng nháp">⛶</button>
+     <button class="sh-x" id="shMin" aria-label="Đóng nháp">▾</button></div>
+   <div class="sh-stem" id="shStem"></div>
+   <div id="pHash">
+     <div class="chips" id="chips"></div>
+     <div class="modcalc" aria-label="Máy tính chia dư">
+       <span>Nhẩm nhanh:</span>
+       <input id="mcA" inputmode="numeric" value="" placeholder="số" aria-label="Số bị chia">
+       <span>mod</span>
+       <input id="mcB" inputmode="numeric" value="11" placeholder="M" aria-label="Số chia">
+       <span>=</span>
+       <b id="mcR">?</b>
+     </div>
+     <div class="tools">
+       <button id="mkDel" title="Đánh dấu ô đang chọn là đã xóa ✕">✕ Đã xóa</button>
+       <button id="rmKey" title="Gỡ khóa đang chọn về khay">Gỡ khóa</button>
+       <button id="und" aria-label="Hoàn tác">↶</button>
+       <button id="red" aria-label="Làm tiếp">↷</button>
+       <button id="rst">Về đầu</button>
+       <label class="tg"><input type="checkbox" id="showHT"> Hiện h(k)</label>
+       <label class="tg"><input type="checkbox" id="hintT"> Gợi ý dò</label>
+       <button id="hintNext" hidden>Dò tiếp</button>
+     </div>
+     <div class="hboard" id="hboard"></div>
+     <div class="warn" id="warn"></div>
+     <details class="how"><summary>Cách dùng nhanh</summary><ul>
+       <li>Kéo thẻ số thả vào ô (hoặc chạm thẻ rồi chạm ô).</li>
+       <li><b>Thả vào ô đã có khóa</b> (địa chỉ mở): bảng nháy đỏ báo <b>đụng độ</b>, thẻ tự giữ vệt <code>3→4</code> và tăng bộ đếm đụng, không ghi đè.</li>
+       <li>Kéo khóa đã đặt sang ô khác để dời, hoặc kéo vào thùng rác để gỡ.</li>
+       <li>Chạm ô đã đặt rồi bấm <b>✕ Đã xóa</b> để đánh dấu ô đã xóa (tombstone).</li>
+     </ul></details>
+     <div class="reads">
+       <button id="readBtn">Đọc bảng</button>
+       <span class="coll-badge" id="collCnt">đụng: 0</span>
+     </div>
+     <div class="readout" id="out"></div>
+   </div>
+   <div id="pPen" hidden>
+     <div class="tools">
+       <button class="sw on" data-c="ink" aria-label="Bút màu chữ" style="--c:var(--ink)"></button>
+       <button class="sw" data-c="#e03131" aria-label="Bút đỏ" style="--c:#e03131"></button>
+       <button class="sw" data-c="#1c7ed6" aria-label="Bút xanh" style="--c:#1c7ed6"></button>
+       <button id="ers">⌫ Tẩy nét</button><button id="pUnd">↶ Hoàn tác</button><button id="pClr">Xóa hết</button>
+     </div>
+     <div class="pen-hint">Xóa nhanh: <b>gạch zíc-zắc</b> đè lên chỗ cần xóa · chạm <b>2 ngón</b> để hoàn tác · đã dùng bút thì tì tay thoải mái.</div>
+     <canvas id="cv" aria-label="Giấy nháp vẽ tay"></canvas>
+   </div>
+   <div class="sh-ans" id="shAns"></div>`;
+  document.body.append(sheet);
+  const fab = document.createElement('button');
+  fab.className = 'fab'; fab.id = 'fab'; fab.innerHTML = '✎ Nháp'; fab.hidden = true;
+  document.body.append(fab);
+  const g = id => sheet.querySelector('#' + id);
+
+  // ----- hỗ trợ trạng thái bảng băm -----
+  const snapState = () => ({
+    cells: [...D.cells],
+    chains: D.chains.map(c => [...c]),
+    coll: D.coll,
+    traces: Object.fromEntries(Object.entries(D.traces).map(([k, v]) => [k, [...v]]))
+  });
+  const restoreState = st => {
+    D.cells = [...st.cells];
+    D.chains = st.chains.map(c => [...c]);
+    D.coll = st.coll;
+    D.traces = Object.fromEntries(Object.entries(st.traces).map(([k, v]) => [k, [...v]]));
+  };
+  const push = () => { D.hist.push(snapState()); if (D.hist.length > 60) D.hist.shift(); D.redo = []; };
+
+  function placedKeys() {
+    const s = new Set();
+    if (D.mode === 'open') { for (const v of D.cells) if (typeof v === 'number') s.add(v); }
+    else { for (const c of D.chains) for (const v of c) s.add(v); }
+    return s;
+  }
+
+  function findKeyPos(k) {
+    if (D.mode === 'open') return D.cells.indexOf(k);
+    for (let i = 0; i < D.chains.length; i++) if (D.chains[i].includes(k)) return i;
+    return -1;
+  }
+
+  function initBoardFromQ(q) {
+    D.m = q.fig?.m || q.probe?.m || 11;
+    D.mode = q.mode || q.fig?.mode || 'open';
+    D.cells = q.fig?.cells ? [...q.fig.cells] : Array(D.m).fill(null);
+    D.chains = q.fig?.chains ? q.fig.chains.map(c => [...c]) : Array.from({ length: D.m }, () => []);
+    D.coll = 0;
+    D.traces = {};
+    D.selKey = null; D.selCell = null;
+    D.hintStep = 0; D.hintIdx = -1;
+    g('mcB').value = D.m;
+    updateCalc();
+  }
+
+  function updateCalc() {
+    const a = parseInt(g('mcA').value, 10), b = parseInt(g('mcB').value, 10);
+    g('mcR').textContent = (!isNaN(a) && !isNaN(b) && b > 0) ? HS.mod(a, b) : '?';
+  }
+  g('mcA').addEventListener('input', updateCalc);
+  g('mcB').addEventListener('input', updateCalc);
+
+  let lastFlash = -1, flashTimer = null;
+  function flashCollision(idx) {
+    lastFlash = idx;
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => { lastFlash = -1; drawBoard(); }, 520);
+  }
+
+  function drawChips() {
+    const used = placedKeys();
+    const ks = [...(D.q?.keys || []), ...D.extra];
+    const pr = D.q?.probe || { kind: 'linear', m: D.m };
+    g('chips').innerHTML = ks.map(k => {
+      const isUsed = used.has(k), on = D.selKey === k;
+      const tr = D.traces[k];
+      let sub = '';
+      if (D.showH) {
+        const h1 = HS.hashVal(k, pr);
+        sub += pr.kind === 'double' ? `h=${h1}, h₂=${HS.step2(k, pr)}` : `h=${h1}`;
+      }
+      if (tr && tr.length) sub += (sub ? ' · ' : '') + tr.join('→');
+      return `<button class="chip ${isUsed ? 'used' : ''} ${on ? 'on' : ''}" data-k="${k}" ${isUsed ? 'disabled' : ''}>
+        <span class="ck">${k}</span>${sub ? `<span class="csub">${esc(sub)}</span>` : ''}</button>`;
+    }).join('')
+      + `<span class="add"><input id="addK" inputmode="numeric" placeholder="số khác" aria-label="Thêm số"><button id="addB">+</button></span>`
+      + `<span class="hint">${ks.length ? 'Kéo thẻ vào ô hoặc chạm thẻ rồi chạm ô. Đụng ô bận sẽ ghi vệt dò!' : 'Gõ số rồi bấm + để thêm thẻ khóa'}</span>`;
+    g('addB').onclick = () => {
+      const v = parseInt(g('addK').value, 10);
+      if (!isNaN(v) && !ks.includes(v)) { D.extra.push(v); drawChips(); }
+    };
+  }
+
+  function drawBoard() {
+    const hb = g('hboard');
+    if (D.mode === 'open') {
+      hb.innerHTML = `<div class="hgrid">${D.cells.map((v, i) => {
+        const isDel = v === HS.DEL, isEmpty = v === null;
+        const on = D.selCell && D.selCell.idx === i;
+        const cls = ['hcell', isDel ? 'del' : isEmpty ? 'empty' : 'occ', on ? 'sel' : '', lastFlash === i ? 'hit-coll' : '', D.hintIdx === i ? 'hint-hl' : ''].filter(Boolean).join(' ');
+        const txt = isDel ? '✕' : isEmpty ? '_' : String(v);
+        const dragAttr = typeof v === 'number' ? `data-drag-key="${v}"` : '';
+        return `<div class="${cls}" data-slot="${i}" ${dragAttr} role="button" tabindex="0" aria-label="Ô ${i}: ${isDel ? 'đã xóa' : isEmpty ? 'trống' : v}">
+          <span class="hidx">${i}</span><span class="hval">${txt}</span></div>`;
+      }).join('')}</div>`;
+    } else {
+      hb.innerHTML = `<div class="hchains">${D.chains.map((ch, i) => {
+        const onCol = D.selCell && D.selCell.idx === i && D.selCell.pos === undefined;
+        const cls = ['hcol', onCol ? 'sel' : '', D.hintIdx === i ? 'hint-hl' : ''].filter(Boolean).join(' ');
+        const items = ch.map((v, p) => {
+          const onItem = D.selCell && D.selCell.idx === i && D.selCell.pos === p;
+          return `<div class="hnode ${onItem ? 'sel' : ''}" data-cidx="${i}" data-cpos="${p}" data-drag-key="${v}">${v}</div>`;
+        }).join('');
+        return `<div class="${cls}" data-slot="${i}">
+          <span class="hidx">${i}</span>
+          <div class="hlist">${items || '<span class="hempty">_</span>'}</div>
+          <span class="hplus">+</span></div>`;
+      }).join('')}</div>`;
+    }
+
+    g('collCnt').textContent = `đụng: ${D.coll}`;
+    const hasSelCell = D.selCell !== null;
+    const selVal = hasSelCell && D.mode === 'open' ? D.cells[D.selCell.idx] : null;
+    g('mkDel').disabled = D.mode !== 'open' || !hasSelCell;
+    g('mkDel').textContent = selVal === HS.DEL ? '↺ Bỏ dấu ✕' : '✕ Đã xóa';
+    const hasKeySelected = hasSelCell && (D.mode === 'chain' ? D.selCell.pos !== undefined : typeof selVal === 'number');
+    g('rmKey').disabled = !hasKeySelected;
+    g('und').disabled = !D.hist.length;
+    g('red').disabled = !D.redo.length;
+    g('hintNext').hidden = !D.hintOn;
+    g('hintNext').disabled = D.selKey === null;
+    drawChips();
+  }
+
+  function readOut(show) {
+    if (!show) { g('out').innerHTML = ''; return; }
+    const txt = D.mode === 'open' ? HS.fmtTable(D.cells) : HS.fmtChains(D.chains);
+    // so đúng thứ đề hỏi: bảng, số đụng, khe dài nhất, vị trí khóa, tổng khe
+    const r = D.q?.raw || {}, ints = D.mode === 'open' ? D.cells.map(v => typeof v === 'number' ? v : null) : [];
+    const extra = [];
+    if (r.op === 'open_coll') extra.push(['số đụng', D.coll]);
+    if (r.op === 'chain_longest' && D.chains.length) { const L = D.chains.map(c => c.length), mx = Math.max(...L); if (mx && L.indexOf(mx) === L.lastIndexOf(mx)) extra.push(['khe dài nhất', L.indexOf(mx)]); }
+    if (r.op === 'chain_bucket' && D.chains[r.slot]) extra.push([`khe ${r.slot}`, D.chains[r.slot].join(', ')]);
+    const tk = r.targetKey ?? (r.op === 'open_last_pos' ? r.keys?.at(-1) : undefined);
+    if (tk !== undefined && ints.includes(tk) && /pos/.test(r.op)) extra.push([`vị trí ${tk}`, ints.indexOf(tk)]);
+    if (r.op === 'open_sum_range') extra.push([`tổng ô ${r.L}..${r.R}`, ints.slice(r.L, r.R + 1).reduce((a, v) => a + (v || 0), 0)]);
+    if (r.op === 'open_first_last_k') { const f = ints.filter(v => v !== null), part = r.takeFirst ? f.slice(0, r.count) : f.slice(-r.count); if (part.length === r.count) extra.push([`tổng ${r.count} khóa ${r.takeFirst ? 'đầu' : 'cuối'}`, part.reduce((a, v) => a + v, 0)]); }
+    const find = v => D.q ? D.q.opts.findIndex(o => o[0] === String(v)) : -1;
+    let badge = '', hit = find(txt);
+    if (hit >= 0) badge = `<span class="hit">trùng phương án ${'ABCD'[hit]}</span>`;
+    for (const [name, v] of extra) { const h = find(v); badge += ` <span class="${h >= 0 ? 'hit' : 'miss'}">${esc(name)} = ${esc(String(v))}${h >= 0 ? ' → phương án ' + 'ABCD'[h] : ''}</span>`; }
+    if (!badge) badge = '<span class="miss">không trùng phương án nào</span>';
+    g('out').innerHTML = `<b>Bảng:</b> <code>${esc(txt)}</code> ${badge}`;
+  }
+
+  // ----- thao tác đặt / đụng độ / di chuyển / xóa -----
+  function tryPlaceChip(k, idx) {
+    if (D.mode === 'chain') {
+      if (placedKeys().has(k)) return;
+      push();
+      if (D.chains[idx].length > 0) {
+        D.coll++;
+        D.traces[k] = [...(D.traces[k] || []), idx];
+        flashCollision(idx);
+      }
+      D.chains[idx].push(k);
+      D.selKey = null; D.selCell = null; D.hintIdx = -1;
+      g('warn').textContent = '';
+      drawBoard();
+      return;
+    }
+    const curVal = D.cells[idx];
+    if (curVal === null || curVal === HS.DEL) {
+      push();
+      D.cells[idx] = k;
+      D.selKey = null; D.selCell = null; D.hintIdx = -1;
+      g('warn').textContent = '';
+      drawBoard();
+      return;
+    }
+    // Ô đã có khóa → ĐỤNG ĐỘ! Không ghi đè, giữ vệt dò trên thẻ
+    push();
+    D.coll++;
+    D.traces[k] = [...(D.traces[k] || []), idx];
+    flashCollision(idx);
+    g('warn').textContent = `Đụng tại ô ${idx} (đang chứa ${curVal})! Thử ô tiếp theo.`;
+    drawBoard();
+  }
+
+  function movePlacedKey(srcIdx, srcPos, destIdx) {
+    if (D.mode === 'chain') {
+      if (srcIdx === destIdx) return;
+      push();
+      const [k] = D.chains[srcIdx].splice(srcPos, 1);
+      D.chains[destIdx].push(k);
+      D.selCell = null; g('warn').textContent = '';
+      drawBoard();
+      return;
+    }
+    if (srcIdx === destIdx) return;
+    const dstVal = D.cells[destIdx];
+    if (dstVal !== null && dstVal !== HS.DEL) {
+      flashCollision(destIdx);
+      g('warn').textContent = `Ô ${destIdx} đã có khóa ${dstVal}, không ghi đè.`;
+      drawBoard();
+      return;
+    }
+    push();
+    D.cells[destIdx] = D.cells[srcIdx];
+    D.cells[srcIdx] = null;
+    D.selCell = null; g('warn').textContent = '';
+    drawBoard();
+  }
+
+  function removePlaced(srcIdx, srcPos) {
+    push();
+    if (D.mode === 'open') D.cells[srcIdx] = null;
+    else D.chains[srcIdx].splice(srcPos, 1);
+    D.selCell = null; g('warn').textContent = '';
+    drawBoard();
+  }
+
+  function toggleDeleted() {
+    if (D.mode !== 'open' || !D.selCell) return;
+    const i = D.selCell.idx;
+    push();
+    D.cells[i] = D.cells[i] === HS.DEL ? null : HS.DEL;
+    D.selCell = null; g('warn').textContent = '';
+    drawBoard();
+  }
+
+  // ----- kéo thả bằng Pointer Events (an toàn trên iPad & PC) -----
+  const trash = document.createElement('div');
+  trash.className = 'trash'; trash.textContent = '🗑 Thả vào đây để gỡ khỏi bảng'; trash.hidden = true; document.body.append(trash);
+  const under = e => document.elementFromPoint(e.clientX, e.clientY);
+  const dropTarget = e => under(e)?.closest('.hcell, .hcol, .trash, #chips');
+  let drag = null;
+
+  g('chips').addEventListener('pointerdown', e => {
+    const b = e.target.closest('.chip');
+    if (b && !b.disabled) drag = { kind: 'chip', k: +b.dataset.k, x: e.clientX, y: e.clientY, el: null };
+  });
+  g('hboard').addEventListener('pointerdown', e => {
+    const node = e.target.closest('[data-drag-key]');
+    if (!node) return;
+    const k = +node.dataset.dragKey;
+    const idx = D.mode === 'open' ? +node.dataset.slot : +node.dataset.cidx;
+    const pos = D.mode === 'chain' ? +node.dataset.cpos : undefined;
+    drag = { kind: 'cell', k, idx, pos, x: e.clientX, y: e.clientY, el: null };
+  });
+  // iOS: chặn cuộn trang khi chạm kéo thẻ hoặc khóa trong bảng
+  g('hboard').addEventListener('touchstart', e => { if (e.target.closest('[data-drag-key]')) e.preventDefault(); }, { passive: false });
+
+  const clearOver = () => document.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
+  const stopDrag = () => { drag?.el?.remove(); drag = null; trash.hidden = true; clearOver(); };
+
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.el && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) {
+      drag.el = document.createElement('div'); drag.el.className = 'ghost'; drag.el.textContent = drag.k;
+      document.body.append(drag.el);
+      if (drag.kind === 'cell') trash.hidden = false;
+    }
+    if (drag.el) {
+      drag.el.style.transform = `translate(${e.clientX - 22}px,${e.clientY - 22}px)`;
+      clearOver(); dropTarget(e)?.classList.add('over');
+    }
+  });
+
+  addEventListener('pointerup', e => {
+    if (!drag) return;
+    const d = drag, hit = d.el ? dropTarget(e) : null;
+    stopDrag();
+    if (!d.el) {
+      // Chạm, không kéo
+      if (d.kind === 'chip') {
+        D.selKey = D.selKey === d.k ? null : d.k;
+        D.selCell = null; D.hintStep = 0; D.hintIdx = -1;
+        drawBoard();
+      } else {
+        // Chạm vào khóa đã đặt trong bảng
+        if (D.mode === 'open' && D.selKey !== null) tryPlaceChip(D.selKey, d.idx);
+        else {
+          const same = D.selCell && D.selCell.idx === d.idx && D.selCell.pos === d.pos;
+          D.selCell = same ? null : { idx: d.idx, pos: d.pos };
+          D.selKey = null; drawBoard();
+        }
+      }
+      return;
+    }
+    if (!hit) return;
+    if (hit.matches('.hcell, .hcol')) {
+      const destIdx = +hit.dataset.slot;
+      if (d.kind === 'chip') tryPlaceChip(d.k, destIdx);
+      else movePlacedKey(d.idx, d.pos, destIdx);
+    } else if (d.kind === 'cell' && hit.matches('.trash, #chips')) {
+      removePlaced(d.idx, d.pos);
+    }
+  });
+  addEventListener('pointercancel', stopDrag);
+
+  g('hboard').addEventListener('click', e => {
+    // Bỏ qua nếu vừa click đúng item có drag-key ở open mode (đã xử lý ở pointerup)
+    if (e.target.closest('[data-drag-key]')) return;
+    const slot = e.target.closest('[data-slot]');
+    if (!slot) return;
+    const idx = +slot.dataset.slot;
+    if (D.selKey !== null) { tryPlaceChip(D.selKey, idx); return; }
+    if (D.mode === 'open') {
+      const same = D.selCell && D.selCell.idx === idx;
+      D.selCell = same ? null : { idx };
+      drawBoard();
+    }
+  });
+
+  g('mkDel').onclick = toggleDeleted;
+  g('rmKey').onclick = () => { if (D.selCell) removePlaced(D.selCell.idx, D.selCell.pos); };
+  g('und').onclick = () => { if (!D.hist.length) return; D.redo.push(snapState()); restoreState(D.hist.pop()); D.selCell = null; g('warn').textContent = ''; drawBoard(); };
+  g('red').onclick = () => { if (!D.redo.length) return; D.hist.push(snapState()); restoreState(D.redo.pop()); D.selCell = null; g('warn').textContent = ''; drawBoard(); };
+  g('rst').onclick = () => { push(); initBoardFromQ(D.q); g('warn').textContent = ''; drawBoard(); readOut(false); };
+  g('showHT').onchange = e => { D.showH = e.target.checked; drawChips(); };
+  g('hintT').onchange = e => { D.hintOn = e.target.checked; if (!D.hintOn) D.hintIdx = -1; D.hintStep = 0; drawBoard(); };
+  g('hintNext').onclick = () => {
+    if (D.selKey === null) return;
+    const pr = D.q?.probe || { kind: 'linear', m: D.m };
+    D.hintIdx = HS.probeAt(D.selKey, D.hintStep, pr);
+    g('warn').textContent = `Gợi ý dò cho ${D.selKey} ở i = ${D.hintStep}: ô ${D.hintIdx}`;
+    D.hintStep = (D.hintStep + 1) % D.m;
+    drawBoard();
+  };
+  g('readBtn').onclick = () => readOut(true);
+
+  // ----- vẽ tay (giữ nguyên từ dsa-quiz/draft.js) -----
+  const cv = g('cv'), cx = cv.getContext('2d');
+  let cur = null, penSeen = false, two = null;
+  const fingers = new Map(), past = [];
+  const snap = () => { past.push(D.strokes.slice()); if (past.length > 80) past.shift(); };
+  const undo = () => { if (past.length) { D.strokes = past.pop(); cur = null; redraw(); } };
+  function fit() {
+    const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    if (!r.width) return;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0); redraw();
+  }
+  function redraw() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    const ink = getComputedStyle(document.body).color;
+    for (const s of D.strokes) {
+      cx.strokeStyle = s.c === 'ink' ? ink : s.c; cx.lineWidth = 3; cx.lineCap = cx.lineJoin = 'round';
+      cx.beginPath(); s.p.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y));
+      if (s.p.length === 1) cx.lineTo(s.p[0][0] + 0.1, s.p[0][1]);
+      cx.stroke();
+    }
+  }
+  function segDist([x, y], [ax, ay], [bx, by]) {
+    const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+  }
+  const touches = (pts, s, r) => pts.some(q => s.p.some((a, i) => segDist(q, a, s.p[i + 1] || a) < r));
+  const dense = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6) || 1; return Array.from({ length: n + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); };
+  function eraseAt(pts) {
+    const left = D.strokes.filter(s => !touches(pts, s, 12));
+    if (left.length === D.strokes.length) return;
+    if (!cur.saved) { snap(); cur.saved = true; }
+    D.strokes = left; redraw();
+  }
+  function isScratch(p) {
+    if (p.length < 8) return false;
+    const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), v = w >= h ? xs : ys, size = Math.max(w, h);
+    let dir = 0, edge = v[0], turns = 0;
+    for (const x of v) {
+      if (!dir) { if (Math.abs(x - edge) > 8) { dir = Math.sign(x - edge); edge = x; } }
+      else if ((x - edge) * dir > 0) edge = x;
+      else if (Math.abs(x - edge) > 8) { turns++; dir = -dir; edge = x; }
+    }
+    let len = 0; for (let i = 1; i < p.length; i++) len += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+    return turns >= 4 && len > size * 2.8;
+  }
+  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  for (const t of ['touchstart', 'touchmove', 'touchend']) cv.addEventListener(t, e => e.preventDefault(), { passive: false });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (e.pointerType === 'pen') penSeen = true;
+    const box = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    if (cv.width !== Math.round(box.width * dpr) || cv.height !== Math.round(box.height * dpr)) fit();
+    if (e.pointerType === 'touch') {
+      fingers.set(e.pointerId, pt(e));
+      if (fingers.size === 2) { two = { t: performance.now(), moved: false }; if (cur?.finger) { D.strokes = past.pop() || []; cur = null; redraw(); } }
+      if (fingers.size > 1 || penSeen) return;
+    }
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    cur = { id: e.pointerId, finger: e.pointerType === 'touch', erase: D.erase || (e.buttons & 32) > 0 || (e.buttons & 2) > 0, p: [pt(e)] };
+    if (cur.erase) eraseAt(cur.p);
+    else { snap(); cur.stroke = { c: D.pen, p: cur.p }; D.strokes.push(cur.stroke); redraw(); }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (fingers.has(e.pointerId)) { const [x, y] = fingers.get(e.pointerId), [a, b] = pt(e); if (two && Math.hypot(a - x, b - y) > 20) two.moved = true; }
+    if (!cur || cur.id !== e.pointerId) return;
+    const prev = cur.p.at(-1), now = pt(e); cur.p.push(now);
+    cur.erase ? eraseAt(dense(prev, now)) : redraw();
+  });
+  const end = e => {
+    if (fingers.delete(e.pointerId) && !fingers.size && two) {
+      if (!two.moved && performance.now() - two.t < 350 && e.type === 'pointerup') undo();
+      two = null;
+    }
+    if (!cur || cur.id !== e.pointerId) return;
+    if (!cur.erase && isScratch(cur.p)) {
+      const pts = cur.p.slice(1).flatMap((q, i) => dense(cur.p[i], q));
+      const left = D.strokes.filter(s => s !== cur.stroke && !touches(pts, s, 9));
+      if (left.length < D.strokes.length - 1) { D.strokes = left; redraw(); }
+    }
+    cur = null;
+  };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  sheet.querySelectorAll('.sw').forEach(b => b.onclick = () => { D.pen = b.dataset.c; D.erase = false; sheet.querySelectorAll('.sw,#ers').forEach(x => x.classList.toggle('on', x === b)); });
+  g('ers').onclick = () => { D.erase = !D.erase; g('ers').classList.toggle('on', D.erase); sheet.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', !D.erase && x.dataset.c === D.pen)); };
+  g('pUnd').onclick = undo;
+  g('pClr').onclick = () => { if (D.strokes.length) { snap(); D.strokes = []; redraw(); } };
+  new ResizeObserver(fit).observe(cv);
+
+  // ----- mở / đóng / tab -----
+  function tab(t) {
+    D.tab = t;
+    g('pHash').hidden = t !== 'hash'; g('pPen').hidden = t !== 'pen';
+    g('tbH').classList.toggle('on', t === 'hash'); g('tbP').classList.toggle('on', t === 'pen');
+    if (t === 'pen') requestAnimationFrame(fit);
+  }
+  sheet.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { D.pick = b.dataset.tab; tab(D.pick); } });
+  function size() { sheet.classList.toggle('full', D.full); document.body.classList.toggle('dfull', D.full); }
+  g('shMax').onclick = () => { D.full = !D.full; size(); drawBoard(); };
+  function show(o) {
+    D.open = o; size(); sheet.classList.toggle('open', o); document.body.classList.toggle('drafting', o); fab.hidden = o || !D.q;
+    if (o) drawBoard();
+    if (o && D.tab === 'pen') requestAnimationFrame(fit);
+  }
+  fab.onclick = () => show(true);
+  g('shMin').onclick = () => show(false);
+
+  return {
+    reset(q, onAnswer) {
+      D.q = q;
+      g('shAns').innerHTML = q.opts.map((o, j) => `<button data-j="${j}"><b>${'ABCD'[j]}</b><span>${esc(o[0])}</span></button>`).join('');
+      g('shAns').onclick = e => { const b = e.target.closest('[data-j]'); if (b) onAnswer(+b.dataset.j); };
+      D.hist = []; D.redo = []; D.extra = []; D.strokes = []; past.length = 0;
+      g('warn').textContent = ''; g('mcA').value = '';
+      initBoardFromQ(q);
+      g('shStem').innerHTML = q.stem;
+      const hashUseful = Boolean(q.keys || q.fig);
+      g('tbH').hidden = !hashUseful;
+      tab(hashUseful ? (D.pick || 'hash') : 'pen');   // câu không có khóa tự sang Vẽ tay, nhưng không làm mất lựa chọn của người dùng
+      drawBoard(); readOut(false); redraw();
+      fab.hidden = D.open; show(D.open);
+    },
+    time(s) { g('shTime').textContent = Math.max(0, Math.ceil(s)) + 's'; },
+    done() { g('shAns').innerHTML = ''; g('shTime').textContent = ''; sheet.classList.remove('open'); document.body.classList.remove('drafting'); fab.hidden = false; },
+    hide() { D.q = null; fab.hidden = true; sheet.classList.remove('open'); document.body.classList.remove('drafting'); },
+    get open() { return D.open; },
+  };
+})();
+
+home();
+}
+</script>
+</body>
+</html>
