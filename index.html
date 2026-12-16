@@ -138,6 +138,22 @@ body.drafting main{padding-bottom:76dvh}
 .chips.over{outline:3px dashed var(--co);border-radius:12px}
 .how{font-size:14px;color:var(--mute);margin:4px 0 8px}.how summary{cursor:pointer;font-weight:700;min-height:32px}.how ul{margin:4px 0;padding-left:18px}
 @media(min-width:1000px){.trash{left:auto;width:428px}}
+.sh-time{margin-left:auto;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:20px}
+.sh-time+.sh-x{margin-left:0}
+.sheet{display:flex;flex-direction:column}.sheet>*{flex:none}
+.sheet>[hidden]{display:none}
+.sh-ans{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));margin:auto -4px 0;padding:8px 4px;background:var(--card);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;z-index:2}
+.sh-ans button{display:flex;gap:8px;align-items:center;text-align:left;min-height:46px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);font:13px/1.3 "JetBrains Mono",monospace}
+.sh-ans b{color:var(--pt);font-family:"Be Vietnam Pro";font-size:15px}
+.sheet.full{top:0;left:0;right:0;width:auto;height:100%;border-radius:0;border:0;padding-top:calc(10px + env(safe-area-inset-top))}
+body.dfull main,body.dfull header{margin-right:0}
+.sheet.full .sh-stem{font-size:17px;color:var(--ink)}
+.sheet.full .board{min-height:38dvh;display:flex;justify-content:safe center;align-items:flex-start}
+.sheet.full .chip{min-width:56px;min-height:54px;font-size:19px}
+.sheet.full #pPen{flex:1 0 auto;display:flex;flex-direction:column}
+.sheet.full #pPen[hidden]{display:none}
+.sheet.full #cv{flex:1;height:auto;min-height:55dvh}
+@media(min-width:700px){.sheet.full .sh-ans{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ghost{position:fixed;left:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--pu);color:var(--on);display:grid;place-items:center;font-weight:800;z-index:100;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.3)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -586,13 +602,14 @@ function ask() {
     <div class="opts">${q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="L">${'ABCD'[j]}</span><span>${esc(o[0])}</span></button>`).join('')}</div>
   </div><div id="sol"></div>`;
   $('#bk').onclick = home;
-  Draft.reset(q);
+  Draft.reset(q, answer);
   app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.j));
   const tb = $('#tb'), tl = $('#tl'), tm = $('#tm');
   tick = setInterval(() => {
     const left = S.limit - (performance.now() - S.t0) / 1000;
     tb.style.width = Math.max(0, left / S.limit * 100) + '%';
     tl.textContent = Math.max(0, Math.ceil(left)) + 's';
+    Draft.time(left);
     tm.classList.toggle('hot', left < S.limit * 0.25);
     if (left <= 0) answer(-1);
   }, 100);
@@ -601,7 +618,7 @@ function stop() { clearInterval(tick); clearInterval(play); tick = play = null; 
 
 function answer(j) {
   if (S.done) return;
-  S.done = true; stop();
+  S.done = true; stop(); Draft.done();
   const q = S.q, sec = (performance.now() - S.t0) / 1000, good = j === q.ans;
   S.times.push(sec);
   let gain = 0;
@@ -680,13 +697,15 @@ document.addEventListener('keydown', e => {
 });
 // ---------- bảng nháp: dựng cây bằng kéo thả + vẽ tay ----------
 const Draft = (() => {
-  const D = { q: null, t: null, hist: [], redo: [], auto: false, sel: null, node: null, bf: false, tab: 'tree', open: false, extra: [], strokes: [], pen: 'ink', erase: false };
+  const D = { full: matchMedia('(min-width:700px) and (min-height:600px)').matches, q: null, t: null, hist: [], redo: [], auto: false, sel: null, node: null, bf: false, tab: 'tree', open: false, extra: [], strokes: [], pen: 'ink', erase: false };
   const sheet = document.createElement('section');
   sheet.className = 'sheet'; sheet.setAttribute('aria-label', 'Bảng nháp');
   sheet.innerHTML = `
    <div class="sh-top"><b>Nháp</b>
      <div class="tabs"><button data-tab="tree" id="tbT">Dựng cây</button><button data-tab="pen" id="tbP">Vẽ tay</button></div>
-     <button class="sh-x" id="shMin" aria-label="Thu nhỏ">▾</button></div>
+     <span class="sh-time" id="shTime"></span>
+     <button class="sh-x" id="shMax" aria-label="Phóng to hoặc thu nhỏ bảng nháp">⛶</button>
+     <button class="sh-x" id="shMin" aria-label="Đóng nháp">▾</button></div>
    <div class="sh-stem" id="shStem"></div>
    <div id="pTree">
      <div class="chips" id="chips"></div>
@@ -722,7 +741,8 @@ const Draft = (() => {
        <button id="ers">⌫ Tẩy</button><button id="pUnd">↶ Hoàn tác</button><button id="pClr">Xóa hết</button>
      </div>
      <canvas id="cv" aria-label="Giấy nháp vẽ tay"></canvas>
-   </div>`;
+   </div>
+   <div class="sh-ans" id="shAns"></div>`;
   document.body.append(sheet);
   const fab = document.createElement('button');
   fab.className = 'fab'; fab.id = 'fab'; fab.innerHTML = '✎ Nháp'; fab.hidden = true;
@@ -768,7 +788,8 @@ const Draft = (() => {
       if (D.bf) { const v = A.BF(i.n); s += `<text x="${X(i) + 19}" y="${Y(i) - 14}" font-size="12" font-weight="800" fill="${Math.abs(v) > 1 ? '#e03131' : '#b45309'}">${v > 0 ? '+' : ''}${v}</text>`; }
       s += '</g>';
     }
-    g('board').innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" style="color:var(--ink)">${s}</svg>`;
+    const k = D.full ? Math.max(1, Math.min(1.7, (g('board').clientWidth - 16) / W)) : 1; // phóng to cây khi bảng rộng
+    g('board').innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" width="${W * k}" height="${Hh * k}" style="color:var(--ink)">${s}</svg>`;
     const ok = !D.t || A.ino(D.t).every((v, i, a) => !i || a[i - 1] < v);
     g('warn').textContent = ok ? '' : 'Sai thứ tự BST: có số nằm nhầm bên. Kiểm lại chỗ vừa đặt.';
     g('rL').disabled = !(D.node !== null && walk(D.t, D.node)?.r);
@@ -913,8 +934,11 @@ const Draft = (() => {
     if (t === 'pen') requestAnimationFrame(fit);
   }
   sheet.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); });
+  function size() { sheet.classList.toggle('full', D.full); document.body.classList.toggle('dfull', D.full); }
+  g('shMax').onclick = () => { D.full = !D.full; size(); drawBoard(); };
   function show(o) {
-    D.open = o; sheet.classList.toggle('open', o); document.body.classList.toggle('drafting', o); fab.hidden = o || !D.q;
+    D.open = o; size(); sheet.classList.toggle('open', o); document.body.classList.toggle('drafting', o); fab.hidden = o || !D.q;
+    if (o) drawBoard();
     if (o && D.tab === 'pen') requestAnimationFrame(fit);
   }
   fab.onclick = () => show(true);
@@ -922,8 +946,10 @@ const Draft = (() => {
 
   return {
     // gọi khi sang câu mới
-    reset(q) {
-      D.q = q; D.base = q.fig ? q.fig.t : null; D.t = D.base ? A.cl(D.base) : null;
+    reset(q, onAnswer) {
+      D.q = q;
+      g('shAns').innerHTML = q.opts.map((o, j) => `<button data-j="${j}"><b>${'ABCD'[j]}</b><span>${esc(o[0])}</span></button>`).join('');
+      g('shAns').onclick = e => { const b = e.target.closest('[data-j]'); if (b) onAnswer(+b.dataset.j); }; D.base = q.fig ? q.fig.t : null; D.t = D.base ? A.cl(D.base) : null;
       D.hist = []; D.redo = []; D.sel = null; D.node = null; D.extra = []; D.strokes = []; D.last = null;
       g('shStem').innerHTML = q.stem;
       const treeUseful = q.keys || q.fig;
@@ -932,6 +958,9 @@ const Draft = (() => {
       drawBoard(); readOut(null); redraw();
       fab.hidden = D.open; show(D.open);
     },
+    time(s) { g('shTime').textContent = Math.max(0, Math.ceil(s)) + 's'; },
+    // đã trả lời: cất bảng để xem lời giải, nhưng nhớ trạng thái mở cho câu sau
+    done() { g('shAns').innerHTML = ''; g('shTime').textContent = ''; sheet.classList.remove('open'); document.body.classList.remove('drafting'); fab.hidden = false; },
     hide() { D.q = null; fab.hidden = true; sheet.classList.remove('open'); document.body.classList.remove('drafting'); },
     get open() { return D.open; },
   };
