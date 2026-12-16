@@ -130,6 +130,14 @@ body.drafting main{padding-bottom:76dvh}
 .sw{width:44px;height:44px;border-radius:50%!important;background:var(--c)!important;border:3px solid transparent}
 .sw.on,#ers.on{outline:3px solid var(--pu);outline-offset:2px}
 #cv{display:block;width:100%;height:min(52dvh,460px);border-radius:14px;touch-action:none;background-color:light-dark(#fffdf3,#1d180a);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+.nd{cursor:grab}
+.nd.over circle:nth-child(2){stroke:#2fb350;stroke-width:5}
+.trash{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;padding:18px;text-align:center;border-radius:16px;border:3px dashed var(--co);background:var(--reb);color:var(--co);font-weight:800}
+.trash.over{background:var(--co);color:#fff}
+.trash[hidden]{display:none}
+.chips.over{outline:3px dashed var(--co);border-radius:12px}
+.how{font-size:14px;color:var(--mute);margin:4px 0 8px}.how summary{cursor:pointer;font-weight:700;min-height:32px}.how ul{margin:4px 0;padding-left:18px}
+@media(min-width:1000px){.trash{left:auto;width:428px}}
 .ghost{position:fixed;left:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--pu);color:var(--on);display:grid;place-items:center;font-weight:800;z-index:100;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.3)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -672,7 +680,7 @@ document.addEventListener('keydown', e => {
 });
 // ---------- bảng nháp: dựng cây bằng kéo thả + vẽ tay ----------
 const Draft = (() => {
-  const D = { q: null, t: null, hist: [], sel: null, node: null, bf: false, tab: 'tree', open: false, extra: [], strokes: [], pen: 'ink', erase: false };
+  const D = { q: null, t: null, hist: [], redo: [], auto: false, sel: null, node: null, bf: false, tab: 'tree', open: false, extra: [], strokes: [], pen: 'ink', erase: false };
   const sheet = document.createElement('section');
   sheet.className = 'sheet'; sheet.setAttribute('aria-label', 'Bảng nháp');
   sheet.innerHTML = `
@@ -685,13 +693,23 @@ const Draft = (() => {
      <div class="tools">
        <button id="rL" title="Quay trái nút đang chọn">⟲ Quay trái</button>
        <button id="rR" title="Quay phải nút đang chọn">⟳ Quay phải</button>
-       <button id="del">✕ Gỡ lá</button>
-       <button id="und">↶ Hoàn tác</button>
-       <button id="rst">Làm lại</button>
+       <button id="del">✕ Gỡ nhánh</button>
+       <button id="und" aria-label="Hoàn tác">↶</button>
+       <button id="red" aria-label="Làm tiếp">↷</button>
+       <button id="rst">Về đầu</button>
+       <label class="tg"><input type="checkbox" id="autoT"> Chạm số là tự chèn</label>
        <label class="tg"><input type="checkbox" id="bfT"> Hiện BF</label>
      </div>
      <div class="board" id="board"></div>
      <div class="warn" id="warn"></div>
+     <details class="how"><summary>Cách sửa nhanh</summary><ul>
+       <li>Kéo nút sang ô <b>+</b>: chuyển cả nhánh đi chỗ khác.</li>
+       <li>Kéo nút đè lên nút khác: đổi chỗ 2 số.</li>
+       <li>Kéo thẻ số đè lên nút: thay số ở nút đó.</li>
+       <li>Kéo nút vào thùng rác: gỡ cả nhánh.</li>
+       <li>Chạm nút để chọn → Quay, Gỡ nhánh, hoặc chạm ô <b>+</b> để chuyển tới.</li>
+       <li>Bật “Chạm số là tự chèn”: số tự đi đúng chỗ theo BST, mày chỉ còn lo quay.</li>
+     </ul></details>
      <div class="reads"><span>Đọc cây của mày:</span>
        <button data-r="pre">Preorder</button><button data-r="post">Postorder</button><button data-r="ino">Inorder</button><button data-r="l2">Level 2</button></div>
      <div class="readout" id="out"></div>
@@ -718,7 +736,7 @@ const Draft = (() => {
     const p = walk(D.t, path.slice(0, -1));
     if (path.at(-1) === 'L') p.l = sub; else p.r = sub;
   };
-  const push = () => { D.hist.push(A.cl(D.t)); if (D.hist.length > 60) D.hist.shift(); };
+  const push = () => { D.hist.push(A.cl(D.t)); if (D.hist.length > 60) D.hist.shift(); D.redo = []; };
   const keysIn = t => new Set(t ? A.ino(t) : []);
 
   function layout() {
@@ -756,7 +774,8 @@ const Draft = (() => {
     g('rL').disabled = !(D.node !== null && walk(D.t, D.node)?.r);
     g('rR').disabled = !(D.node !== null && walk(D.t, D.node)?.l);
     const nd = D.node !== null ? walk(D.t, D.node) : null;
-    g('del').disabled = !(nd && !nd.l && !nd.r);
+    g('del').disabled = !nd;
+    g('red').disabled = !D.redo.length;
     g('und').disabled = !D.hist.length;
     drawChips();
   }
@@ -765,12 +784,8 @@ const Draft = (() => {
     const ks = [...(D.q?.keys || []), ...D.extra];
     g('chips').innerHTML = ks.map(k => `<button class="chip ${used.has(k) ? 'used' : ''} ${D.sel === k ? 'on' : ''}" data-k="${k}" ${used.has(k) ? 'disabled' : ''}>${k}</button>`).join('')
       + `<span class="add"><input id="addK" inputmode="numeric" placeholder="số khác" aria-label="Thêm số"><button id="addB">+</button></span>`
-      + `<span class="hint">${ks.length ? 'Kéo số thả vào ô +, hoặc chạm số rồi chạm ô +. Chạm 1 nút trên cây để chọn rồi quay.' : 'Gõ số rồi bấm + để có thẻ số'}</span>`;
+      + `<span class="hint">${ks.length ? D.auto ? 'Chạm số: tự chèn đúng chỗ. Kéo nút để sửa tay.' : 'Kéo số vào ô +, hoặc chạm số rồi chạm ô +. Kéo được cả nút trên cây.' : 'Gõ số rồi bấm + để có thẻ số'}</span>`;
     g('addB').onclick = () => { const v = parseInt(g('addK').value, 10); if (!isNaN(v) && !ks.includes(v)) { D.extra.push(v); drawChips(); } };
-  }
-  function place(k, path) {
-    if (k === null || k === undefined || keysIn(D.t).has(k)) return;
-    push(); setAt(path, A.N(k)); D.sel = null; D.node = null; drawBoard(); readOut(D.last);
   }
   function rotate(dir) {
     if (D.node === null) return;
@@ -788,47 +803,79 @@ const Draft = (() => {
     g('out').innerHTML = `<b>${name}:</b> <code>${esc(txt || '(trống)')}</code> ${hit >= 0 ? `<span class="hit">trùng phương án ${'ABCD'[hit]}</span>` : txt ? '<span class="miss">không trùng phương án nào</span>' : ''}`;
   }
 
-  // kéo thả bằng pointer: chạm-giữ-kéo một thẻ số, thả lên ô +
+  // ----- sửa cây tự do -----
+  const redraw2 = () => { drawBoard(); readOut(D.last); };
+  const change = fn => { push(); fn(); D.node = null; D.sel = null; redraw2(); };
+  const put = (k, path) => { if (!keysIn(D.t).has(k)) change(() => setAt(path, A.N(k))); };
+  const replace = (k, path) => { if (!keysIn(D.t).has(k)) change(() => { walk(D.t, path).k = k; }); };
+  const insertBST = k => {
+    if (keysIn(D.t).has(k)) return;
+    let n = D.t, path = '';
+    while (n) { const c = k < n.k ? 'L' : 'R'; path += c; n = c === 'L' ? n.l : n.r; }
+    put(k, path);
+  };
+  // chuyển cả nhánh từ src sang ô trống dest (không được thả vào chính nhánh đó)
+  const move = (src, dest) => { if (!dest.startsWith(src)) change(() => { const sub = walk(D.t, src); setAt(src, null); setAt(dest, sub); }); };
+  const swap = (a, b) => { if (a !== b) change(() => { const x = walk(D.t, a), y = walk(D.t, b); [x.k, y.k] = [y.k, x.k]; }); };
+  const remove = path => change(() => setAt(path, null));
+
+  const trash = document.createElement('div');
+  trash.className = 'trash'; trash.textContent = '🗑 Thả vào đây để gỡ'; trash.hidden = true; document.body.append(trash);
+  const under = e => document.elementFromPoint(e.clientX, e.clientY);
+  const target = e => under(e)?.closest('.slot, .nd, .trash, #chips');
   let drag = null;
+  const startDrag = (e, info) => { drag = { ...info, x: e.clientX, y: e.clientY, el: null }; };
   g('chips').addEventListener('pointerdown', e => {
-    const b = e.target.closest('.chip'); if (!b || b.disabled) return;
-    drag = { k: +b.dataset.k, x: e.clientX, y: e.clientY, el: null };
-    b.setPointerCapture(e.pointerId);
+    const b = e.target.closest('.chip'); if (b && !b.disabled) startDrag(e, { k: +b.dataset.k });
   });
-  g('chips').addEventListener('pointermove', e => {
+  g('board').addEventListener('pointerdown', e => {
+    const n = e.target.closest('.nd'); if (n) startDrag(e, { path: n.dataset.node, k: walk(D.t, n.dataset.node).k });
+  });
+  // iOS: không cho cuộn trang khi đang kéo một nút
+  g('board').addEventListener('touchstart', e => { if (e.target.closest('.nd')) e.preventDefault(); }, { passive: false });
+  const clearOver = () => document.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
+  const stopDrag = () => { drag?.el?.remove(); drag = null; trash.hidden = true; clearOver(); };
+  addEventListener('pointermove', e => {
     if (!drag) return;
     if (!drag.el && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) {
       drag.el = document.createElement('div'); drag.el.className = 'ghost'; drag.el.textContent = drag.k; document.body.append(drag.el);
+      if (drag.path !== undefined) trash.hidden = false;
     }
     if (drag.el) {
       drag.el.style.transform = `translate(${e.clientX - 22}px,${e.clientY - 22}px)`;
-      sheet.querySelectorAll('.slot.over').forEach(s => s.classList.remove('over'));
-      document.elementFromPoint(e.clientX, e.clientY)?.closest('.slot')?.classList.add('over');
+      clearOver(); target(e)?.classList.add('over');
     }
   });
-  const endDrag = e => {
+  addEventListener('pointerup', e => {
     if (!drag) return;
-    const d = drag; drag = null;
-    if (d.el) {
-      d.el.remove();
-      const s = document.elementFromPoint(e.clientX, e.clientY)?.closest('.slot');
-      sheet.querySelectorAll('.slot.over').forEach(x => x.classList.remove('over'));
-      if (s) place(d.k, s.dataset.slot);
-    } else { D.sel = D.sel === d.k ? null : d.k; drawChips(); }
-  };
-  g('chips').addEventListener('pointerup', endDrag);
-  g('chips').addEventListener('pointercancel', () => { drag?.el?.remove(); drag = null; });
+    const d = drag, hit = d.el ? target(e) : null;
+    stopDrag();
+    const fromNode = d.path !== undefined;
+    if (!d.el) {                                   // chạm, không kéo
+      if (!fromNode) { if (D.auto) insertBST(d.k); else { D.sel = D.sel === d.k ? null : d.k; drawChips(); } }
+      else if (D.sel !== null) replace(d.k === D.sel ? d.k : D.sel, d.path);
+      else { D.node = D.node === d.path ? null : d.path; drawBoard(); }
+      return;
+    }
+    if (!hit) return;
+    if (hit.matches('.slot')) fromNode ? move(d.path, hit.dataset.slot) : put(d.k, hit.dataset.slot);
+    else if (hit.matches('.nd')) fromNode ? swap(d.path, hit.dataset.node) : replace(d.k, hit.dataset.node);
+    else if (fromNode) remove(d.path);             // thùng rác hoặc khay số
+  });
+  addEventListener('pointercancel', stopDrag);
   g('board').addEventListener('click', e => {
-    const s = e.target.closest('.slot'), n = e.target.closest('.nd');
-    if (s && D.sel !== null) place(D.sel, s.dataset.slot);
-    else if (n) { D.node = D.node === n.dataset.node ? null : n.dataset.node; drawBoard(); }
+    const s = e.target.closest('.slot'); if (!s) return;
+    if (D.sel !== null) put(D.sel, s.dataset.slot);
+    else if (D.node !== null) move(D.node, s.dataset.slot);
   });
   g('rL').onclick = () => rotate('L');
   g('rR').onclick = () => rotate('R');
-  g('del').onclick = () => { push(); setAt(D.node, null); D.node = null; drawBoard(); readOut(D.last); };
-  g('und').onclick = () => { if (!D.hist.length) return; D.t = D.hist.pop(); D.node = null; drawBoard(); readOut(D.last); };
-  g('rst').onclick = () => { push(); D.t = D.base ? A.cl(D.base) : null; D.node = null; drawBoard(); readOut(D.last); };
+  g('del').onclick = () => remove(D.node);
+  g('und').onclick = () => { if (!D.hist.length) return; D.redo.push(A.cl(D.t)); D.t = D.hist.pop(); D.node = null; redraw2(); };
+  g('red').onclick = () => { if (!D.redo.length) return; D.hist.push(A.cl(D.t)); D.t = D.redo.pop(); D.node = null; redraw2(); };
+  g('rst').onclick = () => change(() => { D.t = D.base ? A.cl(D.base) : null; });
   g('bfT').onchange = e => { D.bf = e.target.checked; drawBoard(); };
+  g('autoT').onchange = e => { D.auto = e.target.checked; D.sel = null; drawChips(); };
   sheet.querySelector('.reads').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) readOut(b.dataset.r); });
 
   // ----- vẽ tay -----
@@ -877,7 +924,7 @@ const Draft = (() => {
     // gọi khi sang câu mới
     reset(q) {
       D.q = q; D.base = q.fig ? q.fig.t : null; D.t = D.base ? A.cl(D.base) : null;
-      D.hist = []; D.sel = null; D.node = null; D.extra = []; D.strokes = []; D.last = null;
+      D.hist = []; D.redo = []; D.sel = null; D.node = null; D.extra = []; D.strokes = []; D.last = null;
       g('shStem').innerHTML = q.stem;
       const treeUseful = q.keys || q.fig;
       g('tbT').hidden = !treeUseful;
