@@ -497,7 +497,7 @@ const BOO = ['Sai rồi. Xem nháp của tao rồi làm câu sau.', 'Trượt. C
 let save = { stars: [], xp: 0, best: 0 };
 try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
-const unlocked = i => i === 0 || (save.stars[i - 1] || 0) > 0;
+const unlocked = () => true; // người dùng đổi máy giữa chừng: mở hết, sao chỉ để ghi nhận
 let S = null, tick = null, film = null, play = null;
 
 // ---------- vẽ ----------
@@ -536,13 +536,13 @@ function home() {
   const next = LEVELS.findIndex((_, i) => unlocked(i) && !save.stars[i]);
   app.innerHTML = `
   <div class="hero">
-    <div class="say">${cat(74)}<div class="bub">${done === 0 ? 'Mỗi ải 6 câu, có đồng hồ. Đúng ' + PASS + '/6 là qua ải. Sai 3 câu là chết. Đi từ ải 1, đừng nhảy cóc.' : done < 7 ? `Mày qua ${done}/7 ải rồi. Làm tiếp ải ${next + 1} đi, đang có đà.` : 'Qua hết 7 ải. Vào Tử chiến: 1 mạng, đồng hồ càng lúc càng nhanh.'}</div></div>
+    <div class="say">${cat(74)}<div class="bub">${done === 0 ? 'Mỗi ải 6 câu, có đồng hồ. Đúng ' + PASS + '/6 là qua ải. Sai 3 câu là chết. Ải nào cũng mở, chọn chỗ mày đang dở.' : done < 7 ? `Mày qua ${done}/7 ải rồi. Làm tiếp ải ${next + 1} đi, đang có đà.` : 'Qua hết 7 ải. Vào Tử chiến: 1 mạng, đồng hồ càng lúc càng nhanh.'}</div></div>
     ${kid(66)}
   </div>
   <div class="map">${LEVELS.map((L, i) => `<button class="lv ${L.boss ? 'boss' : ''}" data-i="${i}" ${unlocked(i) ? '' : 'disabled'}>
       <span class="no">${i + 1}</span><b>${L.name}</b><span>${L.d}</span><span>⏱ ${L.time} giây mỗi câu</span>
       <span class="stars">${unlocked(i) ? stars(save.stars[i] || 0) : '🔒'}</span></button>`).join('')}
-    <button class="lv boss" data-i="7" ${save.stars[6] ? '' : 'disabled'}><span class="no">∞</span><b>Tử chiến</b><span>Câu ải 5–7 trộn lẫn, 1 mạng, mỗi câu đúng đồng hồ ngắn lại 6%.</span><span class="stars">${save.stars[6] ? 'Kỷ lục: ' + save.best : '🔒 qua ải 7'}</span></button>
+    <button class="lv boss" data-i="7"><span class="no">∞</span><b>Tử chiến</b><span>Câu ải 5–7 trộn lẫn, 1 mạng, mỗi câu đúng đồng hồ ngắn lại 6%.</span><span class="stars">Kỷ lục: ${save.best}</span></button>
   </div>`;
   app.querySelectorAll('.lv').forEach(b => b.onclick = () => +b.dataset.i === 7 ? start(7) : cheat(+b.dataset.i));
 }
