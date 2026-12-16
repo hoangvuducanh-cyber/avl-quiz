@@ -222,7 +222,11 @@ body.drafting main{padding-bottom:76dvh}
 .hint{font-size:13px;color:var(--mute);flex-basis:100%}
 .mcalc{background:var(--card);border:1.5px solid var(--edge);border-radius:var(--r-doc);padding:8px;margin-bottom:8px}
 .mc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.mc-t{font-size:13px;font-weight:800}
+.mc-t{font-size:13px;font-weight:800;min-height:40px;padding:0 10px;border-radius:var(--r-stamp);border:1.5px solid var(--edge-soft);background:var(--sage);color:var(--ink)}
+.mc-arr{margin-left:6px;color:var(--mute);font-weight:700}
+.mcalc.min{padding:4px 8px}
+.mcalc.min .mc-top{margin:0}
+.mcalc.min .mc-scr,.mcalc.min .mc-keys,.mcalc.min .mc-hist{display:none}
 .mc-scr{flex:1;min-width:180px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:4px 12px;border-radius:var(--r-stamp);border:1.5px solid var(--edge-soft);background:var(--bg);font:16px "JetBrains Mono",monospace}
 .mc-e.ph{color:var(--mute);font-size:13px}
 .mc-v{color:var(--moss);font-size:20px;white-space:nowrap}
@@ -1585,7 +1589,7 @@ const Draft = (() => {
      <button class="sh-x" id="shMin" aria-label="Đóng nháp">▾</button></div>
    <div class="sh-stem" id="shStem"></div>
      <div class="mcalc" aria-label="Máy tính mod">
-       <div class="mc-top"><span class="mc-t">🧮 Máy tính mod</span><div class="mc-scr"><span id="mcE" class="mc-e"></span><b id="mcV" class="mc-v"></b></div></div>
+       <div class="mc-top"><button class="mc-t" id="mcT" aria-expanded="true">🧮 Máy tính mod <span class="mc-arr">▴ ẩn</span></button><div class="mc-scr"><span id="mcE" class="mc-e"></span><b id="mcV" class="mc-v"></b></div></div>
        <div class="mc-keys" id="mcK">
          <button data-c="7">7</button><button data-c="8">8</button><button data-c="9">9</button><button data-c="(">(</button><button data-c=")">)</button><button data-c="back" aria-label="Xóa 1 ký tự">⌫</button>
          <button data-c="4">4</button><button data-c="5">5</button><button data-c="6">6</button><button data-c="+">+</button><button data-c="−">−</button><button data-c="clr" aria-label="Xóa phép tính">C</button>
@@ -2114,7 +2118,15 @@ const Draft = (() => {
     if (o && D.tab === 'pen') requestAnimationFrame(fit);
   }
   fab.onclick = () => show(true);
-  fab2.onclick = () => { show(true); sheet.querySelector('.mcalc').scrollIntoView({ block: 'nearest' }); };
+  const mcBox = sheet.querySelector('.mcalc');
+  function calcOpen(o) {
+    mcBox.classList.toggle('min', !o); g('mcT').setAttribute('aria-expanded', o);
+    g('mcT').lastElementChild.textContent = o ? '▴ ẩn' : '▾ hiện';
+    try { localStorage.setItem('hashCalcOpen', o ? '1' : '0'); } catch (e) {}
+  }
+  calcOpen((() => { try { return localStorage.getItem('hashCalcOpen') !== '0'; } catch (e) { return true; } })());
+  g('mcT').onclick = () => calcOpen(mcBox.classList.contains('min'));
+  fab2.onclick = () => { calcOpen(true); show(true); sheet.querySelector('.mcalc').scrollIntoView({ block: 'nearest' }); };
   g('shMin').onclick = () => show(false);
 
   return {
