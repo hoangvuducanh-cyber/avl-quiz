@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luyện HEAP tính giờ</title>
+<meta name="claude:search" content="Trò chơi luyện Heap & HeapSort có đồng hồ đếm ngược cho sinh viên BK: 7 ải từ mảng 0-index và kiểm tra Max/Min-Heap, chèn reheapUp, chèn lần lượt, xóa gốc reheapDown và xóa giữa, build heap bottom-up, HeapSort và selectK, điền code C++ và suy ngược H5 đến trùm cuối.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Patrick+Hand&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  /* Bề mặt (Ridgeline ngà + Approva giấy kem; tối xanh rêu đậm) */
+  --bg:light-dark(#f4f1e8,#0e1a13);
+  --card:light-dark(#fbfaf5,#16261d);
+  --surface:light-dark(#ebe7da,#1d3226);
+  --sage:light-dark(#cfe3c8,#243e2e);
+  --sage-soft:light-dark(#e3efe0,#1b3024);
+
+  /* Mực & Viền (Approva viền mảnh rõ) */
+  --ink:light-dark(#17241c,#f3efe3);
+  --mute:light-dark(#4e5e53,#a8b9ac);
+  --line:light-dark(#d6d1c2,#2b4435);
+  --edge:light-dark(#1b2a20,#7fa089);
+  --edge-soft:light-dark(#b5bfb0,#355240);
+
+  /* Xanh rêu chủ đạo (Ridgeline nút + ô nổi bật) */
+  --moss:light-dark(#1f3d2b,#cfe3c8);
+  --moss-hi:light-dark(#2a5039,#e1f0dc);
+  --moss-deep:light-dark(#1f3d2b,#1e3a29);
+  --on-moss:light-dark(#fbfaf5,#0e1a13);
+
+  /* Điểm nhấn (đỏ gạch, banner vàng nhạt, xanh đạt) */
+  --brick:light-dark(#b83a2d,#f07b6d);
+  --on-brick:light-dark(#fbfaf5,#1a0c0a);
+  --brick-bg:light-dark(#fae8e5,#3a1c19);
+  --brick-ink:light-dark(#8f261b,#ffd2cc);
+  --amber-bg:light-dark(#f9ecc4,#332a12);
+  --amber-edge:light-dark(#d8bc6e,#6e5b27);
+  --amber-ink:light-dark(#4c3906,#f7e4a8);
+  --ok:light-dark(#1f5c3a,#7dd39e);
+  --on-ok:light-dark(#fbfaf5,#0e1a13);
+  --ok-bg:light-dark(#e2f1e5,#163322);
+  --ye:light-dark(#8c5d00,#f0c24b);
+  --focus:light-dark(#1d4ed8,#7cb3ff);
+
+  /* Bo góc, Bóng, Chuyển động */
+  --r-stamp:6px;--r-doc:10px;--r-card:20px;--r-pill:999px;
+  --sh-paper:0 2px 0;--sh-card:0 2px 10px rgba(23,36,28,.07);
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --t-fast:140ms;--t-mid:220ms;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code{font-family:"JetBrains Mono",monospace;background:var(--sage-soft);color:var(--ink);border:1px solid var(--edge-soft);padding:1px 6px;border-radius:var(--r-stamp);font-size:.9em;overflow-wrap:anywhere}
+.wrap{max-width:980px;margin:auto;padding:18px max(16px,4vw) 48px}
+.hand{font-family:"Patrick Hand",cursive}
+
+/* thanh trên kiểu Ridgeline */
+header{background:var(--card);color:var(--ink);padding:12px max(16px,4vw);display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1.5px solid var(--edge)}
+header h1{font-size:clamp(22px,3.6vw,28px);margin:0;line-height:1.1;font-weight:800;letter-spacing:-0.02em}
+header .sub{font-size:13px;font-weight:600;color:var(--mute);margin-top:2px}
+.stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);border-radius:var(--r-pill);padding:7px 14px;min-height:44px;display:inline-flex;align-items:center;font-weight:700;font-size:13.5px;white-space:nowrap;text-decoration:none;transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out)}
+span.pill{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+#sxp{background:var(--moss);color:var(--on-moss)}
+a.pill{background:var(--bg);border-color:var(--edge-soft)}
+@media(hover:hover) and (pointer:fine){a.pill:hover{background:var(--sage-soft);border-color:var(--edge);transform:translateY(-1px)}}
+a.pill:active{transform:translateY(1px)}
+
+/* bản đồ kiểu Ridgeline */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin:10px 0 22px}
+.say{display:flex;gap:12px;align-items:flex-end}
+.bub{background:var(--amber-bg);color:var(--amber-ink);border:1.5px solid var(--amber-edge);border-radius:var(--r-card) var(--r-card) var(--r-card) 8px;padding:13px 18px;font-family:"Patrick Hand",cursive;font-size:20px;line-height:1.3;box-shadow:var(--sh-card)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.lv{background:var(--card);border:1.5px solid var(--edge-soft);border-radius:var(--r-card);padding:18px 20px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:164px;position:relative;box-shadow:var(--sh-card);transition:transform var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out),box-shadow var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.lv:not([disabled]):hover{transform:translateY(-2px);border-color:var(--edge);box-shadow:0 6px 16px rgba(23,36,28,.11)}}
+.lv:not([disabled]):active{transform:translateY(1px)}
+.lv[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.lv .no{width:38px;height:38px;border-radius:var(--r-stamp);background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);display:grid;place-items:center;font-weight:800;font-size:16px;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.lv b{font-size:17.5px;letter-spacing:-0.015em;line-height:1.25}
+.lv span{font-size:14px;color:var(--mute);line-height:1.42}
+.stars{color:var(--ye);font-size:19px;letter-spacing:2px;margin-top:auto}
+.lv.cur{background:var(--moss-deep);color:#fbfaf5;border:1.5px solid var(--edge);box-shadow:0 6px 18px rgba(23,36,28,.16)}
+.lv.cur b{font-size:20px;color:#fbfaf5}
+.lv.cur span{color:#d7e6d2}
+.lv.cur .no{width:auto;min-width:48px;height:42px;padding:0 12px;font-size:24px;background:rgba(255,255,255,.12);color:#fbfaf5;border-color:rgba(255,255,255,.32);align-self:flex-start}
+.lv.cur .stars{color:#f0c24b}
+@media(min-width:640px){.lv.cur{grid-column:span 2}}
+.lv.boss:not(.cur){border-color:var(--brick);background:var(--brick-bg)}
+.lv.boss:not(.cur) .no{background:var(--brick);color:var(--on-brick);border-color:var(--brick)}
+
+/* màn chơi kiểu Approva */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.back{padding:9px 15px;min-height:44px;border-radius:var(--r-doc);background:var(--card);border:1.5px solid var(--edge);font-weight:700;box-shadow:var(--sh-paper) var(--line);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.back:hover{background:var(--sage-soft);transform:translateY(-1px)}}
+.back:active{transform:translateY(1px);box-shadow:none}
+.hearts{font-size:20px;letter-spacing:2px}
+.combo{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13.5px;color:var(--brick)}
+.prog{margin-left:auto;font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--mute);font-size:13.5px;text-transform:uppercase;letter-spacing:0.04em}
+.timer{height:8px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--edge-soft);overflow:hidden;margin-bottom:14px}
+.timer i{display:block;height:100%;width:100%;background:var(--moss);border-radius:var(--r-pill)}
+.timer.hot{border-color:var(--brick)}
+.timer.hot i{background:var(--brick)}
+.tleft{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;font-weight:700;font-size:24px;min-width:3.2em;text-align:right;color:var(--ink)}
+.q{background:var(--card);border-radius:var(--r-doc);padding:20px 22px;border:1.5px solid var(--edge);box-shadow:var(--sh-paper) var(--line)}
+.tag{display:inline-block;background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);font-family:"JetBrains Mono",monospace;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;border-radius:var(--r-stamp);padding:3px 9px;margin-bottom:10px}
+.stem{font-size:17.5px;margin:4px 0 14px;line-height:1.55}
+.fig{overflow-x:auto;text-align:center;margin:10px 0;padding:12px;border-radius:var(--r-doc);background:var(--bg);border:1.5px solid var(--line)}
+.fig svg,.stage svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 15px;min-height:58px;border-radius:var(--r-doc);border:1.5px solid var(--edge);background:var(--card);font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:600;box-shadow:0 2px 0 var(--line);transition:transform var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.opt:not([disabled]):hover{background:var(--sage-soft);transform:translateY(-1px);box-shadow:0 3px 0 var(--edge)}}
+.opt:not([disabled]):active{transform:translateY(1px);box-shadow:none}
+.opt .L{flex:none;width:32px;height:32px;border-radius:var(--r-stamp);border:1.5px solid var(--edge);background:var(--moss);color:var(--on-moss);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:14px}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok);box-shadow:0 2px 0 var(--ok)}
+.opt.ok .L{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
+.opt.no{background:var(--brick-bg);border-color:var(--brick);box-shadow:0 2px 0 var(--brick)}
+.opt.no .L{background:var(--brick);border-color:var(--brick);color:var(--on-brick)}
+.opt .w{display:block;font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:13px;font-weight:600;color:var(--mute);margin-top:3px}
+@media(max-width:620px){.opts{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}}
+
+/* vẽ Heap (mảng 0-index + cây liên kết) trong đề và phim */
+.hp-view{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%}
+.hp-arr{display:inline-flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.hp-cell{min-width:44px;min-height:50px;padding:3px 6px;border-radius:var(--r-stamp);border:1.5px solid var(--edge-soft);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-family:"JetBrains Mono",monospace}
+.hp-cell .ix{font-size:10.5px;font-weight:700;color:var(--mute)}
+.hp-cell .vl{font-size:15px;font-weight:800}
+.hp-cell.sorted{background:var(--surface);color:var(--mute);border-style:dashed}
+.hp-cell.hl-new{background:var(--brick);color:var(--on-brick);border-color:var(--brick)}
+.hp-cell.hl-new .ix{color:var(--on-brick);opacity:.85}
+.hp-cell.hl-bad{background:var(--brick-bg);color:var(--brick-ink);border-color:var(--brick);border-style:dashed}
+.hp-cell.hl-path{background:var(--amber-bg);color:var(--amber-ink);border-color:var(--amber-edge)}
+.hp-cell.hl-mid{background:var(--ok);color:var(--on-ok);border-color:var(--ok)}
+.hp-cell.hl-mid .ix{color:var(--on-ok);opacity:.85}
+
+/* lời giải */
+.sol{margin-top:16px;display:grid;gap:12px}
+.verdict{display:flex;align-items:center;gap:12px;border-radius:var(--r-doc);padding:13px 16px;font-weight:800;font-size:17px;border:1.5px solid currentColor}
+.verdict.good{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}.verdict.bad{background:var(--brick-bg);color:var(--brick-ink);border-color:var(--brick)}
+.verdict .gain{margin-left:auto;font-size:15px;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.box{background:var(--card);border-radius:var(--r-doc);padding:16px 18px;border:1.5px solid var(--edge);box-shadow:var(--sh-paper) var(--line)}
+.box h3{margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--mute)}
+.eye{display:flex;gap:12px;align-items:flex-start}
+.draft{background:var(--surface);border:1.5px dashed var(--edge-soft);border-radius:var(--r-doc);padding:12px 15px;font-family:"Patrick Hand",cursive;font-size:19px;line-height:1.4;color:var(--ink)}
+.draft div::before{content:"✎ ";opacity:.65}
+.film{display:grid;gap:9px}
+.stage{background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px;border:1.5px solid var(--edge-soft);border-radius:var(--r-doc);padding:12px;text-align:center;overflow-x:auto;min-height:140px}
+.cap{font-weight:800;text-align:center;font-size:15px}
+.ctl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.ctl button{min-width:44px;min-height:44px;border-radius:var(--r-stamp);background:var(--sage-soft);color:var(--ink);border:1.5px solid var(--edge);font-weight:700;padding:0 14px;box-shadow:0 2px 0 var(--line);transition:transform var(--t-fast) var(--ease-out)}
+.ctl button:active{transform:translateY(1px);box-shadow:none}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--moss);border:1.5px solid var(--edge)}
+.tip{background:var(--amber-bg);color:var(--amber-ink);border:1.5px solid var(--amber-edge);border-radius:var(--r-card);padding:13px 16px;font-size:15px}
+.next{justify-self:end;background:var(--moss);color:var(--on-moss);border:1.5px solid var(--edge);font-weight:800;padding:13px 22px;border-radius:var(--r-doc);font-size:16.5px;min-height:50px;box-shadow:0 2px 0 var(--edge);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.next:hover,.big:hover{background:var(--moss-hi);transform:translateY(-1px)}}
+.next:active{transform:translateY(1px);box-shadow:none}
+.cheat{background:var(--card);border:1.5px solid var(--edge);border-radius:var(--r-card);padding:22px;box-shadow:var(--sh-card)}
+.cheat h2{margin:0 0 10px;font-size:clamp(22px,3.5vw,28px);line-height:1.15;letter-spacing:-0.02em}
+.cheat li{margin:7px 0}
+.big{background:var(--moss);color:var(--on-moss);border:1.5px solid var(--edge);font-weight:800;padding:13px 24px;border-radius:var(--r-doc);font-size:16.5px;min-height:50px;margin-top:12px;box-shadow:0 2px 0 var(--edge);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+.big:active{transform:translateY(1px);box-shadow:none}
+.end{text-align:center}
+.end .stars{font-size:44px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpis div{background:var(--bg);border:1.5px solid var(--edge-soft);border-radius:var(--r-card);padding:14px 12px}
+.kpis b{display:block;font-size:28px;color:var(--ink);font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-top:10px}
+.legend span{border:1.5px solid var(--edge);border-radius:var(--r-stamp);padding:3px 10px;font-weight:700;font-family:"JetBrains Mono",monospace}
+.pop{animation:pop var(--t-mid) var(--ease-out)}
+@keyframes pop{0%{transform:scale(.95);opacity:.6}100%{transform:scale(1);opacity:1}}
+.shake{animation:shake .32s var(--ease-out)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* nháp */
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;background:var(--moss);color:var(--on-moss);border:1.5px solid var(--edge);font-weight:800;font-size:16.5px;padding:0 22px;min-height:54px;border-radius:var(--r-pill);box-shadow:0 4px 14px rgba(23,36,28,.22);transition:transform var(--t-fast) var(--ease-out)}
+.fab:active{transform:translateY(1px)}
+.sheet{position:fixed;left:0;right:0;bottom:0;height:min(74dvh,640px);z-index:50;background:var(--bg);border-top:2px solid var(--edge);border-radius:var(--r-card) var(--r-card) 0 0;box-shadow:0 -10px 30px rgba(23,36,28,.2);transform:translateY(105%);transition:transform var(--t-mid) var(--ease-out);overflow:hidden;user-select:none;-webkit-user-select:none;padding:10px max(14px,3vw) calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.sheet>*{flex:none}
+.sheet.open{transform:none}
+body.drafting main{padding-bottom:76dvh}
+@media(min-width:1000px){
+  .sheet{left:auto;top:0;width:480px;height:100%;border-radius:0;border-top:0;border-left:2px solid var(--edge);transform:translateX(105%)}
+  body.drafting main{padding-bottom:48px;margin-right:480px}
+  body.drafting header{margin-right:480px}
+}
+.sh-top{display:flex;align-items:center;gap:10px;background:var(--bg);padding:2px 0 8px;z-index:2;border-bottom:1.5px solid var(--line)}
+.sh-top b{font-size:19px;font-weight:800}
+.tabs{display:flex;background:var(--sage-soft);border:1.5px solid var(--edge);border-radius:var(--r-doc);padding:3px;gap:3px}
+.tabs button{padding:6px 13px;border-radius:var(--r-stamp);font-weight:700;min-height:44px;font-size:13.5px;color:var(--ink)}
+.tabs button.on{background:var(--moss);color:var(--on-moss);border:1.5px solid var(--edge)}
+.sh-x{margin-left:auto;width:44px;height:44px;border-radius:var(--r-stamp);background:var(--card);color:var(--ink);border:1.5px solid var(--edge);font-size:18px;font-weight:800}
+.sh-time{margin-left:auto;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;font-weight:700;font-size:22px;color:var(--ink)}
+.sh-time+.sh-x{margin-left:0}
+.sh-stem{font-size:14px;color:var(--mute);margin:6px 0;line-height:1.42;max-height:13dvh;overflow-y:auto}
+#pHeap{flex:1 1 auto;min-height:0;overflow-y:auto;padding-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.chip{min-width:48px;min-height:46px;padding:0 10px;border-radius:var(--r-stamp);background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);font-weight:800;font-size:16px;font-family:"JetBrains Mono",monospace;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 2px 0 var(--edge)}
+.chip.on{background:var(--moss);color:var(--on-moss);outline:2.5px solid var(--brick);outline-offset:2px}
+.chip.used{background:var(--surface);color:var(--mute);border:1.5px dashed var(--edge-soft);box-shadow:none}
+.add{display:flex;gap:5px}
+.add input{width:84px;min-height:44px;border-radius:var(--r-stamp);border:1.5px solid var(--edge-soft);background:var(--card);color:var(--ink);padding:0 10px;font:15px "Be Vietnam Pro"}
+.add button{width:44px;min-height:44px;border-radius:var(--r-stamp);background:var(--sage-soft);color:var(--ink);border:1.5px solid var(--edge);font-weight:800;font-size:20px}
+.hint{font-size:13px;color:var(--mute);flex-basis:100%}
+.sheet .tools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+.sheet .tools button{min-height:44px;padding:0 11px;border-radius:var(--r-stamp);background:var(--card);color:var(--ink);border:1.5px solid var(--edge-soft);font-weight:700;font-size:13.5px}
+.sheet .tools button:disabled{opacity:.42;cursor:default}
+.sheet .tools .step-btn{background:var(--moss);color:var(--on-moss);border-color:var(--edge)}
+.seg{display:inline-flex;background:var(--sage-soft);border:1.5px solid var(--edge);border-radius:var(--r-stamp);padding:0;gap:0;overflow:hidden}
+.sheet .tools .seg button{min-height:44px;padding:0 11px;border:0;border-radius:0;background:transparent;color:var(--ink);font-size:12.5px}
+.sheet .tools .seg button+button{border-left:1px solid var(--edge-soft)}
+.sheet .tools .seg button.on{background:var(--moss);color:var(--on-moss);border:0}
+.tg{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;padding:0 6px;min-height:44px}
+.tg input{width:20px;height:20px;accent-color:var(--moss)}
+.step-msg{background:var(--amber-bg);color:var(--amber-ink);border:1.5px solid var(--amber-edge);border-radius:var(--r-stamp);padding:6px 10px;font-size:13.5px;font-weight:700;margin-bottom:6px}
+.tstats{display:flex;flex-wrap:wrap;gap:12px;font-size:13.5px;color:var(--mute);background:var(--card);border:1.5px solid var(--edge-soft);border-radius:var(--r-stamp);padding:6px 10px;margin-bottom:6px;font-family:"JetBrains Mono",monospace}
+.tstats b{color:var(--ink)}
+.hboard{overflow:auto;border-radius:var(--r-doc);border:1.5px solid var(--edge-soft);padding:10px 8px;min-height:140px;background-color:var(--card);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.harr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
+.hcell{min-width:46px;min-height:54px;padding:4px 6px;border-radius:var(--r-doc);border:1.5px solid var(--edge);background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out);touch-action:none}
+.hcell .hidx{font-size:11px;font-weight:700;color:var(--mute);font-family:"JetBrains Mono",monospace}
+.hcell .hval{font-size:16px;font-weight:800;font-family:"JetBrains Mono",monospace}
+.hcell.occ{background:var(--sage-soft)}
+.hcell.sorted{background:var(--surface);color:var(--mute);border-style:dashed;border-color:var(--edge-soft)}
+.hcell.sel{background:var(--moss);color:var(--on-moss);outline:3px solid var(--focus);outline-offset:1px}
+.hcell.sel .hidx{color:var(--on-moss);opacity:.85}
+.hcell.swapped{background:var(--ok-bg);border-color:var(--ok);transform:scale(1.06)}
+.hcell.bad{border-color:var(--brick);background:var(--brick-bg);color:var(--brick-ink)}
+.hcell.hl-new{background:var(--brick);color:var(--on-brick);border-color:var(--brick)}
+.hcell.hl-new .hidx{color:var(--on-brick);opacity:.85}
+.hcell.hl-path{background:var(--amber-bg);color:var(--amber-ink);border-color:var(--amber-edge)}
+.hcell.over{border-color:var(--moss);background:var(--sage);transform:scale(1.05)}
+.hcell.add-slot{min-width:42px;justify-content:center;font-size:20px;font-weight:800;border-style:dashed;border-color:var(--edge-soft);background:transparent;color:var(--mute)}
+.htree-wrap{width:100%;overflow-x:auto;text-align:center}
+.htree-wrap svg{max-width:none}
+.empty-msg{color:var(--mute);font-size:14px;padding:18px 8px;text-align:center}
+.nd{cursor:grab;touch-action:none}
+.nd.over circle:nth-child(2){stroke:var(--ok);stroke-width:5}
+.warn{color:var(--brick);font-weight:800;font-size:13.5px;min-height:4px;margin:4px 0}
+.reads{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px;font-weight:800;margin-top:6px}
+.reads button{min-height:44px;padding:0 14px;border-radius:var(--r-pill);border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font-weight:700;font-size:13.5px}
+.coll-badge{background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);border-radius:var(--r-stamp);padding:4px 12px;font-family:"JetBrains Mono",monospace;font-weight:700}
+.readout{margin-top:8px;font-size:14.5px;line-height:1.6}
+.hit{background:var(--ok-bg);color:var(--ok);border:1.5px solid var(--ok);font-weight:800;border-radius:var(--r-stamp);padding:2px 10px;white-space:nowrap}
+.miss{color:var(--mute);font-size:13px}
+.sw{width:44px!important;height:44px!important;border-radius:50%!important;background:var(--c)!important;border:2.5px solid var(--edge-soft)!important;padding:0!important}
+.sw.on,#ers.on{outline:3px solid var(--focus);outline-offset:2px}
+#pPen{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#cv{flex:1 1 0;display:block;width:100%;min-height:180px;border-radius:var(--r-doc);border:1.5px solid var(--edge-soft);touch-action:none;background-color:var(--card);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+.trash{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;padding:18px;text-align:center;border-radius:var(--r-doc);border:2.5px dashed var(--brick);background:var(--brick-bg);color:var(--brick-ink);font-weight:800}
+.trash.over{background:var(--brick);color:var(--on-brick)}
+.trash[hidden]{display:none}
+.chips.over{outline:3px dashed var(--brick);border-radius:var(--r-stamp)}
+.how{font-size:13.5px;color:var(--mute);margin:6px 0 8px}
+.how summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.how ul{margin:4px 0;padding-left:18px}
+@media(min-width:1000px){.trash{left:auto;width:448px}}
+.sheet>[hidden]{display:none}
+.sh-ans{flex:none;margin:0 -4px;padding:8px 4px 0;background:var(--bg);border-top:1.5px solid var(--edge);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;z-index:2}
+.sh-ans:empty{display:none}
+.sh-ans button{display:flex;gap:8px;align-items:center;text-align:left;min-height:46px;padding:6px 10px;border-radius:var(--r-stamp);border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font:13px/1.3 "JetBrains Mono",monospace}
+.sh-ans b{flex:none;width:24px;height:24px;border-radius:5px;background:var(--moss);color:var(--on-moss);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700}
+.sheet.full{top:0;left:0;right:0;width:auto;height:100dvh;border-radius:0;border:0;padding-top:calc(10px + env(safe-area-inset-top))}
+body.dfull main,body.dfull header{margin-right:0}
+.sheet.full .sh-stem{font-size:16px;color:var(--ink)}
+.sheet.full .hboard{min-height:24dvh;max-height:42dvh}
+.sheet.full .chip{min-width:54px;min-height:50px;font-size:18px}
+.sheet.full #pPen{flex:1 1 auto;display:flex;flex-direction:column}
+.sheet.full #pPen[hidden]{display:none}
+.sheet.full #cv{flex:1 1 0;height:auto;min-height:220px}
+@media(min-width:700px){.sheet.full .sh-ans{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pen-hint{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.ghost{position:fixed;left:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--moss);color:var(--on-moss);border:1.5px solid var(--edge);display:grid;place-items:center;font-weight:800;z-index:100;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Luyện HEAP tính giờ</h1><div class="sub">Heap &amp; HeapSort · quy ước BK (mảng 0-index: con 2i+1, 2i+2; build bottom-up)</div></div>
+ <div class="stats">
+   <a class="pill" href="../">← Luyện AVL</a>
+   <a class="pill" href="../bst/">Luyện BST</a>
+   <a class="pill" href="../hash/">Luyện BĂM →</a>
+   <span class="pill" id="sxp">0 XP</span>
+   <span class="pill" id="sbest">Kỷ lục trùm: 0</span>
+ </div>
+</header>
+<main class="wrap" id="app"><p>Đang tải…</p></main>
+<script>// Lõi Heap & HeapSort + bộ sinh câu hỏi. Dùng chung cho trang (nhúng inline) và cho test bằng node.
+// Quy ước đề BK (mảng 0-index):
+// - Gốc tại 0; con trái 2i+1, con phải 2i+2, cha floor((i-1)/2); lá đầu floor(n/2), nút trong cuối floor(n/2)-1.
+// - Cây 1 nút cao 1, cây rỗng cao 0; chiều cao n nút = floor(log2(n)) + 1; gốc ở mức 0.
+// - Xóa gốc: đưa phần tử cuối lên vị trí 0, giảm kích thước đi 1, rồi reheapDown(0).
+// - Build bottom-up: heapify từ i = floor(n/2)-1 lùi về 0.
+const HP = (() => {
+  const parent = i => (i - 1) >> 1;
+  const left = i => 2 * i + 1;
+  const right = i => 2 * i + 2;
+  const lastInternal = n => (n >> 1) - 1;
+  const height = n => n <= 0 ? 0 : Math.floor(Math.log2(n)) + 1;
+  const better = (a, b, kind) => kind === 'min' ? a < b : a > b;
+  const kindLabel = kind => kind === 'min' ? 'Min-Heap' : 'Max-Heap';
+  const cl = a => [...a];
+  const fmtArr = a => '[' + a.join(', ') + ']';
+  const fmt = v => Array.isArray(v) ? fmtArr(v) : String(v);
+
+  function isHeap(a, kind) {
+    const n = a.length;
+    for (let i = 0; i <= lastInternal(n); i++) {
+      const l = left(i), r = right(i);
+      if (l < n && better(a[l], a[i], kind)) return false;
+      if (r < n && better(a[r], a[i], kind)) return false;
+    }
+    return true;
+  }
+
+  function violations(a, kind) {
+    const bad = [], n = a.length;
+    for (let i = 0; i <= lastInternal(n); i++) {
+      const l = left(i), r = right(i);
+      if (l < n && better(a[l], a[i], kind)) bad.push([i, l]);
+      if (r < n && better(a[r], a[i], kind)) bad.push([i, r]);
+    }
+    return bad;
+  }
+
+  function reheapUpSteps(a, idx, kind, frames, prefix = '') {
+    let i = idx, swaps = 0;
+    while (i > 0) {
+      const p = parent(i);
+      if (!better(a[i], a[p], kind)) break;
+      frames.push({
+        arr: [...a], kind, hl: { [i]: 'new', [p]: 'path' },
+        cap: `${prefix}So ${a[i]} tại [${i}] với cha ${a[p]} tại [${p}] → đổi chỗ`
+      });
+      [a[i], a[p]] = [a[p], a[i]];
+      swaps++;
+      frames.push({
+        arr: [...a], kind, hl: { [p]: 'mid', [i]: 'path' }, swap: [p, i],
+        cap: `${prefix}Đổi [${i}] ↔ [${p}]: ${a[p]} lên vị trí ${p}`
+      });
+      i = p;
+    }
+    return { finalIdx: i, swaps };
+  }
+
+  function reheapDownSteps(a, idx, limit, kind, frames, prefix = '', sortedFrom = null) {
+    let i = idx, swaps = 0;
+    while (left(i) < limit) {
+      const l = left(i), r = right(i);
+      let best = l;
+      if (r < limit && better(a[r], a[l], kind)) best = r;
+      if (!better(a[best], a[i], kind)) break;
+      frames.push({
+        arr: [...a], kind, sortedFrom, hl: { [i]: 'new', [best]: 'path' },
+        cap: `${prefix}Tại [${i}] (${a[i]}), con ${kind === 'min' ? 'nhỏ' : 'lớn'} hơn là ${a[best]} tại [${best}] → đổi chỗ`
+      });
+      [a[i], a[best]] = [a[best], a[i]];
+      swaps++;
+      frames.push({
+        arr: [...a], kind, sortedFrom, hl: { [best]: 'mid', [i]: 'path' }, swap: [i, best],
+        cap: `${prefix}Đổi [${i}] ↔ [${best}]: ${a[best]} xuống vị trí ${best}`
+      });
+      i = best;
+    }
+    return { finalIdx: i, swaps };
+  }
+
+  function insertOne(heap, key, kind = 'max') {
+    const a = [...heap];
+    const frames = [{ arr: [...a], kind, hl: {}, cap: `${kindLabel(kind)} ban đầu: ${fmtArr(a)}` }];
+    a.push(key);
+    const pos = a.length - 1;
+    frames.push({ arr: [...a], kind, hl: { [pos]: 'new' }, cap: `Đặt ${key} vào cuối mảng tại [${pos}]` });
+    const res = reheapUpSteps(a, pos, kind, frames);
+    frames.push({ arr: [...a], kind, hl: { [res.finalIdx]: 'mid' }, cap: `Xong chèn ${key}: dừng ở [${res.finalIdx}] (${res.swaps} lần đổi) → ${fmtArr(a)}` });
+    return { arr: a, swaps: res.swaps, finalIdx: res.finalIdx, frames };
+  }
+
+  function insertSeq(seq, kind = 'max') {
+    const a = [];
+    let totalSwaps = 0;
+    const frames = [];
+    for (let s = 0; s < seq.length; s++) {
+      const k = seq[s];
+      a.push(k);
+      const pos = a.length - 1;
+      frames.push({ arr: [...a], kind, hl: { [pos]: 'new' }, cap: `Chèn ${k} vào cuối tại [${pos}]` });
+      const res = reheapUpSteps(a, pos, kind, frames, `Chèn ${k}: `);
+      totalSwaps += res.swaps;
+    }
+    frames.push({ arr: [...a], kind, hl: {}, cap: `Hoàn tất chèn ${seq.length} khóa (${totalSwaps} lần đổi) → ${fmtArr(a)}` });
+    return { arr: a, totalSwaps, frames };
+  }
+
+  function deleteRoot(heap, times = 1, kind = 'max') {
+    const a = [...heap], removed = [];
+    let totalSwaps = 0;
+    const frames = [{ arr: [...a], kind, hl: { 0: 'bad' }, cap: `${kindLabel(kind)} ban đầu: chuẩn bị xóa gốc ${a[0]}` }];
+    for (let t = 1; t <= times; t++) {
+      if (!a.length) break;
+      const top = a[0];
+      removed.push(top);
+      const last = a.pop();
+      if (!a.length) {
+        frames.push({ arr: [], kind, hl: {}, cap: `Lần ${t}: lấy ${top}, heap rỗng` });
+        break;
+      }
+      a[0] = last;
+      frames.push({
+        arr: [...a], kind, hl: { 0: 'new' },
+        cap: `Lần ${t}: lấy ${top}, đưa phần tử cuối ${last} lên gốc [0]`
+      });
+      const res = reheapDownSteps(a, 0, a.length, kind, frames, `Xóa lần ${t}: `);
+      totalSwaps += res.swaps;
+      frames.push({ arr: [...a], kind, hl: {}, cap: `Sau xóa lần ${t}: ${fmtArr(a)}` });
+    }
+    return { arr: a, removed, totalSwaps, frames };
+  }
+
+  function deleteAt(heap, idx, kind = 'max') {
+    const a = [...heap];
+    const target = a[idx];
+    const frames = [{ arr: [...a], kind, hl: { [idx]: 'bad' }, cap: `Chuẩn bị xóa [${idx}] (${target})` }];
+    const last = a.pop();
+    if (idx === a.length) {
+      frames.push({ arr: [...a], kind, hl: {}, cap: `Xóa phần tử cuối ${target} → ${fmtArr(a)}` });
+      return { arr: a, swaps: 0, frames };
+    }
+    a[idx] = last;
+    frames.push({ arr: [...a], kind, hl: { [idx]: 'new' }, cap: `Đưa phần tử cuối ${last} thay vào [${idx}]` });
+    let swaps = 0;
+    if (idx > 0 && better(a[idx], a[parent(idx)], kind)) {
+      swaps += reheapUpSteps(a, idx, kind, frames, `Đẩy lên: `).swaps;
+    } else {
+      swaps += reheapDownSteps(a, idx, a.length, kind, frames, `Đẩy xuống: `).swaps;
+    }
+    frames.push({ arr: [...a], kind, hl: {}, cap: `Hoàn tất xóa ${target} → ${fmtArr(a)}` });
+    return { arr: a, swaps, frames };
+  }
+
+  function buildBottomUp(input, kind = 'max', maxSteps = null) {
+    const a = [...input];
+    const n = a.length;
+    const start = lastInternal(n);
+    let totalSwaps = 0, stepsDone = 0;
+    const frames = [{ arr: [...a], kind, hl: { [start]: 'new' }, cap: `Mảng gốc (${n} phần tử), bắt đầu từ nút trong cuối [${start}] = ${a[start]}` }];
+    for (let i = start; i >= 0; i--) {
+      if (maxSteps !== null && stepsDone >= maxSteps) break;
+      frames.push({ arr: [...a], kind, hl: { [i]: 'new' }, cap: `Bước ${stepsDone + 1}: xét reheapDown tại [${i}] (${a[i]})` });
+      const res = reheapDownSteps(a, i, n, kind, frames, `i=${i}: `);
+      totalSwaps += res.swaps;
+      stepsDone++;
+      if (res.swaps === 0) {
+        frames.push({ arr: [...a], kind, hl: { [i]: 'mid' }, cap: `Tại [${i}] (${a[i]}): đã thỏa ${kindLabel(kind)}, không đổi` });
+      }
+    }
+    frames.push({
+      arr: [...a], kind, hl: {},
+      cap: maxSteps !== null ? `Sau ${stepsDone} bước heapify đầu: ${fmtArr(a)}` : `Hoàn tất build ${kindLabel(kind)} (${totalSwaps} lần đổi) → ${fmtArr(a)}`
+    });
+    return { arr: a, totalSwaps, stepsDone, frames };
+  }
+
+  function heapSortTrace(input, passes = null, kind = 'max', alreadyHeap = false) {
+    let a = [...input];
+    const n = a.length;
+    const frames = [];
+    if (!alreadyHeap) {
+      const b = buildBottomUp(a, kind);
+      a = b.arr;
+      frames.push(...b.frames.slice(0, -1));
+    }
+    frames.push({ arr: [...a], kind, sortedFrom: n, hl: {}, cap: `${kindLabel(kind)} sẵn sàng sắp xếp (${n} phần tử)` });
+    const limitPass = passes === null ? n - 1 : Math.min(passes, n - 1);
+    let last = n - 1;
+    for (let p = 1; p <= limitPass; p++) {
+      frames.push({ arr: [...a], kind, sortedFrom: last + 1, hl: { 0: 'new', [last]: 'bad' }, cap: `Lượt ${p}: chuẩn bị đổi gốc [${0}] (${a[0]}) ↔ cuối [${last}] (${a[last]})` });
+      [a[0], a[last]] = [a[last], a[0]];
+      const sf = last;
+      last--;
+      frames.push({ arr: [...a], kind, sortedFrom: sf, hl: { [sf]: 'mid', 0: 'new' }, swap: [0, sf], cap: `Lượt ${p}: chốt ${a[sf]} ở [${sf}], thu nhỏ heap còn ${sf} phần tử` });
+      reheapDownSteps(a, 0, sf, kind, frames, `Lượt ${p}: `, sf);
+    }
+    frames.push({ arr: [...a], kind, sortedFrom: last + 1, hl: {}, cap: `Sau ${limitPass} lượt HeapSort: ${fmtArr(a)}` });
+    return { arr: a, sortedFrom: last + 1, frames };
+  }
+
+  function selectK(heap, k, kind = 'max') {
+    const a = [...heap];
+    const orig = a.length;
+    const removed = [];
+    const frames = [{ arr: [...a], kind, hl: { 0: 'new' }, cap: `Tìm phần tử ${kind === 'max' ? 'lớn' : 'nhỏ'} thứ ${k} trong ${fmtArr(a)}` }];
+    for (let step = 1; step < k; step++) {
+      const top = a[0];
+      removed.push(top);
+      const tailIdx = a.length - step;
+      a[0] = a[tailIdx];
+      a[tailIdx] = top;
+      frames.push({ arr: [...a], kind, sortedFrom: tailIdx, hl: { [tailIdx]: 'mid', 0: 'new' }, cap: `Xóa lần ${step}: đưa ${top} tạm ra [${tailIdx}]` });
+      reheapDownSteps(a, 0, tailIdx, kind, frames, `Lần ${step}: `, tailIdx);
+    }
+    const val = a[0];
+    frames.push({ arr: [...a], kind, sortedFrom: orig - (k - 1), hl: { 0: 'mid' }, cap: `Đỉnh hiện tại [0] chính là phần tử ${kind === 'max' ? 'lớn' : 'nhỏ'} thứ ${k}: ${val}` });
+    return { val, removed, arr: a, frames };
+  }
+
+  // ---------- ngẫu nhiên có seed ----------
+  let seed = Date.now() % 2147483647;
+  const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  function uniqKeys(n, min = 3, max = 90) {
+    const s = new Set();
+    while (s.size < n) s.add(ri(min, max));
+    return [...s];
+  }
+
+  function makeHeap(n, kind = 'max', min = 5, max = 85) {
+    const ks = uniqKeys(n, min, max);
+    return buildBottomUp(ks, kind).arr;
+  }
+
+  function pack(right, wrong) {
+    const out = [[fmt(right), 'Đúng.']], seen = new Set([out[0][0]]);
+    for (const [v, w] of wrong) {
+      if (v === undefined || v === null) continue;
+      const s = fmt(v);
+      if (!seen.has(s)) { seen.add(s); out.push([s, w]); }
+      if (out.length === 4) break;
+    }
+    if (out.length < 4) return null;
+    const idx = shuffle([0, 1, 2, 3]);
+    return { opts: idx.map(i => out[i]), ans: idx.indexOf(0) };
+  }
+
+  const swapAdj = (a, idx = 1) => {
+    const b = [...a];
+    if (b.length < 2) return b;
+    const i = Math.min(Math.max(0, idx), b.length - 2);
+    [b[i], b[i + 1]] = [b[i + 1], b[i]];
+    return b;
+  };
+
+  // ---------- 7 ải ----------
+  const GEN = [];
+
+  // Ải 1: Mảng <-> Cây & Kiểm tra Heap (H1)
+  GEN[0] = () => {
+    const sub = rnd();
+    if (sub < 0.5) {
+      const n = ri(9, 17);
+      const qk = pick(['last_int', 'first_leaf', 'parent', 'children', 'height']);
+      if (qk === 'last_int') {
+        const ans = lastInternal(n);
+        const p = pack(ans, [
+          [ans + 1, 'Đó là chỉ số nút LÁ đầu tiên ⌊n/2⌋, chưa trừ 1.'],
+          [n - 1, 'Đó là chỉ số phần tử cuối mảng (lá cuối cùng).'],
+          [Math.ceil(n / 2), 'Nhầm công thức 1-index hoặc làm tròn lên.'],
+          [Math.max(0, ans - 1), 'Thiếu 1 nút trong cuối cùng.'],
+        ]);
+        return p && {
+          ...p, type: 'H1 · Chỉ số nút trong cuối',
+          stem: `Một heap có <b>n = ${n}</b> phần tử lưu trong mảng <b>0-index</b> (<code>0..${n - 1}</code>). Chỉ số của <b>nút không phải lá cuối cùng</b> (nút trong cuối) là:`,
+          pro: `Lá đầu tiên nằm ở chỉ số ⌊n/2⌋ = ${n >> 1}, nên nút không phải lá cuối cùng nằm ngay trước đó: ⌊n/2⌋ − 1 = ${ans}.`,
+          draft: [`n = ${n}`, `lá đầu = ⌊${n}/2⌋ = ${n >> 1}`, `nút trong cuối = ${n >> 1} − 1 = ${ans}`],
+          tip: 'Mẹo đề DSA_Quiz40 Q12: mảng 0-index luôn lấy ⌊n/2⌋ − 1 (dùng để bắt đầu build heap bottom-up).',
+          fig: null, frames: [],
+          raw: { op: 'idx', ask: 'last_int', n }
+        };
+      }
+      if (qk === 'first_leaf') {
+        const ans = n >> 1;
+        const p = pack(ans, [
+          [ans - 1, 'Đó là chỉ số nút trong cuối ⌊n/2⌋ − 1.'],
+          [ans + 1, 'Nhầm quy ước 1-index (⌊n/2⌋ + 1).'],
+          [n - 1, 'Đó là lá cuối cùng, không phải lá đầu tiên.'],
+          [Math.max(1, ans - 2), 'Đếm lùi dư 1 nút.'],
+        ]);
+        return p && {
+          ...p, type: 'H1 · Chỉ số lá đầu tiên',
+          stem: `Một heap có <b>n = ${n}</b> phần tử lưu trong mảng <b>0-index</b> (<code>0..${n - 1}</code>). Chỉ số của <b>nút lá đầu tiên</b> là:`,
+          pro: `Các nút có con trái đều thỏa 2i + 1 < n ⇔ i < n/2. Nút đầu tiên không còn con trái chính là ⌊n/2⌋ = ${ans}.`,
+          draft: [`n = ${n}`, `2i + 1 ≥ ${n} khi i ≥ ⌊${n}/2⌋ = ${ans}`],
+          tip: 'Từ chỉ số ⌊n/2⌋ đến n − 1 toàn bộ là nút lá!',
+          fig: null, frames: [],
+          raw: { op: 'idx', ask: 'first_leaf', n }
+        };
+      }
+      if (qk === 'height') {
+        const ans = height(n);
+        const p = pack(ans, [
+          [ans - 1, 'Nhầm quy ước cây 1 nút cao 0 (số cạnh). Đề ghi rõ cây 1 nút cao 1!'],
+          [ans + 1, 'Đếm dư 1 tầng.'],
+          [Math.ceil(Math.log2(n)), 'Dùng ⌈log₂(n)⌉ thay vì ⌊log₂(n)⌋ + 1 (sai khi n ≠ 2^k).'],
+          [n >> 1, 'Nhầm chiều cao với nửa số phần tử.'],
+        ]);
+        return p && {
+          ...p, type: 'H1 · Chiều cao Heap',
+          stem: `Một binary heap có <b>n = ${n}</b> phần tử (quy ước: <b>cây 1 nút cao 1</b>, cây rỗng cao 0). Chiều cao của cây heap này là:`,
+          pro: `Heap là cây nhị phân gần hoàn chỉnh: cây cao h chứa từ 2^(h−1) đến 2^h − 1 nút. Với n = ${n}, nằm trong [${2 ** (ans - 1)}, ${2 ** ans - 1}] nên h = ${ans}.`,
+          draft: [`2^${ans - 1} = ${2 ** (ans - 1)} ≤ ${n} ≤ ${2 ** ans - 1} = 2^${ans} − 1`, `chiều cao = ${ans}`],
+          tip: 'Thử nhanh: h=1→1, h=2→2..3, h=3→4..7, h=4→8..15, h=5→16..31.',
+          fig: null, frames: [],
+          raw: { op: 'idx', ask: 'height', n }
+        };
+      }
+      if (qk === 'parent') {
+        const i = ri(3, n - 1);
+        const ans = parent(i);
+        const p = pack(ans, [
+          [i >> 1, i % 2 === 0 ? 'Nhầm công thức 1-index ⌊i/2⌋ (sai với con phải chỉ số chẵn!).' : null],
+          [ans + 1, 'Quên trừ 1 trước khi chia đôi.'],
+          [Math.max(0, ans - 1), 'Lệch lên thêm 1 tầng.'],
+          [left(i), 'Tính nhầm sang chỉ số con thay vì cha.'],
+        ]);
+        return p && {
+          ...p, type: 'H1 · Chỉ số nút cha',
+          stem: `Trong mảng <b>0-index</b> biểu diễn một heap, nút đang nằm ở chỉ số <b>i = ${i}</b> (nút gốc ở <code>0</code>). Chỉ số của <b>nút cha</b> là:`,
+          pro: `Trong 0-index: con trái ở 2p+1, con phải ở 2p+2 → công thức chung cho cha của i là ⌊(i − 1) / 2⌋.`,
+          draft: [`cha(${i}) = ⌊(${i} − 1) / 2⌋ = ⌊${i - 1} / 2⌋ = ${ans}`],
+          tip: 'Cẩn thận bẫy 1-index: ở 0-index phải trừ 1 trước khi chia 2, nhất là với con phải (chỉ số chẵn).',
+          fig: null, frames: [],
+          raw: { op: 'idx', ask: 'parent', i }
+        };
+      }
+      const i = ri(1, 6);
+      const l = left(i), r = right(i);
+      const ans = `${l} và ${r}`;
+      const p = pack(ans, [
+        [`${2 * i} và ${2 * i + 1}`, 'Nhầm công thức 1-index (2i và 2i+1).'],
+        [`${l + 1} và ${r + 1}`, 'Dịch lệch thêm 1 ô.'],
+        [`${2 * i - 1} và ${2 * i}`, 'Trừ nhầm 1 thay vì cộng 1, 2.'],
+      ]);
+      return p && {
+        ...p, type: 'H1 · Chỉ số hai con',
+        stem: `Trong mảng <b>0-index</b> biểu diễn heap đủ lớn (gốc ở <code>0</code>), nút ở chỉ số <b>i = ${i}</b> có <b>con trái</b> và <b>con phải</b> lần lượt ở chỉ số:`,
+        pro: `Con trái là 2i + 1 = ${l}, con phải là 2i + 2 = ${r}.`,
+        draft: [`con trái = 2×${i} + 1 = ${l}`, `con phải = 2×${i} + 2 = ${r}`],
+        tip: 'Kiểm nhanh: chỉ số con trái luôn LẺ, con phải luôn CHẴN trong mảng 0-index!',
+        fig: null, frames: [],
+        raw: { op: 'idx', ask: 'children', i }
+      };
+    }
+
+    // Nhận diện mảng là Max-Heap hoặc Min-Heap hợp lệ (kiểu CK-HK221 Q6, DSA_Quiz40 Q15)
+    const kind = rnd() < 0.5 ? 'max' : 'min';
+    const n = ri(7, 8);
+    const good = makeHeap(n, kind, 1, 45);
+    const makeBad = (mode) => {
+      const a = [...good];
+      if (mode === 0) {
+        // Vi phạm ở nhánh phải sâu (bẫy hay gặp nhất)
+        const pIdx = ri(1, lastInternal(n));
+        const cIdx = right(pIdx) < n ? right(pIdx) : left(pIdx);
+        [a[pIdx], a[cIdx]] = [a[cIdx], a[pIdx]];
+      } else if (mode === 1) {
+        // Vi phạm giữa gốc và một con
+        const cIdx = pick([1, 2]);
+        [a[0], a[cIdx]] = [a[cIdx], a[0]];
+      } else {
+        // Đưa phần tử cực trị xuống lá hoặc đảo 2 vị trí tạo vi phạm
+        const leaf = n - 1, pIdx = parent(leaf);
+        [a[pIdx], a[leaf]] = [a[leaf], a[pIdx]];
+      }
+      return isHeap(a, kind) ? null : a;
+    };
+    const b0 = makeBad(0), b1 = makeBad(1), b2 = makeBad(2);
+    if (!b0 || !b1 || !b2) return null;
+    const explainBad = a => {
+      const v = violations(a, kind)[0];
+      const [pi, ci] = v;
+      return `Vi phạm tại [${pi}]=${a[pi]} và con [${ci}]=${a[ci]} (${kind === 'min' ? `${a[pi]} > ${a[ci]}` : `${a[pi]} < ${a[ci]}`}).`;
+    };
+    const p = pack(good, [
+      [b0, explainBad(b0)],
+      [b1, explainBad(b1)],
+      [b2, explainBad(b2)],
+    ]);
+    if (!p) return null;
+    const cands = p.opts.map(o => JSON.parse(o[0]));
+    return {
+      ...p, type: `H1 · Kiểm tra ${kindLabel(kind)}`,
+      stem: `Mảng nào dưới đây (lưu <b>0-index</b>: con của <code>i</code> ở <code>2i+1</code> và <code>2i+2</code>) là một <b>${kindLabel(kind)}</b> hợp lệ?`,
+      pro: `Kiểm tra mọi nút trong i từ 0 đến ⌊n/2⌋ − 1 = ${lastInternal(n)}: phải thỏa ${kind === 'min' ? 'A[i] ≤ A[2i+1] và A[i] ≤ A[2i+2]' : 'A[i] ≥ A[2i+1] và A[i] ≥ A[2i+2]'}.`,
+      draft: [`n = ${n} → kiểm i = 0..${lastInternal(n)}`, `đáp án đúng: ${fmtArr(good)} thỏa mọi cặp cha–con`],
+      tip: `Đừng chỉ nhìn tầng 0–1! Đề BK hay gài bẫy vi phạm ở nút trong cuối [${lastInternal(n)}].`,
+      fig: null,
+      frames: [{ arr: good, kind, hl: {}, cap: `${kindLabel(kind)} hợp lệ: ${fmtArr(good)}` }],
+      raw: { op: 'check', kind, cands }
+    };
+  };
+
+  // Ải 2: Chèn 1 khóa (reheapUp) (H2)
+  GEN[1] = () => {
+    const kind = rnd() < 0.55 ? 'max' : 'min';
+    const n = ri(7, 9);
+    const heap = makeHeap(n, kind, 8, 80);
+    // Chọn khóa tạo ít nhất 2 lần đổi chỗ để câu có lực
+    const candKeys = [];
+    for (let k = 2; k <= 95; k++) {
+      if (heap.includes(k)) continue;
+      const sim = insertOne(heap, k, kind);
+      if (sim.swaps >= 2) candKeys.push(k);
+    }
+    if (!candKeys.length) return null;
+    const key = pick(candKeys);
+    const sim = insertOne(heap, key, kind);
+    const ask = pick(['array', 'array', 'swaps', 'index']);
+
+    if (ask === 'swaps') {
+      const p = pack(sim.swaps, [
+        [sim.swaps - 1, 'Dừng sớm thiếu 1 lần đổi chỗ khi đẩy lên.'],
+        [sim.swaps + 1, 'Đếm dư 1 lần đổi (hoặc đếm luôn bước đặt vào cuối mảng).'],
+        [0, 'Nhầm rằng khóa mới chỉ đặt ở cuối mà không reheapUp.'],
+        [height(n + 1), 'Nhầm số lần đổi với chiều cao cả cây.'],
+      ]);
+      return p && {
+        ...p, type: `H2 · Chèn (${kindLabel(kind)}) — số swap`,
+        stem: `Cho <b>${kindLabel(kind)}</b> (mảng <b>0-index</b>) <code>${fmtArr(heap)}</code>. Chèn khóa <b>${key}</b> vào heap (đặt vào cuối rồi <code>reheapUp</code>). Cần bao nhiêu <b>lần đổi chỗ (swap)</b>?`,
+        fig: { arr: heap, kind, hl: {} },
+        pro: `Đặt ${key} tại cuối mảng [${n}], rồi liên tục so sánh với cha ⌊(i−1)/2⌋ và đổi chỗ nếu ${kind === 'max' ? `${key} > cha` : `${key} < cha`}.`,
+        draft: sim.frames.slice(1).map(f => f.cap),
+        tip: 'Bước đặt khóa mới vào ô trống cuối mảng KHÔNG tính là 1 lần swap.',
+        frames: sim.frames, keys: [key],
+        raw: { op: 'insert', kind, heap, key, ask: 'swaps' }
+      };
+    }
+
+    if (ask === 'index') {
+      const p = pack(sim.finalIdx, [
+        [n, 'Quên chạy reheapUp sau khi đặt vào cuối mảng.'],
+        [parent(n), 'Mới đổi 1 bước lên cha rồi dừng sớm.'],
+        [sim.finalIdx === 0 ? 1 : 0, sim.finalIdx === 0 ? 'Nghĩ sai rằng khóa không lên tới gốc.' : 'Tưởng khóa lên tận gốc [0], nhưng nó đã dừng lại trước đó.'],
+        [sim.finalIdx + 1, 'Đếm lệch sang chỉ số 1-index hoặc sang anh em bên cạnh.'],
+      ]);
+      return p && {
+        ...p, type: `H2 · Chèn (${kindLabel(kind)}) — vị trí dừng`,
+        stem: `Cho <b>${kindLabel(kind)}</b> (mảng <b>0-index</b>) <code>${fmtArr(heap)}</code>. Sau khi chèn khóa <b>${key}</b> bằng <code>reheapUp</code>, khóa <b>${key}</b> dừng ở <b>chỉ số</b> nào?`,
+        fig: { arr: heap, kind, hl: {} },
+        pro: `Đặt ${key} ở chỉ số ${n}, leo theo cha ⌊(i−1)/2⌋: ${n} → ${(() => { const pt = [n]; let x = n; while (x > 0) { x = parent(x); pt.push(x); if (x === sim.finalIdx) break; } return pt.join(' → '); })()}.`,
+        draft: sim.frames.slice(1).map(f => f.cap),
+        tip: 'Chỉ cần theo dõi các chỉ số tổ tiên từ cuối mảng lên gốc, không cần viết lại toàn bộ mảng.',
+        frames: sim.frames, keys: [key],
+        raw: { op: 'insert', kind, heap, key, ask: 'index' }
+      };
+    }
+
+    // Hỏi mảng sau chèn
+    const wNoSwap = [...heap, key];
+    const wOneSwap = [...heap, key];
+    [wOneSwap[n], wOneSwap[parent(n)]] = [wOneSwap[parent(n)], wOneSwap[n]];
+    // Nhiễu nhầm 1-index cha = floor(i/2)
+    const wOneIdx = [...heap, key];
+    {
+      let cur = n;
+      while (cur > 0) {
+        const fp = Math.floor(cur / 2);
+        if (fp === cur || !better(wOneIdx[cur], wOneIdx[fp], kind)) break;
+        [wOneIdx[cur], wOneIdx[fp]] = [wOneIdx[fp], wOneIdx[cur]];
+        cur = fp;
+      }
+    }
+    const wRoot = [...heap, key];
+    [wRoot[0], wRoot[n]] = [wRoot[n], wRoot[0]];
+    const wAdj = swapAdj(sim.arr, Math.max(0, sim.finalIdx));
+    const p = pack(sim.arr, [
+      [wOneSwap, 'Dừng sớm sau đúng 1 lần đổi với cha (chưa reheapUp hết lên trên).'],
+      [wNoSwap, 'Quên thực hiện reheapUp sau khi thêm vào cuối.'],
+      [wOneIdx, 'Nhầm công thức cha thành ⌊i/2⌋ (1-index) thay vì ⌊(i−1)/2⌋.'],
+      [wRoot, 'Đưa thẳng lên gốc mà không giữ đường đi cha–con.'],
+      [wAdj, 'Đổi nhầm vị trí anh em trên đường đẩy lên.'],
+    ]);
+    return p && {
+      ...p, type: `H2 · Chèn (${kindLabel(kind)})`,
+      stem: `Cho <b>${kindLabel(kind)}</b> (mảng <b>0-index</b>) <code>${fmtArr(heap)}</code>. Mảng biểu diễn heap sau khi chèn khóa <b>${key}</b> là:`,
+      fig: { arr: heap, kind, hl: {} },
+      pro: `Thêm ${key} vào vị trí [${n}] rồi đẩy dần lên cha ⌊(i−1)/2⌋ chừng nào ${kind === 'max' ? `${key} > cha` : `${key} < cha`}.`,
+      draft: sim.frames.slice(1).map(f => f.cap),
+      tip: 'Mở bảng Nháp → chạm thẻ khóa rồi bấm "Chèn ↑", bấm "Bước ▶" để xem từng nhịp reheapUp!',
+      frames: sim.frames, keys: [key],
+      raw: { op: 'insert', kind, heap, key, ask: 'array' }
+    };
+  };
+
+  // Ải 3: Chèn lần lượt dãy khóa vào heap rỗng
+  GEN[2] = () => {
+    const kind = rnd() < 0.55 ? 'max' : 'min';
+    const seq = uniqKeys(ri(6, 7), 4, 88);
+    const sim = insertSeq(seq, kind);
+    const askSwaps = rnd() < 0.35;
+
+    if (askSwaps) {
+      const p = pack(sim.totalSwaps, [
+        [Math.max(1, sim.totalSwaps - 1), 'Thiếu 1 lần đổi chỗ ở bước đẩy lên gần cuối.'],
+        [sim.totalSwaps + 1, 'Đếm dư 1 lần đổi (hoặc đếm nhầm lần đặt vào cuối mảng).'],
+        [sim.totalSwaps + 2, 'Cộng nhầm cả số lần đặt phần tử vào cuối.'],
+        [buildBottomUp(seq, kind).totalSwaps, 'Nhầm sang số lần đổi của build bottom-up thay vì chèn lần lượt!'],
+      ]);
+      return p && {
+        ...p, type: `H2 · Chèn lần lượt (${kindLabel(kind)}) — tổng swap`,
+        stem: `Chèn lần lượt các khóa <code>${seq.join(', ')}</code> vào một <b>${kindLabel(kind)} rỗng</b> (mảng <b>0-index</b>, mỗi lần thêm cuối rồi <code>reheapUp</code>). Tổng số lần đổi chỗ (swap) là:`,
+        pro: `Với từng khóa: đặt vào cuối mảng hiện tại rồi đếm số bước nhảy lên cha ⌊(i−1)/2⌋.`,
+        draft: [`dãy: [${seq.join(', ')}]`, `tổng số lần swap = ${sim.totalSwaps}`, `mảng cuối: ${fmtArr(sim.arr)}`],
+        tip: 'Chú ý: chèn lần lượt dùng reheapUp (O(n log n)) cho kết quả KHÁC với build bottom-up (O(n))!',
+        fig: null, frames: sim.frames, keys: seq,
+        raw: { op: 'insert_seq', kind, keys: seq, ask: 'swaps' }
+      };
+    }
+
+    const bu = buildBottomUp(seq, kind).arr;
+    const sorted = [...seq].sort((a, b) => kind === 'max' ? b - a : a - b);
+    const noLast = insertSeq(seq.slice(0, -1), kind).arr.concat(seq.at(-1));
+    const opp = insertSeq(seq, kind === 'max' ? 'min' : 'max').arr;
+    const p = pack(sim.arr, [
+      [bu, 'Nhầm sang cách build bottom-up (reheapDown từ ⌊n/2⌋−1) thay vì chèn lần lượt reheapUp!'],
+      [noLast, `Quên reheapUp ở khóa cuối cùng ${seq.at(-1)}.`],
+      [sorted, 'Sắp xếp hẳn mảng tăng/giảm (heap chỉ cần cha hơn con, anh em không cần có thứ tự).'],
+      [opp, `Làm nhầm sang ${kind === 'max' ? 'Min-Heap' : 'Max-Heap'}.`],
+      [swapAdj(sim.arr, 1), 'Đổi nhầm vị trí hai nút con của gốc.'],
+    ]);
+    return p && {
+      ...p, type: `H2 · Chèn lần lượt (${kindLabel(kind)})`,
+      stem: `Chèn lần lượt các khóa <code>${seq.join(', ')}</code> vào một <b>${kindLabel(kind)} rỗng</b> (mảng <b>0-index</b>, mỗi khóa đặt cuối rồi <code>reheapUp</code>). Mảng biểu diễn heap thu được là:`,
+      pro: 'Mỗi lần chèn một khóa mới vào cuối mảng, đẩy nó lên theo nhánh cha ngay lập tức trước khi nhận khóa kế tiếp.',
+      draft: [`lần lượt chèn: ${seq.join(' → ')}`, `kết quả: ${fmtArr(sim.arr)}`],
+      tip: 'Mẹo dùng bảng Nháp: xóa sạch ô, bấm từng thẻ khóa và "Chèn ↑" để kiểm chứng từng khóa.',
+      fig: null, frames: sim.frames, keys: seq,
+      raw: { op: 'insert_seq', kind, keys: seq, ask: 'array' }
+    };
+  };
+
+  // Ải 4: Xóa gốc (reheapDown 1-3 lần), lấy m đỉnh tổng <= T (CK-HK221 Q45), và xóa nút giữa (H3)
+  GEN[3] = () => {
+    const mode = rnd();
+    if (mode < 0.25) {
+      // Kiểu CK-HK221 Q45: lấy m phần tử từ đỉnh max-heap sao cho tổng <= T
+      const n = ri(8, 10);
+      const heap = makeHeap(n, 'max', 4, 35);
+      const ord = [...heap].sort((a, b) => b - a);
+      const targetM = ri(2, 4);
+      const sumM = ord.slice(0, targetM).reduce((s, x) => s + x, 0);
+      const sumNext = sumM + ord[targetM];
+      const limit = sumM + ri(0, Math.max(0, sumNext - sumM - 1));
+      const sim = deleteRoot(heap, targetM, 'max');
+      const p = pack(targetM, [
+        [targetM - 1, `Mới cộng ${targetM - 1} phần tử đỉnh (tổng ${sumM - ord[targetM - 1]}), vẫn còn lấy thêm được ${ord[targetM - 1]}.`],
+        [targetM + 1, `Nếu lấy ${targetM + 1} phần tử, tổng thành ${sumNext} > ${limit} (vượt ngưỡng!).`],
+        [targetM + 2, `Vượt xa ngưỡng ${limit}.`],
+        [1, 'Chỉ lấy mỗi phần tử gốc ban đầu.'],
+      ]);
+      return p && {
+        ...p, type: 'H3 · Rút đỉnh Max-Heap (đề CK-HK221 Q45)',
+        stem: `Cho <b>Max-Heap</b> (mảng <b>0-index</b>) <code>${fmtArr(heap)}</code>. Lần lượt lấy <b>m</b> phần tử từ đỉnh của Max-Heap để tổng của m phần tử này <b>không vượt quá ${limit}</b> (lấy nhiều nhất có thể). Giá trị của <b>m</b> là:`,
+        fig: { arr: heap, kind: 'max', hl: { 0: 'new' } },
+        pro: `Mỗi lần rút đỉnh là lấy phần tử lớn nhất còn lại trong heap. Chỉ cần lấy các số lớn nhất từ trên xuống cộng dồn cho tới trước khi tổng vượt ${limit}.`,
+        draft: [
+          `các phần tử lớn nhất theo thứ tự rút: ${ord.slice(0, targetM + 1).join(', ')}…`,
+          `cộng ${targetM} số đầu = ${sumM} ≤ ${limit}; thêm ${ord[targetM]} thành ${sumNext} > ${limit} → m = ${targetM}`
+        ],
+        tip: 'Mẹo 5 giây: đề chỉ hỏi giá trị m thì KHÔNG cần vẽ lại heap sau mỗi lần xóa — chỉ lấy các số lớn nhất của mảng cộng dồn!',
+        frames: sim.frames,
+        raw: { op: 'delete_sum', kind: 'max', heap, limit, ask: 'm' }
+      };
+    }
+
+    if (mode < 0.48) {
+      // Xóa 1 nút giữa (không phải gốc, không phải cuối)
+      const kind = rnd() < 0.5 ? 'max' : 'min';
+      const n = ri(7, 9);
+      const heap = makeHeap(n, kind, 6, 85);
+      const idx = ri(1, lastInternal(n));
+      const sim = deleteAt(heap, idx, kind);
+      const forgetPop = [...sim.arr, heap.at(-1)];
+      const shiftArr = heap.filter((_, k) => k !== idx);
+      const noReheap = [...heap];
+      noReheap[idx] = noReheap.pop();
+      const opp = deleteAt(heap, idx, kind === 'max' ? 'min' : 'max').arr;
+      const p = pack(sim.arr, [
+        [noReheap, `Thay phần tử cuối ${heap.at(-1)} vào [${idx}] nhưng quên reheapUp / reheapDown.`],
+        [forgetPop, `Đưa ${heap.at(-1)} lên [${idx}] nhưng quên bỏ nó ở cuối mảng.`],
+        [shiftArr, 'Dịch trái mảng như xóa phần tử mảng thường, làm hỏng cấu trúc heap.'],
+        [opp, `So sánh nhầm chiều ${kind === 'max' ? 'nhỏ' : 'lớn'} hơn khi điều chỉnh.`],
+        [swapAdj(sim.arr, 1), 'Đổi nhầm vị trí hai nút con.'],
+      ]);
+      return p && {
+        ...p, type: `H3 · Xóa nút giữa (${kindLabel(kind)})`,
+        stem: `Cho <b>${kindLabel(kind)}</b> (mảng <b>0-index</b>) <code>${fmtArr(heap)}</code>. Xóa phần tử tại chỉ số <b>[${idx}]</b> (giá trị <b>${heap[idx]}</b>) bằng cách đưa phần tử cuối thay vào rồi điều chỉnh lại heap. Mảng kết quả là:`,
+        fig: { arr: heap, kind, hl: { [idx]: 'bad' } },
+        pro: `Đưa phần tử cuối ${heap.at(-1)} vào [${idx}], giảm kích thước còn ${n - 1}. So ${heap.at(-1)} với cha: nếu tốt hơn cha thì reheapUp, ngược lại reheapDown từ [${idx}].`,
+        draft: sim.frames.slice(1).map(f => f.cap),
+        tip: 'Khác với xóa gốc, xóa nút giữa có thể phải chạy reheapUp (nếu phần tử cuối mạnh hơn cha của ô bị xóa)!',
+        frames: sim.frames,
+        raw: { op: 'delete_mid', kind, heap, idx, ask: 'array' }
+      };
+    }
+
+    // Xóa gốc 1-3 lần
+    const kind = rnd() < 0.5 ? 'max' : 'min';
+    const n = ri(7, 9);
+    const times = ri(1, 3);
+    const heap = makeHeap(n, kind, 5, 85);
+    const sim = deleteRoot(heap, times, kind);
+    const askRemoved = times >= 2 && rnd() < 0.3;
+
+    if (askRemoved) {
+      const p = pack(sim.removed, [
+        [heap.slice(0, times), 'Nhầm rằng các phần tử rút ra chính là các ô đầu mảng ban đầu!'],
+        [[...sim.removed].reverse(), 'Viết ngược thứ tự rút từ bé đến lớn / lớn đến bé.'],
+        [[...sim.removed.slice(0, -1), heap[times]], 'Không reheapDown sau khi xóa lần đầu nên lấy nhầm phần tử kế tiếp.'],
+      ]);
+      return p && {
+        ...p, type: `H3 · Xóa gốc ${times} lần (${kindLabel(kind)})`,
+        stem: `Cho <b>${kindLabel(kind)}</b> (mảng <b>0-index</b>) <code>${fmtArr(heap)}</code>. Thực hiện xóa gốc <b>${times} lần</b> liên tiếp. Dãy phần tử lần lượt lấy ra là:`,
+        fig: { arr: heap, kind, hl: { 0: 'bad' } },
+        pro: `Mỗi lần xóa gốc sẽ lấy ra phần tử ${kind === 'max' ? 'LỚN NHẤT' : 'NHỎ NHẤT'} hiện còn trong heap.`,
+        draft: [`rút ${times} lần liên tiếp → ${fmtArr(sim.removed)}`, `heap còn lại: ${fmtArr(sim.arr)}`],
+        tip: 'Dãy rút từ đỉnh Max-Heap luôn giảm dần; từ đỉnh Min-Heap luôn tăng dần!',
+        frames: sim.frames,
+        raw: { op: 'delete', kind, heap, times, ask: 'removed' }
+      };
+    }
+
+    // Các lỗi nhiễu thật cho xóa gốc
+    function wrongChildChoice(src, tms) {
+      const a = [...src];
+      for (let t = 0; t < tms; t++) {
+        a[0] = a.pop();
+        let i = 0;
+        while (left(i) < a.length) {
+          const l = left(i), r = right(i);
+          // cố tình chọn con sai (bé hơn trong max-heap, lớn hơn trong min-heap)
+          const pickIdx = (r < a.length && !better(a[r], a[l], kind)) ? r : l;
+          if (!better(a[pickIdx], a[i], kind)) break;
+          [a[i], a[pickIdx]] = [a[pickIdx], a[i]];
+          i = pickIdx;
+        }
+      }
+      return a;
+    }
+    function wrongOneLevel(src, tms) {
+      const a = [...src];
+      for (let t = 0; t < tms; t++) {
+        a[0] = a.pop();
+        const l = 1, r = 2;
+        if (l < a.length) {
+          const best = (r < a.length && better(a[r], a[l], kind)) ? r : l;
+          if (better(a[best], a[0], kind)) [a[0], a[best]] = [a[best], a[0]];
+        }
+      }
+      return a;
+    }
+    const wWrongChild = wrongChildChoice(heap, times);
+    const wForgetPop = [...sim.arr, ...sim.removed];
+    const wShift = heap.slice(times);
+    const wOneLvl = wrongOneLevel(heap, times);
+    const wLessTimes = times > 1 ? deleteRoot(heap, times - 1, kind).arr : null;
+
+    const p = pack(sim.arr, [
+      [wWrongChild, `Đi nhầm sang con ${kind === 'max' ? 'NHỎ hơn' : 'LỚN hơn'} khi reheapDown.`],
+      [wOneLvl, 'Chỉ đổi ở tầng gốc rồi dừng sớm, chưa reheapDown hết xuống dưới.'],
+      [wForgetPop, 'Đưa phần tử cuối lên gốc nhưng quên bỏ nó ở cuối mảng.'],
+      [wShift, 'Chỉ xóa phần tử đầu và dịch mảng thay vì đưa phần tử cuối lên gốc rồi reheapDown.'],
+      [wLessTimes, `Mới xóa ${times - 1} lần thay vì ${times} lần.`],
+    ]);
+    return p && {
+      ...p, type: `H3 · Xóa gốc (${kindLabel(kind)})`,
+      stem: `Cho <b>${kindLabel(kind)}</b> (mảng <b>0-index</b>) <code>${fmtArr(heap)}</code>. Sau khi thực hiện <b>xóa gốc ${times} lần</b> (đưa cuối lên <code>[0]</code> rồi <code>reheapDown</code>), mảng heap còn lại là:`,
+      fig: { arr: heap, kind, hl: { 0: 'bad' } },
+      pro: `Lặp ${times} lần: bỏ gốc cũ, đưa phần tử cuối lên [0], rút gọn độ dài mảng đi 1, rồi đẩy xuống theo con ${kind === 'max' ? 'lớn' : 'nhỏ'} hơn.`,
+      draft: sim.frames.slice(1).map(f => f.cap),
+      tip: 'Mở bảng Nháp → bấm "Xóa gốc ↓" rồi bấm "Bước ▶" để xem từng nhịp reheapDown!',
+      frames: sim.frames,
+      raw: { op: 'delete', kind, heap, times, ask: 'array' }
+    };
+  };
+
+  // Ải 5: Build heap bottom-up (H4)
+  GEN[4] = () => {
+    const kind = rnd() < 0.5 ? 'max' : 'min';
+    const n = ri(7, 9);
+    // Tạo mảng ban đầu chưa phải heap và có >= 3 lần đổi chỗ khi build
+    let arr = null;
+    for (let t = 0; t < 40; t++) {
+      const cand = uniqKeys(n, 3, 75);
+      if (!isHeap(cand, kind) && buildBottomUp(cand, kind).totalSwaps >= 3) { arr = cand; break; }
+    }
+    if (!arr) arr = [12, 5, 18, 25, 3, 30, 8, 15].slice(0, n);
+
+    const askType = pick(['full', 'two_steps', 'swaps']);
+    const startIdx = lastInternal(n);
+
+    if (askType === 'two_steps') {
+      const sim = buildBottomUp(arr, kind, 2);
+      const sim1 = buildBottomUp(arr, kind, 1);
+      const simAll = buildBottomUp(arr, kind, null);
+      // Nhiễu: heapify từ 0..1 (từ đầu mảng)
+      const fromZero = [...arr];
+      reheapDownSteps(fromZero, 0, n, kind, []);
+      reheapDownSteps(fromZero, 1, n, kind, []);
+      const p = pack(sim.arr, [
+        [sim1.arr, 'Mới chạy 1 bước heapify đầu tiên tại [' + startIdx + '].'],
+        [simAll.arr, 'Đã chạy hết cả quá trình build đến tận gốc [0] (đề chỉ hỏi 2 bước đầu).'],
+        [fromZero, 'Heapify nhầm từ đầu mảng i = 0, 1 thay vì đi ngược từ ⌊n/2⌋ − 1!'],
+        [swapAdj(sim.arr, startIdx - 1), 'Chọn nhầm nhánh con khi đẩy xuống.'],
+      ]);
+      return p && {
+        ...p, type: `H4 · Build ${kindLabel(kind)} — 2 bước đầu`,
+        stem: `Cho mảng ban đầu <code>${fmtArr(arr)}</code> (<b>0-index</b>). Xây dựng <b>${kindLabel(kind)}</b> kiểu <b>bottom-up</b> (gọi <code>reheapDown(i)</code> từ <code>i = ⌊n/2⌋−1 = ${startIdx}</code> lùi về <code>0</code>). Mảng sau <b>2 bước heapify đầu tiên</b> (tại <code>i = ${startIdx}</code> và <code>i = ${startIdx - 1}</code>) là:`,
+        fig: { arr, kind, hl: { [startIdx]: 'new', [startIdx - 1]: 'path' } },
+        pro: `Với n = ${n}, nút trong cuối là ${startIdx}. Bước 1: reheapDown(${startIdx}). Bước 2: reheapDown(${startIdx - 1}). Chưa đụng tới các nút trên nữa!`,
+        draft: sim.frames.slice(1).map(f => f.cap),
+        tip: 'Nhớ chiều đi của build bottom-up: từ ⌊n/2⌋ − 1 LÙI VỀ 0, KHÔNG đi từ 0 xuống.',
+        frames: sim.frames,
+        raw: { op: 'build', kind, arr, steps: 2, ask: 'array' }
+      };
+    }
+
+    const sim = buildBottomUp(arr, kind, null);
+    if (askType === 'swaps') {
+      const topDownSwaps = insertSeq(arr, kind).totalSwaps;
+      const p = pack(sim.totalSwaps, [
+        [sim.totalSwaps - 1, 'Đếm thiếu 1 lần đổi ở bước heapify tại gốc [0].'],
+        [sim.totalSwaps + 1, 'Đếm dư 1 lần đổi khi xét nút đã thỏa heap.'],
+        [topDownSwaps !== sim.totalSwaps ? topDownSwaps : sim.totalSwaps + 2, 'Nhầm với số swap khi chèn lần lượt bằng reheapUp!'],
+        [Math.max(1, sim.totalSwaps - 2), 'Quên đẩy tiếp phần tử sau khi đổi xuống tầng dưới.'],
+      ]);
+      return p && {
+        ...p, type: `H4 · Build ${kindLabel(kind)} — số swap`,
+        stem: `Cho mảng ban đầu <code>${fmtArr(arr)}</code> (<b>0-index</b>). Xây dựng <b>${kindLabel(kind)}</b> theo phương pháp <b>bottom-up</b> (<code>reheapDown</code> từ <code>i = ${startIdx}</code> về <code>0</code>). Tổng số <b>lần đổi chỗ (swap)</b> thực hiện là:`,
+        fig: { arr, kind, hl: { [startIdx]: 'new' } },
+        pro: `Chạy lần lượt i = ${startIdx} về 0, ở mỗi nút i chỉ đếm các lần thực sự hoán đổi trong reheapDown(i).`,
+        draft: [...sim.frames.slice(1, -1).filter(f => f.swap).map(f => f.cap), `tổng = ${sim.totalSwaps} lần đổi`],
+        tip: 'Nút nào đã lớn/nhỏ hơn cả 2 con rồi thì tốn 0 swap!',
+        frames: sim.frames,
+        raw: { op: 'build', kind, arr, steps: null, ask: 'swaps' }
+      };
+    }
+
+    // Build hoàn chỉnh
+    const wTopDown = insertSeq(arr, kind).arr;
+    const wFromZero = [...arr];
+    for (let i = 0; i <= startIdx; i++) reheapDownSteps(wFromZero, i, n, kind, []);
+    const wOne = buildBottomUp(arr, kind, 1).arr;
+    const wOpp = buildBottomUp(arr, kind === 'max' ? 'min' : 'max', null).arr;
+    const p = pack(sim.arr, [
+      [wTopDown, 'Nhầm sang build bằng cách chèn lần lượt (reheapUp từ i = 1..n−1)!'],
+      [wFromZero, 'Heapify từ i = 0 đến ⌊n/2⌋−1 thay vì đi ngược về 0.'],
+      [wOne, 'Mới heapify ở nút trong cuối, chưa chạy về gốc [0].'],
+      [wOpp, `Xây nhầm sang ${kind === 'max' ? 'Min-Heap' : 'Max-Heap'}.`],
+      [swapAdj(sim.arr, 1), 'Đổi nhầm vị trí hai con của gốc.'],
+    ]);
+    return p && {
+      ...p, type: `H4 · Build ${kindLabel(kind)} bottom-up`,
+      stem: `Cho mảng ban đầu <code>${fmtArr(arr)}</code> (<b>0-index</b>). Sau khi xây dựng <b>${kindLabel(kind)}</b> bằng phương pháp <b>bottom-up</b> (<code>reheapDown</code> từ <code>i = ⌊n/2⌋−1 = ${startIdx}</code> về <code>0</code>), mảng thu được là:`,
+      fig: { arr, kind, hl: { [startIdx]: 'new' } },
+      pro: `Các lá từ [${n >> 1}]..[${n - 1}] đã tự là heap 1 phần tử. Ta chỉ cần sửa các nút trong từ [${startIdx}] lùi dần về [0].`,
+      draft: sim.frames.slice(1).map(f => f.cap),
+      tip: 'Mở bảng Nháp → bấm nút "Build" rồi bấm "Bước ▶" để xem từng nút được tô sáng và đẩy xuống!',
+      frames: sim.frames,
+      raw: { op: 'build', kind, arr, steps: null, ask: 'array' }
+    };
+  };
+
+  // Ải 6: HeapSort & selectK & Độ phức tạp (H4)
+  GEN[5] = () => {
+    const mode = rnd();
+    if (mode < 0.45) {
+      // HeapSort sau k lượt đổi gốc-cuối (trên Max-Heap có sẵn để làm nhanh trong 80s)
+      const n = ri(7, 8);
+      const heap = makeHeap(n, 'max', 5, 89);
+      const passes = ri(2, 3);
+      const sim = heapSortTrace(heap, passes, 'max', true);
+      // Nhiễu: quên thu nhỏ last nên phần tử vừa chốt lại bị kéo lên lại
+      const forgetShrink = (() => {
+        const a = [...heap];
+        for (let p = 0; p < passes; p++) {
+          [a[0], a[n - 1]] = [a[n - 1], a[0]];
+          reheapDownSteps(a, 0, n, 'max', []);
+        }
+        return a;
+      })();
+      // Nhiễu: làm ít hơn 1 lượt
+      const lessPass = heapSortTrace(heap, passes - 1, 'max', true).arr;
+      // Nhiễu: sort cả mảng xong
+      const fullSort = [...heap].sort((a, b) => a - b);
+      // Nhiễu: quên reheapDown sau lượt cuối
+      const noReheapLast = (() => {
+        const pre = heapSortTrace(heap, passes - 1, 'max', true).arr;
+        const sf = n - passes;
+        [pre[0], pre[sf]] = [pre[sf], pre[0]];
+        return pre;
+      })();
+      const p = pack(sim.arr, [
+        [forgetShrink, 'Quên thu nhỏ kích thước heap (không khóa phần tử đã về cuối) khi reheapDown!'],
+        [noReheapLast, `Đổi gốc–cuối ở lượt ${passes} nhưng quên gọi reheapDown(0) cho phần còn lại.`],
+        [lessPass, `Mới thực hiện ${passes - 1} lượt thay vì ${passes} lượt.`],
+        [fullSort, 'Đã sắp xếp hoàn toàn cả mảng thay vì dừng sau ' + passes + ' lượt.'],
+      ]);
+      return p && {
+        ...p, type: 'H4 · HeapSort sau k lượt',
+        stem: `Cho <b>Max-Heap</b> (mảng <b>0-index</b>) <code>${fmtArr(heap)}</code>. Thực hiện <b>${passes} lượt đầu tiên</b> của giải thuật <b>HeapSort</b> (mỗi lượt đổi <code>a[0]</code> với phần tử cuối vùng heap hiện tại, thu nhỏ heap đi 1 rồi <code>reheapDown(0)</code>). Mảng thu được sau ${passes} lượt là:`,
+        fig: { arr: heap, kind: 'max', hl: { 0: 'new', [n - 1]: 'bad' } },
+        pro: `Mỗi lượt HeapSort khóa thêm 1 số lớn nhất về cuối mảng: lượt 1 chốt [${n - 1}], lượt ${passes} chốt [${n - passes}]. Khi reheapDown(0) tuyệt đối không đụng vào vùng đã khóa!`,
+        draft: sim.frames.slice(1).map(f => f.cap),
+        tip: 'Mở bảng Nháp → bấm "HeapSort 1 lượt" để xem phần đã sắp được tô màu riêng và bị khóa!',
+        frames: sim.frames,
+        raw: { op: 'sort', kind: 'max', arr: heap, alreadyHeap: true, passes, ask: 'array' }
+      };
+    }
+
+    if (mode < 0.72) {
+      // selectK tìm phần tử lớn thứ k (theo slide p.36-40 & DSA_Quiz40 Q17)
+      const n = ri(7, 9);
+      const kind = rnd() < 0.65 ? 'max' : 'min';
+      const heap = makeHeap(n, kind, 4, 88);
+      const k = ri(2, 4);
+      const sim = selectK(heap, k, kind);
+      const p = pack(sim.val, [
+        [heap[k - 1], `Nhầm rằng phần tử ${kind === 'max' ? 'lớn' : 'nhỏ'} thứ ${k} nằm ở chỉ số k−1 = [${k - 1}] (sai bẫy kinh điển của DSA_Quiz40 Q17!).`],
+        [selectK(heap, k - 1, kind).val, `Đó là phần tử ${kind === 'max' ? 'lớn' : 'nhỏ'} thứ ${k - 1} (chỉ xóa ${k - 2} lần).`],
+        [selectK(heap, k + 1, kind).val, `Đó là phần tử ${kind === 'max' ? 'lớn' : 'nhỏ'} thứ ${k + 1} (xóa dư 1 lần).`],
+        [heap[k], `Nhầm phần tử tại chỉ số k = [${k}].`],
+      ]);
+      return p && {
+        ...p, type: `H4 · Thuật toán selectK (${kindLabel(kind)})`,
+        stem: `Cho <b>${kindLabel(kind)}</b> <code>${fmtArr(heap)}</code>. Áp dụng giải thuật <code>selectK</code> (xóa gốc <code>k−1</code> lần rồi đọc đỉnh), phần tử <b>${kind === 'max' ? 'lớn' : 'nhỏ'} thứ k = ${k}</b> trả về là:`,
+        fig: { arr: heap, kind, hl: { 0: 'new' } },
+        pro: `Heap chỉ đảm bảo cha hơn con chứ KHÔNG sắp xếp ngang hàng theo chỉ số! Phải xóa đỉnh ${k - 1} lần thì phần tử ${kind === 'max' ? 'lớn' : 'nhỏ'} thứ ${k} mới trồi lên a[0].`,
+        draft: [`xóa đỉnh ${k - 1} lần: lấy ra [${sim.removed.join(', ')}]`, `đỉnh mới a[0] = ${sim.val}`],
+        tip: 'Tuyệt đối đừng đọc thẳng heap[k−1]! Heap không sắp thứ tự toàn mảng.',
+        frames: sim.frames,
+        raw: { op: 'selectk', kind, heap, k, ask: 'val' }
+      };
+    }
+
+    // Lý thuyết độ phức tạp & tính chất HeapSort (CK-HK221 Q29, Q34; DSA_Quiz40 Q16; ref Q71)
+    const bank = [
+      {
+        topic: 'heapsort_best',
+        stem: 'Độ phức tạp thời gian của giải thuật <b>HeapSort</b> trong <b>trường hợp tốt nhất (best-case)</b> (với các khóa phân biệt) là:',
+        right: 'O(n log n)',
+        wrong: [['O(n)', 'Nhầm với độ phức tạp của riêng bước Build Heap bottom-up (hoặc Insertion Sort mảng đã xếp).'], ['O(log n)', 'Đó chỉ là độ phức tạp của 1 lần reheapUp/reheapDown.'], ['O(n²)', 'Nhầm với trường hợp xấu nhất của QuickSort.']],
+        pro: 'Ngay cả khi mảng đã có thứ tự, HeapSort vẫn phải build heap O(n) rồi rút gốc và reheapDown n−1 lần (tốn O(n log n)).',
+        draft: ['Build heap bottom-up: O(n)', 'n − 1 lần xóa gốc + reheapDown: O(n log n)', 'Best = Avg = Worst = O(n log n)'],
+        tip: 'Đây là câu đề thật CK-HK221 Q34!'
+      },
+      {
+        topic: 'heapsort_props',
+        stem: 'Phát biểu nào sau đây <b>ĐÚNG</b> về giải thuật <b>HeapSort</b> (xếp tăng dần theo giáo trình BK)?',
+        right: 'Dùng Max-Heap (build bottom-up từ ⌊n/2⌋−1 về 0), tại chỗ O(1), KHÔNG ổn định (unstable)',
+        wrong: [['Là thuật toán sắp xếp ổn định (stable sort)', 'SAI — các phép đổi gốc–cuối nhảy xa làm đảo thứ tự tương đối các khóa bằng nhau.'], ['Sắp tăng dần phải xây Min-Heap và cần mảng phụ O(n)', 'SAI — tăng dần dùng Max-Heap để đổi số lớn nhất về cuối ngay trên mảng gốc (O(1) bộ nhớ phụ).'], ['Trường hợp xấu nhất mất O(n²)', 'SAI — HeapSort luôn đảm bảo O(n log n) kể cả trường hợp xấu nhất.']],
+        pro: 'HeapSort nổi bật ở 2 điểm: luôn O(n log n) mọi trường hợp và tại chỗ O(1), đổi lại KHÔNG ổn định (unstable).',
+        draft: ['Tăng dần → Max-Heap (đổi gốc về cuối)', 'Bộ nhớ phụ: O(1) (in-place)', 'Tính ổn định: KHÔNG (unstable)'],
+        tip: 'Nhớ mẹo: tăng dần dùng Max-Heap để đẩy lớn về cuối; giảm dần dùng Min-Heap đẩy nhỏ về cuối.'
+      },
+      {
+        topic: 'build_complexity',
+        stem: 'So sánh độ phức tạp của 2 cách xây dựng Heap từ mảng n phần tử: <b>Build bottom-up (<code>reheapDown</code> từ ⌊n/2⌋−1 về 0)</b> và <b>Chèn lần lượt (<code>reheapUp</code> từ 1 đến n−1)</b>:',
+        right: 'Bottom-up là O(n); Chèn lần lượt là O(n log n)',
+        wrong: [['Cả hai đều là O(n log n)', 'SAI — bottom-up phần lớn nút ở gần lá nên tổng chuỗi hội tụ về O(n).'], ['Cả hai đều là O(n)', 'SAI — chèn lần lượt đẩy các lá ở tầng sâu (chiếm 50% số nút) lên tận O(log n) nên tổng là O(n log n).'], ['Bottom-up là O(n log n); Chèn lần lượt là O(n)', 'Bị đảo ngược! Slide p.24/33 ghi build bằng reheapUp là O(n log n), còn bottom-up p.47 là O(n).']],
+        pro: 'Trong bottom-up, nửa số nút là lá (0 bước), 1/4 số nút dịch tối đa 1 tầng… nên ∑(n/2^(h+1))·h = O(n). Ngược lại reheapUp phải đẩy các lá sâu lên gần gốc nên O(n log n).',
+        draft: ['Bottom-up (reheapDown từ ⌊n/2⌋−1 → 0): O(n)', 'Top-down (chèn lần lượt reheapUp 1 → n−1): O(n log n)'],
+        tip: 'Đề BK hay hỏi độ phức tạp Build Heap chuẩn trong HeapSort → chọn O(n)!'
+      },
+      {
+        topic: 'reheap_complexity',
+        stem: 'Độ phức tạp thời gian xấu nhất của một thao tác <code>reheapUp</code> (hoặc <code>insertHeap</code> / <code>deleteHeap</code>) trên Binary Heap có <b>n</b> phần tử là:',
+        right: 'O(log n)',
+        wrong: [['O(n)', 'Chỉ đúng cho build heap bottom-up hoặc tìm kiếm tuyến tính, không phải 1 lần insert/delete.'], ['O(n log n)', 'Đó là độ phức tạp của HeapSort hoặc chèn n phần tử.'], ['O(1)', 'Chỉ đúng cho thao tác đọc phần tử đỉnh peek(), không phải sửa lại heap.']],
+        pro: 'Heap là cây gần hoàn chỉnh nên chiều cao là O(log n). reheapUp/reheapDown đi tối đa bằng chiều cao cây.',
+        draft: ['chiều cao heap n nút = ⌊log₂(n)⌋ + 1', '1 lần reheapUp / reheapDown: O(log n)'],
+        tip: 'Câu CK-HK221 Q29: ReHeapUp là O(log n); peek đỉnh là O(1).'
+      }
+    ];
+    const item = pick(bank);
+    const p = pack(item.right, item.wrong);
+    return p && {
+      ...p, type: 'H4 · Lý thuyết Heap & HeapSort',
+      stem: item.stem, pro: item.pro, draft: item.draft, tip: item.tip,
+      fig: null, frames: [],
+      raw: { op: 'theory', topic: item.topic }
+    };
+  };
+
+  // Ải 7: Trùm cuối — Điền code C++ (H5), Suy ngược H5, và Combo Build + Delete
+  GEN[6] = () => {
+    const mode = rnd();
+    if (mode < 0.36) {
+      // Điền code C++ (H5: isMinHeap, reheapDown, reheapUp theo Heap (1).pdf & refenrence.pdf Q195-196)
+      const bank = [
+        {
+          topic: 'isMinHeap',
+          stem: `Cho hàm kiểm tra mảng <code>harr</code> gồm <code>n</code> phần tử (<b>0-index</b>) có phải <b>Min-Heap</b> không:<pre style="background:var(--surface);padding:10px 12px;border-radius:8px;border:1px solid var(--edge-soft);overflow-x:auto;font:13.5px/1.45 'JetBrains Mono',monospace">bool isMinHeap(int harr[], int n) {\n  for (int i = 0; i &lt;= (n - 2) / 2; i++) {\n    if ( /* (1) */ ) return false;\n    if ( /* (2) */ ) return false;\n  }\n  return true;\n}</pre>Đoạn mã đúng để điền vào <code>(1)</code> và <code>(2)</code> là:`,
+          right: '(1): harr[2*i+1] < harr[i]   (2): 2*i+2 < n && harr[2*i+2] < harr[i]',
+          wrong: [
+            ['(1): harr[2*i+1] > harr[i]   (2): 2*i+2 < n && harr[2*i+2] > harr[i]', 'Ngược dấu! Đó là điều kiện sai của Max-Heap, còn Min-Heap phải báo false khi con NHỎ hơn cha.'],
+            ['(1): harr[2*i+1] < harr[i]   (2): harr[2*i+2] < harr[i]', 'Thiếu kiểm tra biên 2*i+2 < n (sẽ truy cập ngoài mảng khi nút i chỉ có 1 con trái!).'],
+            ['(1): harr[2*i] < harr[i]   (2): 2*i+1 < n && harr[2*i+1] < harr[i]', 'Nhầm chỉ số 1-index (2*i và 2*i+1) vào mảng 0-index.'],
+          ],
+          pro: 'Vì i ≤ (n−2)/2 nên 2i+1 < n luôn đúng (chắc chắn có con trái), còn con phải 2i+2 có thể bằng n khi n chẵn → bắt buộc kiểm tra 2*i+2 < n trước khi đọc harr[2*i+2]!',
+          draft: ['Min-Heap: cha ≤ con → vi phạm khi con < cha', 'con trái: 2*i+1 luôn < n vì i ≤ (n-2)/2', 'con phải: phải kiểm 2*i+2 < n trước'],
+          tip: 'Cẩn thận bẫy tràn mảng: nút trong cuối với n chẵn chỉ có con trái, KHÔNG có con phải!'
+        },
+        {
+          topic: 'reheapDown_code',
+          stem: `Cho hàm <code>reheapDown(int pos)</code> cho <b>Max-Heap</b> trên mảng <code>a</code> có kích thước <code>count</code> (<b>0-index</b>):<pre style="background:var(--surface);padding:10px 12px;border-radius:8px;border:1px solid var(--edge-soft);overflow-x:auto;font:13.5px/1.45 'JetBrains Mono',monospace">void reheapDown(int pos) {\n  int left = /* (a) */, right = /* (b) */;\n  int target = pos;\n  if ( /* (c) */ ) target = left;\n  if ( /* (d) */ ) target = right;\n  if (target != pos) {\n    swap(a[pos], a[target]);\n    reheapDown(target);\n  }\n}</pre>Lựa chọn đúng cho <code>(a), (b), (c), (d)</code> là:`,
+          right: '(a) 2*pos+1; (b) 2*pos+2; (c) left < count && a[left] > a[target]; (d) right < count && a[right] > a[target]',
+          wrong: [
+            ['(a) 2*pos+1; (b) 2*pos+2; (c) left < count && a[left] < a[target]; (d) right < count && a[right] < a[target]', 'Ngược dấu: Max-Heap phải tìm con LỚN hơn (a[child] > a[target]), dấu < là cho Min-Heap.'],
+            ['(a) 2*pos+1; (b) 2*pos+2; (c) left <= count && a[left] > a[target]; (d) right <= count && a[right] > a[target]', 'Sai biên <= count (chỉ số hợp lệ là 0 .. count−1, phải dùng < count).'],
+            ['(a) 2*pos; (b) 2*pos+1; (c) left < count && a[left] > a[target]; (d) right < count && a[right] > a[target]', 'Nhầm công thức con 1-index vào mảng 0-index.'],
+          ],
+          pro: 'So sánh lần lượt a[left] với a[target] (đang là pos), rồi a[right] với a[target] (đang là max(pos, left)) — luôn kèm kiểm tra < count.',
+          draft: ['left = 2*pos + 1, right = 2*pos + 2', 'biên hợp lệ: < count', 'Max-Heap: chọn lớn nhất nên dùng > a[target]'],
+          tip: 'Đây là mẫu code chuẩn trong refenrence.pdf Q196!'
+        },
+        {
+          topic: 'reheapUp_code',
+          stem: `Cho hàm <code>reheapUp(int pos)</code> cho <b>Min-Heap</b> (<b>0-index</b>):<pre style="background:var(--surface);padding:10px 12px;border-radius:8px;border:1px solid var(--edge-soft);overflow-x:auto;font:13.5px/1.45 'JetBrains Mono',monospace">while (pos &gt; 0) {\n  int parent = /* (a) */;\n  if ( /* (b) */ ) {\n    swap(a[pos], a[parent]);\n    pos = parent;\n  } else break;\n}</pre>Lựa chọn đúng cho <code>(a)</code> và <code>(b)</code> là:`,
+          right: '(a): (pos - 1) / 2   (b): a[pos] < a[parent]',
+          wrong: [
+            ['(a): (pos - 1) / 2   (b): a[pos] > a[parent]', 'Ngược dấu! Với Min-Heap chỉ đẩy lên khi con NHỎ hơn cha (a[pos] < a[parent]).'],
+            ['(a): (pos + 1) / 2   (b): a[pos] < a[parent]', 'Sai công thức cha: (pos + 1)/2 sẽ làm pos nhảy xuống hoặc lặp vô tận ở pos = 1!'],
+            ['(a): pos / 2   (b): a[pos] < a[parent]', 'Nhầm công thức cha 1-index vào mảng 0-index (sai khi pos là con phải chẵn).'],
+          ],
+          pro: 'Trong 0-index, cha luôn là (pos − 1)/2 (chia nguyên C++ với pos > 0). Ở Min-Heap, con nhỏ hơn cha thì đổi chỗ để đẩy số nhỏ lên.',
+          draft: ['0-index: parent = (pos - 1) / 2', 'Min-Heap: đổi nếu a[pos] < a[parent]'],
+          tip: 'Kiểm thử nhanh với pos = 2 (con phải của 0): (2−1)/2 = 0 (đúng); còn 2/2 = 1 (sai)!'
+        }
+      ];
+      const item = pick(bank);
+      const p = pack(item.right, item.wrong);
+      return p && {
+        ...p, type: 'H5 · Điền code C++ Heap',
+        stem: item.stem, pro: item.pro, draft: item.draft, tip: item.tip,
+        fig: null, frames: [],
+        raw: { op: 'code_fill', topic: item.topic }
+      };
+    }
+
+    if (mode < 0.7) {
+      // Suy ngược kiểu H5 (vị trí / độ sâu của phần tử cực trị hoặc thứ tự trong heap)
+      const variant = rnd();
+      if (variant < 0.5) {
+        // refenrence.pdf Q76: độ sâu tối đa có thể của phần tử nhỏ thứ k trong Min-Heap n = 2^h - 1 phần tử phân biệt
+        // Xét x = 1..k trên đường từ gốc: khóa k có thể đứng sâu nhất tại depth = k - 1 (nếu k - 1 < h)
+        const h = ri(6, 10);
+        const n = 2 ** h - 1;
+        const k = ri(4, Math.min(9, h));
+        const ans = k - 1;
+        const p = pack(ans, [
+          [k, 'Lệch 1 đơn vị (nhầm độ sâu gốc là 1 thay vì đề ghi gốc là độ sâu 0).'],
+          [ans - 1, 'Cắt bớt 1 bước trên dây chuyền giảm dần từ gốc.'],
+          [h - 1, 'Tưởng phần tử nhỏ thứ ' + k + ' có thể nằm tận lá sâu nhất (chỉ đúng nếu k ≥ 2^(h−1) hay sao? Thực ra trên 1 nhánh chỉ có depth+1 tổ tiên < nó nên depth ≤ k−1!).'],
+        ]);
+        return p && {
+          ...p, type: 'H5 · Suy ngược độ sâu trong Min-Heap',
+          stem: `Một <b>Min-Heap</b> nhị phân hoàn chỉnh chứa đúng các số nguyên từ <code>1</code> đến <code>${n}</code>. Quy ước <b>gốc ở độ sâu 0</b> (depth = 0). <b>Độ sâu lớn nhất</b> mà số <b>${k}</b> có thể xuất hiện là:`,
+          pro: `Mọi tổ tiên phía trên số ${k} bắt buộc phải nhỏ hơn ${k}. Chỉ có đúng ${k - 1} số nhỏ hơn ${k} (là 1..${k - 1}), nên phía trên ${k} có tối đa ${k - 1} tổ tiên → độ sâu tối đa của ${k} là ${k - 1}.`,
+          draft: [`số nhỏ hơn ${k}: có ${k - 1} số (1..${k - 1})`, `xếp thành 1 chuỗi từ gốc (depth 0) xuống: 1 → 2 → … → ${k} nằm ở depth ${k - 1}`],
+          tip: 'Đây là dạng câu chuẩn refenrence.pdf Q76: độ sâu tối đa của khóa thứ k (tính từ 1) luôn bằng min(k − 1, h − 1)!',
+          fig: null, frames: [],
+          raw: { op: 'reverse_depth', n, k }
+        };
+      }
+
+      // Suy ngược trong Max-Heap [a0, a1, a2, a3, a4, a5, a6] (7 phần tử phân biệt)
+      // Phần tử nhỏ nhất nằm ở đâu (chỉ số nào không thể chứa nó?) hoặc phần tử lớn thứ 2 nằm ở đâu?
+      const qk = pick(['second_max', 'min_pos', 'sorted_from_minheap']);
+      if (qk === 'second_max') {
+        const p = pack('Chỉ có thể ở chỉ số 1 hoặc 2', [
+          ['Có thể ở bất kỳ chỉ số nào từ 1 đến n−1', 'SAI — nếu nằm sâu hơn tầng 1, cha của nó sẽ vừa nhỏ hơn gốc vừa lớn hơn nó (vô lý!).'],
+          ['Luôn luôn ở chỉ số 1', 'SAI — phần tử lớn thứ 2 hoàn toàn có thể nằm ở con phải [2].'],
+          ['Nằm ở một trong các nút lá (⌊n/2⌋..n−1)', 'SAI — ở tầng lá là vùng chứa các phần tử nhỏ, trừ khi cây chỉ có 2–3 nút.'],
+        ]);
+        return p && {
+          ...p, type: 'H5 · Suy ngược vị trí phần tử',
+          stem: 'Trong một <b>Max-Heap</b> (mảng <b>0-index</b>) gồm <b>n ≥ 4 phần tử phân biệt</b>, <b>phần tử lớn thứ nhì</b> của heap có thể nằm ở đâu?',
+          pro: 'Mọi phần tử khác gốc đều nhỏ hơn cha của nó. Nếu phần tử lớn thứ nhì có cha khác gốc thì giữa nó và gốc có ít nhất 1 số nằm xen giữa → vô lý. Vậy cha nó bắt buộc là gốc [0], tức nó ở [1] hoặc [2].',
+          draft: ['gốc [0] = lớn nhất', 'cha của lớn thứ 2 bắt buộc là gốc [0]', 'con trực tiếp của [0] là [1] và [2]'],
+          tip: 'Mở rộng: phần tử lớn thứ 3 chỉ có thể ở tầng 1 ([1], [2]) hoặc con của lớn thứ 2 ([3]..[6])!',
+          fig: null, frames: [],
+          raw: { op: 'reverse_pos', qk: 'second_max' }
+        };
+      }
+      if (qk === 'min_pos') {
+        const p = pack('Luôn nằm ở một trong các nút lá (từ ⌊n/2⌋ đến n−1)', [
+          ['Luôn nằm ở phần tử cuối cùng a[n−1]', 'SAI — lá bất kỳ ở tầng đáy (hoặc gần đáy) đều có thể giữ giá trị nhỏ nhất.'],
+          ['Có thể nằm ở nút trong cuối ⌊n/2⌋−1', 'SAI — mọi nút trong đều có ít nhất 1 con nhỏ hơn nó, nên nút trong không thể là nhỏ nhất.'],
+          ['Luôn nằm ở chỉ số 1 hoặc 2', 'SAI — chỉ số 1 và 2 là ứng viên cho phần tử LỚN thứ nhì, không phải nhỏ nhất.'],
+        ]);
+        return p && {
+          ...p, type: 'H5 · Suy ngược vị trí cực tiểu',
+          stem: 'Trong một <b>Max-Heap</b> (mảng <b>0-index</b>) gồm <b>n ≥ 3 phần tử phân biệt</b>, <b>phần tử nhỏ nhất</b> chắc chắn nằm ở:',
+          pro: 'Nút nào có con thì giá trị của nó lớn hơn con, nên nó không thể là nhỏ nhất. Chỉ các nút không có con (nút lá, chỉ số từ ⌊n/2⌋..n−1) mới chứa được phần tử nhỏ nhất.',
+          draft: ['nút trong có con ⇒ không thể nhỏ nhất', 'phần tử nhỏ nhất bắt buộc nằm ở nút lá (⌊n/2⌋..n−1)'],
+          tip: 'Câu refenrence.pdf Q70! Ngược lại trong Min-Heap, phần tử lớn nhất cũng luôn nằm ở nút lá.',
+          fig: null, frames: [],
+          raw: { op: 'reverse_pos', qk: 'min_pos' }
+        };
+      }
+      // Suy ngược kiểu đề H5: Cho mảng tăng dần [x0 < x1 < x2 < x3 < x4 < x5 < x6] lập Min-Heap, hoặc dãy biểu tượng
+      // Cụ thể: với 7 phần tử x0 < x1 < x2 < x3 < x4 < x5 < x6, hỏi mảng [x0, x4, x1, x5, x6, x2, x3] hay mảng nào là Min-Heap hợp lệ?
+      const letters = ['x0', 'x1', 'x2', 'x3', 'x4', 'x5', 'x6']; // x0 < x1 < ... < x6
+      const validHeap = ['x0', 'x3', 'x1', 'x5', 'x4', 'x2', 'x6']; // 0->3,1; 3->5,4; 1->2,6 (mọi cha < con)
+      const bad1 = ['x0', 'x4', 'x2', 'x3', 'x5', 'x1', 'x6']; // 4>3 và 2>1
+      const bad2 = ['x0', 'x1', 'x5', 'x3', 'x2', 'x4', 'x6']; // 5>4
+      const bad3 = ['x1', 'x0', 'x2', 'x3', 'x4', 'x5', 'x6']; // gốc không phải x0
+      const p = pack(fmtArr(validHeap), [
+        [fmtArr(bad1), 'Vi phạm Min-Heap: chỉ số [1]=x4 > [3]=x3 và [2]=x2 > [5]=x1.'],
+        [fmtArr(bad2), 'Vi phạm Min-Heap: chỉ số [2]=x5 > [5]=x4.'],
+        [fmtArr(bad3), 'Gốc [0] phải là phần tử nhỏ nhất x0.'],
+      ]);
+      return p && {
+        ...p, type: 'H5 · Suy ngược Min-Heap biểu tượng',
+        stem: `Cho dãy ký hiệu tăng dần <code>x0 &lt; x1 &lt; x2 &lt; x3 &lt; x4 &lt; x5 &lt; x6</code>. Mảng <b>0-index</b> nào dưới đây là một <b>Min-Heap</b> hợp lệ?`,
+        pro: `Kiểm tra bất đẳng thức chỉ số cho cha i ∈ {0, 1, 2}: a[0] nhỏ hơn a[1], a[2]; a[1] nhỏ hơn a[3], a[4]; a[2] nhỏ hơn a[5], a[6].`,
+        draft: [`[0]=x0 < [1]=x3, [2]=x1`, `[1]=x3 < [3]=x5, [4]=x4`, `[2]=x1 < [5]=x2, [6]=x6 → hợp lệ!`],
+        tip: 'Kiểu đề chữ cái x0..x6 này rất hay gặp ở các đề trắc nghiệm H5: chỉ cần soi 3 cặp cha 0, 1, 2.',
+        fig: null, frames: [],
+        raw: { op: 'symbolic_minheap', order: letters }
+      };
+    }
+
+    // Combo Trùm cuối: Build bottom-up từ mảng ngẫu nhiên rồi xóa gốc 1-2 lần
+    const kind = rnd() < 0.5 ? 'max' : 'min';
+    const n = ri(7, 8);
+    let arr = null;
+    for (let t = 0; t < 40; t++) {
+      const cand = uniqKeys(n, 4, 82);
+      if (!isHeap(cand, kind) && buildBottomUp(cand, kind).totalSwaps >= 2) { arr = cand; break; }
+    }
+    if (!arr) arr = [15, 40, 8, 22, 5, 33, 19];
+    const delTimes = ri(1, 2);
+    const bu = buildBottomUp(arr, kind);
+    const dr = deleteRoot(bu.arr, delTimes, kind);
+    const frames = [...bu.frames.slice(0, -1), ...dr.frames];
+
+    // Nhiễu: build bằng chèn lần lượt rồi xóa; hoặc quên xóa; hoặc build sai loại
+    const td = insertSeq(arr, kind);
+    const tdDel = deleteRoot(td.arr, delTimes, kind).arr;
+    const oppBu = buildBottomUp(arr, kind === 'max' ? 'min' : 'max');
+    const oppDel = deleteRoot(oppBu.arr, delTimes, kind === 'max' ? 'min' : 'max').arr;
+    const p = pack(dr.arr, [
+      [tdDel, 'Build nhầm bằng chèn lần lượt (reheapUp) thay vì bottom-up (reheapDown)!'],
+      [bu.arr, 'Mới xây xong heap, quên bước xóa gốc.'],
+      [oppDel, `Làm nhầm sang ${kind === 'max' ? 'Min-Heap' : 'Max-Heap'}.`],
+      [swapAdj(dr.arr, 0), 'Đổi nhầm vị trí con khi reheapDown sau xóa.'],
+    ]);
+    return p && {
+      ...p, type: `Trùm cuối · Build bottom-up + Xóa gốc`,
+      stem: `Cho mảng ban đầu <code>${fmtArr(arr)}</code> (<b>0-index</b>). Xây dựng <b>${kindLabel(kind)}</b> theo phương pháp <b>bottom-up</b> (<code>reheapDown</code> từ <code>⌊n/2⌋−1</code> về <code>0</code>), sau đó <b>xóa gốc ${delTimes} lần</b>. Mảng heap cuối cùng là:`,
+      fig: { arr, kind, hl: {} },
+      pro: `Chia làm 2 pha rõ ràng: (1) Build bottom-up thành ${fmtArr(bu.arr)}; (2) Xóa gốc ${delTimes} lần để ra ${fmtArr(dr.arr)}.`,
+      draft: [`1) Build bottom-up → ${fmtArr(bu.arr)}`, `2) Xóa gốc ${delTimes} lần (lấy ${dr.removed.join(', ')}) → ${fmtArr(dr.arr)}`],
+      tip: 'Mở bảng Nháp → bấm "Build" chạy hết bằng "Bước ▶", rồi bấm "Xóa gốc ↓" để đối chiếu!',
+      frames,
+      raw: { op: 'build_del', kind, arr, delTimes, ask: 'array' }
+    };
+  };
+
+  function gen(level) {
+    for (let i = 0; i < 80; i++) {
+      const q = GEN[level]();
+      if (q) return q;
+    }
+    throw new Error('không sinh được câu ở ải ' + level);
+  }
+
+  return {
+    parent, left, right, lastInternal, height, better, kindLabel, cl, fmt, fmtArr,
+    isHeap, violations, reheapUpSteps, reheapDownSteps,
+    insertOne, insertSeq, deleteRoot, deleteAt, buildBottomUp, heapSortTrace, selectK,
+    gen, setSeed: s => { seed = (s >>> 0) || 1; }
+  };
+})();
+if (typeof module !== 'undefined') module.exports = HP;
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const KEY = 'heap-quiz-v1';
+const LEVELS = [
+  { name: 'Mảng ↔ Cây', d: 'Chỉ số cha/con, nút trong cuối ⌊n/2⌋−1, chiều cao, kiểm Max/Min-Heap.', time: 45,
+    rules: ['Mảng 0-index: gốc [0], con trái 2i+1, con phải 2i+2, cha ⌊(i−1)/2⌋.', 'Lá đầu tiên ở chỉ số ⌊n/2⌋; nút không phải lá cuối cùng ở ⌊n/2⌋ − 1.', 'Chiều cao: cây 1 nút cao 1, cây rỗng cao 0 ⇒ n phần tử cao ⌊log₂(n)⌋ + 1.', 'Kiểm tra heap phải soi hết tới nút trong cuối ⌊n/2⌋−1, đừng bỏ sót nhánh phải sâu!'] },
+  { name: 'Chèn (reheapUp)', d: 'Chèn 1 khóa vào Max/Min-Heap → mảng cuối, số swap, chỉ số dừng.', time: 60,
+    rules: ['Đặt khóa mới vào cuối mảng (chỉ số n) — bước đặt này chưa tính là swap.', 'So với cha ⌊(i−1)/2⌋; nếu vi phạm Max/Min-Heap thì đổi chỗ và lặp lên trên.', 'Mở bảng Nháp → chạm thẻ khóa rồi bấm "Chèn ↑" + "Bước ▶" để xem từng nhịp!'] },
+  { name: 'Chèn lần lượt', d: 'Chèn dãy 6–7 khóa vào heap rỗng → mảng cuối / tổng lần đổi.', time: 75,
+    rules: ['Mỗi khóa được đặt vào cuối mảng hiện tại rồi reheapUp ngay lập tức.', 'Chèn lần lượt tốn O(n log n) và ra kết quả KHÁC với build bottom-up O(n)!', 'Kiểm tra từng nhịp: khóa mới không làm đổi vị trí các nhánh không nằm trên đường lên gốc.'] },
+  { name: 'Xóa gốc & Xóa giữa', d: 'Xóa gốc 1–3 lần, rút m đỉnh tổng ≤ T, hoặc xóa một nút giữa.', time: 80,
+    rules: ['Xóa gốc: lấy a[0] ra, đưa phần tử CUỐI lên [0], giảm kích thước đi 1, rồi reheapDown(0).', 'Max-Heap reheapDown: chọn con LỚN hơn để đổi; Min-Heap chọn con NHỎ hơn.', 'Xóa nút giữa: thay bằng phần tử cuối, nếu tốt hơn cha thì reheapUp, ngược lại reheapDown.'] },
+  { name: 'Build bottom-up', d: 'Heapify từ ⌊n/2⌋−1 lùi về 0 → mảng cuối, sau 2 bước đầu, số swap.', time: 85,
+    rules: ['Các lá từ ⌊n/2⌋..n−1 tự là heap; bắt đầu từ nút trong cuối i = ⌊n/2⌋ − 1 lùi về 0.', 'Mỗi nút i gọi reheapDown(i) — tuyệt đối không đi xuôi từ i = 0!', 'Độ phức tạp build bottom-up là O(n), khác với chèn lần lượt O(n log n).'] },
+  { name: 'HeapSort & selectK', d: 'Mảng sau k lượt đổi gốc–cuối, selectK, độ phức tạp & tính ổn định.', time: 85,
+    rules: ['HeapSort tăng dần dùng Max-Heap: mỗi lượt đổi a[0] với cuối vùng heap, KHÓA phần đã chốt lại, rồi reheapDown(0).', 'Độ phức tạp HeapSort: O(n log n) mọi trường hợp (kể cả best-case), tại chỗ O(1), KHÔNG ổn định.', 'selectK tìm lớn thứ k: xóa đỉnh k−1 lần đặt tạm cuối mảng, đọc a[0], rồi reheapUp khôi phục.'] },
+  { name: 'Trùm cuối', d: 'Điền code C++ isMinHeap/reheapDown, suy ngược H5, build + xóa gốc.', time: 110, boss: true,
+    rules: ['Điền code 0-index: phải kiểm biên 2*i+2 < n trước khi truy cập mảng!', 'Suy ngược H5: phần tử nhỏ thứ k trong Min-Heap có độ sâu tối đa k−1; cực trị ngược nằm ở lá.', 'Combo build + xóa: làm sạch pha 1 (bottom-up) rồi mới chạy pha 2 (xóa gốc).'] },
+];
+const PER = 6, PASS = 4;
+const CHEER = ['Ngon! Phản xạ thế là chuẩn.', 'Đúng rồi, giữ nhịp này.', 'Chuẩn pro luôn.', 'Lên tay rồi đấy.', 'Mắt pro đã mở.'];
+const BOO = ['Sai rồi. Xem nháp của tao rồi làm câu sau.', 'Trượt. Chạy lại phim từng bước đi.', 'Chưa đúng. Soi lại chỉ số cha–con.'];
+
+let save = { stars: [], xp: 0, best: 0 };
+try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
+const unlocked = () => true;
+let S = null, tick = null, film = null, play = null;
+
+// ---------- vẽ Heap (mảng 0-index + cây liên kết) ----------
+function renderHeap(f) {
+  if (!f || !Array.isArray(f.arr)) return '';
+  const a = f.arr, n = a.length, hl = f.hl || {}, sf = f.sortedFrom ?? n;
+  const arrHtml = `<div class="hp-arr">${a.map((v, i) => {
+    const isSorted = i >= sf;
+    const h = hl[i] ? `hl-${hl[i]}` : '';
+    const cls = ['hp-cell', isSorted ? 'sorted' : '', h].filter(Boolean).join(' ');
+    return `<div class="${cls}"><span class="ix">${i}</span><span class="vl">${v}</span></div>`;
+  }).join('')}</div>`;
+  if (!n) return `<div class="hp-view">${arrHtml}</div>`;
+  const h = HP.height(n), maxLeaves = 2 ** Math.max(0, h - 1);
+  const W = Math.max(240, maxLeaves * 44 + 24), dy = 56, Hh = h * dy + 16;
+  const coords = [];
+  for (let i = 0; i < n; i++) {
+    const d = Math.floor(Math.log2(i + 1));
+    const start = (1 << d) - 1, pos = i - start, cnt = 1 << d;
+    coords.push({ x: 12 + (W - 24) * (pos + 0.5) / cnt, y: 26 + d * dy });
+  }
+  const CLR = { new: ['var(--brick)', 'var(--on-brick)'], bad: ['var(--brick)', 'var(--on-brick)'], path: ['var(--amber-bg)', 'var(--amber-ink)'], mid: ['var(--ok)', 'var(--on-ok)'] };
+  let s = '';
+  for (let i = 1; i < n; i++) {
+    const p = HP.parent(i), isSorted = i >= sf;
+    s += `<line x1="${coords[p].x}" y1="${coords[p].y}" x2="${coords[i].x}" y2="${coords[i].y}" stroke="${isSorted ? 'var(--mute)' : 'var(--edge)'}" stroke-width="2.2" ${isSorted ? 'stroke-dasharray="4 4" opacity=".4"' : 'opacity=".7"'}/>`;
+  }
+  for (let i = 0; i < n; i++) {
+    const { x, y } = coords[i], isSorted = i >= sf, k = hl[i];
+    const [fill, tc] = CLR[k] || (isSorted ? ['var(--surface)', 'var(--mute)'] : ['var(--card)', 'var(--ink)']);
+    if (k === 'bad') s += `<circle cx="${x}" cy="${y}" r="24" fill="none" stroke="var(--brick)" stroke-width="3" stroke-dasharray="5 4"/>`;
+    s += `<circle cx="${x}" cy="${y}" r="18" fill="${fill}" stroke="${isSorted ? 'var(--edge-soft)' : 'var(--edge)'}" stroke-width="2.2"/>`;
+    s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14.5" font-weight="800" fill="${tc}">${a[i]}</text>`;
+    s += `<text x="${x + 17}" y="${y - 13}" font-size="10.5" font-weight="700" font-family="JetBrains Mono,monospace" fill="var(--mute)">${i}</text>`;
+  }
+  const treeHtml = `<svg viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" style="color:var(--ink)" role="img" aria-label="Cây Heap">${s}</svg>`;
+  return `<div class="hp-view">${arrHtml}${treeHtml}</div>`;
+}
+
+const cat = sz => `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><path d="M18,40 L22,8 L44,28 Z" fill="#495057"/><path d="M82,40 L78,8 L56,28 Z" fill="#495057"/><circle cx="50" cy="55" r="36" fill="#868e96"/><ellipse cx="50" cy="68" rx="20" ry="14" fill="#dee2e6"/><rect x="20" y="42" width="26" height="14" rx="6" fill="#111"/><rect x="54" y="42" width="26" height="14" rx="6" fill="#111"/><rect x="44" y="46" width="12" height="3" fill="#111"/><path d="M24,45 L34,45" stroke="#fff" stroke-width="2"/><path d="M44,70 Q50,76 58,68" stroke="#111" stroke-width="3" fill="none"/><circle cx="50" cy="63" r="3" fill="#ff8787"/></svg>`;
+const kid = sz => `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="56" r="34" fill="#ffd8a8"/><path d="M18,48 Q20,14 50,16 Q82,14 84,48 Q74,30 62,36 Q56,24 46,34 Q34,26 18,48Z" fill="#5c3d2e"/><circle cx="38" cy="56" r="7" fill="#fff"/><circle cx="62" cy="56" r="7" fill="#fff"/><circle cx="39" cy="57" r="3.5" fill="#111"/><circle cx="61" cy="57" r="3.5" fill="#111"/><ellipse cx="50" cy="75" rx="7" ry="5" fill="#c92a2a"/><path d="M82,40 Q88,50 82,54 Q76,50 82,40Z" fill="#74c0fc"/></svg>`;
+const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function head() { $('#sxp').textContent = save.xp + ' XP'; $('#sbest').textContent = 'Kỷ lục trùm: ' + save.best; }
+
+// ---------- bản đồ ----------
+function home() {
+  stop(); S = null; head(); Draft.hide();
+  const done = save.stars.filter(Boolean).length;
+  const next = LEVELS.findIndex((_, i) => unlocked(i) && !save.stars[i]);
+  app.innerHTML = `
+  <div class="hero">
+    <div class="say">${cat(74)}<div class="bub">${done === 0 ? 'Mỗi ải ' + PER + ' câu, có đồng hồ. Đúng ' + PASS + '/' + PER + ' là qua ải. Sai 3 câu là chết. Ải nào cũng mở, chọn chỗ mày đang ôn.' : done < 7 ? `Mày qua ${done}/7 ải rồi. Làm tiếp ải ${next + 1} đi, đang có đà.` : 'Qua hết 7 ải rồi. Vào Tử chiến: 1 mạng, đồng hồ ngắn dần mỗi câu.'}</div></div>
+    ${kid(66)}
+  </div>
+  <div class="map">${LEVELS.map((L, i) => `<button class="lv ${L.boss ? 'boss' : ''} ${i === next ? 'cur' : ''}" data-i="${i}" ${unlocked(i) ? '' : 'disabled'}>
+      <span class="no">${i + 1}</span><b>${L.name}</b><span>${L.d}</span><span>⏱ ${L.time} giây mỗi câu</span>
+      <span class="stars">${unlocked(i) ? stars(save.stars[i] || 0) : '🔒'}</span></button>`).join('')}
+    <button class="lv boss ${done >= 7 ? 'cur' : ''}" data-i="7"><span class="no">∞</span><b>Tử chiến</b><span>Câu ải 5–7 trộn lẫn, 1 mạng, mỗi câu đúng đồng hồ ngắn lại 6%.</span><span class="stars">Kỷ lục: ${save.best}</span></button>
+  </div>`;
+  app.querySelectorAll('.lv').forEach(b => b.onclick = () => +b.dataset.i === 7 ? start(7) : cheat(+b.dataset.i));
+}
+
+// ---------- bí kíp trước ải ----------
+function cheat(i) {
+  Draft.hide();
+  const L = LEVELS[i];
+  app.innerHTML = `<button class="back" id="bk">← Bản đồ</button>
+  <div class="cheat pop" style="margin-top:12px"><span class="tag">Ải ${i + 1} · bí kíp 30 giây</span><h2>${L.name}</h2>
+   <ul>${L.rules.map(r => `<li>${r}</li>`).join('')}</ul>
+   <div class="legend"><span style="background:var(--brick);color:var(--on-brick)">nút đang xét / bị xóa</span><span style="background:var(--amber-bg);color:var(--amber-ink)">so sánh với cha/con</span><span style="background:var(--ok);color:var(--on-ok)">đã đổi / chốt xong</span></div>
+   <button class="big" id="go">Vào ải (${PER} câu · ${L.time}s/câu)</button></div>`;
+  $('#bk').onclick = home; $('#go').onclick = () => start(i);
+  $('#go').focus();
+}
+
+// ---------- chơi ----------
+function start(i) {
+  S = { lv: i, n: 0, ok: 0, hearts: i === 7 ? 1 : 3, combo: 0, xp: 0, times: [], tmul: 1 };
+  ask();
+}
+function ask() {
+  stop();
+  const boss = S.lv === 7;
+  const lv = boss ? 4 + Math.floor(Math.random() * 3) : S.lv;
+  S.q = HP.gen(lv);
+  S.limit = Math.round(LEVELS[lv].time * S.tmul);
+  S.t0 = performance.now(); S.done = false;
+  const q = S.q;
+  app.innerHTML = `
+  <div class="top"><button class="back" id="bk">← Thoát</button>
+    <span class="hearts" aria-label="mạng">${'❤️'.repeat(S.hearts)}${'🖤'.repeat((boss ? 1 : 3) - S.hearts)}</span>
+    <span class="combo">${S.combo >= 2 ? '🔥 combo x' + S.combo : ''}</span>
+    <span class="prog">${boss ? 'Tử chiến · câu ' + (S.n + 1) : `Ải ${S.lv + 1} · câu ${S.n + 1}/${PER}`}</span>
+    <span class="tleft" id="tl">${S.limit}s</span></div>
+  <div class="timer" id="tm"><i id="tb"></i></div>
+  <div class="q pop"><span class="tag">${q.type}</span>
+    <div class="stem">${q.stem}</div>
+    ${q.fig ? `<div class="fig">${renderHeap(q.fig)}</div>` : ''}
+    <div class="opts">${q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="L">${'ABCD'[j]}</span><span>${esc(o[0])}</span></button>`).join('')}</div>
+  </div><div id="sol"></div>`;
+  $('#bk').onclick = home;
+  Draft.reset(q, answer);
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.j));
+  const tb = $('#tb'), tl = $('#tl'), tm = $('#tm');
+  tick = setInterval(() => {
+    const left = S.limit - (performance.now() - S.t0) / 1000;
+    tb.style.width = Math.max(0, left / S.limit * 100) + '%';
+    tl.textContent = Math.max(0, Math.ceil(left)) + 's';
+    Draft.time(left);
+    tm.classList.toggle('hot', left < S.limit * 0.25);
+    if (left <= 0) answer(-1);
+  }, 100);
+}
+function stop() { clearInterval(tick); clearInterval(play); tick = play = null; }
+
+function answer(j) {
+  if (S.done) return;
+  S.done = true; stop(); Draft.done();
+  const q = S.q, sec = (performance.now() - S.t0) / 1000, good = j === q.ans;
+  S.times.push(sec);
+  let gain = 0;
+  if (good) {
+    S.ok++; S.combo++;
+    gain = Math.round((100 + 100 * Math.max(0, 1 - sec / S.limit)) * (1 + 0.25 * Math.min(S.combo - 1, 8)));
+    S.xp += gain; save.xp += gain; store();
+    if (S.lv === 7) S.tmul *= 0.94;
+  } else { S.hearts--; S.combo = 0; }
+  app.querySelectorAll('.opt').forEach((b, k) => {
+    b.disabled = true;
+    if (k === q.ans) b.classList.add('ok'); else if (k === j) b.classList.add('no');
+    b.lastElementChild.insertAdjacentHTML('beforeend', `<span class="w">${k === q.ans ? 'Đúng' : esc(q.opts[k][1])}</span>`);
+  });
+  head();
+  const last = S.lv === 7 ? S.hearts === 0 : (S.n + 1 >= PER || S.hearts === 0);
+  const msg = j === -1 ? 'Hết giờ! Đáp án đúng là ' + 'ABCD'[q.ans] : good ? CHEER[S.combo % CHEER.length] : BOO[S.n % BOO.length];
+  $('#sol').innerHTML = `<div class="sol">
+    <div class="verdict ${good ? 'good' : 'bad'} ${good ? 'pop' : 'shake'}">${good ? '✔' : '✘'} ${msg}<span class="gain">${good ? '+' + gain + ' XP · ' + sec.toFixed(1) + 's' : ''}</span></div>
+    <div class="box eye">${cat(52)}<div><h3>Pro đọc đề thế này</h3>${q.pro}</div></div>
+    <div class="box"><h3>Nháp của Pro</h3><div class="draft">${q.draft.map(l => `<div>${esc(l)}</div>`).join('')}</div></div>
+    ${q.frames.length ? `<div class="box film"><h3>Phim từng bước</h3><div class="stage" id="stg"></div><div class="cap" id="cap"></div>
+      <div class="ctl"><button id="pv" aria-label="Khung trước">◀</button><span class="dots" id="dt"></span><button id="nx" aria-label="Khung sau">▶</button><button id="pl">▶ Chạy</button></div></div>` : ''}
+    ${q.tip ? `<div class="tip">💡 <b>Mẹo:</b> ${q.tip}</div>` : ''}
+    <button class="next" id="nq">${last ? 'Xem kết quả →' : 'Câu tiếp →'} <small>(Enter)</small></button></div>`;
+  if (q.frames.length) { film = { i: 0, F: q.frames }; show(); $('#pv').onclick = () => go(-1); $('#nx').onclick = () => go(1); $('#pl').onclick = auto; if (!good) auto(); }
+  $('#nq').onclick = () => { S.n++; last ? finish() : ask(); };
+  $('#sol').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function show() {
+  const f = film.F[film.i];
+  $('#stg').innerHTML = renderHeap(f);
+  $('#cap').textContent = `${film.i + 1}/${film.F.length} · ${f.cap}`;
+  $('#dt').innerHTML = film.F.map((_, k) => `<i class="${k === film.i ? 'on' : ''}"></i>`).join('');
+}
+function go(d) { clearInterval(play); play = null; film.i = (film.i + d + film.F.length) % film.F.length; show(); }
+function auto() {
+  clearInterval(play); film.i = 0; show();
+  play = setInterval(() => { if (film.i >= film.F.length - 1) { clearInterval(play); play = null; return; } film.i++; show(); }, 1500);
+}
+
+function finish() {
+  stop(); Draft.hide();
+  const boss = S.lv === 7;
+  const avg = S.times.reduce((a, b) => a + b, 0) / Math.max(S.times.length, 1);
+  let st = 0, line;
+  if (boss) { save.best = Math.max(save.best, S.ok); line = `Tử chiến dừng ở ${S.ok} câu đúng liên tiếp.`; }
+  else {
+    st = S.hearts === 0 || S.ok < PASS ? 0 : S.ok === 6 ? 3 : S.ok === 5 ? 2 : 1;
+    save.stars[S.lv] = Math.max(save.stars[S.lv] || 0, st);
+    line = st ? (st === 3 ? 'Tuyệt đối. Mày thành pro ải này rồi.' : `Qua ải! Làm lại để lấy đủ 3 sao (6/6).`) : `Chưa qua: cần đúng ${PASS}/6 và còn mạng. Đọc lại bí kíp rồi đánh lại.`;
+  }
+  store(); head();
+  const canNext = !boss && st && S.lv < 6;
+  app.innerHTML = `<div class="cheat end pop">${cat(90)}
+    <h2>${boss ? 'Kết thúc Tử chiến' : 'Ải ' + (S.lv + 1) + ': ' + LEVELS[S.lv].name}</h2>
+    ${boss ? '' : `<div class="stars">${stars(st)}</div>`}
+    <p class="hand" style="font-size:22px">${line}</p>
+    <div class="kpis"><div><b>${S.ok}/${boss ? S.n : PER}</b>câu đúng</div><div><b>${avg.toFixed(1)}s</b>trung bình/câu</div><div><b>+${S.xp}</b>XP</div></div>
+    <button class="big" id="again">${boss ? 'Đánh lại' : 'Chơi lại ải'}</button>
+    ${canNext ? `<button class="big" id="nxt" style="background:var(--moss);color:var(--on-moss);margin-left:8px;border-color:var(--edge)">Ải ${S.lv + 2} →</button>` : ''}
+    <div><button class="back" id="bk" style="margin-top:12px">← Bản đồ</button></div></div>`;
+  const lv = S.lv;
+  $('#again').onclick = () => lv === 7 ? start(7) : start(lv);
+  if (canNext) $('#nxt').onclick = () => cheat(lv + 1);
+  $('#bk').onclick = home;
+  ($('#nxt') || $('#again')).focus();
+}
+
+document.addEventListener('keydown', e => {
+  if (!S || e.target.tagName === 'INPUT' || e.target.closest?.('.sheet')) return;
+  const k = e.key.toUpperCase();
+  if (!S.done && 'ABCD1234'.includes(k) && k.length === 1) { answer('ABCD'.includes(k) ? 'ABCD'.indexOf(k) : +k - 1); }
+  else if (S.done && e.key === 'Enter' && $('#nq')) { e.preventDefault(); $('#nq').click(); }
+  else if (S.done && film && $('#stg')) { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }
+});
+// ---------- bảng nháp Heap: mảng + cây liên kết, chạm 2 ô đổi chỗ, chạy từng bước + Vẽ tay ----------
+const Draft = (() => {
+  const D = {
+    full: matchMedia('(min-width:700px) and (min-height:600px)').matches,
+    q: null, arr: [], base: [], kind: 'max', sortedFrom: null,
+    swaps: 0, baseSwaps: 0, hist: [], redo: [],
+    selChip: null, selIdx: null, queue: [], stepMsg: '',
+    inspect: false, tab: 'heap', open: false, extra: [],
+    flash: [], strokes: [], pen: 'ink', erase: false, pick: null
+  };
+
+  const sheet = document.createElement('section');
+  sheet.className = 'sheet'; sheet.setAttribute('aria-label', 'Bảng nháp');
+  sheet.innerHTML = `
+   <div class="sh-top"><b>Nháp</b>
+     <div class="tabs"><button data-tab="heap" id="tbH">Heap</button><button data-tab="pen" id="tbP">Vẽ tay</button></div>
+     <span class="sh-time" id="shTime"></span>
+     <button class="sh-x" id="shMax" aria-label="Phóng to hoặc thu nhỏ bảng nháp">⛶</button>
+     <button class="sh-x" id="shMin" aria-label="Đóng nháp">▾</button></div>
+   <div class="sh-stem" id="shStem"></div>
+   <div id="pHeap">
+     <div class="chips" id="chips"></div>
+     <div class="tools">
+       <div class="seg" role="group" aria-label="Loại Heap">
+         <button type="button" id="kMax" class="on" data-hk="max">Max-Heap</button>
+         <button type="button" id="kMin" data-hk="min">Min-Heap</button>
+       </div>
+       <button id="opIns" title="Thêm khóa đang chọn vào cuối và chạy reheapUp từng bước">Chèn ↑</button>
+       <button id="opDel" title="Đưa phần tử cuối lên gốc, xóa cuối và chạy reheapDown từng bước">Xóa gốc ↓</button>
+       <button id="opHfy" title="Chạy reheapDown tại nút đang chọn">Heapify i</button>
+       <button id="opBld" title="Xây heap bottom-up từng bước từ floor(n/2)-1 về 0">Build</button>
+       <button id="opSrt" title="Chạy 1 lượt HeapSort: đổi gốc với cuối vùng heap rồi reheapDown">HeapSort 1 lượt</button>
+       <button id="opStep" class="step-btn" hidden>Bước ▶</button>
+       <button id="und" aria-label="Hoàn tác">↶</button>
+       <button id="red" aria-label="Làm tiếp">↷</button>
+       <button id="rst">Về đầu</button>
+       <button id="clrArr" title="Xóa sạch mảng để tự chèn từ đầu">Trống</button>
+       <label class="tg"><input type="checkbox" id="soiT"> Soi lỗi</label>
+     </div>
+     <div class="step-msg" id="stepMsg" hidden></div>
+     <div class="tstats" id="tstats"></div>
+     <div class="hboard" id="hboard"></div>
+     <div class="warn" id="warn"></div>
+     <details class="how"><summary>Cách sửa nhanh (Apple Pencil &amp; ngón tay)</summary><ul>
+       <li><b>Chạm 2 ô mảng</b> (hoặc <b>2 nút cây</b>) liên tiếp để <b>đổi chỗ</b> và tự đếm số lần đổi.</li>
+       <li>Kéo thẻ số từ khay vào ô mảng / nút cây / ô <b>+</b>; kéo ô/nút sang chỗ khác để đổi chỗ; kéo vào thùng rác để xóa.</li>
+       <li>Chạm thẻ khóa → bấm <b>Chèn ↑</b> (hoặc bấm <b>Xóa gốc ↓</b>, <b>Heapify i</b>, <b>Build</b>, <b>HeapSort 1 lượt</b>), rồi bấm <b>Bước ▶</b> để chạy từng nhịp.</li>
+       <li>Bật <b>Soi lỗi</b> để tô đỏ ngay các cạnh cha–con vi phạm thứ tự Max/Min-Heap.</li>
+     </ul></details>
+     <div class="reads">
+       <button id="readBtn">Đọc</button>
+       <span class="coll-badge" id="swapCnt">đổi: 0</span>
+     </div>
+     <div class="readout" id="out"></div>
+   </div>
+   <div id="pPen" hidden>
+     <div class="tools">
+       <button class="sw on" data-c="ink" aria-label="Bút màu chữ" style="--c:var(--ink)"></button>
+       <button class="sw" data-c="#d1493b" aria-label="Bút đỏ" style="--c:#d1493b"></button>
+       <button class="sw" data-c="#3a8458" aria-label="Bút xanh" style="--c:#3a8458"></button>
+       <button id="ers">⌫ Tẩy nét</button><button id="pUnd">↶ Hoàn tác</button><button id="pClr">Xóa hết</button>
+     </div>
+     <div class="pen-hint">Xóa nhanh: <b>gạch zíc-zắc</b> đè lên chỗ cần xóa · chạm <b>2 ngón</b> để hoàn tác · đã dùng bút thì tì tay thoải mái.</div>
+     <canvas id="cv" aria-label="Giấy nháp vẽ tay"></canvas>
+   </div>
+   <div class="sh-ans" id="shAns"></div>`;
+  document.body.append(sheet);
+  const fab = document.createElement('button');
+  fab.className = 'fab'; fab.id = 'fab'; fab.innerHTML = '✎ Nháp'; fab.hidden = true;
+  document.body.append(fab);
+  const g = id => sheet.querySelector('#' + id);
+
+  // ----- lịch sử & trạng thái -----
+  const snapState = () => ({
+    arr: [...D.arr], swaps: D.swaps, sortedFrom: D.sortedFrom,
+    queue: D.queue.map(s => ({ ...s })), stepMsg: D.stepMsg
+  });
+  const restoreState = st => {
+    D.arr = [...st.arr]; D.swaps = st.swaps; D.sortedFrom = st.sortedFrom;
+    D.queue = st.queue.map(s => ({ ...s })); D.stepMsg = st.stepMsg;
+  };
+  const push = () => { D.hist.push(snapState()); if (D.hist.length > 60) D.hist.shift(); D.redo = []; };
+
+  let flashTimer = null;
+  function flashPair(a, b) {
+    D.flash = [a, b];
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => { D.flash = []; drawBoard(); }, 420);
+  }
+
+  function activeLen() {
+    return D.sortedFrom !== null ? D.sortedFrom : D.arr.length;
+  }
+
+  function drawChips() {
+    const used = new Set(D.arr);
+    const ks = [...(D.q?.keys || []), ...D.extra];
+    g('chips').innerHTML = ks.map(k => {
+      const isUsed = used.has(k), on = D.selChip === k;
+      return `<button class="chip ${isUsed ? 'used' : ''} ${on ? 'on' : ''}" data-k="${k}" ${isUsed ? 'disabled' : ''}>${k}</button>`;
+    }).join('')
+      + `<span class="add"><input id="addK" inputmode="numeric" placeholder="số khác" aria-label="Thêm số"><button id="addB">+</button></span>`
+      + `<span class="hint">${ks.length ? 'Chạm thẻ rồi bấm “Chèn ↑” hoặc kéo vào ô mảng/cây. Chạm 2 ô bất kỳ để đổi chỗ.' : 'Gõ số rồi bấm + để thêm thẻ số, hoặc chạm 2 ô trên mảng/cây để đổi chỗ.'}</span>`;
+    g('addB').onclick = () => {
+      const v = parseInt(g('addK').value, 10);
+      if (!isNaN(v) && !ks.includes(v)) { D.extra.push(v); drawChips(); }
+    };
+  }
+
+  function renderLinkedHeap() {
+    const a = D.arr, n = a.length, act = activeLen();
+    const badPairs = D.inspect ? HP.violations(a.slice(0, act), D.kind) : [];
+    const badEdgeSet = new Set(badPairs.map(([p, c]) => `${p}-${c}`));
+    const badNodeSet = new Set(badPairs.flat());
+    const nextStep = D.queue[0] || null;
+    const hlNodes = nextStep && nextStep.hl ? nextStep.hl : {};
+
+    // 1. Khung hàng ô mảng 0-index
+    const arrHtml = `<div class="harr">${a.map((v, i) => {
+      const isSorted = D.sortedFrom !== null && i >= D.sortedFrom;
+      const isSel = D.selIdx === i;
+      const isFlash = D.flash.includes(i);
+      const isBad = badNodeSet.has(i);
+      const hRole = hlNodes[i];
+      const cls = ['hcell', isSorted ? 'sorted' : 'occ', isSel ? 'sel' : '', isFlash ? 'swapped' : '', isBad ? 'bad' : '', hRole ? 'hl-' + hRole : ''].filter(Boolean).join(' ');
+      return `<div class="${cls}" data-idx="${i}" role="button" tabindex="0" aria-label="Ô ${i}: ${v}">
+        <span class="hidx">${i}</span><span class="hval">${v}</span></div>`;
+    }).join('')}<button type="button" class="hcell add-slot" data-addslot="1" title="Chạm để đặt thẻ đang chọn vào cuối mảng">+</button></div>`;
+
+    // 2. Hình cây vẽ trực tiếp từ mảng 0-index
+    let treeHtml = '<div class="empty-msg">Mảng đang trống. Thêm số vào khay hoặc bấm “Về đầu”.</div>';
+    if (n > 0) {
+      const h = HP.height(n);
+      const maxLeaves = 2 ** Math.max(0, h - 1);
+      const unitW = 46;
+      const W = Math.max(260, maxLeaves * unitW + 24);
+      const dy = 56, Hh = h * dy + 20;
+      const coords = [];
+      for (let i = 0; i < n; i++) {
+        const d = Math.floor(Math.log2(i + 1));
+        const levelStart = (1 << d) - 1;
+        const posInLevel = i - levelStart;
+        const cntInLevel = 1 << d;
+        const x = 12 + (W - 24) * (posInLevel + 0.5) / cntInLevel;
+        const y = 26 + d * dy;
+        coords.push({ x, y, d });
+      }
+      let svg = '';
+      for (let i = 1; i < n; i++) {
+        const p = HP.parent(i);
+        const isBad = badEdgeSet.has(`${p}-${i}`);
+        const isSorted = D.sortedFrom !== null && i >= D.sortedFrom;
+        const stroke = isBad ? 'var(--brick)' : isSorted ? 'var(--mute)' : 'var(--edge)';
+        svg += `<line x1="${coords[p].x}" y1="${coords[p].y}" x2="${coords[i].x}" y2="${coords[i].y}" stroke="${stroke}" stroke-width="${isBad ? 3.5 : 2.2}" ${isSorted ? 'stroke-dasharray="4 4" opacity=".45"' : 'opacity=".78"'}/>`;
+      }
+      for (let i = 0; i < n; i++) {
+        const { x, y } = coords[i];
+        const isSorted = D.sortedFrom !== null && i >= D.sortedFrom;
+        const isSel = D.selIdx === i;
+        const isFlash = D.flash.includes(i);
+        const isBad = badNodeSet.has(i);
+        const hRole = hlNodes[i];
+        let fill = 'var(--card)', tc = 'var(--ink)', stroke = 'var(--edge)', sw = 2.2;
+        if (isSorted) { fill = 'var(--surface)'; tc = 'var(--mute)'; stroke = 'var(--edge-soft)'; }
+        if (hRole === 'new') { fill = 'var(--brick)'; tc = 'var(--on-brick)'; stroke = 'var(--brick)'; }
+        else if (hRole === 'path') { fill = 'var(--amber-bg)'; tc = 'var(--amber-ink)'; stroke = 'var(--amber-edge)'; }
+        else if (hRole === 'mid') { fill = 'var(--ok)'; tc = 'var(--on-ok)'; stroke = 'var(--ok)'; }
+        if (isFlash) { fill = 'var(--ok-bg)'; stroke = 'var(--ok)'; sw = 3.2; }
+        if (isSel) { fill = 'var(--moss)'; tc = 'var(--on-moss)'; stroke = 'var(--focus)'; sw = 3.5; }
+        if (isBad) { stroke = 'var(--brick)'; sw = 3.2; }
+        svg += `<g class="nd" data-idx="${i}">
+          <circle cx="${x}" cy="${y}" r="23" fill="transparent"/>
+          <circle cx="${x}" cy="${y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+          <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${tc}">${a[i]}</text>
+          <text x="${x + 17}" y="${y - 13}" font-size="10.5" font-weight="700" font-family="JetBrains Mono,monospace" fill="var(--mute)">${i}</text>
+        </g>`;
+      }
+      const maxH = D.full ? Math.max(200, window.innerHeight * 0.31) : 9999;
+      const sc = D.full ? Math.max(0.95, Math.min(1.35, (g('hboard').clientWidth - 20) / W, maxH / Hh)) : 1;
+      treeHtml = `<div class="htree-wrap"><svg viewBox="0 0 ${W} ${Hh}" width="${W * sc}" height="${Hh * sc}" style="color:var(--ink)">${svg}</svg></div>`;
+    }
+
+    g('hboard').innerHTML = arrHtml + treeHtml;
+    return badPairs;
+  }
+
+  function drawBoard() {
+    const badPairs = renderLinkedHeap();
+    const n = D.arr.length, act = activeLen();
+    const lastInt = act >= 2 ? HP.lastInternal(act) : '—';
+    g('tstats').innerHTML = `<span>n: <b>${n}</b>${D.sortedFrom !== null ? ` (heap: <b>${act}</b>)` : ''}</span><span>nút trong cuối: <b>${lastInt}</b></span><span>cao: <b>${HP.height(n)}</b></span>`;
+    g('swapCnt').textContent = `đổi: ${D.swaps}`;
+
+    sheet.querySelectorAll('[data-hk]').forEach(b => b.classList.toggle('on', b.dataset.hk === D.kind));
+    g('opIns').disabled = D.selChip === null || D.queue.length > 0;
+    g('opDel').disabled = act === 0 || D.queue.length > 0;
+    g('opHfy').disabled = D.selIdx === null || D.selIdx >= act || D.queue.length > 0;
+    g('opBld').disabled = act < 2 || D.queue.length > 0;
+    g('opSrt').disabled = act < 2 || D.queue.length > 0;
+    g('opStep').hidden = D.queue.length === 0;
+    g('opStep').textContent = `Bước ▶ (${D.queue.length})`;
+    g('stepMsg').hidden = !D.stepMsg;
+    g('stepMsg').textContent = D.stepMsg;
+    g('und').disabled = !D.hist.length;
+    g('red').disabled = !D.redo.length;
+
+    if (D.inspect) {
+      g('warn').textContent = badPairs.length
+        ? `Phát hiện ${badPairs.length} cạnh vi phạm ${HP.kindLabel(D.kind)}: ${badPairs.map(([p, c]) => `[${p}]↔[${c}]`).join(', ')}.`
+        : (n ? `✔ Đang thỏa chuẩn ${HP.kindLabel(D.kind)}!` : '');
+      g('warn').style.color = badPairs.length ? 'var(--brick)' : 'var(--ok)';
+    } else {
+      g('warn').textContent = '';
+    }
+    drawChips();
+  }
+
+  // ----- thao tác chỉnh tay -----
+  function swapIdx(i, j) {
+    if (i === j || i < 0 || j < 0 || i >= D.arr.length || j >= D.arr.length) return;
+    push();
+    D.queue = []; D.stepMsg = '';
+    [D.arr[i], D.arr[j]] = [D.arr[j], D.arr[i]];
+    D.swaps++;
+    D.selIdx = null; D.selChip = null;
+    flashPair(i, j);
+    drawBoard();
+  }
+
+  function placeChipAt(k, idx) {
+    if (D.arr.includes(k)) return;
+    push();
+    D.queue = []; D.stepMsg = '';
+    if (idx === null || idx >= D.arr.length) D.arr.push(k);
+    else D.arr[idx] = k;
+    D.selChip = null; D.selIdx = null;
+    drawBoard();
+  }
+
+  function removeAt(idx) {
+    if (idx < 0 || idx >= D.arr.length) return;
+    push();
+    D.queue = []; D.stepMsg = '';
+    D.arr.splice(idx, 1);
+    if (D.sortedFrom !== null && D.sortedFrom > D.arr.length) D.sortedFrom = D.arr.length;
+    D.selIdx = null;
+    drawBoard();
+  }
+
+  // ----- tạo hàng đợi chạy từng bước (Step ▶) -----
+  function queueReheapUp(startIdx, arrRef) {
+    const q = [];
+    const sim = [...arrRef];
+    let i = startIdx;
+    while (i > 0) {
+      const p = HP.parent(i);
+      if (!HP.better(sim[i], sim[p], D.kind)) break;
+      q.push({ type: 'swap', i, j: p, hl: { [i]: 'new', [p]: 'path' }, msg: `reheapUp: đổi [${i}] (${sim[i]}) ↔ cha [${p}] (${sim[p]})` });
+      [sim[i], sim[p]] = [sim[p], sim[i]];
+      i = p;
+    }
+    return q;
+  }
+
+  function queueReheapDown(startIdx, limit, arrRef, prefix = 'reheapDown') {
+    const q = [];
+    const sim = [...arrRef];
+    let i = startIdx;
+    while (HP.left(i) < limit) {
+      const l = HP.left(i), r = HP.right(i);
+      let best = l;
+      if (r < limit && HP.better(sim[r], sim[l], D.kind)) best = r;
+      if (!HP.better(sim[best], sim[i], D.kind)) break;
+      q.push({ type: 'swap', i, j: best, hl: { [i]: 'new', [best]: 'path' }, msg: `${prefix}: đổi [${i}] (${sim[i]}) ↔ con [${best}] (${sim[best]})` });
+      [sim[i], sim[best]] = [sim[best], sim[i]];
+      i = best;
+    }
+    return { q, sim };
+  }
+
+  function startInsertStep() {
+    if (D.selChip === null || D.arr.includes(D.selChip)) return;
+    push();
+    const k = D.selChip;
+    D.arr.push(k);
+    const pos = D.arr.length - 1;
+    D.selChip = null; D.selIdx = null;
+    D.queue = queueReheapUp(pos, D.arr);
+    D.stepMsg = D.queue.length
+      ? `Đã đặt ${k} vào cuối [${pos}]. Bấm “Bước ▶” để reheapUp (${D.queue.length} nhịp).`
+      : `Đã đặt ${k} vào cuối [${pos}] — đã thỏa ${HP.kindLabel(D.kind)}, không cần đổi chỗ.`;
+    drawBoard();
+  }
+
+  function startDeleteRootStep() {
+    const act = activeLen();
+    if (!act) return;
+    push();
+    const top = D.arr[0];
+    const lastIdx = act - 1;
+    if (lastIdx === 0) {
+      D.arr.splice(0, 1);
+      if (D.sortedFrom !== null) D.sortedFrom--;
+      D.queue = []; D.stepMsg = `Đã xóa gốc ${top}, heap trống.`;
+      drawBoard(); return;
+    }
+    const lastVal = D.arr[lastIdx];
+    D.arr[0] = lastVal;
+    D.arr.splice(lastIdx, 1);
+    if (D.sortedFrom !== null) D.sortedFrom = Math.max(0, D.sortedFrom - 1);
+    const newAct = activeLen();
+    D.selIdx = null;
+    D.queue = queueReheapDown(0, newAct, D.arr).q;
+    D.stepMsg = D.queue.length
+      ? `Xóa ${top}, đưa ${lastVal} lên [0]. Bấm “Bước ▶” để reheapDown (${D.queue.length} nhịp).`
+      : `Xóa ${top}, đưa ${lastVal} lên [0] — đã thỏa ${HP.kindLabel(D.kind)}.`;
+    drawBoard();
+  }
+
+  function startHeapifyStep() {
+    const act = activeLen();
+    if (D.selIdx === null || D.selIdx >= act) return;
+    push();
+    const idx = D.selIdx;
+    D.queue = queueReheapDown(idx, act, D.arr, `Heapify [${idx}]`).q;
+    D.stepMsg = D.queue.length
+      ? `Chuẩn bị reheapDown tại [${idx}] (${D.arr[idx]}). Bấm “Bước ▶”.`
+      : `Tại [${idx}] (${D.arr[idx]}) đã thỏa ${HP.kindLabel(D.kind)}.`;
+    D.selIdx = null;
+    drawBoard();
+  }
+
+  function startBuildStep() {
+    const act = activeLen();
+    if (act < 2) return;
+    push();
+    const q = [];
+    let sim = [...D.arr];
+    const start = HP.lastInternal(act);
+    for (let i = start; i >= 0; i--) {
+      q.push({ type: 'mark', hl: { [i]: 'new' }, msg: `Build: xét nút [${i}] (${sim[i]})` });
+      const res = queueReheapDown(i, act, sim, `Build [${i}]`);
+      q.push(...res.q);
+      sim = res.sim;
+    }
+    D.queue = q;
+    D.selIdx = null;
+    D.stepMsg = `Bắt đầu Build bottom-up từ [${start}] về [0]. Bấm “Bước ▶” để chạy từng nhịp.`;
+    drawBoard();
+  }
+
+  function startHeapSortPass() {
+    const act = activeLen();
+    if (act < 2) return;
+    push();
+    const last = act - 1;
+    const sf = last;
+    [D.arr[0], D.arr[last]] = [D.arr[last], D.arr[0]];
+    D.swaps++;
+    D.sortedFrom = sf;
+    D.selIdx = null;
+    flashPair(0, last);
+    D.queue = queueReheapDown(0, sf, D.arr, 'HeapSort').q;
+    D.stepMsg = `Chốt ${D.arr[sf]} về [${sf}]. ${D.queue.length ? 'Bấm “Bước ▶” để reheapDown(0).' : 'Vùng heap còn lại đã chuẩn.'}`;
+    drawBoard();
+  }
+
+  function runNextStep() {
+    if (!D.queue.length) return;
+    push();
+    const st = D.queue.shift();
+    if (st.type === 'swap') {
+      [D.arr[st.i], D.arr[st.j]] = [D.arr[st.j], D.arr[st.i]];
+      D.swaps++;
+      flashPair(st.i, st.j);
+    }
+    D.stepMsg = st.msg + (D.queue.length ? '' : ' · Xong!');
+    drawBoard();
+  }
+
+  function readOut(show) {
+    if (!show) { g('out').innerHTML = ''; return; }
+    const txt = HP.fmtArr(D.arr);
+    const r = D.q?.raw || {};
+    // chỉ so với đúng thứ đề hỏi, tránh báo "trùng" nhầm (vd đề hỏi chỉ số mà số đổi lại trùng một phương án)
+    const lastK = D.q?.keys?.[0];
+    const want = r.ask === 'swaps' ? ['số đổi', String(D.swaps)]
+      : r.ask === 'index' ? ['chỉ số', lastK !== undefined && D.arr.includes(lastK) ? String(D.arr.indexOf(lastK)) : null]
+      : (r.ask === 'array' || r.op === 'delete_mid' || r.op === 'build_del') ? ['mảng', txt] : null;
+    let badge = '';
+    if (D.q && want && want[1] !== null) {
+      const hit = D.q.opts.findIndex(o => o[0] === want[1]);
+      badge = hit >= 0 ? ` <span class="hit">${want[0]} trùng phương án ${'ABCD'[hit]}</span>` : ` <span class="miss">${want[0]} chưa trùng phương án nào</span>`;
+    }
+    g('out').innerHTML = `<b>Mảng:</b> <code>${esc(txt)}</code> · <b>Đổi:</b> <code>${D.swaps}</code>${badge}`;
+  }
+
+  // ----- kéo thả + chạm 2 ô đổi chỗ (Apple Pencil friendly) -----
+  const trash = document.createElement('div');
+  trash.className = 'trash'; trash.textContent = '🗑 Thả vào đây để xóa khỏi mảng'; trash.hidden = true; document.body.append(trash);
+  const under = e => document.elementFromPoint(e.clientX, e.clientY);
+  const dropTarget = e => under(e)?.closest('[data-idx], [data-addslot], .trash, #chips');
+  let drag = null;
+
+  g('chips').addEventListener('pointerdown', e => {
+    const b = e.target.closest('.chip');
+    if (b && !b.disabled) drag = { kind: 'chip', k: +b.dataset.k, x: e.clientX, y: e.clientY, el: null };
+  });
+  g('hboard').addEventListener('pointerdown', e => {
+    const node = e.target.closest('[data-idx]');
+    if (!node) return;
+    const idx = +node.dataset.idx;
+    drag = { kind: 'cell', idx, k: D.arr[idx], x: e.clientX, y: e.clientY, el: null };
+  });
+  // Chặn menu sao chép / cuộn trang khi nhấn kéo trên iPad bằng Apple Pencil hoặc ngón tay
+  g('hboard').addEventListener('contextmenu', e => e.preventDefault());
+  g('chips').addEventListener('contextmenu', e => e.preventDefault());
+  g('hboard').addEventListener('touchstart', e => { if (e.target.closest('[data-idx]')) e.preventDefault(); }, { passive: false });
+
+  const clearOver = () => document.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
+  const stopDrag = () => { drag?.el?.remove(); drag = null; trash.hidden = true; clearOver(); };
+
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.el && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 7) {
+      drag.el = document.createElement('div'); drag.el.className = 'ghost'; drag.el.textContent = drag.k;
+      document.body.append(drag.el);
+      if (drag.kind === 'cell') trash.hidden = false;
+    }
+    if (drag.el) {
+      drag.el.style.transform = `translate(${e.clientX - 22}px,${e.clientY - 22}px)`;
+      clearOver(); dropTarget(e)?.classList.add('over');
+    }
+  });
+
+  addEventListener('pointerup', e => {
+    if (!drag) return;
+    const d = drag, hit = d.el ? dropTarget(e) : null;
+    stopDrag();
+    if (!d.el) {
+      // Chạm (tap)
+      if (d.kind === 'chip') {
+        D.selChip = D.selChip === d.k ? null : d.k;
+        D.selIdx = null;
+        drawBoard();
+      } else {
+        if (D.selChip !== null) {
+          placeChipAt(D.selChip, d.idx);
+        } else if (D.selIdx === null) {
+          D.selIdx = d.idx;
+          drawBoard();
+        } else if (D.selIdx === d.idx) {
+          D.selIdx = null;
+          drawBoard();
+        } else {
+          swapIdx(D.selIdx, d.idx);
+        }
+      }
+      return;
+    }
+    if (!hit) return;
+    if (hit.matches('[data-idx]')) {
+      const dst = +hit.dataset.idx;
+      if (d.kind === 'chip') placeChipAt(d.k, dst);
+      else swapIdx(d.idx, dst);
+    } else if (hit.matches('[data-addslot]') && d.kind === 'chip') {
+      placeChipAt(d.k, null);
+    } else if (d.kind === 'cell' && hit.matches('.trash, #chips')) {
+      removeAt(d.idx);
+    }
+  });
+  addEventListener('pointercancel', stopDrag);
+
+  g('hboard').addEventListener('click', e => {
+    const addBtn = e.target.closest('[data-addslot]');
+    if (addBtn && D.selChip !== null) placeChipAt(D.selChip, null);
+  });
+
+  sheet.querySelectorAll('[data-hk]').forEach(b => b.onclick = () => {
+    D.kind = b.dataset.hk;
+    D.queue = []; D.stepMsg = '';
+    drawBoard();
+  });
+  g('opIns').onclick = startInsertStep;
+  g('opDel').onclick = startDeleteRootStep;
+  g('opHfy').onclick = startHeapifyStep;
+  g('opBld').onclick = startBuildStep;
+  g('opSrt').onclick = startHeapSortPass;
+  g('opStep').onclick = runNextStep;
+  g('und').onclick = () => { if (!D.hist.length) return; D.redo.push(snapState()); restoreState(D.hist.pop()); D.selIdx = null; drawBoard(); };
+  g('red').onclick = () => { if (!D.redo.length) return; D.hist.push(snapState()); restoreState(D.redo.pop()); D.selIdx = null; drawBoard(); };
+  g('rst').onclick = () => { push(); D.arr = [...D.base]; D.swaps = 0; D.sortedFrom = null; D.queue = []; D.stepMsg = ''; D.selIdx = null; D.selChip = null; drawBoard(); readOut(false); };
+  g('clrArr').onclick = () => { push(); D.arr = []; D.swaps = 0; D.sortedFrom = null; D.queue = []; D.stepMsg = ''; D.selIdx = null; D.selChip = null; drawBoard(); readOut(false); };
+  g('soiT').onchange = e => { D.inspect = e.target.checked; drawBoard(); };
+  g('readBtn').onclick = () => readOut(true);
+
+  // ----- vẽ tay (giữ nguyên chuẩn iPad + Apple Pencil) -----
+  const cv = g('cv'), cx = cv.getContext('2d');
+  let cur = null, penSeen = false, two = null;
+  const fingers = new Map(), past = [];
+  const snap = () => { past.push(D.strokes.slice()); if (past.length > 80) past.shift(); };
+  const undo = () => { if (past.length) { D.strokes = past.pop(); cur = null; redraw(); } };
+  function fit() {
+    const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    if (!r.width) return;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0); redraw();
+  }
+  function redraw() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    const ink = getComputedStyle(document.body).color;
+    for (const s of D.strokes) {
+      cx.strokeStyle = s.c === 'ink' ? ink : s.c; cx.lineWidth = 3; cx.lineCap = cx.lineJoin = 'round';
+      cx.beginPath(); s.p.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y));
+      if (s.p.length === 1) cx.lineTo(s.p[0][0] + 0.1, s.p[0][1]);
+      cx.stroke();
+    }
+  }
+  function segDist([x, y], [ax, ay], [bx, by]) {
+    const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+  }
+  const touches = (pts, s, r) => pts.some(q => s.p.some((a, i) => segDist(q, a, s.p[i + 1] || a) < r));
+  const dense = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6) || 1; return Array.from({ length: n + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); };
+  function eraseAt(pts) {
+    const left = D.strokes.filter(s => !touches(pts, s, 12));
+    if (left.length === D.strokes.length) return;
+    if (!cur.saved) { snap(); cur.saved = true; }
+    D.strokes = left; redraw();
+  }
+  function isScratch(p) {
+    if (p.length < 8) return false;
+    const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), v = w >= h ? xs : ys, size = Math.max(w, h);
+    let dir = 0, edge = v[0], turns = 0;
+    for (const x of v) {
+      if (!dir) { if (Math.abs(x - edge) > 8) { dir = Math.sign(x - edge); edge = x; } }
+      else if ((x - edge) * dir > 0) edge = x;
+      else if (Math.abs(x - edge) > 8) { turns++; dir = -dir; edge = x; }
+    }
+    let len = 0; for (let i = 1; i < p.length; i++) len += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+    return turns >= 4 && len > size * 2.8;
+  }
+  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  for (const t of ['touchstart', 'touchmove', 'touchend']) cv.addEventListener(t, e => e.preventDefault(), { passive: false });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (e.pointerType === 'pen') penSeen = true;
+    const box = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    if (cv.width !== Math.round(box.width * dpr) || cv.height !== Math.round(box.height * dpr)) fit();
+    if (e.pointerType === 'touch') {
+      fingers.set(e.pointerId, pt(e));
+      if (fingers.size === 2) { two = { t: performance.now(), moved: false }; if (cur?.finger) { D.strokes = past.pop() || []; cur = null; redraw(); } }
+      if (fingers.size > 1 || penSeen) return;
+    }
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    cur = { id: e.pointerId, finger: e.pointerType === 'touch', erase: D.erase || (e.buttons & 32) > 0 || (e.buttons & 2) > 0, p: [pt(e)] };
+    if (cur.erase) eraseAt(cur.p);
+    else { snap(); cur.stroke = { c: D.pen, p: cur.p }; D.strokes.push(cur.stroke); redraw(); }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (fingers.has(e.pointerId)) { const [x, y] = fingers.get(e.pointerId), [a, b] = pt(e); if (two && Math.hypot(a - x, b - y) > 20) two.moved = true; }
+    if (!cur || cur.id !== e.pointerId) return;
+    const prev = cur.p.at(-1), now = pt(e); cur.p.push(now);
+    cur.erase ? eraseAt(dense(prev, now)) : redraw();
+  });
+  const end = e => {
+    if (fingers.delete(e.pointerId) && !fingers.size && two) {
+      if (!two.moved && performance.now() - two.t < 350 && e.type === 'pointerup') undo();
+      two = null;
+    }
+    if (!cur || cur.id !== e.pointerId) return;
+    if (!cur.erase && isScratch(cur.p)) {
+      const pts = cur.p.slice(1).flatMap((q, i) => dense(cur.p[i], q));
+      const left = D.strokes.filter(s => s !== cur.stroke && !touches(pts, s, 9));
+      if (left.length < D.strokes.length - 1) { D.strokes = left; redraw(); }
+    }
+    cur = null;
+  };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  sheet.querySelectorAll('.sw').forEach(b => b.onclick = () => { D.pen = b.dataset.c; D.erase = false; sheet.querySelectorAll('.sw,#ers').forEach(x => x.classList.toggle('on', x === b)); });
+  g('ers').onclick = () => { D.erase = !D.erase; g('ers').classList.toggle('on', D.erase); sheet.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', !D.erase && x.dataset.c === D.pen)); };
+  g('pUnd').onclick = undo;
+  g('pClr').onclick = () => { if (D.strokes.length) { snap(); D.strokes = []; redraw(); } };
+  new ResizeObserver(fit).observe(cv);
+
+  // ----- mở / đóng / tab -----
+  function tab(t) {
+    D.tab = t;
+    g('pHeap').hidden = t !== 'heap'; g('pPen').hidden = t !== 'pen';
+    g('tbH').classList.toggle('on', t === 'heap'); g('tbP').classList.toggle('on', t === 'pen');
+    if (t === 'pen') requestAnimationFrame(fit);
+  }
+  sheet.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { D.pick = b.dataset.tab; tab(D.pick); } });
+  function size() { sheet.classList.toggle('full', D.full); document.body.classList.toggle('dfull', D.full); }
+  g('shMax').onclick = () => { D.full = !D.full; size(); drawBoard(); };
+  function show(o) {
+    D.open = o; size(); sheet.classList.toggle('open', o); document.body.classList.toggle('drafting', o); fab.hidden = o || !D.q;
+    if (o) drawBoard();
+    if (o && D.tab === 'pen') requestAnimationFrame(fit);
+  }
+  fab.onclick = () => show(true);
+  g('shMin').onclick = () => show(false);
+
+  return {
+    reset(q, onAnswer) {
+      D.q = q;
+      g('shAns').innerHTML = q.opts.map((o, j) => `<button data-j="${j}"><b>${'ABCD'[j]}</b><span>${esc(o[0])}</span></button>`).join('');
+      g('shAns').onclick = e => { const b = e.target.closest('[data-j]'); if (b) onAnswer(+b.dataset.j); };
+      const initArr = q.fig?.arr ? [...q.fig.arr] : [];
+      D.base = [...initArr];
+      D.arr = [...initArr];
+      D.kind = q.fig?.kind || q.raw?.kind || 'max';
+      D.sortedFrom = null;
+      D.swaps = 0; D.hist = []; D.redo = []; D.selChip = null; D.selIdx = null;
+      D.queue = []; D.stepMsg = ''; D.extra = []; D.flash = []; D.strokes = []; past.length = 0;
+      g('shStem').innerHTML = q.stem;
+      const heapUseful = Boolean(q.fig?.arr || q.keys);
+      g('tbH').hidden = !heapUseful;
+      tab(heapUseful ? (D.pick || 'heap') : 'pen');
+      drawBoard(); readOut(false); redraw();
+      fab.hidden = D.open; show(D.open);
+    },
+    time(s) { g('shTime').textContent = Math.max(0, Math.ceil(s)) + 's'; },
+    done() { g('shAns').innerHTML = ''; g('shTime').textContent = ''; sheet.classList.remove('open'); document.body.classList.remove('drafting'); fab.hidden = false; },
+    hide() { D.q = null; fab.hidden = true; sheet.classList.remove('open'); document.body.classList.remove('drafting'); },
+    get open() { return D.open; },
+  };
+})();
+
+home();
+}
+</script>
+</body>
+</html>
