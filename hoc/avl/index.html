@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học trực quan: Cây AVL — Chèn và 4 kiểu xoay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light dark;
+  --page-bg: #eef2fa;
+  --card-bg: #ffffff;
+  --ink: #121826;
+  --mut: #4f5870;
+  --line: #d5ddf0;
+  --sh: 0 10px 28px rgba(60,40,90,.10);
+  --r-card: 28px;
+  --r-panel: 22px;
+  --r-cell: 14px;
+  --hf: "Nunito", system-ui, sans-serif;
+  --bf: "Nunito", system-ui, sans-serif;
+  --cf: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --page-bg: #0b0f1c;
+    --card-bg: #121829;
+    --ink: #edf2ff;
+    --mut: #a3b1d1;
+    --line: #27324d;
+    --sh: 0 12px 30px rgba(0,0,0,.40);
+  }
+}
+
+/* Bảng màu lấy từ ui-skins.html */
+[data-skin="blue"]{
+  --sbg:#114b80;
+  --pat:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);
+  --spanel:rgba(8,35,68,.62);
+  --sink:#eef6ff;
+  --smut:#b8d4f0;
+  --sline:rgba(238,246,255,.45);
+  --acc:#9ee0ff;
+  --onacc:#0b2e52;
+  --hl:rgba(255,255,255,.15);
+  --cellbg:rgba(255,255,255,.08);
+  --c1:#9ee0ff;
+  --c2:#ffd08a;
+  --c3:#ffa8d6;
+  --c4:#b6f5c9;
+  --bad:#ff9a9a;
+  --ptr:#eef6ff;
+  --sh-in:0 10px 28px rgba(0,0,0,.25);
+  background-size:20px 20px;
+}
+[data-skin="note"]{
+  --sbg:#fdfdf8;
+  --pat:linear-gradient(#dde7f5 1px,transparent 1px),linear-gradient(90deg,#dde7f5 1px,transparent 1px);
+  --spanel:rgba(255,255,255,.90);
+  --sink:#1b2a6b;
+  --smut:#4f5d8c;
+  --sline:#b9c8e6;
+  --acc:#d7263d;
+  --onacc:#ffffff;
+  --hl:rgba(255,230,0,.45);
+  --cellbg:#ffffff;
+  --c1:#1b4fd1;
+  --c2:#d7263d;
+  --c3:#a0218a;
+  --c4:#0f7a4a;
+  --bad:#c81e1e;
+  --sh-in:0 10px 28px rgba(60,40,90,.09);
+  background-size:22px 22px;
+}
+[data-skin="sheet"]{
+  --sbg:#f2f5ff;
+  --pat:none;
+  --spanel:#ffffff;
+  --sink:#0b0d12;
+  --smut:#4a5170;
+  --sline:#d3dbf7;
+  --acc:#1240e0;
+  --onacc:#ffffff;
+  --hl:#dbe3ff;
+  --cellbg:#ffffff;
+  --c1:#1240e0;
+  --c2:#c2410c;
+  --c3:#c8107a;
+  --c4:#0f766e;
+  --bad:#c81e1e;
+  --ptr:#2b3350;
+  --sh-in:0 10px 28px rgba(60,40,90,.10);
+}
+[data-skin="arcade"]{
+  --sbg:#ffd23f;
+  --pat:none;
+  --spanel:#ffffff;
+  --sink:#111111;
+  --smut:#3d3d3d;
+  --sline:#e3b92c;
+  --acc:#ff4d00;
+  --onacc:#ffffff;
+  --hl:#ffe98f;
+  --cellbg:#fff8dc;
+  --c1:#0050ff;
+  --c2:#ff4d00;
+  --c3:#d4006f;
+  --c4:#00915a;
+  --bad:#c81e1e;
+  --ptr:#111111;
+  --sh-in:0 10px 24px rgba(120,80,0,.18);
+}
+
+@media (prefers-color-scheme: dark){
+  [data-skin="note"]{
+    --sbg:#161d2f;
+    --pat:linear-gradient(rgba(140,170,220,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(140,170,220,.10) 1px,transparent 1px);
+    --spanel:rgba(24,32,52,.92);
+    --sink:#e9efff;
+    --smut:#a7b6dc;
+    --sline:#2f3d61;
+    --acc:#ff6b7d;
+    --onacc:#111726;
+    --hl:rgba(255,214,68,.24);
+    --cellbg:#1b243b;
+    --c1:#83a8ff;
+    --c2:#ff7a88;
+    --c3:#f08be0;
+    --c4:#48d99a;
+    --bad:#ff7b7b;
+    --sh-in:0 10px 28px rgba(0,0,0,.35);
+  }
+  [data-skin="sheet"]{
+    --sbg:#141b2d;
+    --spanel:#1c253d;
+    --sink:#eef2ff;
+    --smut:#aeb8d6;
+    --sline:#324066;
+    --acc:#7d9bff;
+    --onacc:#0b1020;
+    --hl:#28365b;
+    --cellbg:#161e33;
+    --c1:#83a0ff;
+    --c2:#ff9157;
+    --c3:#ff63b4;
+    --c4:#43d6c4;
+    --bad:#ff7373;
+    --ptr:#b9c2e0;
+    --sh-in:0 10px 28px rgba(0,0,0,.35);
+  }
+  [data-skin="arcade"]{
+    --sbg:#3b2d0a;
+    --spanel:#1d1b18;
+    --sink:#fff6d6;
+    --smut:#d8c89c;
+    --sline:#7a5f18;
+    --acc:#ff8438;
+    --onacc:#1a1106;
+    --hl:#544214;
+    --cellbg:#29241b;
+    --c1:#7eb0ff;
+    --c2:#ff8f59;
+    --c3:#ff7ec2;
+    --c4:#4adba4;
+    --bad:#ff8080;
+    --ptr:#fff6d6;
+    --sh-in:0 10px 26px rgba(0,0,0,.40);
+  }
+}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{
+  background:var(--page-bg);
+  color:var(--ink);
+  font:16px/1.55 var(--bf);
+  overflow-x:clip;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(12px,2vw,24px)}
+
+/* Header điều hướng */
+.top-nav{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+  margin-bottom:14px;
+}
+.nav-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nav-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  min-height:44px;padding:0 16px;border-radius:999px;
+  text-decoration:none;font:700 15px var(--bf);
+  background:var(--card-bg);color:var(--ink);
+  box-shadow:var(--sh);
+  transition:transform .15s ease;
+}
+.nav-pill:hover{transform:translateY(-1px)}
+.nav-pill[aria-current="page"]{background:#114b80;color:#eef6ff}
+.nav-pill.cta{background:#1240e0;color:#ffffff}
+
+/* Thẻ học pastel chính */
+.lesson-card{
+  background:var(--card-bg);
+  border-radius:var(--r-card);
+  box-shadow:var(--sh);
+  padding:clamp(14px,2.4vw,28px);
+  display:grid;
+  gap:22px;
+}
+
+.hero{display:grid;gap:12px}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;justify-self:start;
+  padding:6px 14px;border-radius:999px;font:700 13.5px var(--cf);
+  background:rgba(17,75,128,.12);color:#114b80;
+}
+@media (prefers-color-scheme: dark){
+  .kicker{background:rgba(158,224,255,.15);color:#9ee0ff}
+}
+h1{margin:0;font:800 clamp(26px,3.6vw,40px)/1.12 var(--hf)}
+h2{margin:0;font:800 clamp(20px,2.5vw,27px)/1.2 var(--hf)}
+h3{margin:0 0 8px;font:700 15px var(--bf);color:var(--smut,var(--mut))}
+p{margin:0}
+.analogy{
+  background:rgba(17,75,128,.07);
+  border-radius:var(--r-panel);
+  padding:16px 18px;
+  font-size:17px;
+  line-height:1.6;
+}
+@media (prefers-color-scheme: dark){
+  .analogy{background:rgba(158,224,255,.08)}
+}
+
+/* Cách đọc hình */
+.legend-box{
+  background:rgba(17,75,128,.05);
+  border-radius:var(--r-panel);
+  padding:14px 18px;
+  display:grid;gap:10px;
+}
+@media (prefers-color-scheme: dark){
+  .legend-box{background:rgba(255,255,255,.04)}
+}
+.legend-items{
+  display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:15px;
+}
+.leg{display:inline-flex;align-items:center;gap:8px}
+.dot-demo{
+  width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:800 13px var(--cf);border:2.5px solid currentColor;
+}
+.badge-demo{
+  padding:3px 9px;border-radius:999px;font:700 13px var(--cf);
+}
+
+/* Khúc dùng skin */
+.skin-sec{
+  background:var(--sbg);
+  background-image:var(--pat);
+  color:var(--sink);
+  border-radius:var(--r-panel);
+  padding:clamp(14px,2.2vw,22px);
+  box-shadow:var(--sh-in);
+  display:grid;
+  gap:14px;
+}
+.skin-sec .sub{color:var(--smut);font-size:15.5px}
+.panel{
+  background:var(--spanel);
+  border-radius:var(--r-panel);
+  padding:14px 16px;
+  box-shadow:var(--sh-in);
+}
+
+/* Nút & điều khiển thân thiện iPad + Apple Pencil */
+.touch-zone, button, input[type="range"], svg{
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+button, .pill-btn{
+  font:700 15px var(--bf);
+  min-height:44px;
+  padding:0 16px;
+  border-radius:999px;
+  border:0;
+  cursor:pointer;
+  background:var(--cellbg,var(--card-bg));
+  color:var(--sink,var(--ink));
+  box-shadow:var(--sh-in,var(--sh));
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .12s ease, opacity .15s ease;
+}
+button:active{transform:scale(.97)}
+button.pri{background:var(--acc);color:var(--onacc)}
+button[aria-pressed="true"]{background:var(--acc);color:var(--onacc)}
+button:disabled{opacity:.42;cursor:default;transform:none}
+button:focus-visible, input:focus-visible, a:focus-visible{
+  outline:3px solid var(--c3,#c8107a);
+  outline-offset:2px;
+}
+
+.row-wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.custom-input{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+}
+.custom-input input[type="text"]{
+  flex:1 1 220px;min-height:44px;padding:8px 14px;border-radius:999px;
+  border:2px solid var(--sline);background:var(--cellbg);color:var(--sink);
+  font:600 15px var(--cf);
+}
+.err-txt{color:var(--bad);font:700 14px var(--bf)}
+
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctl input[type="range"]{
+  flex:1 1 150px;min-height:44px;accent-color:var(--acc);cursor:pointer;
+}
+.cnt{font:700 14px var(--cf);color:var(--smut);margin-left:auto}
+
+.stage-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);
+  gap:14px;
+  align-items:start;
+}
+@media (max-width:860px){
+  .stage-grid{grid-template-columns:minmax(0,1fr)}
+}
+
+.svg-wrap{width:100%;overflow-x:auto}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:var(--bf)}
+svg .mono{font-family:var(--cf);font-variant-ligatures:none!important}
+.node-g{transition:opacity .25s ease}
+.node-g.clickable{cursor:pointer}
+.node-g.clickable:hover circle{filter:brightness(1.1)}
+
+.ev{
+  font:600 14px/1.65 var(--cf);
+  font-variant-ligatures:none!important;
+  overflow-wrap:anywhere;
+  padding-bottom:10px;margin-bottom:10px;
+  border-bottom:1px dashed var(--sline);
+}
+.msg{font-size:16.5px;line-height:1.6}
+.hl-c1{color:var(--c1);font-weight:800}
+.hl-c2{color:var(--c2);font-weight:800}
+.hl-c3{color:var(--c3);font-weight:800}
+.hl-c4{color:var(--c4);font-weight:800}
+
+/* Câu hỏi đoán trước */
+[hidden]{display:none!important}
+.predict-box{
+  background:var(--cellbg);
+  border-radius:var(--r-panel);
+  padding:14px;
+  box-shadow:inset 0 0 0 2px var(--acc);
+  display:grid;gap:10px;
+}
+.predict-opts{display:flex;flex-wrap:wrap;gap:8px}
+.predict-opts button.ok{background:var(--c4);color:#0b2419}
+.predict-opts button.no{background:var(--bad);color:#2b0909}
+.fb{font:700 15px var(--bf);min-height:1.4em}
+.fb.ok{color:var(--c4)}
+.fb.no{color:var(--bad)}
+
+/* Bảng trace */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--sline);text-align:left;white-space:nowrap}
+th{font:700 13px var(--bf);color:var(--smut)}
+td.mono{font:600 14px var(--cf);font-variant-ligatures:none!important}
+td.chg{background:var(--hl);font-weight:800;border-radius:8px}
+tr.now{outline:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+tr.future{opacity:.38}
+
+/* Đúng và sai song song */
+.compare-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+@media (max-width:780px){
+  .compare-grid{grid-template-columns:minmax(0,1fr)}
+}
+.tag-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:999px;font:800 13px var(--bf);margin-bottom:8px;
+}
+.tag-pill.ok{background:color-mix(in srgb,var(--c4) 22%,transparent);color:var(--c4)}
+.tag-pill.bad{background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--bad)}
+
+/* Bạn là máy */
+.arcade-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.choice-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+/* Chốt 3 câu */
+.recap{
+  background:rgba(15,118,110,.08);
+  border-radius:var(--r-panel);
+  padding:18px 20px;
+  display:grid;gap:10px;
+}
+@media (prefers-color-scheme: dark){
+  .recap{background:rgba(67,214,196,.09)}
+}
+.recap ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:16.5px}
+.recap-foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:6px}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top-nav" aria-label="Điều hướng bài học">
+    <div class="nav-group">
+      <a class="nav-pill" href="../../">← Luyện AVL</a>
+    </div>
+    <nav class="nav-group" aria-label="Các bài học trực quan">
+      <a class="nav-pill" href="../avl/" aria-current="page">AVL</a>
+      <a class="nav-pill" href="../bst/">BST</a>
+      <a class="nav-pill" href="../hash/">Băm</a>
+      <a class="nav-pill" href="../heap/">Heap</a>
+    </nav>
+  </header>
+
+  <main class="lesson-card">
+    <!-- 1. Ví dụ đời thường -->
+    <section class="hero">
+      <span class="kicker">Bài 1 · Cây cân bằng AVL</span>
+      <h1>Chèn khóa và 4 kiểu xoay giữ thăng bằng</h1>
+      <div class="analogy">
+        <p>Tưởng tượng một cái cân đòn hai bên treo các tầng lồng đèn: mỗi bên chênh nhau tối đa <b>1 tầng</b> thì cân đứng vững. Nếu bên trái nặng hơn bên phải tới <b>2 tầng</b>, cây phải "xoay" trục ở nút lệch gần chỗ vừa treo nhất để kéo nút ở giữa lên làm trụ mới — giữ cả cây luôn thấp, tìm kiếm luôn nhanh.</p>
+      </div>
+    </section>
+
+    <!-- 2. Cách đọc hình -->
+    <section class="legend-box" aria-label="Cách đọc hình">
+      <h3>Cách đọc hình trên trang</h3>
+      <div class="legend-items">
+        <span class="leg"><span class="dot-demo" style="color:#114b80;background:#fff">40</span> Khóa trong nút</span>
+        <span class="leg"><span class="badge-demo" style="background:#ede9fe;color:#5b21b6">h=2</span> Chiều cao (lá = 1, rỗng = 0)</span>
+        <span class="leg"><span class="badge-demo" style="background:#e0f2fe;color:#075985">BF=+1</span> Độ lệch = h(trái) − h(phải)</span>
+        <span class="leg"><span class="dot-demo" style="color:#dc2626;background:#fee2e2">z</span> Nút mất cân bằng (|BF| = 2)</span>
+        <span class="leg"><span class="dot-demo" style="color:#0f766e;background:#ccfbf1">m</span> Nút mới / trung vị vừa lên</span>
+      </div>
+    </section>
+
+    <!-- 3. Giảng từng bước -->
+    <section class="skin-sec touch-zone" data-skin="blue" id="sec-step">
+      <div class="row-wrap" style="justify-content:space-between">
+        <div>
+          <h2>Giảng từng bước: Chèn và xoay AVL</h2>
+          <p class="sub">Quan sát đường chèn, cách tính ngược BF từ dưới lên và phép xoay tại nút lệch <b>thấp nhất</b>.</p>
+        </div>
+        <div class="row-wrap">
+          <button id="btn-predict" aria-pressed="false" title="Ẩn kết quả ở các bước quyết định để bạn tự đoán">Tự đoán trước: Tắt</button>
+          <span class="cnt" id="pred-score">Đoán: 0/0</span>
+        </div>
+      </div>
+
+      <div class="presets" id="presets" role="group" aria-label="Ví dụ dựng sẵn"></div>
+
+      <form class="custom-input" id="custom-form">
+        <label for="seq-input" style="font-weight:700;font-size:14.5px">Tự nhập dãy khóa:</label>
+        <input id="seq-input" type="text" value="40, 20, 10, 60, 70, 50, 55, 15, 18" aria-label="Nhập dãy số nguyên cách nhau bởi dấu phẩy">
+        <button type="submit" class="pri">Chạy dãy</button>
+        <span class="err-txt" id="seq-err" aria-live="polite"></span>
+      </form>
+
+      <div class="ctl">
+        <button id="pv">◀ Trước</button>
+        <button id="pl" class="pri">Chạy</button>
+        <button id="nx">Tiếp ▶</button>
+        <input id="sl" type="range" min="0" value="0" aria-label="Kéo tới bước">
+        <span class="cnt" id="cnt">Bước 1/1</span>
+      </div>
+
+      <div class="stage-grid">
+        <div class="panel">
+          <h3>Cây AVL (chiều cao h và độ lệch BF trên từng nút)</h3>
+          <div class="svg-wrap"><svg id="main-svg" viewBox="0 0 640 330" role="img" aria-label="Cây AVL từng bước"></svg></div>
+        </div>
+        <div class="panel">
+          <h3>Giải thích bước này</h3>
+          <div class="ev" id="main-ev"></div>
+          <div class="msg" id="main-msg"></div>
+          <div class="predict-box" id="predict-box" hidden>
+            <div id="predict-q" style="font-weight:800"></div>
+            <div class="predict-opts" id="predict-opts"></div>
+            <div class="fb" id="predict-fb"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3b. Hai góc nhìn: Bảng trace -->
+    <section class="skin-sec" data-skin="note" id="sec-trace">
+      <div>
+        <h2>Góc nhìn thứ hai: Bảng trace theo từng khóa chèn</h2>
+        <p class="sub">Mỗi dòng ứng với một khóa vừa chèn vào cây. Ô màu vàng đánh dấu thay đổi khi xảy ra xoay.</p>
+      </div>
+      <div class="panel tbl">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Chèn khóa</th>
+              <th>Độ lệch xét</th>
+              <th>Nút lệch thấp nhất (z)</th>
+              <th>Kiểu xoay</th>
+              <th>Trung vị lên</th>
+              <th>Chiều cao cây</th>
+            </tr>
+          </thead>
+          <tbody id="trace-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Đúng và sai -->
+    <section class="skin-sec touch-zone" data-skin="sheet" id="sec-compare">
+      <div class="row-wrap" style="justify-content:space-between">
+        <div>
+          <h2>Đúng và sai: 2 hiểu lầm hay mất điểm nhất</h2>
+          <p class="sub">Cùng một dữ liệu đầu vào, chạy song song bản làm đúng và bản mắc lỗi để thấy cây hỏng ngay trước mắt.</p>
+        </div>
+        <div class="row-wrap" id="cmp-tabs" role="tablist" aria-label="Chọn lỗi hay gặp">
+          <button role="tab" aria-selected="true" data-cmp="0" class="pri">Lỗi 1: Xoay ở nút cao nhất</button>
+          <button role="tab" aria-selected="false" data-cmp="1">Lỗi 2: Nhầm LR thành LL</button>
+        </div>
+      </div>
+
+      <div class="ctl">
+        <button id="cmp-pv">◀ Trước</button>
+        <button id="cmp-pl" class="pri">Chạy</button>
+        <button id="cmp-nx">Tiếp ▶</button>
+        <input id="cmp-sl" type="range" min="0" value="0" aria-label="Kéo bước so sánh">
+        <span class="cnt" id="cmp-cnt">Bước 1/3</span>
+      </div>
+
+      <div class="compare-grid">
+        <div class="panel">
+          <span class="tag-pill ok">✓ Làm ĐÚNG</span>
+          <div class="svg-wrap"><svg id="cmp-ok-svg" viewBox="0 0 380 240" role="img" aria-label="Cây AVL làm đúng"></svg></div>
+          <p class="msg" id="cmp-ok-msg" style="margin-top:8px;font-size:15px"></p>
+        </div>
+        <div class="panel">
+          <span class="tag-pill bad">✕ Làm SAI</span>
+          <div class="svg-wrap"><svg id="cmp-bad-svg" viewBox="0 0 380 240" role="img" aria-label="Cây AVL làm sai"></svg></div>
+          <p class="msg" id="cmp-bad-msg" style="margin-top:8px;font-size:15px"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Bạn là máy -->
+    <section class="skin-sec touch-zone" data-skin="arcade" id="sec-arcade">
+      <div class="arcade-top">
+        <div>
+          <h2>Bạn là máy: Tự tay cân bằng cây AVL</h2>
+          <p class="sub">Chạm nút trên cây hoặc chọn kiểu xoay. Hệ thống kiểm từng bước theo quy ước BK.</p>
+        </div>
+        <div class="row-wrap">
+          <span class="cnt" id="arc-score">Điểm: 0/0</span>
+          <button id="arc-next" class="pri">Màn tiếp theo →</button>
+        </div>
+      </div>
+
+      <div class="stage-grid">
+        <div class="panel">
+          <h3 id="arc-title">Đề bài</h3>
+          <div class="svg-wrap"><svg id="arc-svg" viewBox="0 0 540 270" role="img" aria-label="Cây bài tập tự làm"></svg></div>
+        </div>
+        <div class="panel">
+          <h3>Nhiệm vụ của bạn</h3>
+          <div id="arc-prompt" class="msg"></div>
+          <div class="choice-grid" id="arc-actions"></div>
+          <div class="fb" id="arc-fb" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Nhớ 3 câu là đủ -->
+    <section class="recap">
+      <h2>Nhớ 3 câu là đủ</h2>
+      <ol>
+        <li><b>Đi từ dưới lên:</b> sau khi chèn như BST, quay tại nút có <code>|BF| = 2</code> <b>thấp nhất</b> (gần nút mới chèn nhất), không phải ở gốc.</li>
+        <li><b>Nhìn 2 bước rẽ từ nút lệch xuống:</b> thẳng hàng (LL, RR) xoay 1 lần; gấp khúc (LR, RL) xoay 2 lần tại con rồi tại nút lệch.</li>
+        <li><b>Mẹo trung vị lên ngôi:</b> xếp tăng dần 3 nút <code>(z, y, x)</code> — số <b>ở giữa</b> luôn leo lên chiếm chỗ của nút lệch <code>z</code>.</li>
+      </ol>
+      <div class="recap-foot">
+        <span style="color:var(--mut);font-size:14.5px">Quy ước BK: cây rỗng cao 0, lá cao 1, BF = h(trái) − h(phải).</span>
+        <a class="nav-pill cta" href="../../">Luyện đề ngay →</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script id="engine-script">
+// Lõi AVL + bộ sinh câu hỏi. Dùng chung cho trang (nhúng inline) và cho test bằng node.
+// Quy ước slide BK: cây 1 nút cao 1, cây rỗng cao 0, BF = h(trái) − h(phải).
+const A = (() => {
+  const N = (k, l = null, r = null) => ({ k, l, r });
+  const cl = t => t ? { k: t.k, l: cl(t.l), r: cl(t.r) } : null;
+  const H = t => t ? 1 + Math.max(H(t.l), H(t.r)) : 0;
+  const BF = t => H(t.l) - H(t.r);
+  const rotR = t => { const x = t.l; t.l = x.r; x.r = t; return x; };
+  const rotL = t => { const x = t.r; t.r = x.l; x.l = t; return x; };
+  const fix = t => {
+    const b = BF(t);
+    if (b > 1) { if (BF(t.l) < 0) t.l = rotL(t.l); return rotR(t); }
+    if (b < -1) { if (BF(t.r) > 0) t.r = rotR(t.r); return rotL(t); }
+    return t;
+  };
+  const ins = (t, k) => { if (!t) return N(k); if (k < t.k) t.l = ins(t.l, k); else t.r = ins(t.r, k); return fix(t); };
+  const bst = (t, k) => { if (!t) return N(k); if (k < t.k) t.l = bst(t.l, k); else t.r = bst(t.r, k); return t; };
+  const pre = t => t ? [t.k, ...pre(t.l), ...pre(t.r)] : [];
+  const ino = t => t ? [...ino(t.l), t.k, ...ino(t.r)] : [];
+  const post = t => t ? [...post(t.l), ...post(t.r), t.k] : [];
+  const lvl = (t, d) => !t ? [] : d === 0 ? [t.k] : [...lvl(t.l, d - 1), ...lvl(t.r, d - 1)];
+  const leaves = t => !t ? [] : (!t.l && !t.r) ? [t.k] : [...leaves(t.l), ...leaves(t.r)];
+  const nodes = t => t ? [t, ...nodes(t.l), ...nodes(t.r)] : [];
+  const find = (t, k) => !t ? null : t.k === k ? t : find(k < t.k ? t.l : t.r, k);
+  const isAVL = t => !t || (Math.abs(BF(t)) <= 1 && isAVL(t.l) && isAVL(t.r));
+  const build = ks => ks.reduce((t, k) => ins(t, k), null);
+  const buildBST = ks => ks.reduce((t, k) => bst(t, k), null);
+  // thay nút khóa k trong cây bằng fn(nút)
+  const at = (t, k, fn) => !t ? t : t.k === k ? fn(t) : (k < t.k ? (t.l = at(t.l, k, fn)) : (t.r = at(t.r, k, fn)), t);
+  const minN = h => { const a = [0, 1, 2]; while (a.length <= h) a.push(a.at(-1) + a.at(-2) + 1); return a[h]; };
+
+  // Phân tích 1 lần chèn: đường đi, nút lệch thấp nhất z, con y, cháu x, ca, cây kết quả.
+  function analyze(t, k) {
+    const b = bst(cl(t), k);
+    const path = [];
+    for (let p = b; p; p = k < p.k ? p.l : p.r) { path.push(p); if (p.k === k) break; }
+    let zi = -1;
+    for (let i = path.length - 2; i >= 0; i--) if (Math.abs(BF(path[i])) > 1) { zi = i; break; }
+    const after = ins(cl(t), k);
+    if (zi < 0) return { b, path, after, z: null };
+    const z = path[zi], y = path[zi + 1], x = path[zi + 2];
+    const cas = (y === z.l ? 'L' : 'R') + (x === y.l ? 'L' : 'R');
+    const mid = [z.k, y.k, x.k].sort((p, q) => p - q)[1];
+    return { b, path, after, z: z.k, y: y.k, x: x.k, cas, mid, bfz: BF(z) };
+  }
+  const CASES = {
+    LL: 'LL → quay phải tại nút lệch',
+    RR: 'RR → quay trái tại nút lệch',
+    LR: 'LR → quay trái tại con, rồi quay phải tại nút lệch',
+    RL: 'RL → quay phải tại con, rồi quay trái tại nút lệch',
+  };
+
+  // ---------- ngẫu nhiên ----------
+  let seed = Date.now() % 2147483647;
+  const rnd = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const keys = n => { const s = new Set(); while (s.size < n) s.add(ri(1, 19) * 5); return [...s]; };
+  const fmt = v => Array.isArray(v) ? v.join(', ') : String(v);
+  const swapVar = v => { const a = [...v]; const i = ri(1, a.length - 2); [a[i], a[i + 1]] = [a[i + 1], a[i]]; return a; };
+
+  // gom đáp án: đúng + 3 sai khác nhau, trộn vị trí
+  function pack(right, wrong) {
+    const out = [[fmt(right), 'Đúng.']], seen = new Set([out[0][0]]);
+    for (const [v, w] of wrong) {
+      const s = fmt(v);
+      if (!seen.has(s)) { seen.add(s); out.push([s, w]); }
+      if (out.length === 4) break;
+    }
+    if (out.length < 4) return null;
+    const idx = shuffle([0, 1, 2, 3]);
+    return { opts: idx.map(i => out[i]), ans: idx.indexOf(0) };
+  }
+
+  // nháp 1 lần chèn, kiểu viết tay
+  function draft(t, k, a) {
+    const L = [];
+    const turns = [];
+    for (let i = 0; i < a.path.length - 1; i++) turns.push(`${k}${k < a.path[i].k ? '<' : '>'}${a.path[i].k}`);
+    L.push(`chèn ${k}: ${turns.join(' · ') || 'cây rỗng'} → đặt ${k}`);
+    const hs = a.path.slice(0, -1).reverse().map(p => `${p.k}(${BF(p) > 0 ? '+' : ''}${BF(p)})`);
+    if (hs.length) L.push(`BF đi ngược lên: ${hs.join(' ← ')}`);
+    if (a.z === null) { L.push('không ai |BF| = 2 → xong, khỏi quay'); return L; }
+    L.push(`nút lệch đầu tiên: ${a.z} · rẽ ${a.cas[0] === 'L' ? 'trái' : 'phải'} rồi ${a.cas[1] === 'L' ? 'trái' : 'phải'} → ca ${a.cas}`);
+    const s = [a.z, a.y, a.x].sort((p, q) => p - q);
+    L.push(`3 nút ${a.z}, ${a.y}, ${a.x} → xếp ${s.join(' < ')} → ${a.mid} lên làm cha, ${s[0]} trái, ${s[2]} phải`);
+    return L;
+  }
+
+  // khung hình cho 1 lần chèn
+  function insFrames(t, k, a) {
+    const F = [];
+    const path = Object.fromEntries(a.path.map(p => [p.k, 'path']));
+    F.push({ t: a.b, hl: { ...path, [k]: 'new' }, bf: true, cap: `Chèn ${k} như BST, tô vàng đường đi` });
+    if (a.z !== null) {
+      F.push({ t: a.b, hl: { [a.z]: 'bad', [a.y]: 'path', [a.x]: 'path', [k]: 'new' }, bf: true, cap: `${a.z} có BF = ${a.bfz > 0 ? '+' : ''}${a.bfz} → ca ${a.cas}. Ba nút ${a.z}, ${a.y}, ${a.x}` });
+      F.push({ t: a.after, hl: { [a.mid]: 'mid' }, cap: `Trung vị ${a.mid} lên làm cha → cân bằng` });
+    } else F.push({ t: a.after, hl: { [k]: 'new' }, bf: true, cap: 'Mọi BF trong {−1, 0, 1}: không quay' });
+    return F;
+  }
+
+  // khung hình + nháp cho cả dãy chèn
+  function seqFrames(ks) {
+    let t = null; const F = [], marks = [];
+    for (const k of ks) {
+      const a = analyze(t, k);
+      if (a.z !== null) {
+        F.push({ t: a.b, hl: { [a.z]: 'bad', [a.y]: 'path', [a.x]: 'path', [k]: 'new' }, bf: true, cap: `Chèn ${k} → ${a.z} lệch, ca ${a.cas}` });
+        F.push({ t: a.after, hl: { [a.mid]: 'mid' }, cap: `Trung vị (${[a.z, a.y, a.x].sort((p, q) => p - q).join(', ')}) = ${a.mid} lên` });
+        marks.push(`${k}✗ ${a.cas} ở ${a.z} → ${a.mid} lên`);
+      } else marks.push(`${k}✓`);
+      t = a.after;
+    }
+    F.push({ t, hl: {}, cap: 'Cây cuối cùng' });
+    return { t, F, marks };
+  }
+
+  // ---------- 7 ải ----------
+  const GEN = [];
+
+  // Ải 1: chiều cao, BF, công thức
+  GEN[0] = () => {
+    if (rnd() < 0.25) {
+      const h = ri(3, 7);
+      const maxQ = rnd() < 0.4;
+      const right = maxQ ? 2 ** h - 1 : minN(h);
+      const p = maxQ
+        ? pack(right, [[minN(h), 'Đó là số nút ÍT nhất.'], [2 ** h, 'Quên trừ 1.'], [2 ** (h - 1), 'Đó là số nút ở tầng cuối.'], [2 ** h + 1, 'Cộng thừa.']])
+        : pack(right, [[minN(h - 1), `Đó là N(${h - 1}), lệch 1 tầng.`], [2 ** h - 1, 'Đó là số nút TỐI ĐA (cây đầy).'], [2 ** (h - 1), 'Không có công thức 2^(h−1) cho AVL.'], [minN(h + 1), `Đó là N(${h + 1}).`]]);
+      const seq = [1, 2, 3, 4, 5, 6, 7].map(i => `N(${i})=${minN(i)}`).join(' · ');
+      return p && {
+        ...p, type: 'Công thức',
+        stem: maxQ ? `Cây AVL cao <b>${h}</b> (cây 1 nút cao 1) có <b>tối đa</b> bao nhiêu nút?` : `Cây AVL cao <b>${h}</b> (cây 1 nút cao 1) có <b>ít nhất</b> bao nhiêu nút?`,
+        pro: maxQ ? 'Tối đa = cây nhị phân đầy: 2^h − 1. AVL không đổi gì.' : 'Ít nhất = cây "Fibonacci": N(h) = N(h−1) + N(h−2) + 1. Viết dãy ra là xong.',
+        draft: maxQ ? [`2^${h} − 1 = ${2 ** h} − 1 = ${right}`] : ['N(1)=1, N(2)=2, mỗi số = 2 số trước cộng nhau + 1', seq],
+        tip: 'Đề ghi "cây 1 nút cao 0" thì dịch dãy đi 1 bậc. Luôn đọc quy ước trước.',
+        frames: [],
+      };
+    }
+    const ks = keys(ri(6, 8));
+    const t = buildBST(ks);
+    const cand = nodes(t).filter(n => n.l || n.r);
+    const n = pick(cand);
+    const hl = H(n.l), hr = H(n.r), right = hl - hr;
+    const p = pack(right, [[-right, 'Lấy phải trừ trái: ngược dấu.'], [right + 1, 'Đếm chiều cao lệch 1 (quên lá cao 1?).'], [right - 1, 'Đếm chiều cao lệch 1.'], [hl, 'Đó mới là h(trái).'], [right + 2, 'Đếm cạnh thay vì nút.']]);
+    return p && {
+      ...p, type: 'Hệ số cân bằng',
+      stem: `Cây BST trong hình. <b>BF</b> của nút <b>${n.k}</b> (BF = h(trái) − h(phải), cây 1 nút cao 1) là:`,
+      fig: { t, hl: { [n.k]: 'bad' } },
+      pro: 'Không cần cả cây. Chỉ nhìn 2 cây con của nút được hỏi, đếm số TẦNG mỗi bên.',
+      draft: [`cây con trái của ${n.k}: ${n.l ? 'cao ' + hl : 'rỗng → 0'}`, `cây con phải của ${n.k}: ${n.r ? 'cao ' + hr : 'rỗng → 0'}`, `BF = ${hl} − ${hr} = ${right}`],
+      tip: 'Ghi chiều cao từ lá đi lên: lá = 1, cha = 1 + max(2 con). Nhanh hơn đếm từ trên xuống.',
+      frames: [{ t, hl: { [n.k]: 'bad' }, h: true, cap: `Số tím cạnh mỗi nút là chiều cao. ${n.k}: trái ${hl}, phải ${hr}` }],
+    };
+  };
+
+  // cây AVL + khóa chèn gây lệch
+  function unbalancedCase(n, need = true) {
+    for (let tries = 0; tries < 80; tries++) {
+      const t = build(keys(n));
+      const used = new Set(ino(t));
+      const k = ri(1, 19) * 5 + pick([-2, 2]);
+      if (used.has(k)) continue;
+      const a = analyze(t, k);
+      if (!need || a.z !== null) return { t, k, a };
+    }
+    return null;
+  }
+
+  // Ải 2: tìm nút lệch
+  GEN[1] = () => {
+    const c = unbalancedCase(ri(4, 7), rnd() < 0.85);
+    if (!c) return null;
+    const { t, k, a } = c;
+    const par = a.path.at(-2)?.k;
+    const right = a.z === null ? 'Không có nút lệch' : a.z;
+    const p = pack(right, [
+      [a.b.k !== a.z ? a.b.k : 'Không có nút lệch', a.b.k !== a.z ? 'Gốc: chưa chắc lệch. Phải tìm từ DƯỚI lên.' : 'Có nút lệch.'],
+      [par, 'Cha của nút mới không bao giờ lệch.'],
+      [a.y ?? 'Không có nút lệch', a.z === null ? 'Có nút lệch đâu.' : 'Đó là con của nút lệch.'],
+      [a.z === null ? a.b.k : 'Không có nút lệch', a.z === null ? 'Gốc vẫn cân bằng.' : `${a.z} có BF = ${a.bfz}.`],
+      [a.path[0].k, 'Đó là gốc.'],
+    ]);
+    return p && {
+      ...p, type: 'Tìm nút lệch',
+      stem: `Chèn <b>${k}</b> vào cây AVL dưới (chưa cân bằng lại). Nút <b>mất cân bằng đầu tiên</b> (thấp nhất) cần sửa là:`,
+      fig: { t }, keys: [k],
+      pro: 'Chỉ các nút trên ĐƯỜNG ĐI từ gốc xuống nút mới bị đổi chiều cao. Đi ngược từ nút mới lên, gặp |BF| = 2 đầu tiên là dừng.',
+      draft: draft(t, k, a),
+      tip: 'Cha trực tiếp của nút mới không bao giờ lệch. Bắt đầu soi từ ông trở lên.',
+      frames: insFrames(t, k, a).slice(0, 2),
+    };
+  };
+
+  // Ải 3: gọi tên ca
+  GEN[2] = () => {
+    let t, k, a;
+    if (rnd() < 0.35) {
+      const cas = pick(['LL', 'RR', 'LR', 'RL']);
+      const off = ri(0, 6) * 5, base = { LL: [30, 20, 10], RR: [10, 20, 30], LR: [30, 10, 20], RL: [10, 30, 20] }[cas].map(v => v + off);
+      t = build(base.slice(0, 2)); k = base[2]; a = analyze(t, k);
+    } else {
+      const c = unbalancedCase(ri(4, 7));
+      if (!c) return null;
+      ({ t, k, a } = c);
+    }
+    const p = pack(CASES[a.cas], Object.entries(CASES).filter(([c]) => c !== a.cas).map(([c, v]) => [v, `Đường rẽ thật là ${a.cas[0] === 'L' ? 'trái' : 'phải'}–${a.cas[1] === 'L' ? 'trái' : 'phải'}, không phải ${c}.`]));
+    return p && {
+      ...p, type: 'Gọi tên ca',
+      stem: `Chèn <b>${k}</b> vào cây AVL dưới. Đây là ca nào và phải quay thế nào?`,
+      fig: { t }, keys: [k],
+      pro: 'Tìm nút lệch, rồi nhìn đúng 2 bước rẽ từ nó xuống phía nút mới. Hai chữ cái đó là tên ca.',
+      draft: draft(t, k, a),
+      tip: '"Right of Left" = lệch TRÁI, con trái nghiêng PHẢI = LR. Ca chéo (LR, RL) luôn quay 2 lần.',
+      frames: insFrames(t, k, a),
+    };
+  };
+
+  // Ải 4: trung vị lên ngôi
+  GEN[3] = () => {
+    const c = unbalancedCase(ri(4, 8));
+    if (!c) return null;
+    const { t, k, a } = c;
+    const other = ino(a.b).filter(v => ![a.z, a.y, a.x].includes(v));
+    const s = [a.z, a.y, a.x];
+    const p = pack(a.mid, [
+      ...s.filter(v => v !== a.mid).map(v => [v, v === a.y ? 'Quay đơn đưa con lên: chỉ đúng với ca thẳng (LL/RR).' : v === a.z ? 'Nút lệch luôn bị đẩy xuống.' : 'Không phải số giữa của 3 nút.']),
+      [other.length ? pick(other) : a.b.k, 'Nút này không nằm trong 3 nút bị quay.'],
+    ]);
+    return p && {
+      ...p, type: 'Trung vị lên ngôi',
+      stem: `Chèn <b>${k}</b> vào cây AVL dưới. Sau khi cân bằng lại, nút nào đứng vào <b>chỗ cũ của nút lệch</b>?`,
+      fig: { t }, keys: [k],
+      pro: 'Quên LL/LR đi. Lấy 3 nút trên đường từ nút lệch xuống (nút lệch, con, cháu), xếp tăng dần: số GIỮA lên.',
+      draft: draft(t, k, a),
+      tip: 'Mẹo trung vị đúng cho cả 4 ca. Các cây con còn lại treo vào khe trống theo đúng thứ tự BST.',
+      frames: insFrames(t, k, a),
+    };
+  };
+
+  // phương án sai cho câu "cây kết quả"
+  function wrongTrees(t, k, a, read) {
+    const W = [];
+    W.push([read(a.b), 'Chèn như BST, quên cân bằng lại.']);
+    if (a.z !== null && (a.cas === 'LR' || a.cas === 'RL')) {
+      const s = at(cl(a.b), a.z, n => a.cas[0] === 'L' ? rotR(n) : rotL(n));
+      W.push([read(s), 'Ca chéo mà chỉ quay 1 lần.']);
+    }
+    if (a.z !== null && a.z !== a.b.k) {
+      const s = cl(a.b);
+      const side = a.cas[0] === 'L' ? s.l : s.r;
+      if (side) W.push([read(a.cas[0] === 'L' ? rotR(s) : rotL(s)), 'Quay ở gốc thay vì ở nút lệch thấp nhất.']);
+    }
+    return W;
+  }
+
+  const READS = [
+    ['Preorder (NLR)', pre, 'Preorder luôn bắt đầu bằng gốc: biết gốc là loại được ngay 1–2 đáp án.'],
+    ['Postorder (LRN)', post, 'Postorder luôn kết thúc bằng gốc.'],
+    ['các nút ở level 2 (gốc là level 0), tăng dần', t => lvl(t, 2).sort((p, q) => p - q), 'Hỏi level 2 thì chỉ cần vẽ đúng 3 tầng đầu của cây cuối.'],
+  ];
+
+  // Ải 5: chèn 1 phát
+  GEN[4] = () => {
+    const c = unbalancedCase(ri(5, 8), rnd() < 0.85);
+    if (!c) return null;
+    const { t, k, a } = c;
+    const [name, read, tip] = pick(READS.slice(0, 2));
+    const right = read(a.after);
+    const W = [...wrongTrees(t, k, a, read), [read === pre ? post(a.after) : pre(a.after), read === pre ? 'Đó là Postorder.' : 'Đó là Preorder.'], [swapVar(right), 'Đúng gốc, sai thứ tự 1 nhánh.'], [swapVar(right), 'Đảo 2 nút kề nhau.']];
+    const p = pack(right, W);
+    return p && {
+      ...p, type: 'Chèn 1 phát',
+      stem: `Chèn <b>${k}</b> vào cây AVL dưới. <b>${name}</b> của cây sau khi cân bằng là:`,
+      fig: { t }, keys: [k],
+      pro: 'Ba việc: đặt như BST → tìm nút lệch thấp nhất → trung vị lên. Các nhánh không dính đường đi thì giữ nguyên, chép lại.',
+      draft: draft(t, k, a), tip,
+      frames: insFrames(t, k, a),
+    };
+  };
+
+  function seqQ(nMin, nMax, minRot, label) {
+    for (let tries = 0; tries < 60; tries++) {
+      const ks = keys(ri(nMin, nMax));
+      const S = seqFrames(ks);
+      const rot = S.marks.filter(m => m.includes('✗')).length;
+      if (rot < minRot) continue;
+      const [name, read, tip] = pick(READS);
+      const right = read(S.t);
+      if (!right.length) continue;
+      const bstT = buildBST(ks);
+      const W = [[read(bstT), 'Chèn như BST, quên quay.']];
+      if (read === pre) W.push([post(S.t), 'Đó là Postorder.'], [ino(S.t), 'Đó là Inorder (dãy tăng dần).']);
+      if (read === post) W.push([pre(S.t), 'Đó là Preorder.']);
+      if (read !== pre && read !== post) W.push([lvl(S.t, 1).sort((p, q) => p - q), 'Đó là level 1.'], [lvl(S.t, 3).sort((p, q) => p - q), 'Đó là level 3.']);
+      W.push([swapVar(right.length > 2 ? right : [...right, S.t.k]), 'Sai thứ tự 1 nhánh.'], [swapVar(right.length > 2 ? right : [...right, S.t.k]), 'Đảo 2 nút kề nhau.']);
+      const p = pack(right, W);
+      if (!p) continue;
+      return {
+        ...p, type: label,
+        stem: `Chèn lần lượt <code>${ks.join(', ')}</code> vào cây AVL rỗng. <b>${name}</b> của cây cuối là:`,
+        pro: 'Đề chỉ hỏi cây CUỐI. Nháp 1 dòng dãy số, đánh ✓ lần chèn yên ổn, ✗ lần phải quay. Chỉ vẽ lại cây ở dấu ✗.',
+        draft: S.marks, tip,
+        frames: S.F, keys: ks,
+      };
+    }
+    return null;
+  }
+  GEN[5] = () => seqQ(5, 7, 2, 'Chuỗi chèn');
+  GEN[6] = () => seqQ(8, 10, 3, 'Trùm cuối');
+
+  function gen(level) {
+    for (let i = 0; i < 40; i++) { const q = GEN[level](); if (q) return q; }
+    throw new Error('không sinh được câu ở ải ' + level);
+  }
+
+  return { cl, rotL, rotR, leaves, N, H, BF, build, buildBST, analyze, pre, ino, post, lvl, isAVL, minN, gen, fmt, nodes, setSeed: s => { seed = s; } };
+})();
+if (typeof module !== 'undefined') module.exports = A;
+
+</script>
+
+<script id="lesson-logic">
+(function(global){
+  const E = (typeof A !== 'undefined') ? A : (typeof require !== 'undefined' ? require('../../dsa-quiz/avl.js') : null);
+  if (!E) throw new Error('Thiếu engine AVL');
+
+  const PRESETS = [
+    { id: 'all4', label: 'Đủ 4 kiểu xoay (LL, RR, RL, LR)', keys: [40, 20, 10, 60, 70, 50, 55, 15, 18] },
+    { id: 'lr', label: 'Ca xoay kép LR', keys: [30, 10, 20] },
+    { id: 'twoz', label: 'Lệch 2 nút (chọn thấp nhất)', keys: [50, 30, 70, 20, 40, 10, 5] },
+    { id: 'no_rot', label: 'Ca biên: không cần xoay', keys: [40, 20, 60, 10, 30, 50, 70] },
+  ];
+
+  // Hàm phụ: tìm danh sách tất cả các nút trên đường đi có |BF| > 1 (để phát hiện ca nhiều nút lệch như twoz)
+  function allUnbalanced(path) {
+    const out = [];
+    for (let i = path.length - 2; i >= 0; i--) {
+      if (Math.abs(E.BF(path[i])) > 1) out.push(path[i].k);
+    }
+    return out;
+  }
+
+  // Hàm phụ: thực hiện bước xoay đầu của ca kép (LR/RL) trên bản sao cây b để minh họa bước trung gian
+  function applyFirstRotation(bTree, zKey, cas) {
+    const copy = E.cl(bTree);
+    const patch = n => {
+      if (!n) return null;
+      if (n.k === zKey) {
+        if (cas === 'LR') n.l = E.rotL(n.l);
+        if (cas === 'RL') n.r = E.rotR(n.r);
+        return n;
+      }
+      if (zKey < n.k) n.l = patch(n.l);
+      else n.r = patch(n.r);
+      return n;
+    };
+    return patch(copy);
+  }
+
+  function fmtBF(b) { return b > 0 ? `+${b}` : `${b}`; }
+
+  // Tạo bộ options câu đoán dựa trên kết quả thật của A.analyze
+  // trộn phương án để đáp án đúng không luôn nằm đầu
+  function mixQ(q) {
+    if (!q) return q;
+    const idx = q.o.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    return { ...q, o: idx.map(i => q.o[i]), a: idx.indexOf(q.a) };
+  }
+  function buildPredictForCase(a, tBefore, k) { return mixQ(buildPredictRaw(a, tBefore, k)); }
+  function buildPredictRaw(a, tBefore, k) {
+    const allBad = allUnbalanced(a.path);
+    if (allBad.length >= 2) {
+      // Câu dễ sai nhất: lệch 2 nút, chọn nút thấp nhất hay gốc
+      const highest = allBad[allBad.length - 1];
+      const par = a.path.length >= 2 ? a.path[a.path.length - 2].k : a.b.k;
+      const optsRaw = [
+        { txt: `Nút ${a.z} (thấp nhất)`, ok: true },
+        { txt: `Nút ${highest} (cao nhất / gần gốc)`, ok: false },
+        { txt: `Nút ${par} (cha trực tiếp của ${k})`, ok: false },
+      ];
+      return {
+        q: `Có tới ${allBad.length} nút bị |BF|=2 (${allBad.join(', ')}). Ta phải xoay tại nút nào?`,
+        o: optsRaw.map(x => x.txt),
+        a: 0,
+        why: `Luôn đi từ nút mới ${k} ngược lên và dừng ở nút lệch ĐẦU TIÊN (thấp nhất) là ${a.z}. Xoay ở ${a.z} tự kéo chiều cao các nút phía trên về cân bằng.`
+      };
+    }
+    if (a.z === null) {
+      return {
+        q: `Sau khi gắn ${k} vào cây, ta có cần xoay để cân bằng không?`,
+        o: ['Không cần xoay (mọi |BF| ≤ 1)', `Có, xoay tại gốc ${a.b.k}`, `Có, xoay tại nút ${k}`],
+        a: 0,
+        why: `Mọi nút trên đường đi đều có |BF| ≤ 1 nên cây đã cân bằng sẵn, không phải xoay.`
+      };
+    }
+    const allCases = ['LL', 'RR', 'LR', 'RL'];
+    const labels = {
+      LL: 'LL (quay phải 1 lần tại z)',
+      RR: 'RR (quay trái 1 lần tại z)',
+      LR: 'LR (quay trái con trái, rồi phải tại z)',
+      RL: 'RL (quay phải con phải, rồi trái tại z)'
+    };
+    const aIdx = allCases.indexOf(a.cas);
+    return {
+      q: `Nút lệch thấp nhất là z = ${a.z}. Hai bước rẽ từ ${a.z} xuống ${k} thuộc kiểu xoay nào?`,
+      o: allCases.map(c => labels[c]),
+      a: aIdx,
+      why: `Từ z=${a.z} rẽ ${a.cas[0]==='L'?'trái':'phải'} sang y=${a.y}, rồi rẽ ${a.cas[1]==='L'?'trái':'phải'} về phía x=${a.x} → ca ${a.cas}. Trung vị ${a.mid} sẽ lên thay ${a.z}.`
+    };
+  }
+
+  function buildAVLSteps(keys) {
+    const steps = [];
+    const trace = [];
+    let t = null;
+
+    if (!keys.length) return { steps: [], trace: [], finalTree: null };
+
+    keys.forEach((k, idx) => {
+      const tBefore = E.cl(t);
+      const a = E.analyze(tBefore, k);
+      const pathKeys = a.path.map(n => n.k);
+
+      // Tạo chuỗi so sánh từ gốc xuống chỗ đặt k
+      const cmps = [];
+      for (let i = 0; i < a.path.length - 1; i++) {
+        const pk = a.path[i].k;
+        cmps.push(`${k} ${k < pk ? '<' : '>'} ${pk} → ${k < pk ? 'trái' : 'phải'}`);
+      }
+
+      // Bước 1: Chèn như BST (trước khi xoay)
+      const hlIns = {};
+      pathKeys.forEach(pk => { hlIns[pk] = 'path'; });
+      hlIns[k] = 'new';
+
+      const traceIdx = trace.length;
+      if (a.z === null) {
+        trace.push({
+          idx: idx + 1,
+          key: k,
+          bfText: pathKeys.length > 1 ? `max |BF| ≤ 1` : 'BF = 0',
+          z: '—',
+          cas: 'Không xoay ✓',
+          mid: '—',
+          h: E.H(a.after),
+          changed: false
+        });
+      } else {
+        trace.push({
+          idx: idx + 1,
+          key: k,
+          bfText: `BF(${a.z}) = ${fmtBF(a.bfz)}`,
+          z: String(a.z),
+          cas: a.cas,
+          mid: String(a.mid),
+          h: E.H(a.after),
+          changed: true
+        });
+      }
+
+      steps.push({
+        tree: E.cl(a.b),
+        hl: hlIns,
+        arrow: null,
+        traceIdx,
+        ev: cmps.length ? `Chèn ${k}: ${cmps.join(' ; ')}` : `Chèn ${k}: cây đang rỗng → đặt làm gốc`,
+        msg: cmps.length
+          ? `Đặt <span class="hl-c4">${k}</span> vào chỗ trống như BST thường. Tiếp theo ta đi ngược từ lá lên gốc để cập nhật chiều cao <code>h</code> và độ lệch <code>BF</code>.`
+          : `Cây rỗng nên <span class="hl-c4">${k}</span> làm gốc, chiều cao bằng 1 và <code>BF = 0</code>.`,
+        q: (a.z === null && a.path.length >= 3) ? buildPredictForCase(a, tBefore, k) : null
+      });
+
+      if (a.z === null) {
+        t = a.after;
+        return;
+      }
+
+      // Bước 2: Phát hiện nút lệch thấp nhất z (kèm câu hỏi đoán nếu bật Tự đoán trước)
+      const pathUp = a.path.slice(0, -1).reverse().map(n => `${n.k}(BF=${fmtBF(E.BF(n))})`).join(' ← ');
+      const hlBad = { [a.z]: 'bad', [a.y]: 'zyx', [a.x]: 'zyx', [k]: 'new' };
+      const allBad = allUnbalanced(a.path);
+      const multiNote = allBad.length >= 2 ? ` (cả ${allBad.join(', ')} đều lệch, nhưng chọn ${a.z} vì thấp nhất)` : '';
+
+      const dir1 = a.cas[0] === 'L' ? 'trái' : 'phải';
+      const dir2 = a.cas[1] === 'L' ? 'trái' : 'phải';
+      const rotArrow = (a.cas === 'LL' || a.cas === 'RR')
+        ? { type: a.cas, pivot: a.z, child: a.y }
+        : { type: a.cas, pivot: a.z, child: a.y, grand: a.x, step: 1 };
+
+      steps.push({
+        tree: E.cl(a.b),
+        hl: hlBad,
+        arrow: rotArrow,
+        traceIdx,
+        ev: `Đi ngược lên: ${pathUp} → dừng tại z = ${a.z} (BF = ${fmtBF(a.bfz)}) · ca ${a.cas}`,
+        msg: `Nút <span class="hl-c2">${a.z}</span> lệch đầu tiên${multiNote}. Từ <span class="hl-c2">${a.z}</span> đi ${dir1} tới ${a.y} rồi ${dir2} tới ${a.x} → <b>ca ${a.cas}</b>.`,
+        q: buildPredictForCase(a, tBefore, k)
+      });
+
+      // Nếu là ca kép LR hoặc RL: thêm bước trung gian sau phép xoay 1
+      if (a.cas === 'LR' || a.cas === 'RL') {
+        const midTree = applyFirstRotation(a.b, a.z, a.cas);
+        const step1Desc = a.cas === 'LR' ? `quay trái tại con ${a.y}` : `quay phải tại con ${a.y}`;
+        const step2Desc = a.cas === 'LR' ? `quay phải tại z = ${a.z}` : `quay trái tại z = ${a.z}`;
+        steps.push({
+          tree: midTree,
+          hl: { [a.z]: 'bad', [a.x]: 'zyx', [a.y]: 'path' },
+          arrow: { type: a.cas === 'LR' ? 'LL' : 'RR', pivot: a.z, child: a.x },
+          traceIdx,
+          ev: `Ca ${a.cas} (lần 1/2): ${step1Desc} → duỗi thành ca thẳng để chuẩn bị ${step2Desc}`,
+          msg: `Sau phép xoay thứ nhất quanh <span class="hl-c1">${a.y}</span>, ba nút (${a.z}, ${a.x}, ${a.y}) đã thẳng hàng. Giờ chỉ cần ${step2Desc} là xong.`
+        });
+      }
+
+      // Bước 3: Hoàn tất cân bằng — trung vị lên ngôi
+      const sorted3 = [a.z, a.y, a.x].sort((p, q) => p - q);
+      steps.push({
+        tree: E.cl(a.after),
+        hl: { [a.mid]: 'mid', [sorted3[0]]: 'path', [sorted3[2]]: 'path' },
+        arrow: null,
+        traceIdx,
+        ev: `3 nút (${sorted3.join(', ')}) → trung vị ${a.mid} lên thay ${a.z} (${sorted3[0]} trái, ${sorted3[2]} phải)`,
+        msg: `Xong ca <b>${a.cas}</b>: trung vị <span class="hl-c4">${a.mid}</span> lên làm cha mới, đẩy ${sorted3[0]} sang trái và ${sorted3[2]} sang phải. Mọi <code>|BF| ≤ 1</code> trở lại.`
+      });
+
+      t = a.after;
+    });
+
+    return { steps, trace, finalTree: t };
+  }
+
+  // Dữ liệu Đúng và Sai song song
+  function buildCompareTabs() {
+    // Tab 0: Lỗi xoay ở nút lệch cao nhất (gốc 50) thay vì thấp nhất (30) trên [50,30,70,20,40,10] + chèn 5
+    const base0 = E.build([50, 30, 70, 20, 40, 10]);
+    const a0 = E.analyze(base0, 5);
+    const wrong0 = E.rotR(E.cl(a0.b)); // xoay nhầm tại gốc 50
+
+    // Tab 1: Ca LR [30,10] + chèn 20 — bản sai quay phải 1 lần như LL
+    const base1 = E.build([30, 10]);
+    const a1 = E.analyze(base1, 20);
+    const mid1 = applyFirstRotation(a1.b, a1.z, 'LR');
+    const wrong1 = E.rotR(E.cl(a1.b)); // quay phải 1 lần nhầm thành LL
+
+    return [
+      {
+        title: 'Xoay ở nút lệch thấp nhất vs gốc',
+        steps: [
+          {
+            ok: { tree: E.cl(base0), hl: {}, msg: 'Cây ban đầu đang cân bằng (mọi |BF| ≤ 1).' },
+            bad: { tree: E.cl(base0), hl: {}, msg: 'Cây ban đầu giống hệt bên trái.' }
+          },
+          {
+            ok: { tree: E.cl(a0.b), hl: { 5: 'new', 30: 'bad', 50: 'bad' }, msg: 'Chèn 5: cả <b>30</b> (BF=+2) và <b>50</b> (BF=+2) đều lệch. Bản đúng chọn <b>30 (thấp nhất)</b>.' },
+            bad: { tree: E.cl(a0.b), hl: { 5: 'new', 30: 'bad', 50: 'bad' }, msg: 'Chèn 5: cả 30 và 50 đều có BF=+2. Bản sai vội chọn <b>gốc 50 (cao nhất)</b>.' }
+          },
+          {
+            ok: { tree: E.cl(a0.after), hl: { 20: 'mid' }, msg: 'Quay phải tại 30 (20 lên thay). Kết quả: cả cây cân bằng sạch (mọi |BF| ≤ 1)!' },
+            bad: { tree: wrong0, hl: { 30: 'bad', 50: 'path' }, msg: 'Quay phải tại gốc 50: nút <b>30 vẫn lệch BF=+2</b>, không cân bằng được nhánh dưới!' }
+          }
+        ]
+      },
+      {
+        title: 'Ca LR xoay 2 lần vs quay 1 lần như LL',
+        steps: [
+          {
+            ok: { tree: E.cl(base1), hl: {}, msg: 'Cây ban đầu có 30 và con trái 10.' },
+            bad: { tree: E.cl(base1), hl: {}, msg: 'Cây ban đầu có 30 và con trái 10.' }
+          },
+          {
+            ok: { tree: E.cl(a1.b), hl: { 20: 'new', 30: 'bad', 10: 'zyx' }, msg: 'Chèn 20: đường rẽ từ 30 là <b>Trái (10) → Phải (20)</b> = ca <b>LR</b>.' },
+            bad: { tree: E.cl(a1.b), hl: { 20: 'new', 30: 'bad', 10: 'zyx' }, msg: 'Chèn 20: thấy 30 lệch trái (BF=+2) nên bản sai tưởng là LL, chỉ quay phải 1 lần!' }
+          },
+          {
+            ok: { tree: mid1, hl: { 30: 'bad', 20: 'mid' }, msg: 'Bước 1 của LR: quay trái con 10 để duỗi thẳng hàng 30–20–10.' },
+            bad: { tree: wrong1, hl: { 10: 'bad', 20: 'new' }, msg: 'Quay phải thẳng ở 30: đẩy 10 lên gốc nhưng <b>10 vẫn lệch BF=−2</b> (hỏng luôn)!' }
+          },
+          {
+            ok: { tree: E.cl(a1.after), hl: { 20: 'mid' }, msg: 'Bước 2 của LR: quay phải tại 30 → trung vị <b>20 lên làm gốc</b>. Cân bằng hoàn hảo!' },
+            bad: { tree: wrong1, hl: { 10: 'bad', 20: 'new' }, msg: 'Cây sai kẹt cứng ở trạng thái lệch bên phải. Ghi nhớ: gấp khúc (LR/RL) phải xoay 2 lần.' }
+          }
+        ]
+      }
+    ];
+  }
+
+  // Các màn cho Bạn là máy
+  function buildArcadeChallenges() {
+    return [
+      { label: 'Màn 1', base: [40, 20, 60, 10], ins: 5 },
+      { label: 'Màn 2', base: [30, 10, 50, 70], ins: 80 },
+      { label: 'Màn 3', base: [50, 20, 70, 10, 30], ins: 25 },
+      { label: 'Màn 4', base: [30, 10, 60, 50, 70], ins: 45 },
+      { label: 'Màn 5', base: [50, 30, 70, 20, 40, 10], ins: 5 },
+      { label: 'Màn 6', base: [40, 20, 60, 10, 50], ins: 30 },
+    ].map(c => {
+      const t = E.build(c.base);
+      const a = E.analyze(t, c.ins);
+      return { ...c, a };
+    });
+  }
+
+  const exported = { PRESETS, buildAVLSteps, buildCompareTabs, buildArcadeChallenges, allUnbalanced };
+  if (typeof module !== 'undefined' && module.exports) module.exports = exported;
+  else global.AVL_LESSON = exported;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const NS = 'http://www.w3.org/2000/svg';
+  const { PRESETS, buildAVLSteps, buildCompareTabs, buildArcadeChallenges } = window.AVL_LESSON;
+
+  // Đặt toạ độ (x, y) cho cây bằng bố cục inorder để không bao giờ chồng chéo nút
+  function layoutTree(root, width, topPad, levelGap) {
+    const pos = new Map();
+    const list = [];
+    let order = 0;
+    function walk(n, depth) {
+      if (!n) return;
+      walk(n.l, depth + 1);
+      const item = { node: n, idx: order++, depth };
+      list.push(item);
+      walk(n.r, depth + 1);
+    }
+    walk(root, 0);
+    const total = Math.max(1, list.length);
+    const sidePad = 48;
+    const span = Math.max(60, width - sidePad * 2);
+    list.forEach(item => {
+      const x = total === 1 ? width / 2 : sidePad + (item.idx / (total - 1)) * span;
+      const y = topPad + item.depth * levelGap;
+      pos.set(item.node.k, { x, y, node: item.node });
+    });
+    return { pos, list };
+  }
+
+  function renderAVLTree(svg, tree, opts = {}) {
+    svg.innerHTML = '';
+    const vb = svg.getAttribute('viewBox').split(' ').map(Number);
+    const W = vb[2], H = vb[3];
+    if (!tree) {
+      const txt = document.createElementNS(NS, 'text');
+      txt.setAttribute('x', W / 2); txt.setAttribute('y', H / 2);
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('fill', 'var(--smut)');
+      txt.textContent = 'Cây rỗng';
+      svg.appendChild(txt);
+      return;
+    }
+
+    const depth = A.H(tree);
+    const topPad = 42;
+    const levelGap = Math.min(72, Math.max(50, (H - 85) / Math.max(1, depth - 1)));
+    const { pos, list } = layoutTree(tree, W, topPad, levelGap);
+    const hl = opts.hl || {};
+    const radius = list.length > 9 ? 19 : 22;
+
+    // Vẽ cạnh
+    const gEdges = document.createElementNS(NS, 'g');
+    list.forEach(({ node }) => {
+      const p = pos.get(node.k);
+      [node.l, node.r].forEach(ch => {
+        if (!ch) return;
+        const cp = pos.get(ch.k);
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('x1', p.x); line.setAttribute('y1', p.y);
+        line.setAttribute('x2', cp.x); line.setAttribute('y2', cp.y);
+        const onPath = (hl[node.k] && hl[ch.k]);
+        line.setAttribute('stroke', onPath ? 'var(--c2)' : 'var(--sline)');
+        line.setAttribute('stroke-width', onPath ? '3.4' : '2.2');
+        gEdges.appendChild(line);
+      });
+    });
+    svg.appendChild(gEdges);
+
+    // Mũi tên chỉ hướng xoay (nếu có)
+    if (opts.arrow && pos.has(opts.arrow.pivot)) {
+      const pv = pos.get(opts.arrow.pivot);
+      const isRight = opts.arrow.type === 'LL' || opts.arrow.type === 'RL';
+      const arc = document.createElementNS(NS, 'path');
+      const rArc = radius + 12;
+      const sx = pv.x + (isRight ? -rArc : rArc);
+      const ex = pv.x + (isRight ? rArc : -rArc);
+      const sy = pv.y - 6;
+      const sweep = isRight ? 1 : 0;
+      arc.setAttribute('d', `M ${sx} ${sy} A ${rArc} ${rArc} 0 0 ${sweep} ${ex} ${sy}`);
+      arc.setAttribute('fill', 'none');
+      arc.setAttribute('stroke', 'var(--c3)');
+      arc.setAttribute('stroke-width', '3');
+      arc.setAttribute('stroke-dasharray', '5 4');
+      svg.appendChild(arc);
+
+      const lbl = document.createElementNS(NS, 'text');
+      lbl.setAttribute('x', pv.x);
+      lbl.setAttribute('y', pv.y - radius - 17);
+      lbl.setAttribute('text-anchor', 'middle');
+      lbl.setAttribute('font-size', '12.5');
+      lbl.setAttribute('font-weight', '800');
+      lbl.setAttribute('fill', 'var(--c3)');
+      lbl.textContent = opts.arrow.step === 1
+        ? `Xoay kép ${opts.arrow.type}`
+        : (isRight ? '↻ Quay phải' : '↺ Quay trái');
+      svg.appendChild(lbl);
+    }
+
+    // Vẽ nút
+    const gNodes = document.createElementNS(NS, 'g');
+    list.forEach(({ node }) => {
+      const p = pos.get(node.k);
+      const role = hl[node.k];
+      const bf = A.BF(node);
+      const h = A.H(node);
+      const isBad = Math.abs(bf) > 1 || role === 'bad';
+
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'node-g' + (opts.onNodeClick ? ' clickable' : ''));
+      g.setAttribute('data-k', node.k);
+      if (opts.onNodeClick) {
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('role', 'button');
+        g.setAttribute('aria-label', `Chọn nút ${node.k}`);
+        g.onclick = () => opts.onNodeClick(node.k);
+        g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); opts.onNodeClick(node.k); } };
+      }
+
+      let fill = 'var(--spanel)';
+      let stroke = 'var(--acc)';
+      let txtColor = 'var(--sink)';
+      let sw = 2.6;
+      if (isBad) { stroke = 'var(--bad)'; fill = 'color-mix(in srgb,var(--bad) 22%,var(--spanel))'; sw = 3.8; }
+      else if (role === 'new' || role === 'mid') { stroke = 'var(--c4)'; fill = 'color-mix(in srgb,var(--c4) 24%,var(--spanel))'; sw = 3.6; }
+      else if (role === 'zyx' || role === 'path') { stroke = 'var(--c2)'; sw = 3.2; }
+
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', radius);
+      c.setAttribute('fill', fill);
+      c.setAttribute('stroke', stroke);
+      c.setAttribute('stroke-width', sw);
+      g.appendChild(c);
+
+      const t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', p.x); t.setAttribute('y', p.y + 6);
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('font-size', list.length > 9 ? '15' : '17');
+      t.setAttribute('font-weight', '800');
+      t.setAttribute('fill', txtColor);
+      t.textContent = node.k;
+      g.appendChild(t);
+
+      // Nhãn h & BF đặt bên dưới nút, lệch hai bên để không đụng cạnh
+      if (!opts.hideMeta) {
+        const bfStr = bf > 0 ? `+${bf}` : `${bf}`;
+        const pill = document.createElementNS(NS, 'rect');
+        const pw = 66, ph = 18;
+        pill.setAttribute('x', p.x - pw / 2);
+        pill.setAttribute('y', p.y + radius + 4);
+        pill.setAttribute('width', pw);
+        pill.setAttribute('height', ph);
+        pill.setAttribute('rx', '9');
+        pill.setAttribute('fill', isBad ? 'var(--bad)' : 'var(--cellbg)');
+        pill.setAttribute('stroke', isBad ? 'var(--bad)' : 'var(--sline)');
+        pill.setAttribute('stroke-width', '1');
+        g.appendChild(pill);
+
+        const meta = document.createElementNS(NS, 'text');
+        meta.setAttribute('x', p.x);
+        meta.setAttribute('y', p.y + radius + 17);
+        meta.setAttribute('text-anchor', 'middle');
+        meta.setAttribute('class', 'mono');
+        meta.setAttribute('font-size', '11.5');
+        meta.setAttribute('font-weight', '700');
+        meta.setAttribute('fill', isBad ? '#ffffff' : 'var(--sink)');
+        meta.textContent = `h=${h} BF=${bfStr}`;
+        g.appendChild(meta);
+      }
+
+      gNodes.appendChild(g);
+    });
+    svg.appendChild(gNodes);
+  }
+
+  // ===== PHẦN 1: GIẢNG TỪNG BƯỚC + BẢNG TRACE =====
+  let activePreset = PRESETS[0].id;
+  let sim = buildAVLSteps(PRESETS[0].keys);
+  let cur = 0;
+  let timer = null;
+  let predictMode = false;
+  let answeredSteps = new Map(); // stepIndex -> { picked, ok }
+
+  function renderPresets() {
+    $('#presets').innerHTML = PRESETS.map(p =>
+      `<button type="button" data-pid="${p.id}" aria-pressed="${p.id === activePreset}">${p.label}</button>`
+    ).join('');
+  }
+
+  function stopAuto() {
+    clearInterval(timer);
+    timer = null;
+    $('#pl').textContent = 'Chạy';
+  }
+
+  function updatePredictScore() {
+    let ok = 0;
+    answeredSteps.forEach(v => { if (v.ok) ok++; });
+    $('#pred-score').textContent = `Đoán: ${ok}/${answeredSteps.size}`;
+  }
+
+  function renderMain() {
+    const s = sim.steps[cur];
+    if (!s) return;
+
+    const lockedByPredict = predictMode && s.q && !answeredSteps.has(cur);
+    if (lockedByPredict && timer) stopAuto();
+
+    // Khi đang chờ đoán ở bước phát hiện nút lệch / kiểm xoay: che nhãn mũi tên để học sinh tự suy luận
+    const displayArrow = lockedByPredict ? null : s.arrow;
+    renderAVLTree($('#main-svg'), s.tree, { hl: lockedByPredict ? {} : s.hl, arrow: displayArrow });
+
+    if (lockedByPredict) {
+      $('#main-ev').textContent = 'Chế độ Tự đoán trước đang bật — hãy chọn đáp án bên dưới.';
+      $('#main-msg').innerHTML = 'Nhìn chiều cao <code>h</code> và độ lệch <code>BF</code> trên từng nút để dự đoán bước tiếp theo.';
+    } else {
+      $('#main-ev').textContent = s.ev;
+      $('#main-msg').innerHTML = s.msg;
+    }
+
+    const pBox = $('#predict-box');
+    if (predictMode && s.q) {
+      pBox.hidden = false;
+      $('#predict-q').textContent = s.q.q;
+      const ansState = answeredSteps.get(cur);
+      $('#predict-opts').innerHTML = s.q.o.map((opt, idx) => {
+        let cls = '';
+        if (ansState) {
+          if (idx === s.q.a) cls = 'ok';
+          else if (idx === ansState.picked && !ansState.ok) cls = 'no';
+        }
+        return `<button type="button" data-oidx="${idx}" class="${cls}" ${ansState ? 'disabled' : ''}>${opt}</button>`;
+      }).join('');
+      const fb = $('#predict-fb');
+      if (ansState) {
+        fb.className = 'fb ' + (ansState.ok ? 'ok' : 'no');
+        fb.textContent = (ansState.ok ? 'Chính xác! ' : 'Chưa đúng. ') + s.q.why;
+      } else {
+        fb.className = 'fb';
+        fb.textContent = '';
+      }
+    } else {
+      pBox.hidden = true;
+    }
+
+    $('#sl').max = Math.max(0, sim.steps.length - 1);
+    $('#sl').value = cur;
+    $('#cnt').textContent = `Bước ${cur + 1}/${sim.steps.length}`;
+    $('#pv').disabled = cur === 0;
+    $('#nx').disabled = cur === sim.steps.length - 1;
+
+    // Bảng trace
+    const nowTrace = s.traceIdx;
+    $('#trace-body').innerHTML = sim.trace.map((r, idx) => {
+      const cls = idx === nowTrace ? 'now' : (idx > nowTrace ? 'future' : '');
+      const chg = r.changed && idx <= nowTrace ? 'chg' : '';
+      return `<tr class="${cls}">
+        <td class="mono">${r.idx}</td>
+        <td class="mono">${r.key}</td>
+        <td class="mono">${r.bfText}</td>
+        <td class="mono ${chg}">${r.z}</td>
+        <td class="mono ${chg}">${r.cas}</td>
+        <td class="mono ${chg}">${r.mid}</td>
+        <td class="mono">${r.h}</td>
+      </tr>`;
+    }).join('');
+
+    updatePredictScore();
+  }
+
+  function loadKeys(keys, pid = '') {
+    stopAuto();
+    activePreset = pid;
+    sim = buildAVLSteps(keys);
+    cur = 0;
+    answeredSteps.clear();
+    renderPresets();
+    renderMain();
+  }
+
+  $('#presets').onclick = e => {
+    const btn = e.target.closest('[data-pid]');
+    if (!btn) return;
+    const p = PRESETS.find(x => x.id === btn.dataset.pid);
+    if (p) {
+      $('#seq-input').value = p.keys.join(', ');
+      $('#seq-err').textContent = '';
+      loadKeys(p.keys, p.id);
+    }
+  };
+
+  $('#custom-form').onsubmit = e => {
+    e.preventDefault();
+    const raw = $('#seq-input').value.trim();
+    const parts = raw.split(/[\s,;]+/).filter(Boolean);
+    const nums = parts.map(Number);
+    if (!nums.length || nums.some(n => !Number.isInteger(n))) {
+      $('#seq-err').textContent = 'Nhập các số nguyên, cách nhau bởi dấu phẩy hoặc khoảng trắng.';
+      return;
+    }
+    if (nums.length > 12) {
+      $('#seq-err').textContent = 'Tối đa 12 khóa để cây vừa màn hình.';
+      return;
+    }
+    if (new Set(nums).size !== nums.length) {
+      $('#seq-err').textContent = 'Các khóa phải khác nhau từng đôi một.';
+      return;
+    }
+    $('#seq-err').textContent = '';
+    loadKeys(nums, '');
+  };
+
+  $('#btn-predict').onclick = e => {
+    predictMode = !predictMode;
+    e.currentTarget.setAttribute('aria-pressed', String(predictMode));
+    e.currentTarget.textContent = predictMode ? 'Tự đoán trước: Bật' : 'Tự đoán trước: Tắt';
+    renderMain();
+  };
+
+  $('#predict-opts').onclick = e => {
+    const btn = e.target.closest('[data-oidx]');
+    if (!btn) return;
+    const s = sim.steps[cur];
+    if (!s || !s.q || answeredSteps.has(cur)) return;
+    const picked = Number(btn.dataset.oidx);
+    answeredSteps.set(cur, { picked, ok: picked === s.q.a });
+    renderMain();
+  };
+
+  const go = k => { cur = Math.max(0, Math.min(sim.steps.length - 1, k)); renderMain(); };
+  $('#pv').onclick = () => { stopAuto(); go(cur - 1); };
+  $('#nx').onclick = () => { stopAuto(); go(cur + 1); };
+  $('#sl').oninput = e => { stopAuto(); go(Number(e.target.value)); };
+  $('#pl').onclick = () => {
+    if (timer) return stopAuto();
+    if (cur >= sim.steps.length - 1) cur = 0;
+    $('#pl').textContent = 'Dừng';
+    timer = setInterval(() => {
+      if (cur >= sim.steps.length - 1) return stopAuto();
+      go(cur + 1);
+    }, 1500);
+    renderMain();
+  };
+
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); stopAuto(); go(cur + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stopAuto(); go(cur - 1); }
+    else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('#pl').click(); }
+  });
+
+  // ===== PHẦN 2: ĐÚNG VÀ SAI =====
+  const cmpTabs = buildCompareTabs();
+  let cmpTabIdx = 0;
+  let cmpCur = 0;
+  let cmpTimer = null;
+
+  function stopCmp() { clearInterval(cmpTimer); cmpTimer = null; $('#cmp-pl').textContent = 'Chạy'; }
+
+  function renderCompare() {
+    const tab = cmpTabs[cmpTabIdx];
+    const s = tab.steps[cmpCur];
+    renderAVLTree($('#cmp-ok-svg'), s.ok.tree, { hl: s.ok.hl });
+    renderAVLTree($('#cmp-bad-svg'), s.bad.tree, { hl: s.bad.hl });
+    $('#cmp-ok-msg').innerHTML = s.ok.msg;
+    $('#cmp-bad-msg').innerHTML = s.bad.msg;
+    $('#cmp-sl').max = tab.steps.length - 1;
+    $('#cmp-sl').value = cmpCur;
+    $('#cmp-cnt').textContent = `Bước ${cmpCur + 1}/${tab.steps.length}`;
+    $('#cmp-pv').disabled = cmpCur === 0;
+    $('#cmp-nx').disabled = cmpCur === tab.steps.length - 1;
+  }
+
+  $('#cmp-tabs').onclick = e => {
+    const b = e.target.closest('[data-cmp]');
+    if (!b) return;
+    stopCmp();
+    cmpTabIdx = Number(b.dataset.cmp);
+    cmpCur = 0;
+    document.querySelectorAll('#cmp-tabs button').forEach((btn, i) => {
+      const on = i === cmpTabIdx;
+      btn.setAttribute('aria-selected', String(on));
+      btn.classList.toggle('pri', on);
+    });
+    renderCompare();
+  };
+  const goCmp = k => { cmpCur = Math.max(0, Math.min(cmpTabs[cmpTabIdx].steps.length - 1, k)); renderCompare(); };
+  $('#cmp-pv').onclick = () => { stopCmp(); goCmp(cmpCur - 1); };
+  $('#cmp-nx').onclick = () => { stopCmp(); goCmp(cmpCur + 1); };
+  $('#cmp-sl').oninput = e => { stopCmp(); goCmp(Number(e.target.value)); };
+  $('#cmp-pl').onclick = () => {
+    if (cmpTimer) return stopCmp();
+    if (cmpCur >= cmpTabs[cmpTabIdx].steps.length - 1) cmpCur = 0;
+    $('#cmp-pl').textContent = 'Dừng';
+    cmpTimer = setInterval(() => {
+      if (cmpCur >= cmpTabs[cmpTabIdx].steps.length - 1) return stopCmp();
+      goCmp(cmpCur + 1);
+    }, 1600);
+    renderCompare();
+  };
+
+  // ===== PHẦN 3: BẠN LÀ MÁY =====
+  const arcChallenges = buildArcadeChallenges();
+  let arcIdx = 0;
+  let arcPhase = 'pick_z'; // 'pick_z' -> 'pick_case' -> 'done'
+  let arcOk = 0, arcTotal = 0, arcScoredThisRound = false;
+
+  function renderArcade() {
+    const ch = arcChallenges[arcIdx];
+    const a = ch.a;
+    $('#arc-title').textContent = `${ch.label}: Chèn ${ch.ins} vào cây AVL`;
+    $('#arc-score').textContent = `Điểm: ${arcOk}/${arcTotal}`;
+    const fb = $('#arc-fb');
+
+    if (arcPhase === 'done') {
+      renderAVLTree($('#arc-svg'), a.after, { hl: a.z !== null ? { [a.mid]: 'mid' } : { [ch.ins]: 'new' } });
+      $('#arc-prompt').innerHTML = a.z !== null
+        ? `Hoàn thành! Trung vị <b>${a.mid}</b> lên thay nút lệch <b>${a.z}</b> (ca ${a.cas}).`
+        : `Hoàn thành! Mọi nút đều có <code>|BF| ≤ 1</code> nên không cần xoay.`;
+      $('#arc-actions').innerHTML = '';
+      return;
+    }
+
+    renderAVLTree($('#arc-svg'), a.b, {
+      hl: { [ch.ins]: 'new' },
+      onNodeClick: k => handleNodeTap(k)
+    });
+
+    if (arcPhase === 'pick_z') {
+      $('#arc-prompt').innerHTML = `Bước 1/2: Đã gắn <b>${ch.ins}</b> như BST. Hãy <b>chạm thẳng vào nút mất cân bằng thấp nhất</b> trên cây (hoặc bấm nút không có nếu cây vẫn cân).`;
+      $('#arc-actions').innerHTML = `<button type="button" id="arc-none">Không có nút lệch nào (cây cân)</button>`;
+      $('#arc-none').onclick = () => handleNoneZ();
+    } else if (arcPhase === 'pick_case') {
+      $('#arc-prompt').innerHTML = `Bước 2/2: Đúng rồi, nút lệch thấp nhất là <b>${a.z}</b>! Từ ${a.z} đi 2 bước xuống phía ${ch.ins} là kiểu xoay nào?`;
+      $('#arc-actions').innerHTML = ['LL', 'RR', 'LR', 'RL'].map(cas =>
+        `<button type="button" data-arc-cas="${cas}">${cas}</button>`
+      ).join('');
+      $('#arc-actions').onclick = e => {
+        const b = e.target.closest('[data-arc-cas]');
+        if (b) handleCasePick(b.dataset.arcCas);
+      };
+    }
+    if (!arcScoredThisRound && fb.dataset.fresh !== '1') {
+      fb.textContent = ''; fb.className = 'fb';
+    }
+  }
+
+  function recordResult(ok) {
+    if (!arcScoredThisRound) {
+      arcTotal++;
+      if (ok) arcOk++;
+      arcScoredThisRound = true;
+    }
+  }
+
+  function handleNodeTap(k) {
+    if (arcPhase !== 'pick_z') return;
+    const ch = arcChallenges[arcIdx], a = ch.a;
+    const fb = $('#arc-fb'); fb.dataset.fresh = '1';
+    if (a.z === null) {
+      recordResult(false);
+      fb.className = 'fb no';
+      fb.textContent = `Nút ${k} vẫn cân bằng (|BF| ≤ 1). Thực ra cả cây không có nút nào bị lệch!`;
+      return renderArcade();
+    }
+    if (k === a.z) {
+      fb.className = 'fb ok';
+      fb.textContent = `Chuẩn! ${a.z} là nút lệch thấp nhất (BF = ${a.bfz > 0 ? '+' + a.bfz : a.bfz}).`;
+      arcPhase = 'pick_case';
+      return renderArcade();
+    }
+    recordResult(false);
+    fb.className = 'fb no';
+    const par = a.path.at(-2)?.k;
+    if (k === ch.ins) fb.textContent = `${k} là nút lá vừa chèn, chiều cao = 1, BF = 0 (không thể lệch).`;
+    else if (k === par) fb.textContent = `${k} là cha trực tiếp của ${ch.ins} — cao nhất là tầng 2 nên |BF| tối đa chỉ là 1!`;
+    else if (Math.abs(A.BF(A.nodes(a.b).find(n => n.k === k))) > 1) fb.textContent = `${k} đúng là bị lệch, nhưng chưa phải nút THẤP NHẤT. Hãy đi từ dưới lên gần ${ch.ins} hơn!`;
+    else fb.textContent = `Nút ${k} vẫn cân bằng (|BF| ≤ 1). Kiểm tra lại từ ${ch.ins} ngược lên gốc.`;
+    renderArcade();
+  }
+
+  function handleNoneZ() {
+    if (arcPhase !== 'pick_z') return;
+    const ch = arcChallenges[arcIdx], a = ch.a;
+    const fb = $('#arc-fb'); fb.dataset.fresh = '1';
+    if (a.z === null) {
+      recordResult(true);
+      fb.className = 'fb ok';
+      fb.textContent = 'Chính xác! Mọi nút đều giữ |BF| ≤ 1 nên không cần xoay.';
+      arcPhase = 'done';
+      return renderArcade();
+    }
+    recordResult(false);
+    fb.className = 'fb no';
+    fb.textContent = `Chưa đúng: có nút bị |BF| = 2 trên đường từ ${ch.ins} về gốc đấy!`;
+    renderArcade();
+  }
+
+  function handleCasePick(cas) {
+    if (arcPhase !== 'pick_case') return;
+    const ch = arcChallenges[arcIdx], a = ch.a;
+    const fb = $('#arc-fb'); fb.dataset.fresh = '1';
+    if (cas === a.cas) {
+      recordResult(true);
+      fb.className = 'fb ok';
+      fb.textContent = `Tuyệt vời! Ca ${a.cas} chuẩn xác.`;
+      arcPhase = 'done';
+      return renderArcade();
+    }
+    recordResult(false);
+    fb.className = 'fb no';
+    fb.textContent = `Chưa phải ${cas}. Hãy nhìn đúng 2 bước rẽ từ z=${a.z} → con ${a.y} → cháu ${a.x}.`;
+    renderArcade();
+  }
+
+  $('#arc-next').onclick = () => {
+    arcIdx = (arcIdx + 1) % arcChallenges.length;
+    arcPhase = 'pick_z';
+    arcScoredThisRound = false;
+    const fb = $('#arc-fb'); fb.dataset.fresh = '0'; fb.textContent = ''; fb.className = 'fb';
+    renderArcade();
+  };
+
+  // Khởi tạo toàn bộ
+  renderPresets();
+  renderMain();
+  renderCompare();
+  renderArcade();
+})();
+</script>
+</body>
+</html>
