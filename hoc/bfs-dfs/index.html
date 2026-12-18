@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học BFS &amp; DFS — Queue Lan Từng Lớp vs Stack Đâm Sâu</title>
+<meta name="description" content="Bài học trực quan từng bước về BFS và DFS chạy song song trên cùng một đồ thị: Queue vs Stack, đệ quy vs Stack rõ ràng, lỗi quên đánh dấu visited khi enqueue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --page-bg:#eef3fb;--card-bg:#ffffff;--ink:#141a29;--mut:#525b73;--line:#d6dff0;
+  --acc:#1240e0;--onacc:#ffffff;--good:#0f766e;--bad:#c81e1e;
+  --sh:0 10px 28px rgba(60,40,90,.10);
+  --r-outer:28px;--r-panel:22px;--r-cell:14px;--r-pill:999px;
+  --hf:"Nunito",sans-serif;--bf:"Nunito",sans-serif;--cf:"JetBrains Mono",monospace;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --page-bg:#0a111e;--card-bg:#121b2e;--ink:#edf2ff;--mut:#9fb0cf;--line:#253452;
+    --acc:#7ea6ff;--onacc:#081226;--good:#4fd6c3;--bad:#ff7b7b;--sh:0 10px 28px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page-bg);color:var(--ink);font:16px/1.6 var(--bf);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f43f8e;outline-offset:2px}
+.mono,code,.ev,.cnt,.tbl td.n{font-family:var(--cf);font-variant-ligatures:none!important}
+.touch-zone{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wrap{max-width:1120px;margin:0 auto;padding:16px max(14px,3vw) 56px;display:grid;gap:20px}
+.topbar{background:var(--card-bg);border-radius:var(--r-outer);padding:18px 22px;box-shadow:var(--sh);display:grid;gap:12px}
+.topbar-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.topbar h1{margin:0;font:800 clamp(22px,3.2vw,32px)/1.15 var(--hf)}
+.topbar .sub{margin:4px 0 0;color:var(--mut);font-size:15px}
+.nav-links{display:flex;flex-wrap:wrap;gap:8px}
+.nav-pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:var(--r-pill);text-decoration:none;font-weight:700;font-size:14px;background:var(--page-bg);color:var(--ink);transition:transform .16s ease}
+.nav-pill:hover{transform:translateY(-1px)}
+.nav-pill[aria-current="page"]{background:var(--acc);color:var(--onacc)}
+.card{background:var(--card-bg);border-radius:var(--r-outer);padding:clamp(16px,2.5vw,26px);box-shadow:var(--sh)}
+.card h2{margin:0 0 8px;font:800 clamp(20px,2.5vw,26px)/1.2 var(--hf)}
+.analogy{font-size:16.5px;margin:0;max-width:74ch}
+.legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:12px}
+.leg-item{background:var(--page-bg);border-radius:var(--r-panel);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.leg-badge{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--cf);border:3px solid var(--line);background:var(--card-bg)}
+.leg-badge.ci{border-color:#1240e0;color:#1240e0;background:rgba(18,64,224,.10)}
+.leg-badge.cp{border-color:#d97706;color:#b45309;background:rgba(217,119,6,.12)}
+.leg-badge.cs{border-color:#0f766e;color:#fff;background:#0f766e}
+.leg-badge.cb{border-color:#c81e1e;color:#c81e1e;background:rgba(200,30,30,.12)}
+@media(prefers-color-scheme:dark){
+  .leg-badge.ci{border-color:#9ee0ff;color:#9ee0ff}
+  .leg-badge.cp{border-color:#ffd08a;color:#ffd08a}
+  .leg-badge.cs{border-color:#4fd6c3;background:#137a6f;color:#fff}
+  .leg-badge.cb{border-color:#ff8a8a;color:#ff8a8a}
+}
+.leg-text b{display:block;font-size:14.5px;line-height:1.25}
+.leg-text span{font-size:13.5px;color:var(--mut);line-height:1.35;display:block}
+
+/* Skins */
+.L{--r:22px;--cr:14px;--shadow:0 10px 28px rgba(60,40,90,.10);--hf:"Nunito",sans-serif;--bf:"Nunito",sans-serif;--cf:"JetBrains Mono",monospace;border-radius:28px;padding:clamp(16px,2.5vw,26px);background:var(--sbg);background-image:var(--pat,none);color:var(--sink);font:16.5px/1.55 var(--bf);box-shadow:var(--shadow);display:grid;gap:16px}
+[data-skin="blue"]{--sbg:#114b80;--pat:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:20px 20px;--spanel:rgba(8,35,68,.62);--sink:#eef6ff;--smut:#b6d2ee;--sline:rgba(238,246,255,.42);--acc:#9ee0ff;--onacc:#0b2e52;--hl:rgba(255,255,255,.15);--cellbg:rgba(255,255,255,.07);--c1:#9ee0ff;--c2:#ffd08a;--c3:#ffa8d6;--c4:#b6f5c9;--cbad:#ff8a8a;--shadow:0 10px 28px rgba(0,0,0,.25)}
+[data-skin="note"]{--sbg:#fdfdf8;--pat:linear-gradient(#dde7f5 1px,transparent 1px),linear-gradient(90deg,#dde7f5 1px,transparent 1px);background-size:22px 22px;--spanel:rgba(255,255,255,.92);--sink:#1b2a6b;--smut:#4c5a8a;--sline:#b9c8e6;--acc:#d7263d;--onacc:#fff;--hl:rgba(255,230,0,.45);--cellbg:#fff;--c1:#1b4fd1;--c2:#c2410c;--c3:#a0218a;--c4:#0f7a4a;--cbad:#c81e1e}
+[data-skin="sheet"]{--sbg:#f2f5ff;--spanel:#fff;--sink:#0b0d12;--smut:#4a5170;--sline:#d3dbf7;--acc:#1240e0;--onacc:#fff;--hl:#dbe3ff;--cellbg:#fff;--c1:#1240e0;--c2:#c2410c;--c3:#c8107a;--c4:#0f766e;--cbad:#c81e1e}
+[data-skin="arcade"]{--sbg:#ffd23f;--spanel:#fff;--sink:#111;--smut:#3d3d3d;--sline:#e3b92c;--acc:#ff4d00;--onacc:#fff;--hl:#ffe98f;--cellbg:#fff8dc;--c1:#0050ff;--c2:#d9480f;--c3:#c80064;--c4:#008552;--cbad:#c81e1e;--shadow:0 10px 24px rgba(120,80,0,.18)}
+@media(prefers-color-scheme:dark){
+  [data-skin="note"]{--sbg:#162033;--pat:linear-gradient(rgba(150,180,235,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(150,180,235,.10) 1px,transparent 1px);--spanel:rgba(22,34,56,.92);--sink:#e9f0ff;--smut:#9eb2d9;--sline:#30456e;--acc:#ff6b7d;--onacc:#1a060a;--hl:rgba(255,214,68,.24);--cellbg:#1c2b47;--c1:#8bb5ff;--c2:#ffb87a;--c3:#ff8ed4;--c4:#6ee7b7;--cbad:#ff8a8a}
+  [data-skin="sheet"]{--sbg:#12182b;--spanel:#1b233d;--sink:#eef2ff;--smut:#a3b0d4;--sline:#2d3961;--acc:#7ea6ff;--onacc:#081226;--hl:rgba(126,166,255,.22);--cellbg:#222c4a;--c1:#9ee0ff;--c2:#ffb87a;--c3:#ff8ed4;--c4:#4fd6c3;--cbad:#ff8a8a}
+  [data-skin="arcade"]{--sbg:#332609;--spanel:#1f190d;--sink:#fff5d6;--smut:#d8c494;--sline:#6a5219;--acc:#ffd23f;--onacc:#1b1303;--hl:rgba(255,210,63,.22);--cellbg:#2c2210;--c1:#85b3ff;--c2:#ffad66;--c3:#ff85c0;--c4:#6ce5b1;--cbad:#ff8a8a;--shadow:0 10px 28px rgba(0,0,0,.45)}
+}
+
+.L h2{margin:0;font:800 clamp(20px,2.7vw,27px)/1.18 var(--hf);color:var(--sink)}
+.L .subhead{margin:3px 0 0;color:var(--smut);font-size:14.5px}
+.L .panel{background:var(--spanel);border-radius:var(--r);padding:clamp(14px,2vw,18px);box-shadow:var(--shadow)}
+.L .panel h3{margin:0 0 10px;font:800 14px var(--bf);text-transform:uppercase;letter-spacing:.04em;color:var(--smut)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 16px;border-radius:var(--r-pill);font:700 15px var(--bf);background:var(--cellbg);color:var(--sink);box-shadow:0 3px 10px rgba(0,0,0,.14);transition:transform .14s ease}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.pri,.btn[aria-pressed="true"]{background:var(--acc);color:var(--onacc)}
+.ctl input[type="range"]{flex:1 1 150px;min-height:44px;accent-color:var(--acc)}
+.cnt{font-size:14px;font-weight:700;color:var(--smut);padding:0 4px}
+.custom-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-radius:var(--r);background:var(--spanel)}
+.custom-bar label{font-size:14px;font-weight:700;color:var(--smut)}
+.custom-bar select,.custom-bar input{min-height:44px;padding:0 12px;border-radius:var(--r-pill);border:2px solid var(--sline);background:var(--cellbg);color:var(--sink);font-size:14px;font-weight:700}
+.custom-bar input[type="text"]{flex:1 1 170px;font-family:var(--cf)}
+.toggle-pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:var(--r-pill);background:var(--spanel);cursor:pointer;font-weight:700;font-size:14.5px}
+.toggle-pill input{width:20px;height:20px;accent-color:var(--acc)}
+.dual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.dual-grid{grid-template-columns:minmax(0,1fr)}}
+.svg-wrap{width:100%;overflow-x:auto;text-align:center}
+.svg-wrap svg{max-width:100%;height:auto}
+.queue-strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font:700 13.5px var(--cf)}
+.qpill{padding:4px 10px;border-radius:var(--r-pill);background:var(--cellbg);border:2px solid var(--sline)}
+.qpill.cur{border-color:var(--c2);background:var(--hl)}
+.qpill.done{border-color:var(--c4);color:var(--c4)}
+.ev{font:600 14.5px/1.6 var(--cf);padding-bottom:8px;border-bottom:1px dashed var(--sline);margin-bottom:8px}
+.msg{font-size:15.5px;margin:0}
+.predict-box{background:var(--hl);border-radius:var(--r);padding:14px 16px;display:grid;gap:10px}
+.predict-opts{display:flex;flex-wrap:wrap;gap:8px}
+.predict-fb{font-weight:700;font-size:14.5px}
+.abstract-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.abs-step{background:var(--page-bg);border-radius:var(--r-panel);padding:14px 16px}
+.abs-step b{color:var(--acc);display:block;margin-bottom:4px}
+.tbl-wrap{overflow-x:auto}
+.tbl{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th,.tbl td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--sline);white-space:nowrap}
+.tbl td.chg{background:var(--hl);font-weight:800}
+.quiz-item{background:var(--page-bg);border-radius:var(--r-panel);padding:14px 16px;display:grid;gap:8px}
+.remember-list{margin:0;padding-left:20px;display:grid;gap:8px;font-size:16px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:12px}
+.cta-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:var(--r-pill);background:var(--acc);color:var(--onacc);font:800 16px var(--bf);text-decoration:none;box-shadow:var(--sh)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div>
+        <h1>BFS &amp; DFS: Sóng Lan Từng Lớp vs Mũi Khoan Đâm Sâu</h1>
+        <p class="sub">Cùng một đồ thị chạy song song: vì sao Queue khác Stack, và bẫy quên <code>visited</code> khi enqueue.</p>
+      </div>
+      <nav class="nav-links" aria-label="Điều hướng bài học">
+        <a class="nav-pill" href="../../">🏠 Trạm ôn</a>
+        <a class="nav-pill" href="../avl/">AVL</a>
+        <a class="nav-pill" href="../bst/">BST</a>
+        <a class="nav-pill" href="../hash/">Băm</a>
+        <a class="nav-pill" href="../heap/">Heap</a>
+        <a class="nav-pill" href="../bfs-dfs/" aria-current="page">BFS/DFS</a>
+        <a class="nav-pill" href="../topo/">Topo</a>
+        <a class="nav-pill" href="../dijkstra/">Dijkstra</a>
+        <a class="nav-pill" href="../mst/">MST</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 1. Mở đầu -->
+  <section class="card">
+    <h2>1. Câu hỏi mở đầu: tìm đường ngắn nhất không trọng số hay dò ngõ cụt?</h2>
+    <p class="analogy">
+      <b>Ví dụ đời thường:</b> Bạn đánh rơi chìa khóa trong chung cư nhiều tầng nối cầu thang bộ.
+      <b>BFS</b> giống việc gọi bảo vệ kiểm tra <b>hết tầng 1 rồi mới lên tầng 2</b> (dùng <b>hàng đợi Queue</b> ai tới trước xét trước) — nên chạm phòng nào trước là biết ngay đường ít bước nhất.
+      <b>DFS</b> giống việc <b>chạy một mạch lên thẳng tầng cao nhất</b> theo hành lang đầu tiên gặp, đụng tường cụt mới quay lại rẽ nhánh kế (dùng <b>Stack / Đệ quy</b>).
+      <i>(Lưu ý: nếu hành lang có độ dài khác nhau tính bằng mét, BFS không còn tìm đường ngắn nhất nữa — lúc đó cần Dijkstra.)</i>
+    </p>
+    <div class="legend-grid">
+      <div class="leg-item"><span class="leg-badge cp">?</span><div class="leg-text"><b>Đang đứng tại đỉnh u</b><span>Màu cam/viền nổi: đỉnh đang xét các hàng xóm kề.</span></div></div>
+      <div class="leg-item"><span class="leg-badge ci">Q/S</span><div class="leg-text"><b>Đang chờ trong Queue/Stack</b><span>Đã đánh dấu visited hoặc đang đợi gọi tiếp.</span></div></div>
+      <div class="leg-item"><span class="leg-badge cs">✓</span><div class="leg-text"><b>Đã xử lý xong</b><span>Màu xanh ngọc: đã lấy ra thăm và ghi thứ tự.</span></div></div>
+      <div class="leg-item"><span class="leg-badge cb">!</span><div class="leg-text"><b>Lỗi / Bị đẩy trùng</b><span>Màu đỏ: đỉnh bị đẩy vào Queue nhiều lần do quên đánh dấu sớm.</span></div></div>
+    </div>
+  </section>
+
+  <!-- 2. Giảng từng bước song song (Skin: blue) -->
+  <section class="L" data-skin="blue" aria-label="Giảng từng bước BFS và DFS song song">
+    <div class="topbar-row">
+      <div>
+        <h2>2. Giảng từng bước: BFS và DFS chạy song song</h2>
+        <p class="subhead">Quy ước BK (<code>Q40-Q29/30</code>): luôn duyệt đỉnh kề tăng dần, đánh dấu <code>visited</code> ngay khi enqueue.</p>
+      </div>
+      <label class="toggle-pill"><input type="checkbox" id="predToggle"> Tự đoán trước bước quyết định</label>
+    </div>
+
+    <div class="custom-bar">
+      <label for="presetSel">Ví dụ:</label>
+      <select id="presetSel"></select>
+      <label for="dfsModeSel">Kiểu DFS:</label>
+      <select id="dfsModeSel">
+        <option value="rec">DFS Đệ quy (nhánh nhỏ trước)</option>
+        <option value="stack">DFS dùng Stack đẩy tăng dần (nhánh lớn trước!)</option>
+      </select>
+      <label for="edgeInput">Tự nhập cạnh:</label>
+      <input type="text" id="edgeInput" value="0-1,0-2,1-3,1-4,2-4,2-5,4-6,5-6" aria-label="Danh sách cạnh">
+      <button class="btn" id="applyBtn" type="button">Chạy đồ thị này</button>
+    </div>
+
+    <div class="ctl">
+      <button class="btn" id="pvBtn" type="button">◀ Trước</button>
+      <button class="btn pri" id="plBtn" type="button">▶ Chạy</button>
+      <button class="btn" id="nxBtn" type="button">Tiếp ▶</button>
+      <input type="range" id="sl" min="0" value="0" aria-label="Tua bước">
+      <span class="cnt" id="cnt">Bước 0/0</span>
+    </div>
+
+    <div id="predBox" class="predict-box" hidden></div>
+
+    <div class="dual-grid touch-zone">
+      <div class="panel">
+        <h3>Trái: BFS (Queue FIFO · Lan theo lớp)</h3>
+        <div class="svg-wrap" id="bfsSvg"></div>
+        <div class="queue-strip" id="bfsMeta"></div>
+      </div>
+      <div class="panel">
+        <h3 id="dfsTitle">Phải: DFS (Đệ quy · Đâm sâu rồi quay lui)</h3>
+        <div class="svg-wrap" id="dfsSvg"></div>
+        <div class="queue-strip" id="dfsMeta"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Thế số &amp; Vì sao của bước hiện tại</h3>
+      <div class="ev" id="stepEv"></div>
+      <p class="msg" id="stepMsg"></p>
+    </div>
+  </section>
+
+  <!-- 3. Thang trừu tượng & Hai góc nhìn -->
+  <section class="card">
+    <h2>3. Từ hình vẽ sang công thức (Thang trừu tượng)</h2>
+    <div class="abstract-grid">
+      <div class="abs-step"><b>Bước 1 — Nhìn trực tiếp</b><span>Ở bước đầu từ <code>0</code>, BFS xếp <code>[1, 2]</code> vào hàng đợi và thăm <code>1</code> rồi <code>2</code> trước. DFS đệ quy từ <code>1</code> lao thẳng xuống con nhỏ nhất của <code>1</code> luôn!</span></div>
+      <div class="abs-step"><b>Bước 2 — Quy tắc 3 đỉnh đầu</b><span>Nếu gốc <code>s</code> có 2 kề <code>v₁ &lt; v₂</code> và <code>v₁</code> có kề chưa thăm <code>w ≠ v₂</code>: BFS khởi đầu <code>s, v₁, v₂</code>; DFS đệ quy khởi đầu <code>s, v₁, w</code>.</span></div>
+      <div class="abs-step"><b>Bước 3 — Code C++ BK (241G-Q16)</b><span><code>q.push(i); visited[i] = true;</code> — đánh dấu ngay khi đẩy giúp mỗi đỉnh vào Queue đúng 1 lần ⇒ độ phức tạp <code>O(V + E)</code>.</span></div>
+    </div>
+  </section>
+
+  <!-- 4. Đúng và sai (Skin: sheet) -->
+  <section class="L" data-skin="sheet" aria-label="Đúng và sai khi làm BFS và DFS">
+    <div class="topbar-row">
+      <div>
+        <h2>4. Đúng và sai: 2 hiểu lầm khiến mất điểm oan</h2>
+        <p class="subhead">Chuyển giữa 2 lỗi kinh điển của sinh viên BK và xem nó lệch nhau từ bước nào.</p>
+      </div>
+      <div class="ctl">
+        <button class="btn" id="wsTab1" aria-pressed="true" type="button">Lỗi 1: DFS Stack vs Đệ quy</button>
+        <button class="btn" id="wsTab2" aria-pressed="false" type="button">Lỗi 2: Quên visited khi enqueue</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="wsPrev" type="button">◀ Trước</button>
+      <button class="btn pri" id="wsNext" type="button">Tiếp ▶</button>
+      <span class="cnt" id="wsCnt">Bước 0/0</span>
+    </div>
+    <div class="dual-grid">
+      <div class="panel">
+        <h3 id="wsRightTitle" style="color:var(--c4)">✔ Đúng</h3>
+        <div class="svg-wrap" id="wsRightSvg"></div>
+        <div class="queue-strip" id="wsRightInfo"></div>
+      </div>
+      <div class="panel">
+        <h3 id="wsWrongTitle" style="color:var(--cbad)">✘ Sai / Khác quy ước</h3>
+        <div class="svg-wrap" id="wsWrongSvg"></div>
+        <div class="queue-strip" id="wsWrongInfo"></div>
+      </div>
+    </div>
+    <div class="panel"><p class="msg" id="wsExplain"></p></div>
+  </section>
+
+  <!-- 5. Bảng trace (Skin: note) -->
+  <section class="L" data-skin="note" aria-label="Bảng trace BFS từng bước">
+    <div>
+      <h2>5. Bảng trace BFS (nhìn từ Queue, dist[], parent[])</h2>
+      <p class="subhead">Mỗi dòng là một bước pop từ Queue; ô vừa thay đổi được tô sáng.</p>
+    </div>
+    <div class="panel tbl-wrap">
+      <table class="tbl" id="traceTbl">
+        <thead><tr><th>Bước</th><th>Pop</th><th>Queue sau bước</th><th>Thứ tự thăm</th><th>dist[]</th><th>parent[]</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. Bạn là máy (Skin: arcade) -->
+  <section class="L" data-skin="arcade" aria-label="Thực hành Bạn là máy">
+    <div class="topbar-row">
+      <div>
+        <h2>6. Bạn là máy: Tự chạy tay trước khi bấm đáp án</h2>
+        <p class="subhead">Mức 1 gợi ý từng bước trên ví dụ quen; Mức 2 tự bấm toàn bộ thứ tự trên đồ thị mới.</p>
+      </div>
+      <div class="ctl">
+        <button class="btn" id="mk1" aria-pressed="true" type="button">Màn 1 · Điền 1 bước kế</button>
+        <button class="btn" id="mk2" aria-pressed="false" type="button">Màn 2 · Tự duyệt BFS ca mới</button>
+      </div>
+    </div>
+    <div class="panel touch-zone" id="arcadeArea"></div>
+  </section>
+
+  <!-- 7. Nhớ 3 câu + Ôn từ trí nhớ -->
+  <section class="card">
+    <h2>7. Nhớ 3 câu là đủ</h2>
+    <ol class="remember-list">
+      <li><b>BFS dùng Queue (FIFO), đánh dấu <code>visited</code> ngay khi đẩy vào Queue:</b> đảm bảo không đẩy trùng đỉnh và tìm đúng đường ít cạnh nhất <code>dist[]</code>.</li>
+      <li><b>DFS đệ quy khác DFS dùng Stack đẩy tăng dần:</b> đệ quy đi vào kề nhỏ nhất trước; còn Stack đẩy tăng dần thì kề lớn nhất nằm trên đỉnh Stack nên bật ra trước!</li>
+      <li><b>Bẫy đề thi Q40-Q30:</b> <code>parent[v]</code> trong BFS là đỉnh đầu tiên đứng trước trong Queue có cạnh nối tới <code>v</code>.</li>
+    </ol>
+    <h3 style="margin:18px 0 8px">Câu hỏi ôn nhanh từ trí nhớ</h3>
+    <div id="recallBox" style="display:grid;gap:12px"></div>
+    <div class="cta-row">
+      <span style="font-size:14px;color:var(--mut)">Nguồn chính: Slide <code>Graph.pdf</code> (BK) · Đề <code>Q40-Q29/30</code>, <code>241G-Q14..17</code>, <code>211-Q3</code>.</span>
+      <a class="cta-btn" href="../../graph/">Luyện đề ngay →</a>
+    </div>
+  </section>
+</div>
+
+<script>// Lõi Đồ thị (Graph) + bộ sinh câu hỏi. Dùng chung cho trang (nhúng inline) và cho test bằng node.
+// Quy ước BK (trích xuất từ slide Graph.pdf + đề CK-HK211/221/231/Quiz40/241G/R241):
+// - Luôn xét các đỉnh kề theo thứ tự tăng dần (0 < 1 < ... hoặc A < B < ...).
+// - BFS: dùng Queue (FIFO), đánh dấu visited ngay khi đẩy vào Queue (enqueue), ghi dist[] và parent[].
+// - DFS đệ quy: đánh dấu visited khi vào đỉnh u, duyệt kề tăng dần và gọi đệ quy ngay khi gặp đỉnh chưa thăm.
+// - DFS dùng Stack: đẩy start; pop u, nếu chưa thăm thì đánh dấu và đẩy các kề chưa thăm theo thứ tự tăng dần (⇒ đỉnh lớn nhất nằm trên đỉnh stack và bật ra trước).
+// - Kahn Topo: pop đỉnh in-degree == 0 NHỎ NHẤT trước; nếu order.length < n thì có chu trình.
+// - DFS Topo: vòng ngoài u = 0..n-1, ghi nhận lúc thoát (postorder) rồi đảo ngược.
+// - Dijkstra: chọn đỉnh chưa chốt có dist nhỏ nhất (bằng dist thì chọn đỉnh nhỏ hơn); relax nếu dist[u] + w < dist[v].
+// - Bellman-Ford: duyệt danh sách cạnh đúng thứ tự liệt kê, n - 1 pass.
+// - Floyd-Warshall: cập nhật dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]); chu trình âm <=> tồn tại dist[i][i] < 0.
+// - Kruskal: sắp cạnh theo (w, u + v, min(u,v), max(u,v)) tăng dần (HK211-Q22: cùng trọng số chọn tổng đỉnh nhỏ hơn trước); dừng khi đủ n - 1 cạnh.
+// - Prim: bắt đầu từ start; mỗi bước chọn đỉnh chưa vào MST có key nhỏ nhất (bằng key thì chọn đỉnh nhỏ hơn).
+
+const GR = (() => {
+  const INF = 1e9;
+  const LABELS_NUM = ['0', '1', '2', '3', '4', '5', '6', '7'];
+  const LABELS_ALPHA = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+  let _seed = 20261218;
+  const setSeed = s => { _seed = s >>> 0; };
+  const rnd = () => {
+    let t = (_seed += 0x6D2B79F5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const pick = arr => arr[Math.floor(rnd() * arr.length)];
+  const shuffle = arr => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  const fmtArr = a => '[' + a.map(v => v >= INF / 2 ? '∞' : v).join(', ') + ']';
+  const fmtSeq = (a, labels = LABELS_NUM) => a.map(x => labels[x] ?? x).join(', ');
+  const fmtEdge = (e, labels = LABELS_NUM, directed = false) =>
+    `${labels[e[0]] ?? e[0]}${directed ? '→' : '–'}${labels[e[1]] ?? e[1]}${e[2] !== undefined ? `(${e[2]})` : ''}`;
+
+  // Sắp xếp đỉnh trên vòng tròn hoặc lưới 2 hàng để không bao giờ chồng chéo khó đọc
+  function layoutGraph(n, mode = 'circle') {
+    const W = 420, H = 250, coords = [];
+    if (mode === 'grid' && n >= 5 && n <= 8) {
+      const top = Math.ceil(n / 2), bot = n - top;
+      const x0 = 56, x1 = W - 56;
+      for (let i = 0; i < top; i++) {
+        const x = top === 1 ? W / 2 : x0 + (x1 - x0) * i / (top - 1);
+        coords.push({ x: Math.round(x), y: 66 });
+      }
+      for (let i = 0; i < bot; i++) {
+        const x = bot === 1 ? W / 2 : x0 + (x1 - x0) * i / (bot - 1);
+        coords.push({ x: Math.round(x), y: 186 });
+      }
+      return coords;
+    }
+    if (mode === 'dag' && n >= 5 && n <= 8) {
+      // 3 cột trái -> phải rõ ràng cho DAG
+      const cols = n <= 5 ? [[0], [1, 2], [3, 4]] :
+        n === 6 ? [[0], [1, 2], [3, 4], [5]] :
+        n === 7 ? [[0, 1], [2, 3], [4, 5], [6]] :
+        [[0, 1], [2, 3, 4], [5, 6], [7]];
+      const xs = cols.length === 3 ? [68, 210, 352] : [54, 158, 262, 366];
+      const map = new Array(n);
+      cols.forEach((col, ci) => {
+        const k = col.length;
+        col.forEach((u, riIdx) => {
+          const y = k === 1 ? 125 : k === 2 ? (riIdx === 0 ? 68 : 182) : (52 + riIdx * 73);
+          map[u] = { x: xs[ci], y };
+        });
+      });
+      return map;
+    }
+    // Vòng tròn bán kính rộng, bắt đầu từ trên-trái theo chiều kim đồng hồ
+    const cx = W / 2, cy = H / 2, rx = 152, ry = 92;
+    for (let i = 0; i < n; i++) {
+      const ang = -Math.PI * 0.75 + (2 * Math.PI * i) / n;
+      coords.push({ x: Math.round(cx + rx * Math.cos(ang)), y: Math.round(cy + ry * Math.sin(ang)) });
+    }
+    return coords;
+  }
+
+  function adjList(n, edges, directed = false) {
+    const adj = Array.from({ length: n }, () => []);
+    for (const e of edges) {
+      const [u, v, w] = e;
+      adj[u].push({ to: v, w: w ?? 1 });
+      if (!directed && u !== v) adj[v].push({ to: u, w: w ?? 1 });
+    }
+    for (let u = 0; u < n; u++) adj[u].sort((a, b) => a.to - b.to);
+    return adj;
+  }
+
+  function adjMatrix(n, edges, directed = false, weighted = false) {
+    const mat = Array.from({ length: n }, () => Array(n).fill(0));
+    for (const e of edges) {
+      const [u, v, w] = e;
+      const val = weighted ? (w ?? 1) : 1;
+      mat[u][v] = val;
+      if (!directed) mat[v][u] = val;
+    }
+    return mat;
+  }
+
+  function components(n, edges) {
+    const adj = adjList(n, edges, false);
+    const vis = Array(n).fill(false);
+    const groups = [];
+    for (let s = 0; s < n; s++) {
+      if (vis[s]) continue;
+      const q = [s], g = [];
+      vis[s] = true;
+      while (q.length) {
+        const u = q.shift();
+        g.push(u);
+        for (const { to: v } of adj[u]) {
+          if (!vis[v]) { vis[v] = true; q.push(v); }
+        }
+      }
+      groups.push(g);
+    }
+    return groups;
+  }
+
+  function compRangeAfterDelete(V, C) {
+    if (V <= 1) return [0, 0];
+    return [C === 1 ? 1 : C - 1, V - 1];
+  }
+
+  // ---------- 1. BFS ----------
+  function bfsTrace(n, edges, directed = false, start = 0, labels = LABELS_NUM) {
+    const adj = adjList(n, edges, directed);
+    const vis = Array(n).fill(false);
+    const dist = Array(n).fill(INF);
+    const parent = Array(n).fill(-1);
+    const order = [];
+    const queue = [start];
+    vis[start] = true;
+    dist[start] = 0;
+
+    const steps = [{
+      cur: null, visited: [...vis], queue: [...queue], dist: [...dist], parent: [...parent],
+      order: [...order], hlNodes: { [start]: 'queue' }, hlEdges: {},
+      cap: `Khởi tạo: đẩy ${labels[start]} vào Queue, đánh dấu visited[${labels[start]}]=true, dist=0.`
+    }];
+
+    while (queue.length) {
+      const u = queue.shift();
+      order.push(u);
+      const newly = [];
+      const hlEdges = {};
+      for (const { to: v } of adj[u]) {
+        if (!vis[v]) {
+          vis[v] = true;
+          dist[v] = dist[u] + 1;
+          parent[v] = u;
+          queue.push(v);
+          newly.push(v);
+          hlEdges[`${u}-${v}`] = 'tree';
+        }
+      }
+      const hlNodes = {};
+      for (let i = 0; i < n; i++) if (vis[i]) hlNodes[i] = 'queue';
+      for (const x of order) hlNodes[x] = 'done';
+      hlNodes[u] = 'cur';
+      for (const v of newly) hlNodes[v] = 'new';
+
+      steps.push({
+        cur: u, visited: [...vis], queue: [...queue], dist: [...dist], parent: [...parent],
+        order: [...order], hlNodes, hlEdges,
+        cap: newly.length
+          ? `Lấy ${labels[u]} ra (pop) → enqueue ${newly.map(v => `${labels[v]}(d=${dist[v]})`).join(', ')}. Queue: [${queue.map(x => labels[x]).join(', ')}]`
+          : `Lấy ${labels[u]} ra (pop) → không còn kề mới. Queue: [${queue.map(x => labels[x]).join(', ')}]`
+      });
+    }
+    return { order, dist, parent, steps };
+  }
+
+  // ---------- 2A. DFS Đệ quy ----------
+  function dfsRecTrace(n, edges, directed = false, start = 0, labels = LABELS_NUM) {
+    const adj = adjList(n, edges, directed);
+    const vis = Array(n).fill(false);
+    const onStack = Array(n).fill(false);
+    const parent = Array(n).fill(-1);
+    const order = [], postorder = [], treeEdges = [], backEdges = [];
+    const callStack = [];
+    const steps = [{
+      cur: null, visited: [...vis], stack: [], order: [], postorder: [],
+      hlNodes: {}, hlEdges: {},
+      cap: `Chuẩn bị DFS đệ quy từ ${labels[start]} (duyệt kề tăng dần).`
+    }];
+
+    function dfs(u, from) {
+      vis[u] = true;
+      onStack[u] = true;
+      order.push(u);
+      callStack.push(u);
+      if (from !== -1) treeEdges.push([from, u]);
+      const hlNodes = {};
+      for (let i = 0; i < n; i++) if (vis[i]) hlNodes[i] = 'done';
+      for (const x of callStack) hlNodes[x] = 'queue';
+      hlNodes[u] = 'cur';
+      const hlEdges = {};
+      for (const [a, b] of treeEdges) hlEdges[`${a}-${b}`] = 'tree';
+      if (from !== -1) hlEdges[`${from}-${u}`] = 'cur';
+
+      steps.push({
+        cur: u, visited: [...vis], stack: [...callStack], order: [...order], postorder: [...postorder],
+        hlNodes, hlEdges,
+        cap: `Vào ${labels[u]}${from !== -1 ? ` (từ ${labels[from]})` : ''}: ghi thăm [${order.map(x => labels[x]).join(', ')}].`
+      });
+
+      for (const { to: v } of adj[u]) {
+        if (!vis[v]) {
+          parent[v] = u;
+          dfs(v, u);
+        } else if (onStack[v] && (directed || v !== from)) {
+          backEdges.push([u, v]);
+        }
+      }
+      onStack[u] = false;
+      callStack.pop();
+      postorder.push(u);
+    }
+
+    dfs(start, -1);
+    const hlNodes = {};
+    for (const x of order) hlNodes[x] = 'done';
+    const hlEdges = {};
+    for (const [a, b] of treeEdges) hlEdges[`${a}-${b}`] = 'tree';
+    for (const [a, b] of backEdges) hlEdges[`${a}-${b}`] = 'bad';
+    steps.push({
+      cur: null, visited: [...vis], stack: [], order: [...order], postorder: [...postorder],
+      hlNodes, hlEdges,
+      cap: `Hoàn tất DFS đệ quy: ${order.map(x => labels[x]).join(', ')}`
+    });
+    return { order, parent, treeEdges, backEdges, postorder, steps };
+  }
+
+  // ---------- 2B. DFS dùng Stack rõ ràng (đẩy kề tăng dần -> đỉnh lớn bật trước) ----------
+  function dfsStackTrace(n, edges, directed = false, start = 0, labels = LABELS_NUM) {
+    const adj = adjList(n, edges, directed);
+    const vis = Array(n).fill(false);
+    const stack = [start];
+    const order = [];
+    const steps = [{
+      cur: null, visited: [...vis], stack: [...stack], order: [],
+      hlNodes: { [start]: 'queue' }, hlEdges: {},
+      cap: `Đẩy ${labels[start]} vào Stack: [${labels[start]}].`
+    }];
+
+    while (stack.length) {
+      const u = stack.pop();
+      if (vis[u]) {
+        steps.push({
+          cur: u, visited: [...vis], stack: [...stack], order: [...order],
+          hlNodes: Object.fromEntries(order.map(x => [x, 'done'])), hlEdges: {},
+          cap: `Pop ${labels[u]}: đã thăm rồi nên bỏ qua. Stack: [${stack.map(x => labels[x]).join(', ')}]`
+        });
+        continue;
+      }
+      vis[u] = true;
+      order.push(u);
+      const pushed = [];
+      for (const { to: v } of adj[u]) {
+        if (!vis[v]) {
+          stack.push(v);
+          pushed.push(v);
+        }
+      }
+      const hlNodes = {};
+      for (const x of order) hlNodes[x] = 'done';
+      for (const x of stack) if (!vis[x]) hlNodes[x] = 'queue';
+      hlNodes[u] = 'cur';
+      steps.push({
+        cur: u, visited: [...vis], stack: [...stack], order: [...order],
+        hlNodes, hlEdges: {},
+        cap: pushed.length
+          ? `Pop & thăm ${labels[u]} → đẩy kề tăng dần [${pushed.map(x => labels[x]).join(', ')}]. Stack (đỉnh bên phải): [${stack.map(x => labels[x]).join(', ')}]`
+          : `Pop & thăm ${labels[u]} → không đẩy thêm. Stack: [${stack.map(x => labels[x]).join(', ')}]`
+      });
+    }
+    return { order, steps };
+  }
+
+  // ---------- 3. Topological Sort (Kahn + DFS + Kiểm hợp lệ) ----------
+  function isValidTopo(n, edges, seq) {
+    if (!Array.isArray(seq) || seq.length !== n) return false;
+    const pos = Array(n).fill(-1);
+    for (let i = 0; i < seq.length; i++) {
+      if (seq[i] < 0 || seq[i] >= n || pos[seq[i]] !== -1) return false;
+      pos[seq[i]] = i;
+    }
+    return edges.every(([u, v]) => pos[u] < pos[v]);
+  }
+
+  function kahnTrace(n, edges, labels = LABELS_NUM) {
+    const adj = adjList(n, edges, true);
+    const inDeg = Array(n).fill(0);
+    for (const [, v] of edges) inDeg[v]++;
+    const inDegInit = [...inDeg];
+
+    // Quy ước BK: luôn lấy đỉnh có in-degree == 0 NHỎ NHẤT ra trước (min-first)
+    let avail = [];
+    for (let i = 0; i < n; i++) if (inDeg[i] === 0) avail.push(i);
+    avail.sort((a, b) => a - b);
+
+    const order = [];
+    const steps = [{
+      cur: null, inDeg: [...inDeg], queue: [...avail], order: [],
+      hlNodes: Object.fromEntries(avail.map(x => [x, 'queue'])), hlEdges: {},
+      cap: `Khởi tạo in-degree. Đỉnh sẵn sàng (in=0): [${avail.map(x => labels[x]).join(', ')}]`
+    }];
+
+    while (avail.length) {
+      avail.sort((a, b) => a - b);
+      const u = avail.shift();
+      order.push(u);
+      const unlocked = [];
+      const hlEdges = {};
+      for (const { to: v } of adj[u]) {
+        inDeg[v]--;
+        hlEdges[`${u}-${v}`] = 'tree';
+        if (inDeg[v] === 0) {
+          avail.push(v);
+          unlocked.push(v);
+        }
+      }
+      avail.sort((a, b) => a - b);
+      const hlNodes = {};
+      for (const x of order) hlNodes[x] = 'done';
+      for (const x of avail) hlNodes[x] = 'queue';
+      hlNodes[u] = 'cur';
+
+      steps.push({
+        cur: u, inDeg: [...inDeg], queue: [...avail], order: [...order],
+        hlNodes, hlEdges,
+        cap: unlocked.length
+          ? `Xuất ${labels[u]} → giảm bậc vào của kề; mở khóa [${unlocked.map(x => labels[x]).join(', ')}]. Sẵn sàng: [${avail.map(x => labels[x]).join(', ')}]`
+          : `Xuất ${labels[u]} → không mở khóa thêm đỉnh mới. Sẵn sàng: [${avail.map(x => labels[x]).join(', ')}]`
+      });
+    }
+
+    const hasCycle = order.length < n;
+    if (hasCycle) {
+      const hlNodes = {};
+      for (let i = 0; i < n; i++) hlNodes[i] = order.includes(i) ? 'done' : 'bad';
+      steps.push({
+        cur: null, inDeg: [...inDeg], queue: [], order: [...order],
+        hlNodes, hlEdges: {},
+        cap: `Kẹt! Hàng đợi rỗng khi mới xuất ${order.length}/${n} đỉnh ⇒ có chu trình!`
+      });
+    }
+    return { order, hasCycle, inDegInit, steps };
+  }
+
+  function dfsTopoTrace(n, edges, labels = LABELS_NUM) {
+    const adj = adjList(n, edges, true);
+    const vis = Array(n).fill(false);
+    const postorder = [];
+    const steps = [];
+
+    function dfs(u) {
+      vis[u] = true;
+      for (const { to: v } of adj[u]) {
+        if (!vis[v]) dfs(v);
+      }
+      postorder.push(u);
+      const hlNodes = {};
+      for (let i = 0; i < n; i++) if (vis[i]) hlNodes[i] = 'queue';
+      for (const x of postorder) hlNodes[x] = 'done';
+      hlNodes[u] = 'cur';
+      steps.push({
+        cur: u, visited: [...vis], postorder: [...postorder],
+        hlNodes, hlEdges: {},
+        cap: `Thoát ${labels[u]} → thêm vào postorder: [${postorder.map(x => labels[x]).join(', ')}]`
+      });
+    }
+
+    for (let u = 0; u < n; u++) if (!vis[u]) dfs(u);
+    const topo = [...postorder].reverse();
+    steps.push({
+      cur: null, visited: [...vis], postorder: [...postorder], topo: [...topo],
+      hlNodes: Object.fromEntries(topo.map(x => [x, 'done'])), hlEdges: {},
+      cap: `Đảo ngược postorder ⇒ Topo: [${topo.map(x => labels[x]).join(', ')}]`
+    });
+    return { postorder, topo, hasCycle: !isValidTopo(n, edges, topo), steps };
+  }
+
+  // ---------- 4. Dijkstra ----------
+  function dijkstraTrace(n, edges, directed = true, start = 0, labels = LABELS_NUM) {
+    const adj = adjList(n, edges, directed);
+    const dist = Array(n).fill(INF);
+    const parent = Array(n).fill(-1);
+    const settled = Array(n).fill(false);
+    const order = [];
+    dist[start] = 0;
+
+    const steps = [{
+      cur: null, dist: [...dist], parent: [...parent], settled: [...settled], order: [],
+      hlNodes: { [start]: 'queue' }, hlEdges: {},
+      cap: `Khởi tạo dist[${labels[start]}]=0, các đỉnh khác = ∞.`
+    }];
+
+    for (let it = 0; it < n; it++) {
+      let bestU = -1, bestD = INF;
+      for (let v = 0; v < n; v++) {
+        if (!settled[v] && dist[v] < bestD) {
+          bestD = dist[v];
+          bestU = v;
+        }
+      }
+      if (bestU === -1) break;
+      settled[bestU] = true;
+      order.push(bestU);
+
+      const relaxed = [];
+      const hlEdges = {};
+      for (const { to: v, w } of adj[bestU]) {
+        if (settled[v]) continue;
+        if (dist[bestU] + w < dist[v]) {
+          const old = dist[v];
+          dist[v] = dist[bestU] + w;
+          parent[v] = bestU;
+          relaxed.push(`${labels[v]}:${old >= INF / 2 ? '∞' : old}→${dist[v]}`);
+          hlEdges[`${bestU}-${v}`] = 'tree';
+        }
+      }
+      const hlNodes = {};
+      for (let i = 0; i < n; i++) {
+        if (settled[i]) hlNodes[i] = 'done';
+        else if (dist[i] < INF / 2) hlNodes[i] = 'queue';
+      }
+      hlNodes[bestU] = 'cur';
+
+      steps.push({
+        cur: bestU, dist: [...dist], parent: [...parent], settled: [...settled], order: [...order],
+        hlNodes, hlEdges,
+        cap: relaxed.length
+          ? `Chốt ${labels[bestU]}(${bestD}) → relax: ${relaxed.join(', ')}`
+          : `Chốt ${labels[bestU]}(${bestD}) → không có cạnh nào cải thiện thêm.`
+      });
+    }
+    return { dist, parent, settled: order, steps };
+  }
+
+  // ---------- 5. Bellman-Ford & Floyd-Warshall ----------
+  function bellmanFordTrace(n, edges, directed = true, start = 0, labels = LABELS_NUM) {
+    const dirEdges = directed ? edges : edges.flatMap(([u, v, w]) => [[u, v, w], [v, u, w]]);
+    const dist = Array(n).fill(INF);
+    const parent = Array(n).fill(-1);
+    dist[start] = 0;
+    let pass1 = null;
+    const steps = [{
+      pass: 0, dist: [...dist], hlNodes: { [start]: 'cur' }, hlEdges: {},
+      cap: `Khởi tạo dist[${labels[start]}]=0, còn lại = ∞.`
+    }];
+
+    for (let p = 1; p <= n - 1; p++) {
+      let changed = false;
+      const hlEdges = {};
+      for (const [u, v, w] of dirEdges) {
+        if (dist[u] < INF / 2 && dist[u] + w < dist[v]) {
+          dist[v] = dist[u] + w;
+          parent[v] = u;
+          changed = true;
+          hlEdges[`${u}-${v}`] = 'tree';
+        }
+      }
+      if (p === 1) pass1 = [...dist];
+      steps.push({
+        pass: p, dist: [...dist], hlNodes: {}, hlEdges,
+        cap: `Sau Pass ${p}: dist = ${fmtArr(dist)}`
+      });
+      if (!changed && p > 1) break;
+    }
+
+    let hasNegCycle = false;
+    for (const [u, v, w] of dirEdges) {
+      if (dist[u] < INF / 2 && dist[u] + w < dist[v]) { hasNegCycle = true; break; }
+    }
+    return { pass1: pass1 || [...dist], dist, parent, hasNegCycle, steps };
+  }
+
+  function floydWarshall(n, matrix) {
+    const d = matrix.map(r => r.map(v => v === null ? INF : v));
+    for (let k = 0; k < n; k++) {
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          if (d[i][k] < INF / 2 && d[k][j] < INF / 2 && d[i][k] + d[k][j] < d[i][j]) {
+            d[i][j] = d[i][k] + d[k][j];
+          }
+        }
+      }
+    }
+    const hasNegCycle = d.some((row, i) => row[i] < 0);
+    return { dist: d, hasNegCycle };
+  }
+
+  // ---------- 6. Kruskal & Prim ----------
+  function kruskalTrace(n, edges, labels = LABELS_NUM) {
+    // Sắp cạnh: trọng số tăng -> tổng 2 chỉ số đỉnh (u+v) tăng (HK211-Q22) -> u nhỏ -> v nhỏ
+    const sorted = edges.map(([u, v, w]) => [Math.min(u, v), Math.max(u, v), w])
+      .sort((a, b) => (a[2] - b[2]) || ((a[0] + a[1]) - (b[0] + b[1])) || (a[0] - b[0]) || (a[1] - b[1]));
+
+    const p = Array.from({ length: n }, (_, i) => i);
+    const find = x => { while (p[x] !== x) { p[x] = p[p[x]]; x = p[x]; } return x; };
+    const mstEdges = [];
+    let total = 0, firstCycleEdge = null;
+    const steps = [{
+      edge: null, accepted: null, mstEdges: [], total: 0, dsu: [...p],
+      hlNodes: {}, hlEdges: {},
+      cap: `Sắp ${sorted.length} cạnh tăng dần: ${sorted.map(e => fmtEdge(e, labels)).join(', ')}.`
+    }];
+
+    for (let idx = 0; idx < sorted.length; idx++) {
+      const e = sorted[idx];
+      const [u, v, w] = e;
+      const ru = find(u), rv = find(v);
+      const hlEdges = {};
+      for (const me of mstEdges) hlEdges[`${me[0]}-${me[1]}`] = 'tree';
+      if (ru !== rv) {
+        p[rv] = ru;
+        mstEdges.push(e);
+        total += w;
+        hlEdges[`${u}-${v}`] = 'cur';
+        steps.push({
+          edge: e, accepted: true, mstEdges: mstEdges.map(x => [...x]), total, dsu: [...p],
+          hlNodes: { [u]: 'cur', [v]: 'cur' }, hlEdges,
+          cap: `Xét ${fmtEdge(e, labels)}: khác nhóm (${ru}≠${rv}) → NHẬN! Tổng = ${total} (${mstEdges.length}/${n - 1} cạnh)`
+        });
+        if (mstEdges.length === n - 1) break;
+      } else {
+        if (!firstCycleEdge) firstCycleEdge = e;
+        hlEdges[`${u}-${v}`] = 'bad';
+        steps.push({
+          edge: e, accepted: false, mstEdges: mstEdges.map(x => [...x]), total, dsu: [...p],
+          hlNodes: { [u]: 'bad', [v]: 'bad' }, hlEdges,
+          cap: `Xét ${fmtEdge(e, labels)}: cùng nhóm ${ru} ⇒ tạo chu trình → BỎ!`
+        });
+      }
+    }
+    return { mstEdges, total, firstCycleEdge, sortedEdges: sorted, steps };
+  }
+
+  function primTrace(n, edges, start = 0, labels = LABELS_NUM) {
+    const adj = adjList(n, edges, false);
+    const key = Array(n).fill(INF);
+    const parent = Array(n).fill(-1);
+    const inMST = Array(n).fill(false);
+    key[start] = 0;
+    const mstEdges = [], order = [];
+    let total = 0;
+
+    const steps = [{
+      cur: null, key: [...key], parent: [...parent], inMST: [...inMST], mstEdges: [], total: 0, order: [],
+      hlNodes: { [start]: 'queue' }, hlEdges: {},
+      cap: `Khởi tạo Prim tại ${labels[start]}: key[${labels[start]}]=0, các đỉnh khác = ∞.`
+    }];
+
+    for (let it = 0; it < n; it++) {
+      let u = -1, bestK = INF;
+      for (let v = 0; v < n; v++) {
+        if (!inMST[v] && key[v] < bestK) { bestK = key[v]; u = v; }
+      }
+      if (u === -1) break;
+      inMST[u] = true;
+      order.push(u);
+      if (parent[u] !== -1) {
+        const a = Math.min(parent[u], u), b = Math.max(parent[u], u);
+        mstEdges.push([a, b, key[u]]);
+        total += key[u];
+      }
+
+      const updated = [];
+      for (const { to: v, w } of adj[u]) {
+        if (!inMST[v] && w < key[v]) {
+          key[v] = w;
+          parent[v] = u;
+          updated.push(`${labels[v]}:${w}`);
+        }
+      }
+      const hlNodes = {};
+      for (let i = 0; i < n; i++) if (inMST[i]) hlNodes[i] = 'done';
+      hlNodes[u] = 'cur';
+      const hlEdges = {};
+      for (const me of mstEdges) hlEdges[`${me[0]}-${me[1]}`] = 'tree';
+      if (parent[u] !== -1) hlEdges[`${Math.min(parent[u], u)}-${Math.max(parent[u], u)}`] = 'cur';
+
+      steps.push({
+        cur: u, key: [...key], parent: [...parent], inMST: [...inMST],
+        mstEdges: mstEdges.map(x => [...x]), total, order: [...order],
+        hlNodes, hlEdges,
+        cap: parent[u] !== -1
+          ? `Nạp ${labels[u]} qua cạnh ${labels[parent[u]]}–${labels[u]}(${bestK}), tổng=${total}` + (updated.length ? ` · cập nhật key: ${updated.join(', ')}` : '')
+          : `Nạp gốc ${labels[u]}(0)` + (updated.length ? ` · cập nhật key: ${updated.join(', ')}` : '')
+      });
+    }
+    return { mstEdges, total, key, parent, order, steps };
+  }
+
+  // ---------- Helpers sinh đồ thị đẹp, không trùng cạnh, có lời giải sạch ----------
+  function makeUndirectedGraph(n, extraEdges, weighted = false, minW = 1, maxW = 12) {
+    const used = new Set(), edges = [];
+    // Cây khung nền đảm bảo liên thông
+    for (let i = 1; i < n; i++) {
+      const p = ri(Math.max(0, i - 3), i - 1);
+      const a = Math.min(p, i), b = Math.max(p, i);
+      used.add(`${a}-${b}`);
+      edges.push(weighted ? [a, b, ri(minW, maxW)] : [a, b]);
+    }
+    let guard = 0;
+    while (edges.length < n - 1 + extraEdges && guard++ < 80) {
+      const a = ri(0, n - 2), b = ri(a + 1, Math.min(n - 1, a + 3));
+      const key = `${a}-${b}`;
+      if (!used.has(key)) {
+        used.add(key);
+        edges.push(weighted ? [a, b, ri(minW, maxW)] : [a, b]);
+      }
+    }
+    edges.sort((x, y) => (x[0] - y[0]) || (x[1] - y[1]));
+    return edges;
+  }
+
+  function makeDAG(n, extraEdges) {
+    // Mọi cạnh u -> v thỏa u < v (hoặc theo hoán vị topo ẩn) để chắc chắn là DAG
+    const used = new Set(), edges = [];
+    for (let i = 1; i < n; i++) {
+      const p = ri(Math.max(0, i - 2), i - 1);
+      used.add(`${p}-${i}`);
+      edges.push([p, i]);
+    }
+    let guard = 0;
+    while (edges.length < n - 1 + extraEdges && guard++ < 80) {
+      const u = ri(0, n - 2), v = ri(u + 1, Math.min(n - 1, u + 3));
+      const key = `${u}-${v}`;
+      if (!used.has(key)) { used.add(key); edges.push([u, v]); }
+    }
+    edges.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+    return edges;
+  }
+
+  function makeWeightedDigraph(n, extraEdges, minW = 1, maxW = 12) {
+    const used = new Set(), edges = [];
+    for (let i = 1; i < n; i++) {
+      const p = ri(Math.max(0, i - 2), i - 1);
+      used.add(`${p}-${i}`);
+      edges.push([p, i, ri(minW, maxW)]);
+    }
+    let guard = 0;
+    while (edges.length < n - 1 + extraEdges && guard++ < 80) {
+      const u = ri(0, n - 1), v = ri(0, n - 1);
+      if (u === v || Math.abs(u - v) > 3) continue;
+      const key = `${u}-${v}`;
+      if (!used.has(key)) { used.add(key); edges.push([u, v, ri(minW, maxW)]); }
+    }
+    edges.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+    return edges;
+  }
+
+  function pack(correct, distractors) {
+    const ansStr = String(correct);
+    const map = new Map([[ansStr, 'Đúng.']]);
+    for (const [text, why] of distractors) {
+      if (text === null || text === undefined || !why) continue;
+      const s = String(text);
+      if (!map.has(s)) map.set(s, why);
+      if (map.size === 4) break;
+    }
+    if (map.size < 4) return null;
+    const opts = shuffle([...map.entries()]);
+    const ans = opts.findIndex(o => o[0] === ansStr);
+    return { opts, ans };
+  }
+
+  function makeFig(n, edges, opts = {}) {
+    const labels = opts.labels || LABELS_NUM.slice(0, n);
+    const coords = layoutGraph(n, opts.layout || (opts.directed ? 'dag' : 'circle'));
+    return {
+      n, labels, coords,
+      edges: edges.map(e => [...e]),
+      directed: !!opts.directed,
+      weighted: !!opts.weighted,
+      start: opts.start ?? 0,
+      hlNodes: opts.hlNodes || {},
+      hlEdges: opts.hlEdges || {},
+      dist: opts.dist || null,
+      inDeg: opts.inDeg || null
+    };
+  }
+
+  const toFrames = (baseFig, steps, extraFn) => steps.map(s => ({
+    ...baseFig,
+    hlNodes: s.hlNodes || {},
+    hlEdges: s.hlEdges || {},
+    dist: s.dist || null,
+    inDeg: s.inDeg || null,
+    ...(extraFn ? extraFn(s) : {}),
+    cap: s.cap
+  }));
+
+  // ---------- Sinh câu hỏi theo 7 ải (0..6) ----------
+  function genLevel0() {
+    const qk = pick(['repr_flat', 'repr_adj_cnt', 'repr_deg', 'repr_comp', 'repr_complex']);
+    if (qk === 'repr_flat') {
+      const n = ri(5, 9), u = ri(1, n - 1), v = ri(0, n - 1);
+      const k = u * n + v;
+      if (u === v) return null;
+      const ans = `(${u}, ${v})`;
+      const p = pack(ans, [
+        [`(${v}, ${u})`, 'Nhầm thứ tự hàng (chia nguyên k / n) và cột (chia dư k % n).'],
+        [`(${u - 1}, ${v})`, 'Lệch hàng vì chia nguyên hoặc trừ nhầm 1.'],
+        [`(${u}, ${(v + 1) % n})`, 'Lệch cột khi tính phần dư k % n.'],
+        [`(${Math.floor(k / (n - 1))}, ${k % (n - 1)})`, 'Chia nhầm cho n − 1 thay vì n.'],
+      ]);
+      return p && {
+        ...p, type: 'G1 · Mảng phẳng u·n+v',
+        stem: `Một ma trận kề kích thước <b>${n}×${n}</b> được trải phẳng thành mảng 1 chiều <code>data[u * ${n} + v]</code> (chỉ số từ 0). Phần tử <code>data[${k}]</code> tương ứng cạnh <code>(u, v)</code> nào?`,
+        pro: `Từ chỉ số phẳng k = u·n + v với n = ${n}: hàng u = ⌊${k}/${n}⌋ = ${u}, cột v = ${k} mod ${n} = ${v}.`,
+        draft: [`u = ⌊${k} / ${n}⌋ = ${u}`, `v = ${k} % ${n} = ${v}`, `Đáp án: (${u}, ${v})`],
+        tip: 'Gặp mảng phẳng u*n + v: lấy chỉ số chia n được hàng u, lấy dư được cột v (kiểm tra ngược u*n + v = k).',
+        fig: null, frames: [], keys: [],
+        raw: { op: 'repr_flat', n, k }
+      };
+    }
+
+    if (qk === 'repr_adj_cnt') {
+      const directed = rnd() < 0.4;
+      const n = ri(40, 200), m = ri(150, 900);
+      const ans = directed ? m : 2 * m;
+      const p = pack(ans, [
+        [directed ? 2 * m : m, directed ? 'Đồ thị có hướng mỗi cạnh chỉ đẩy 1 lần, không nhân đôi 2m.' : 'Đồ thị vô hướng mỗi cạnh (u,v) phải đẩy vào CẢ adj[u] và adj[v] ⇒ 2m!'],
+        [n + m, 'Cộng nhầm số đỉnh vào tổng số phần tử cạnh.'],
+        [n * n, 'Nhầm sang kích thước ma trận kề O(n²).'],
+        [ans + n, 'Đếm dư mỗi đỉnh 1 phần tử giả.'],
+      ]);
+      return p && {
+        ...p, type: 'G1 · Kích thước Danh sách kề',
+        stem: `Đồ thị đơn <b>${directed ? 'có hướng' : 'vô hướng'}</b> có <b>n = ${n}</b> đỉnh, <b>m = ${m}</b> cạnh lưu bằng <code>vector&lt;vector&lt;int&gt;&gt; adj(n)</code>. Tổng số phần tử nằm trong tất cả các danh sách kề là:`,
+        pro: directed
+          ? `Đồ thị có hướng: mỗi cạnh u→v chỉ xuất hiện 1 lần trong adj[u] ⇒ tổng cộng đúng m = ${m} phần tử.`
+          : `Đồ thị vô hướng: mỗi cạnh {u, v} được đẩy vào cả adj[u] lẫn adj[v] ⇒ tổng cộng 2m = ${2 * m} phần tử (Định lý bắt tay).`,
+        draft: [directed ? `Có hướng: tổng = m = ${m}` : `Vô hướng: tổng = 2 × ${m} = ${2 * m}`],
+        tip: 'Câu Q40-Q28 kinh điển: thấy vô hướng + danh sách kề là nhớ ngay 2m!',
+        fig: null, frames: [], keys: [],
+        raw: { op: 'repr_adj_cnt', n, m, directed }
+      };
+    }
+
+    if (qk === 'repr_deg') {
+      const directed = rnd() < 0.5;
+      const n = ri(5, 6);
+      const edges = directed ? makeWeightedDigraph(n, ri(3, 4)).map(([u, v]) => [u, v]) : makeUndirectedGraph(n, ri(2, 4), false);
+      const v = ri(0, n - 1);
+      const ask = directed ? (rnd() < 0.5 ? 'indeg' : 'outdeg') : 'deg';
+      let ans = 0;
+      for (const [a, b] of edges) {
+        if (!directed && (a === v || b === v)) ans++;
+        if (directed && ask === 'indeg' && b === v) ans++;
+        if (directed && ask === 'outdeg' && a === v) ans++;
+      }
+      const other = directed ? edges.filter(([a, b]) => (ask === 'indeg' ? a === v : b === v)).length : ans + 1;
+      const p = pack(ans, [
+        [other !== ans ? other : ans + 2, directed ? 'Nhầm giữa bậc vào (in-degree) và bậc ra (out-degree).' : 'Đếm thiếu hoặc đếm thừa cạnh.'],
+        [ans + 1, 'Đếm dư 1 cạnh không nối vào đỉnh đang hỏi.'],
+        [Math.max(0, ans - 1), 'Đếm sót 1 cạnh nối vào đỉnh này.'],
+        [edges.length, 'Lấy nhầm tổng số cạnh của cả đồ thị.'],
+      ]);
+      const lbl = LABELS_NUM.slice(0, n);
+      const fig = makeFig(n, edges, { directed, layout: directed ? 'dag' : 'circle', hlNodes: { [v]: 'cur' } });
+      return p && {
+        ...p, type: directed ? 'G1 · Bậc vào / Bậc ra' : 'G1 · Bậc đỉnh',
+        stem: directed
+          ? `Cho đồ thị có hướng như hình. <b>${ask === 'indeg' ? 'Bậc vào (in-degree)' : 'Bậc ra (out-degree)'}</b> của đỉnh <b>${v}</b> bằng:`
+          : `Cho đồ thị vô hướng như hình. <b>Bậc (degree)</b> của đỉnh <b>${v}</b> bằng:`,
+        pro: directed
+          ? `${ask === 'indeg' ? 'Bậc vào đếm số mũi tên CHỌC VÀO' : 'Bậc ra đếm số mũi tên ĐI RA KHỎI'} đỉnh ${v} ⇒ ${ans}.`
+          : `Bậc của đỉnh ${v} là số cạnh kề trực tiếp với ${v} ⇒ ${ans}.`,
+        draft: [`Đỉnh ${v}: đếm trực tiếp trên hình được ${ans}.`],
+        tip: 'In-degree = số mũi tên đi VÀO; Out-degree = số mũi tên đi RA.',
+        fig, frames: [], keys: lbl,
+        raw: { op: 'repr_deg', n, edges, directed, v, ask }
+      };
+    }
+
+    if (qk === 'repr_comp') {
+      if (rnd() < 0.55) {
+        const V = ri(12, 30), C = rnd() < 0.25 ? 1 : ri(2, Math.min(9, V - 2));
+        const [mn, mx] = compRangeAfterDelete(V, C);
+        const ans = `[${mn}, ${mx}]`;
+        const p = pack(ans, [
+          [`[${C === 1 ? 0 : C}, ${mx}]`, C === 1 ? 'Ngoại lệ C=1, V≥2: xóa 1 đỉnh vẫn còn V−1≥1 đỉnh nên min là 1, không thể thành 0!' : 'Quên trường hợp xóa đỉnh cô lập làm giảm TPLT xuống C − 1.'],
+          [`[${mn}, ${V}]`, 'Quên trừ đi chính đỉnh đã bị xóa (tối đa chỉ còn V − 1 đỉnh rời).'],
+          [`[${C}, ${V}]`, 'Sai cả 2 đầu mút C−1 và V−1.'],
+          [`[${Math.max(0, mn - 1)}, ${mx - 1}]`, 'Lệch biên đoạn số TPLT.'],
+        ]);
+        return p && {
+          ...p, type: 'G1 · Số TPLT khi xóa 1 đỉnh',
+          stem: `Đồ thị đơn vô hướng G có <b>V = ${V} đỉnh</b> và <b>C = ${C} thành phần liên thông (TPLT)</b>. Nếu xóa 1 đỉnh bất kỳ khỏi G (cùng các cạnh kề nó), số TPLT còn lại nằm trong đoạn nào?`,
+          pro: `Nhỏ nhất khi xóa 1 đỉnh cô lập (còn C−1, ngoại lệ C=1 vẫn còn 1 TPLT vì V−1≥1). Lớn nhất khi đồ thị hình sao xóa đúng đỉnh tâm ⇒ vỡ thành V−1 đỉnh rời.`,
+          draft: [`min = ${C === 1 ? '1 (ngoại lệ C=1)' : `${C} − 1 = ${mn}`}`, `max = ${V} − 1 = ${mx}`, `Đáp án: [${mn}, ${mx}]`],
+          tip: 'Công thức 231-Q1 / 241G-Q1: [C − 1, V − 1], nhớ ngoại lệ duy nhất C = 1, V ≥ 2 thì min = 1!',
+          fig: null, frames: [], keys: [],
+          raw: { op: 'repr_comp', kind: 'del_range', V, C }
+        };
+      }
+      // Đếm số TPLT trực tiếp trên đồ thị 6–7 đỉnh
+      const n = ri(6, 7);
+      const edges = [];
+      const split1 = ri(2, 3), split2 = ri(split1 + 2, n - 1);
+      for (let i = 0; i < split1 - 1; i++) edges.push([i, i + 1]);
+      for (let i = split1; i < split2 - 1; i++) edges.push([i, i + 1]);
+      if (split2 + 1 < n) edges.push([split2, split2 + 1]);
+      const comps = components(n, edges);
+      const ans = comps.length;
+      const p = pack(ans, [
+        [ans + 1, 'Đếm dư một cụm liên thông.'],
+        [Math.max(1, ans - 1), 'Gộp nhầm 2 cụm không có cạnh nối với nhau.'],
+        [n - edges.length + 1, 'Áp công thức sai khi đồ thị có chu trình hoặc nhiều cụm.'],
+        [edges.length, 'Nhầm số TPLT với số cạnh.'],
+      ]);
+      const fig = makeFig(n, edges, { directed: false, layout: 'circle' });
+      return p && {
+        ...p, type: 'G1 · Đếm thành phần liên thông',
+        stem: `Đồ thị vô hướng gồm ${n} đỉnh (<code>0..${n - 1}</code>) như hình bên dưới có bao nhiêu <b>thành phần liên thông</b>?`,
+        pro: `Mỗi nhóm đỉnh nối thông được với nhau tạo thành 1 TPLT (kể cả đỉnh cô lập 0 cạnh). Các cụm là: ${comps.map(c => `{${c.join(',')}}`).join(', ')}.`,
+        draft: comps.map((c, idx) => `TPLT ${idx + 1}: {${c.join(', ')}}`).concat([`Tổng = ${ans}`]),
+        tip: 'Đừng quên đếm cả đỉnh cô lập đứng một mình là 1 thành phần liên thông!',
+        fig, frames: [], keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'repr_comp', kind: 'count', n, edges }
+      };
+    }
+
+    // Lý thuyết độ phức tạp biểu diễn (Q40-Q27, v12-Q11)
+    const bank = [
+      {
+        stem: 'Với đồ thị có hướng <b>n</b> đỉnh, <b>m</b> cạnh lưu bằng <b>ma trận kề</b>, độ phức tạp để <b>kiểm tra tồn tại cạnh (u, v)</b> và để <b>duyệt toàn bộ các đỉnh kề của đỉnh u</b> lần lượt là:',
+        ans: 'O(1) và O(n)',
+        d: [['O(1) và O(deg(u))', 'Ma trận kề phải quét cả hàng dài n ô mới biết đỉnh nào kề u, không đạt O(deg(u)).'], ['O(n) và O(n²)', 'Kiểm tra trực tiếp a[u][v] chỉ tốn O(1).'], ['O(log n) và O(m)', 'Truy cập mảng 2 chiều là O(1).']],
+        pro: 'Truy cập ô matrix[u][v] tốn O(1); liệt kê kề của u phải quét đủ n cột hàng u nên tốn O(n).',
+        tip: 'Ma trận kề: tra cạnh nhanh O(1), duyệt kề tốn O(n), bộ nhớ O(n²).'
+      },
+      {
+        stem: 'Với đồ thị có hướng <b>n</b> đỉnh, <b>m</b> cạnh lưu bằng <b>danh sách kề</b>, độ phức tạp để <b>tính bậc vào (in-degree) của TẤT CẢ n đỉnh</b> là:',
+        ans: 'O(n + m)',
+        d: [['O(n²)', 'O(n²) là của ma trận kề, còn danh sách kề chỉ duyệt qua n đỉnh và m cung.'], ['O(m log n)', 'Chỉ cộng bộ đếm inDeg[v]++, không cần sắp xếp hay heap.'], ['O(1)', 'Phải duyệt qua tất cả cung mới cộng đủ bậc vào.']],
+        pro: 'Khởi tạo inDeg[0..n-1] = 0 tốn O(n), duyệt hết m cung trong danh sách kề tăng inDeg[v]++ tốn O(m) ⇒ O(n + m).',
+        tip: 'Hầu hết thao tác quét toàn đồ thị trên danh sách kề đều tốn O(n + m).'
+      }
+    ];
+    const item = pick(bank);
+    const p = pack(item.ans, item.d);
+    return p && {
+      ...p, type: 'G1 · Độ phức tạp biểu diễn',
+      stem: item.stem, pro: item.pro, draft: [`Đáp án: ${item.ans}`], tip: item.tip,
+      fig: null, frames: [], keys: [],
+      raw: { op: 'repr_complex', ansText: item.ans }
+    };
+  }
+
+  function genLevel1() {
+    // Ải 2: BFS (order, dist, parent, kth, queue)
+    const n = ri(6, 7);
+    const directed = rnd() < 0.35;
+    const edges = directed ? makeWeightedDigraph(n, ri(3, 5)).map(([u, v]) => [u, v]) : makeUndirectedGraph(n, ri(3, 4), false);
+    const start = 0;
+    const tr = bfsTrace(n, edges, directed, start, LABELS_NUM);
+    if (tr.order.length < 5) return null;
+
+    const ask = pick(['order', 'dist', 'parent', 'kth', 'queue']);
+    const baseFig = makeFig(n, edges, { directed, layout: directed ? 'dag' : 'circle', start });
+    const frames = toFrames(baseFig, tr.steps);
+    const conv = '<i>(Quy ước BK: xét kề tăng dần, đánh dấu <code>visited</code> ngay khi đẩy vào Queue.)</i>';
+
+    if (ask === 'order') {
+      const dfs = dfsRecTrace(n, edges, directed, start, LABELS_NUM);
+      const ans = fmtSeq(tr.order);
+      const rev = [...tr.order];
+      if (rev.length >= 4) [rev[2], rev[3]] = [rev[3], rev[2]];
+      const rev2 = [...tr.order];
+      if (rev2.length >= 3) [rev2[1], rev2[2]] = [rev2[2], rev2[1]];
+      const p = pack(ans, [
+        [fmtSeq(dfs.order), 'Nhầm sang thứ tự đâm sâu của DFS thay vì lan theo từng lớp của BFS.'],
+        [fmtSeq(rev), 'Đảo sai thứ tự lấy ra ở tầng giữa Queue.'],
+        [fmtSeq(rev2), 'Đẩy các đỉnh kề sai thứ tự tăng dần.'],
+      ]);
+      return p && {
+        ...p, type: 'G2 · Thứ tự duyệt BFS',
+        stem: `Chạy <b>BFS</b> từ đỉnh <b>0</b> trên đồ thị ${directed ? 'có hướng' : 'vô hướng'} dưới đây. Thứ tự các đỉnh được thăm là:<br>${conv}`,
+        pro: `BFS lan theo từng lớp khoảng cách từ 0 dùng Queue FIFO: lớp 0 → lớp 1 → lớp 2…`,
+        draft: tr.steps.slice(1).map((s, idx) => `Bước ${idx + 1}: lấy ${s.cur}, Queue=[${s.queue.join(', ')}]`),
+        tip: 'Ghi ngay hàng đợi Queue ra nháp; luôn đánh dấu visited lúc vừa đẩy vào Queue.',
+        fig: baseFig, frames, keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'bfs', n, edges, directed, start, ask: 'order' }
+      };
+    }
+
+    if (ask === 'dist') {
+      const cands = tr.order.filter(v => tr.dist[v] >= 2 && tr.dist[v] < INF / 2);
+      if (!cands.length) return null;
+      const target = pick(cands);
+      const ans = tr.dist[target];
+      const p = pack(ans, [
+        [ans + 1, 'Đếm nhầm số đỉnh trên đường đi (hoặc chọn đường vòng thay vì đường ngắn nhất BFS).'],
+        [Math.max(1, ans - 1), 'Đếm thiếu 1 cạnh từ gốc.'],
+        [ans + 2, 'Đi vòng qua nhiều nhánh phụ.'],
+        [0, 'Nhầm khoảng cách với đỉnh xuất phát.'],
+      ]);
+      return p && {
+        ...p, type: 'G2 · Khoảng cách BFS dist[]',
+        stem: `Chạy <b>BFS</b> từ đỉnh <b>0</b> trên đồ thị dưới đây. Giá trị <b><code>dist[${target}]</code></b> (số cạnh ngắn nhất từ 0 tới ${target}) bằng bao nhiêu?<br>${conv}`,
+        pro: `Theo từng lớp BFS: dist[0]=0, mỗi lần từ u mở ra đỉnh mới v thì dist[v] = dist[u] + 1 ⇒ dist[${target}] = ${ans}.`,
+        draft: [`Thứ tự thăm: ${fmtSeq(tr.order)}`, `dist[${target}] = ${ans} (qua cha ${tr.parent[target]})`],
+        tip: 'Trong đồ thị không trọng số, BFS luôn tìm được đường đi ít cạnh nhất từ nguồn.',
+        fig: baseFig, frames, keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'bfs', n, edges, directed, start, ask: 'dist', target }
+      };
+    }
+
+    if (ask === 'parent') {
+      const cands = tr.order.filter(v => tr.dist[v] >= 2);
+      if (!cands.length) return null;
+      const target = pick(cands);
+      const ans = tr.parent[target];
+      const adj = adjList(n, edges, directed);
+      const otherNeighbors = adj[target].map(x => x.to).filter(x => x !== ans);
+      const p = pack(ans, [
+        [otherNeighbors[0] ?? (ans === 0 ? 1 : 0), 'Đỉnh đó xét sau hoặc xa gốc hơn nên lúc duyệt tới thì đỉnh đích đã được đánh dấu visited rồi!'],
+        [otherNeighbors[1] ?? start, 'Nhầm với đỉnh nguồn hoặc một đỉnh kề khác.'],
+        [-1, 'Chỉ đỉnh nguồn hoặc đỉnh không tới được mới có parent = −1.'],
+        [target, 'Đỉnh không thể làm cha của chính mình.'],
+      ]);
+      return p && {
+        ...p, type: 'G2 · Đỉnh cha BFS parent[]',
+        stem: `Chạy <b>BFS</b> từ đỉnh <b>0</b> (đánh dấu <code>visited</code> ngay khi enqueue). Giá trị <b><code>parent[${target}]</code></b> (đỉnh đầu tiên đẩy ${target} vào Queue) là:<br>${conv}`,
+        pro: `Vì mỗi đỉnh chỉ bị đánh dấu visited đúng 1 lần khi được đẩy vào Queue lần đầu, nên parent[${target}] chính là đỉnh được lấy ra khỏi Queue sớm nhất có cạnh tới ${target} ⇒ ${ans}.`,
+        draft: [`Queue mở dần: ${fmtSeq(tr.order)}`, `Đỉnh ${target} được nạp lần đầu bởi ${ans} (dist=${tr.dist[target]})`],
+        tip: 'Mẹo Q40-Q30: ai đứng TRƯỚC trong Queue mà có cạnh nối tới đích thì người đó thắng làm parent!',
+        fig: baseFig, frames, keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'bfs', n, edges, directed, start, ask: 'parent', target }
+      };
+    }
+
+    if (ask === 'kth') {
+      const k = ri(3, tr.order.length);
+      const ans = tr.order[k - 1];
+      const dfs = dfsRecTrace(n, edges, directed, start, LABELS_NUM);
+      const p = pack(ans, [
+        [dfs.order[k - 1] !== ans ? dfs.order[k - 1] : tr.order[k - 2], 'Nhầm sang thứ tự thăm của DFS.'],
+        [tr.order[k - 2], 'Đếm lệch sớm 1 bước.'],
+        [tr.order[k] ?? tr.order[0], 'Đếm lệch trễ 1 bước.'],
+        [tr.order.find(x => x !== ans && x !== tr.order[k - 2] && x !== tr.order[k]), 'Sắp thứ tự kề bị sai.'],
+      ]);
+      return p && {
+        ...p, type: 'G2 · Đỉnh thứ k trong BFS',
+        stem: `Chạy <b>BFS</b> từ đỉnh <b>0</b> trên đồ thị dưới đây. Đỉnh <b>thứ ${k}</b> được lấy ra thăm là đỉnh nào?<br>${conv}`,
+        pro: `Dãy thứ tự BFS đầy đủ: ${fmtSeq(tr.order)} ⇒ vị trí thứ ${k} là đỉnh ${ans}.`,
+        draft: [`BFS: ${tr.order.map((x, idx) => `#${idx + 1}:${x}`).join('  ')}`],
+        tip: 'Viết số thứ tự #1, #2... ngay cạnh đỉnh trong bảng nháp để khỏi đếm nhầm.',
+        fig: baseFig, frames, keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'bfs', n, edges, directed, start, ask: 'kth', k }
+      };
+    }
+
+    // queue sau k lần pop
+    const k = ri(2, Math.min(4, tr.steps.length - 1));
+    const qAfter = tr.steps[k].queue;
+    const ans = fmtArr(qAfter);
+    const prevQ = tr.steps[k - 1].queue;
+    const nextQ = tr.steps[Math.min(k + 1, tr.steps.length - 1)].queue;
+    const revQ = [...qAfter].reverse();
+    const p = pack(ans, [
+      [fmtArr(prevQ), 'Chưa pop xong đỉnh ở bước thứ ' + k + '.'],
+      [fmtArr(nextQ), 'Làm lố sang bước thứ ' + (k + 1) + '.'],
+      [fmtArr(revQ), 'Đẩy kề sai thứ tự (ngược giảm dần) hoặc nhầm sang đầu kia Queue.'],
+      [fmtArr([...qAfter, tr.steps[k].cur]), 'Quên pop đỉnh vừa xét ra khỏi đầu Queue.'],
+    ]);
+    return p && {
+      ...p, type: 'G2 · Trạng thái Queue sau k bước',
+      stem: `Chạy <b>BFS</b> từ đỉnh <b>0</b>. Sau khi đã <b>lấy ra (pop) và mở rộng xong đúng ${k} đỉnh đầu tiên</b>, hàng đợi <code>Queue</code> (đầu ở bên trái) đang chứa:<br>${conv}`,
+      pro: tr.steps[k].cap,
+      draft: tr.steps.slice(1, k + 1).map((s, idx) => `Pop #${idx + 1} (${s.cur}) → Queue = ${fmtArr(s.queue)}`),
+      tip: 'Cẩn thận đánh dấu visited ngay lúc đẩy vào Queue để tránh đẩy 1 đỉnh 2 lần.',
+      fig: baseFig, frames, keys: LABELS_NUM.slice(0, n),
+      raw: { op: 'bfs', n, edges, directed, start, ask: 'queue', k }
+    };
+  }
+
+  function genLevel2() {
+    // Ải 3: DFS (đệ quy vs stack, khác nhau!)
+    const n = ri(6, 7);
+    const directed = rnd() < 0.35;
+    const edges = directed ? makeWeightedDigraph(n, ri(4, 5)).map(([u, v]) => [u, v]) : makeUndirectedGraph(n, ri(3, 4), false);
+    const start = 0;
+    const rec = dfsRecTrace(n, edges, directed, start, LABELS_NUM);
+    const stk = dfsStackTrace(n, edges, directed, start, LABELS_NUM);
+    if (rec.order.length < 5) return null;
+
+    const baseFig = makeFig(n, edges, { directed, layout: directed ? 'dag' : 'circle', start });
+    const qk = pick(['dfs_rec_order', 'dfs_rec_kth', 'dfs_stack_order', 'dfs_stack_k', 'back_edge']);
+
+    if (qk === 'dfs_rec_order') {
+      const bfs = bfsTrace(n, edges, directed, start, LABELS_NUM);
+      const ans = fmtSeq(rec.order);
+      const p = pack(ans, [
+        [fmtSeq(stk.order), 'Đây là thứ tự của DFS dùng Stack (đẩy tăng dần ⇒ pop đỉnh lớn trước), KHÔNG phải DFS đệ quy!'],
+        [fmtSeq(bfs.order), 'Đây là thứ tự BFS (lan theo lớp), không phải DFS đâm sâu.'],
+        [fmtSeq([...rec.postorder]), 'Nhầm sang thứ tự kết thúc (postorder) thay vì thứ tự bắt đầu thăm (preorder).'],
+        [fmtSeq([...rec.order].reverse()), 'Đảo ngược dãy thăm.'],
+      ]);
+      return p && {
+        ...p, type: 'G2 · DFS đệ quy',
+        stem: `Chạy <b>DFS đệ quy</b> bắt đầu từ đỉnh <b>0</b> trên đồ thị ${directed ? 'có hướng' : 'vô hướng'} dưới đây <i>(quy ước: duyệt các đỉnh kề tăng dần, gặp kề chưa thăm là gọi đệ quy ngay)</i>. Thứ tự các đỉnh được thăm là:`,
+        pro: `DFS đệ quy luôn đi sâu vào hàng xóm NHỎ NHẤT chưa thăm cho tới khi cụt mới quay lui.`,
+        draft: [`DFS đệ quy: ${ans}`, `So sánh: BFS = ${fmtSeq(bfs.order)}`],
+        tip: 'Mẹo 3 đỉnh đầu: ở đỉnh gốc rẽ vào con nhỏ nhất rồi đâm tiếp vào cháu nhỏ nhất của nó.',
+        fig: baseFig, frames: toFrames(baseFig, rec.steps), keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'dfs_rec', n, edges, directed, start, ask: 'order' }
+      };
+    }
+
+    if (qk === 'dfs_rec_kth') {
+      const k = ri(3, rec.order.length);
+      const ans = rec.order[k - 1];
+      const bfs = bfsTrace(n, edges, directed, start, LABELS_NUM);
+      const p = pack(ans, [
+        [bfs.order[k - 1] !== ans ? bfs.order[k - 1] : rec.order[k - 2], 'Nhầm sang thứ tự của BFS.'],
+        [stk.order[k - 1] !== ans ? stk.order[k - 1] : rec.order[Math.max(0, k - 2)], 'Nhầm sang DFS dùng Stack đẩy tăng dần.'],
+        [rec.order[k - 2], 'Đếm sớm mất 1 bước.'],
+        [rec.order[k] ?? rec.order[0], 'Đếm lố 1 bước.'],
+      ]);
+      return p && {
+        ...p, type: 'G2 · Đỉnh thứ k DFS đệ quy',
+        stem: `Chạy <b>DFS đệ quy</b> từ đỉnh <b>0</b> (duyệt kề tăng dần). Đỉnh <b>thứ ${k}</b> được thăm là:`,
+        pro: `Thứ tự DFS đệ quy là ${fmtSeq(rec.order)} ⇒ đỉnh thứ ${k} là ${ans}.`,
+        draft: [`DFS đệ quy: ${rec.order.map((x, i) => `#${i + 1}:${x}`).join('  ')}`],
+        tip: 'Nếu đụng ngõ cụt, nhớ quay lui từng tầng call stack chứ không nhảy cóc.',
+        fig: baseFig, frames: toFrames(baseFig, rec.steps), keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'dfs_rec', n, edges, directed, start, ask: 'kth', k }
+      };
+    }
+
+    if (qk === 'dfs_stack_order') {
+      if (fmtSeq(stk.order) === fmtSeq(rec.order)) return null;
+      const bfs = bfsTrace(n, edges, directed, start, LABELS_NUM);
+      const ans = fmtSeq(stk.order);
+      const p = pack(ans, [
+        [fmtSeq(rec.order), 'Đây là thứ tự DFS ĐỆ QUY; dùng Stack đẩy kề tăng dần sẽ pop đỉnh LỚN nhất ra trước!'],
+        [fmtSeq(bfs.order), 'Nhầm Stack (LIFO) sang Queue (FIFO) của BFS.'],
+        [fmtSeq([...stk.order].reverse()), 'Đảo ngược thứ tự kết quả.'],
+      ]);
+      return p && {
+        ...p, type: 'G2 · DFS dùng Stack (LIFO)',
+        stem: `Chạy <b>DFS dùng Stack</b> từ đỉnh <b>0</b> <i>(quy ước: pop đỉnh <code>u</code>, nếu chưa thăm thì ghi nhận rồi đẩy mọi kề chưa thăm vào Stack theo thứ tự <b>tăng dần</b>)</i>. Thứ tự các đỉnh được thăm là:`,
+        pro: `Vì đẩy kề tăng dần (vd đẩy 1 rồi đẩy 2) nên đỉnh LỚN HƠN nằm trên đỉnh Stack và bị pop ra ngay bước sau ⇒ thứ tự khác DFS đệ quy!`,
+        draft: stk.steps.slice(1, 5).map(s => s.cap).concat([`Kết quả: ${ans}`]),
+        tip: 'Nhớ bẫy kinh điển: DFS Stack đẩy tăng dần ⇒ đi nhánh LỚN trước; muốn giống đệ quy phải đẩy giảm dần!',
+        fig: baseFig, frames: toFrames(baseFig, stk.steps), keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'dfs_stack', n, edges, directed, start, ask: 'order' }
+      };
+    }
+
+    if (qk === 'dfs_stack_k') {
+      const k = ri(2, Math.min(4, stk.steps.length - 1));
+      const stAfter = stk.steps[k].stack;
+      const ans = fmtArr(stAfter);
+      const p = pack(ans, [
+        [fmtArr([...stAfter].reverse()), 'Đọc ngược đáy và đỉnh Stack.'],
+        [fmtArr(stk.steps[k - 1].stack), 'Lấy nhầm trạng thái trước bước pop thứ ' + k + '.'],
+        [fmtArr(bfsTrace(n, edges, directed, start, LABELS_NUM).steps[Math.min(k, 3)].queue), 'Dùng nhầm Queue của BFS thay vì Stack.'],
+        [fmtArr([...stAfter, stk.steps[k].cur]), 'Quên pop đỉnh vừa xét khỏi Stack.'],
+      ]);
+      return p && {
+        ...p, type: 'G2 · Stack sau k bước DFS',
+        stem: `Chạy <b>DFS dùng Stack</b> từ đỉnh <b>0</b> <i>(pop u, nếu chưa thăm thì đánh dấu và đẩy mọi kề chưa thăm theo thứ tự tăng dần; phần tử mới nhất ở bên phải)</i>. Sau đúng <b>${k}</b> lần pop, Stack đang chứa:`,
+        pro: stk.steps[k].cap,
+        draft: stk.steps.slice(1, k + 1).map((s, i) => `Pop #${i + 1}: ${s.cap}`),
+        tip: 'Kiểm tra kỹ xem đỉnh vừa pop có đã thăm trước đó chưa; nếu đã thăm rồi thì bỏ qua không đẩy kề.',
+        fig: baseFig, frames: toFrames(baseFig, stk.steps), keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'dfs_stack', n, edges, directed, start, ask: 'stack_k', k }
+      };
+    }
+
+    // back_edge trên DFS đệ quy
+    if (!rec.backEdges.length) return null;
+    const ans = rec.backEdges.length;
+    const p = pack(ans, [
+      [ans + 1, 'Đếm nhầm cả cạnh từ cha sang con hoặc cạnh tới đỉnh đã thoát stack ở đồ thị có hướng.'],
+      [Math.max(0, ans - 1), 'Đếm sót một cạnh quay ngược lên tổ tiên đang trên ngăn xếp.'],
+      [rec.treeEdges.length, 'Đếm nhầm sang số cạnh cây (tree edges).'],
+      [edges.length, 'Lấy tổng số cạnh thay vì chỉ các cạnh ngược.'],
+    ]);
+    return p && {
+      ...p, type: 'G2 · Cạnh ngược (Back Edge) DFS',
+      stem: `Chạy <b>DFS đệ quy</b> từ đỉnh <b>0</b> (kề tăng dần) trên đồ thị ${directed ? 'có hướng' : 'vô hướng'} dưới đây. Có bao nhiêu <b>cạnh ngược (back edge)</b> nối từ đỉnh đang xét tới tổ tiên đang nằm trên call stack?`,
+      pro: `Cạnh (u, v) là cạnh ngược khi từ u gặp v đang nằm trên ngăn xếp đệ quy (trừ cạnh nối ngược lại cha trực tiếp ở đồ thị vô hướng). Các cạnh ngược: ${rec.backEdges.map(e => fmtEdge(e, LABELS_NUM, directed)).join(', ')}.`,
+      draft: [`Cạnh cây (${rec.treeEdges.length}): ${rec.treeEdges.map(e => fmtEdge(e, LABELS_NUM, directed)).join(', ')}`, `Cạnh ngược (${ans}): ${rec.backEdges.map(e => fmtEdge(e, LABELS_NUM, directed)).join(', ')}`],
+      tip: 'Cạnh ngược xuất hiện chính là dấu hiệu đồ thị có chu trình!',
+      fig: baseFig, frames: toFrames(baseFig, rec.steps), keys: LABELS_NUM.slice(0, n),
+      raw: { op: 'dfs_rec', n, edges, directed, start, ask: 'back_edge' }
+    };
+  }
+
+  function genLevel3() {
+    // Ải 4: Topological Sort (topo_valid, kahn, dfs_topo)
+    const qk = pick(['topo_valid', 'kahn_order', 'kahn_indeg_k', 'kahn_cycle', 'dfs_topo']);
+    if (qk === 'topo_valid') {
+      const n = ri(6, 7);
+      const edges = makeDAG(n, ri(3, 4));
+      const tr = kahnTrace(n, edges, LABELS_NUM);
+      if (tr.hasCycle) return null;
+      const valid = tr.order;
+      const pos = Array(n).fill(0);
+      valid.forEach((v, i) => pos[v] = i);
+      // Tạo 3 phương án sai bằng cách đảo ngược đúng 1 hoặc 2 cặp có cạnh u -> v
+      const nearEdges = edges.filter(([u, v]) => pos[v] - pos[u] <= 3);
+      if (nearEdges.length < 3) return null;
+      const bads = [];
+      for (const [u, v] of nearEdges) {
+        const b = [...valid];
+        const iu = pos[u], iv = pos[v];
+        [b[iu], b[iv]] = [b[iv], b[iu]];
+        if (!isValidTopo(n, edges, b) && !bads.some(x => x.seq.join(',') === b.join(','))) {
+          bads.push({ seq: b, badEdge: [u, v] });
+        }
+        if (bads.length === 3) break;
+      }
+      if (bads.length < 3) return null;
+      const ans = fmtSeq(valid);
+      const p = pack(ans, bads.map(x => [fmtSeq(x.seq), `Vi phạm cung ${x.badEdge[0]}→${x.badEdge[1]} vì ${x.badEdge[1]} đứng trước ${x.badEdge[0]}!`]));
+      if (!p) return null;
+      const candidates = p.opts.map(o => o[0].split(', ').map(Number));
+      const baseFig = makeFig(n, edges, { directed: true, layout: 'dag' });
+      return {
+        ...p, type: 'G3 · Nhận diện Thứ tự Topo hợp lệ',
+        stem: `Cho DAG ${n} đỉnh dưới đây. Dãy nào là một <b>thứ tự Topo (Topological Order)</b> hợp lệ?`,
+        pro: `Mọi cung u→v phải có u đứng trước v. Soi nhanh các vị trí khác nhau giữa 4 phương án để gạch bỏ các dãy đặt ngược cạnh.`,
+        draft: [`Hợp lệ: ${ans}`, ...bads.map(x => `Loại ${fmtSeq(x.seq)} vì cạnh ${x.badEdge[0]}→${x.badEdge[1]}`)],
+        tip: 'Mẹo soi Diff 10 giây: đừng tự dựng từ đầu, hãy soi cặp đỉnh đổi chỗ giữa 4 đáp án rồi đối chiếu mũi tên trên hình!',
+        fig: baseFig, frames: toFrames(baseFig, tr.steps), keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'topo_valid', n, edges, candidates, validIdx: p.ans }
+      };
+    }
+
+    if (qk === 'kahn_cycle') {
+      // Đồ thị có chu trình + vài đỉnh nguồn thoát được trước khi kẹt (kiểu Q40-Q32)
+      const n = 6;
+      const cStart = ri(1, 2);
+      const edges = [];
+      for (let i = 0; i < cStart; i++) edges.push([i, i + 1]);
+      edges.push([cStart, cStart + 1], [cStart + 1, cStart + 2], [cStart + 2, cStart]);
+      if (cStart + 3 < n) edges.push([cStart + 2, cStart + 3]);
+      edges.sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+      const tr = kahnTrace(n, edges, LABELS_NUM);
+      if (!tr.hasCycle) return null;
+      const ans = tr.order.length;
+      const p = pack(ans, [
+        [n, 'Có chu trình nên Kahn bị kẹt giữa chừng, không thể xuất đủ n đỉnh!'],
+        [0, 'Các đỉnh nguồn có in-degree = 0 bên ngoài chu trình vẫn được xuất trước khi kẹt.'],
+        [ans + 1, 'Đỉnh đầu chu trình vẫn còn in-degree ≥ 1 nên không thể vào Queue.'],
+        [Math.max(0, ans - 1), 'Đếm thiếu 1 đỉnh nguồn trước khi vào chu trình.'],
+      ]);
+      const baseFig = makeFig(n, edges, { directed: true, layout: 'circle' });
+      return p && {
+        ...p, type: 'G3 · Kahn & Kẹt chu trình',
+        stem: `Chạy <b>thuật toán Kahn</b> (luôn lấy đỉnh có <code>in-degree = 0</code> nhỏ nhất) trên đồ thị có hướng 6 đỉnh dưới đây. Khi thuật toán dừng lại vì hàng đợi rỗng, đã có <b>bao nhiêu đỉnh</b> được đưa vào danh sách kết quả?`,
+        pro: `Các đỉnh ngoài chu trình (${fmtSeq(tr.order)}) thoát ra được; các đỉnh dính chu trình có in-degree luôn ≥ 1 nên kẹt cứng ⇒ chỉ xuất được ${ans}/${n} đỉnh.`,
+        draft: tr.steps.map(s => s.cap),
+        tip: 'Câu Q40-Q32: order.size() < n là bằng chứng thép đồ thị CÓ chu trình.',
+        fig: baseFig, frames: toFrames(baseFig, tr.steps), keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'kahn', n, edges, ask: 'cycle_count' }
+      };
+    }
+
+    const n = ri(6, 7);
+    const edges = makeDAG(n, ri(3, 4));
+    const baseFig = makeFig(n, edges, { directed: true, layout: 'dag' });
+
+    if (qk === 'kahn_order') {
+      const tr = kahnTrace(n, edges, LABELS_NUM);
+      const dfsT = dfsTopoTrace(n, edges, LABELS_NUM);
+      const ans = fmtSeq(tr.order);
+      const sw1 = [...tr.order];
+      if (sw1.length >= 4) [sw1[2], sw1[3]] = [sw1[3], sw1[2]];
+      const p = pack(ans, [
+        [fmtSeq(dfsT.topo) !== ans ? fmtSeq(dfsT.topo) : fmtSeq([...tr.order].reverse()), 'Nhầm sang thứ tự của DFS postorder đảo ngược (hoặc đảo ngược kết quả).'],
+        [fmtSeq(sw1), 'Chọn sai đỉnh in-degree = 0 nhỏ nhất khi hàng đợi có nhiều lựa chọn.'],
+        [fmtSeq([...tr.order].reverse()), 'Đảo ngược thứ tự Topo hợp lệ.'],
+      ]);
+      return p && {
+        ...p, type: 'G3 · Thứ tự Kahn (min-first)',
+        stem: `Chạy <b>thuật toán Kahn</b> trên DAG ${n} đỉnh dưới đây <i>(quy ước: khi nhiều đỉnh cùng có <code>in-degree = 0</code>, luôn chọn <b>đỉnh nhỏ nhất</b> trước)</i>. Thứ tự Topo thu được là:`,
+        pro: `Khởi tạo in-degree từng đỉnh, mỗi bước pop đỉnh nhỏ nhất có in-degree = 0 và trừ bậc vào của các đỉnh kề đi 1.`,
+        draft: tr.steps.map(s => s.cap),
+        tip: 'Mở Nháp → gõ hoặc bấm vào bảng in-degree, mỗi lần bấm Bước ▶ để thấy van nào hạ về 0.',
+        fig: baseFig, frames: toFrames(baseFig, tr.steps), keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'kahn', n, edges, ask: 'order' }
+      };
+    }
+
+    if (qk === 'kahn_indeg_k') {
+      const tr = kahnTrace(n, edges, LABELS_NUM);
+      const k = ri(2, 3);
+      const st = tr.steps[k];
+      // Chọn 1 đỉnh chưa được xuất ở bước k
+      const remain = Array.from({ length: n }, (_, i) => i).filter(i => !st.order.includes(i));
+      if (!remain.length) return null;
+      const target = pick(remain);
+      const ans = st.inDeg[target];
+      const initVal = tr.inDegInit[target];
+      const p = pack(ans, [
+        [ans + 1, 'Quên trừ in-degree khi một đỉnh tiền nhiệm trong k bước đầu vừa thoát ra.'],
+        [Math.max(0, ans - 1), 'Trừ dư bậc vào từ một đỉnh chưa được xuất.'],
+        [initVal !== ans ? initVal : ans + 2, 'Lấy nhầm in-degree ban đầu chưa cập nhật.'],
+      ]);
+      return p && {
+        ...p, type: 'G3 · In-degree sau k bước Kahn',
+        stem: `Chạy <b>Kahn</b> (ưu tiên đỉnh <code>in-degree = 0</code> nhỏ nhất trước). Sau khi đã xuất xong đúng <b>${k} đỉnh đầu tiên</b> (${fmtSeq(st.order)}), giá trị <code>in-degree</code> còn lại của đỉnh <b>${target}</b> là:`,
+        pro: `Ban đầu inDeg[${target}] = ${initVal}. Mỗi đỉnh xuất ra trong ${k} bước đầu có cung trỏ tới ${target} sẽ trừ đi 1 ⇒ còn ${ans}.`,
+        draft: tr.steps.slice(0, k + 1).map(s => s.cap),
+        tip: 'Kiểu câu 231-Q43: đếm số mũi tên đi vào target xuất phát từ các đỉnh CÒN LẠI (chưa được xuất)!',
+        fig: baseFig, frames: toFrames(baseFig, tr.steps), keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'kahn', n, edges, ask: 'indeg_k', k, target }
+      };
+    }
+
+    // dfs_topo
+    const tr = dfsTopoTrace(n, edges, LABELS_NUM);
+    const kahn = kahnTrace(n, edges, LABELS_NUM);
+    const ans = fmtSeq(tr.topo);
+    const dfsOnly = dfsRecTrace(n, edges, true, 0, LABELS_NUM);
+    const p = pack(ans, [
+      [fmtSeq(tr.postorder), 'Quên ĐẢO NGƯỢC dãy postorder! Kết thúc DFS mới là dãy ngược của Topo.'],
+      [fmtSeq(kahn.order) !== ans ? fmtSeq(kahn.order) : fmtSeq([...tr.topo].reverse()), 'Đây là thứ tự của Kahn (BFS), khác với DFS postorder đảo ngược.'],
+      [fmtSeq(dfsOnly.order).length === tr.topo.length && fmtSeq(dfsOnly.order) !== ans ? fmtSeq(dfsOnly.order) : fmtSeq([...tr.topo].sort((a, b) => a - b)), 'Nhầm Preorder (lúc mới vào đỉnh) với đảo ngược Postorder (lúc thoát đỉnh).'],
+    ]);
+    return p && {
+      ...p, type: 'G3 · Topo Sort bằng DFS',
+      stem: `Chạy <b>DFS Topological Sort</b> trên DAG dưới đây <i>(vòng ngoài duyệt <code>u = 0..${n - 1}</code>, kề tăng dần, ghi nhận đỉnh vào danh sách lúc thoát (postorder) rồi <b>đảo ngược</b>)</i>. Kết quả thu được là:`,
+      pro: `Postorder khi thoát đệ quy là [${fmtSeq(tr.postorder)}]; đảo ngược lại thu được thứ tự Topo [${ans}].`,
+      draft: [`Postorder: ${fmtSeq(tr.postorder)}`, `Đảo ngược ⇒ ${ans}`],
+      tip: 'Cạm bẫy Q40-Q31 kinh điển: đừng nhầm Preorder, Kahn hay quên đảo ngược Postorder!',
+      fig: baseFig, frames: toFrames(baseFig, tr.steps), keys: LABELS_NUM.slice(0, n),
+      raw: { op: 'dfs_topo', n, edges, ask: 'order' }
+    };
+  }
+
+  function genLevel4() {
+    // Ải 5: Dijkstra + Bellman-Ford + Floyd-Warshall
+    const qk = pick(['dijk_dist_all', 'dijk_settled', 'dijk_dist_k', 'dijk_path', 'bellman', 'floyd']);
+    if (qk.startsWith('dijk_')) {
+      const n = ri(5, 6);
+      const directed = rnd() < 0.7;
+      const edges = directed ? makeWeightedDigraph(n, ri(3, 5), 1, 9) : makeUndirectedGraph(n, ri(3, 4), true, 1, 9);
+      const start = 0;
+      const tr = dijkstraTrace(n, edges, directed, start, LABELS_NUM);
+      if (tr.settled.length < n) return null;
+      const baseFig = makeFig(n, edges, { directed, weighted: true, layout: directed ? 'dag' : 'circle', start });
+      const frames = toFrames(baseFig, tr.steps);
+      const conv = '<i>(Quy ước BK: mỗi bước chốt đỉnh chưa xét có <code>dist</code> nhỏ nhất; bằng nhau chọn đỉnh nhỏ hơn.)</i>';
+
+      if (qk === 'dijk_dist_all') {
+        const ans = fmtArr(tr.dist);
+        const wrong1 = [...tr.dist]; wrong1[n - 1] += ri(1, 3);
+        const wrong2 = [...tr.dist]; wrong2[n - 2] = Math.max(1, wrong2[n - 2] - 1);
+        const wrong3 = [...tr.dist]; wrong3[1] += 2;
+        const p = pack(ans, [
+          [fmtArr(wrong1), `Quên cập nhật (relax) cạnh đi vòng ngắn hơn tới đỉnh ${n - 1}.`],
+          [fmtArr(wrong2), 'Tính sai cộng dồn đường đi tới đỉnh gần cuối.'],
+          [fmtArr(wrong3), 'Cộng thừa trọng số một cạnh trực tiếp.'],
+        ]);
+        return p && {
+          ...p, type: 'G4 · Dijkstra dist[] cuối cùng',
+          stem: `Chạy <b>Dijkstra</b> từ đỉnh <b>0</b> trên đồ thị ${directed ? 'có hướng' : 'vô hướng'} trọng số bên dưới. Mảng khoảng cách ngắn nhất <code>dist[0..${n - 1}]</code> cuối cùng là:<br>${conv}`,
+          pro: `Thứ tự chốt: ${fmtSeq(tr.settled)}. Mảng dist cuối = ${ans}.`,
+          draft: tr.steps.map(s => s.cap),
+          tip: 'Mỗi lần chốt xong 1 đỉnh, chỉ kiểm tra các cạnh đi tới đỉnh CHƯA chốt.',
+          fig: baseFig, frames, keys: LABELS_NUM.slice(0, n),
+          raw: { op: 'dijkstra', n, edges, directed, start, ask: 'dist_all' }
+        };
+      }
+
+      if (qk === 'dijk_settled') {
+        const ans = fmtSeq(tr.settled);
+        const bfs = bfsTrace(n, edges, directed, start, LABELS_NUM);
+        const sw1 = [...tr.settled];
+        if (sw1.length >= 4) [sw1[2], sw1[3]] = [sw1[3], sw1[2]];
+        const sw2 = [...tr.settled];
+        if (sw2.length >= 3) [sw2[1], sw2[2]] = [sw2[2], sw2[1]];
+        const p = pack(ans, [
+          [fmtSeq(bfs.order) !== ans ? fmtSeq(bfs.order) : fmtSeq([...tr.settled].reverse()), 'Chốt đỉnh theo thứ tự BFS (ít cạnh) thay vì tổng trọng số dist nhỏ nhất!'],
+          [fmtSeq(sw1), 'Chọn nhầm đỉnh có cạnh trực tiếp thay vì đỉnh vừa được relax nhỏ hơn.'],
+          [fmtSeq(sw2), 'Chọn sai đỉnh có dist nhỏ hơn ở bước thứ 2.'],
+        ]);
+        return p && {
+          ...p, type: 'G4 · Thứ tự chốt đỉnh Dijkstra',
+          stem: `Chạy <b>Dijkstra</b> từ đỉnh <b>0</b> trên đồ thị dưới đây. Thứ tự các đỉnh được chốt (đưa vào tập <code>sptSet</code>) là:<br>${conv}`,
+          pro: `Tại mỗi bước, luôn tìm đỉnh chưa chốt có dist nhỏ nhất trong bảng rồi mới relax hàng xóm.`,
+          draft: tr.steps.slice(1).map((s, i) => `Chốt #${i + 1}: đỉnh ${s.cur} (dist=${s.dist[s.cur]})`),
+          tip: 'Bẫy hay gặp: chốt theo BFS thay vì theo dist nhỏ nhất.',
+          fig: baseFig, frames, keys: LABELS_NUM.slice(0, n),
+          raw: { op: 'dijkstra', n, edges, directed, start, ask: 'settled' }
+        };
+      }
+
+      if (qk === 'dijk_dist_k') {
+        const k = ri(2, Math.min(3, tr.steps.length - 1));
+        const dK = tr.steps[k].dist;
+        const ans = fmtArr(dK);
+        const p = pack(ans, [
+          [fmtArr(tr.steps[k - 1].dist), `Mới chạy tới bước ${k - 1}, chưa relax sau khi chốt đỉnh thứ ${k}.`],
+          [fmtArr(tr.steps[Math.min(k + 1, tr.steps.length - 1)].dist), `Làm lố sang bước chốt thứ ${k + 1}.`],
+          [fmtArr(dK.map((v, idx) => idx === n - 1 && v < INF / 2 ? v + 2 : (v >= INF / 2 ? 9 : v))), 'Cập nhật sai giá trị relax ở bước này.'],
+        ]);
+        return p && {
+          ...p, type: 'G4 · Bảng dist[] sau k lần chốt',
+          stem: `Chạy <b>Dijkstra</b> từ đỉnh <b>0</b>. Sau khi chốt xong đúng <b>${k} đỉnh đầu tiên</b> (${fmtSeq(tr.steps[k].order)}) và relax các cạnh đi ra từ chúng, mảng <code>dist[0..${n - 1}]</code> là:<br>${conv}`,
+          pro: tr.steps[k].cap,
+          draft: tr.steps.slice(1, k + 1).map(s => s.cap).concat([`dist = ${ans}`]),
+          tip: 'Mở Nháp → bấm Bước ▶ đúng ' + k + ' lần để đối chiếu bảng dist[].',
+          fig: baseFig, frames, keys: LABELS_NUM.slice(0, n),
+          raw: { op: 'dijkstra', n, edges, directed, start, ask: 'dist_k', k }
+        };
+      }
+
+      // dijk_path tới đỉnh cuối
+      const target = n - 1;
+      const path = [];
+      let cur = target;
+      while (cur !== -1) { path.push(cur); cur = tr.parent[cur]; }
+      path.reverse();
+      if (path.length < 3) return null;
+      const ans = path.join(' → ');
+      const alt = [0, target];
+      const sw = [...path]; [sw[1], sw[Math.max(1, sw.length - 2)]] = [sw[Math.max(1, sw.length - 2)], sw[1]];
+      const p = pack(ans, [
+        [alt.join(' → '), 'Đi đường thẳng (hoặc ít cạnh hơn) có tổng trọng số lớn hơn đường vòng.'],
+        [sw.join(' → '), 'Truy vết sai đỉnh cha parent[].'],
+        [tr.settled.join(' → '), 'Nhầm thứ tự chốt tất cả các đỉnh với đường đi tới ' + target + '.'],
+      ]);
+      return p && {
+        ...p, type: 'G4 · Đường đi ngắn nhất Dijkstra',
+        stem: `Chạy <b>Dijkstra</b> từ <b>0</b> tới <b>${target}</b> trên đồ thị dưới đây. Đường đi ngắn nhất (tổng trọng số = <b>${tr.dist[target]}</b>) là:<br>${conv}`,
+        pro: `Truy vết ngược mảng parent[] từ ${target} về 0 thu được: ${ans}.`,
+        draft: [`dist[${target}] = ${tr.dist[target]}`, `Đường đi: ${ans}`],
+        tip: 'Nhầm thứ tự chốt đỉnh thành đường đi là lỗi rất hay gặp!',
+        fig: baseFig, frames, keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'dijkstra', n, edges, directed, start, ask: 'path', target }
+      };
+    }
+
+    if (qk === 'bellman') {
+      // Bellman-Ford kiểu Q40-Q34 (4 đỉnh, có 1 cạnh âm nhưng KHÔNG có chu trình âm, Pass 1 != Final)
+      const n = 4;
+      const w01 = ri(4, 7), w02 = ri(2, 4), w13 = ri(2, 4), w21 = -ri(1, 3), w32 = ri(1, 3);
+      if (w02 + w21 >= w01) return null;
+      const edges = [[0, 1, w01], [0, 2, w02], [1, 3, w13], [2, 1, w21], [3, 2, w32]];
+      const tr = bellmanFordTrace(n, edges, true, 0, LABELS_NUM);
+      if (tr.hasNegCycle || tr.pass1[3] === tr.dist[3]) return null;
+      const ans = `${tr.pass1[3]} và ${tr.dist[3]}`;
+      const p = pack(ans, [
+        [`${tr.dist[3]} và ${tr.dist[3]}`, 'Nhầm Pass 1 đã tìm thấy đường ngắn nhất ngay (thực ra 1→3 chạy TRƯỚC 2→1!).'],
+        [`${tr.pass1[3]} và ${tr.pass1[3]}`, 'Quên chạy Pass 2 để lan truyền giá trị mới từ cạnh âm 2→1.'],
+        [`${w02 + w13} và ${tr.dist[3]}`, 'Tính sai giá trị sau Pass 1.'],
+      ]);
+      const baseFig = makeFig(n, edges, { directed: true, weighted: true, layout: 'circle', start: 0 });
+      return p && {
+        ...p, type: 'G5 · Bellman-Ford Pass 1 vs Cuối',
+        stem: `Chạy <b>Bellman–Ford</b> từ đỉnh <b>0</b>, duyệt danh sách cạnh đúng thứ tự: <code>${edges.map(e => `(${e[0]}→${e[1]}, ${e[2]})`).join(', ')}</code>. Giá trị <code>dist[3]</code> sau <b>Pass 1</b> và <b>giá trị cuối cùng</b> lần lượt là:`,
+        pro: `Pass 1 xét (1→3) TRƯỚC khi (2→1) giảm dist[1] xuống ${tr.dist[1]} nên sau Pass 1 dist[3]=${tr.pass1[3]}; sang Pass 2 mới hạ xuống ${tr.dist[3]}.`,
+        draft: tr.steps.map(s => s.cap),
+        tip: 'Thứ tự liệt kê cạnh quyết định kết quả Pass 1 của Bellman–Ford!',
+        fig: baseFig, frames: toFrames(baseFig, tr.steps), keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'bellman', n, edges, directed: true, start: 0, ask: 'pass1_final', target: 3 }
+      };
+    }
+
+    // Floyd-Warshall kiểu Q40-Q37 hoặc chu trình âm Q40-Q36
+    if (rnd() < 0.65) {
+      const n = 3;
+      const a01 = ri(2, 5), a12 = ri(1, 4), a20 = ri(1, 4);
+      const matrix = [[0, a01, INF], [INF, 0, a12], [a20, INF, 0]];
+      const res = floydWarshall(n, matrix);
+      const u = 2, v = 1;
+      const ans = res.dist[u][v];
+      const p = pack(ans, [
+        [a01, 'Đọc nhầm dist[0][1] thay vì đường đi gián tiếp 2→0→1.'],
+        [a20 + a12, 'Cộng nhầm cạnh không nối tiếp nhau.'],
+        ['∞', 'Quên xét đỉnh trung gian k = 0 (2 → 0 → 1).'],
+        [ans + 1, 'Cộng sai trọng số 2 đoạn.'],
+      ]);
+      const edges = [[0, 1, a01], [1, 2, a12], [2, 0, a20]];
+      const fig = makeFig(n, edges, { directed: true, weighted: true, layout: 'circle' });
+      return p && {
+        ...p, type: 'G5 · Floyd–Warshall dist[i][j]',
+        stem: `Ma trận trọng số khởi tạo 3×3 của đồ thị có hướng: hàng 0 là <code>[0, ${a01}, ∞]</code>, hàng 1 là <code>[∞, 0, ${a12}]</code>, hàng 2 là <code>[${a20}, ∞, 0]</code>. Sau khi chạy <b>Floyd–Warshall</b>, giá trị <code>dist[2][1]</code> bằng:`,
+        pro: `Trực tiếp 2→1 chưa có cạnh (∞), nhưng đi qua trung gian k = 0 cho đường 2→0→1 có tổng ${a20} + ${a01} = ${ans}.`,
+        draft: [`dist[2][1] = min(∞, dist[2][0] + dist[0][1]) = ${a20} + ${a01} = ${ans}`],
+        tip: 'Floyd thử mọi đỉnh trung gian k = 0..n-1; nhớ k phải nằm ở vòng lặp NGOÀI CÙNG!',
+        fig, frames: [], keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'floyd', n, matrix: matrix.map(r => r.map(x => x >= INF / 2 ? null : x)), ask: 'dist_uv', u, v }
+      };
+    }
+
+    const ans = 'Tồn tại đỉnh i sao cho dist[i][i] < 0';
+    const p = pack(ans, [
+      ['Tồn tại i ≠ j sao cho dist[i][j] < 0', 'Đường đi giữa 2 đỉnh khác nhau vẫn có thể âm bình thường nếu không có chu trình âm.'],
+      ['Tồn tại i ≠ j sao cho dist[i][j] = ∞', 'dist[i][j] = ∞ chỉ nghĩa là không có đường đi từ i tới j.'],
+      ['Ma trận dist không đối xứng', 'Đồ thị có hướng luôn cho ma trận không đối xứng kể cả khi toàn cạnh dương.'],
+    ]);
+    return p && {
+      ...p, type: 'G5 · Floyd & Chu trình âm',
+      stem: 'Sau khi chạy xong thuật toán <b>Floyd–Warshall</b>, dấu hiệu nào cho biết đồ thị <b>có chu trình âm</b>?',
+      pro: 'Đỉnh i đi một vòng rồi quay về chính nó có tổng < 0 nghĩa là có chu trình âm đi qua i ⇒ dist[i][i] < 0.',
+      draft: ['Đường chéo chính dist[i][i] < 0 ⇒ phát hiện chu trình âm!'],
+      tip: 'Câu Q40-Q36: soi đường chéo chính dist[i][i] < 0!',
+      fig: null, frames: [], keys: [],
+      raw: { op: 'floyd', ask: 'neg_cycle' }
+    };
+  }
+
+  function genLevel5() {
+    // Ải 6: MST (Kruskal, Prim, Lý thuyết Cycle Property & +c shift)
+    const qk = pick(['kruskal_total', 'kruskal_kth', 'kruskal_cycle', 'prim_total', 'prim_order', 'mst_theory']);
+    if (qk.startsWith('kruskal_') || qk.startsWith('prim_')) {
+      const n = ri(5, 6);
+      const edges = makeUndirectedGraph(n, ri(3, 4), true, 1, 11);
+      const kr = kruskalTrace(n, edges, LABELS_NUM);
+      const start = ri(0, n - 1);
+      const pr = primTrace(n, edges, start, LABELS_NUM);
+      if (kr.total !== pr.total) return null;
+      const baseFig = makeFig(n, edges, { directed: false, weighted: true, layout: 'circle', start });
+
+      if (qk === 'kruskal_total' || qk === 'prim_total') {
+        const isK = qk === 'kruskal_total';
+        const tr = isK ? kr : pr;
+        const ans = tr.total;
+        const maxEdge = kr.sortedEdges[kr.sortedEdges.length - 1][2];
+        const minAccept = kr.mstEdges[0][2];
+        const p = pack(ans, [
+          [ans + maxEdge - minAccept, 'Lấy nhầm 1 cạnh nặng tạo chu trình thay cho cạnh nhẹ hơn.'],
+          [ans + 2, 'Cộng sai tổng trọng số các cạnh trong cây khung.'],
+          [Math.max(1, ans - minAccept), 'Thiếu 1 cạnh (mới chọn n − 2 cạnh nên đồ thị chưa liên thông!).'],
+          [ans + 4, 'Nhầm đường đi từ nguồn sang tổng trọng số MST.'],
+        ]);
+        return p && {
+          ...p, type: isK ? 'G6 · Tổng trọng số Kruskal' : 'G6 · Tổng trọng số Prim',
+          stem: isK
+            ? `Chạy thuật toán <b>Kruskal</b> trên đồ thị vô hướng ${n} đỉnh dưới đây <i>(quy ước: cùng trọng số chọn cạnh có tổng 2 chỉ số đỉnh nhỏ hơn trước)</i>. <b>Tổng trọng số cây khung nhỏ nhất (MST)</b> bằng:`
+            : `Chạy thuật toán <b>Prim</b> xuất phát từ đỉnh <b>${start}</b> trên đồ thị vô hướng ${n} đỉnh dưới đây <i>(bằng key thì chọn đỉnh nhỏ hơn)</i>. <b>Tổng trọng số MST</b> bằng:`,
+          pro: `Các cạnh MST: ${tr.mstEdges.map(e => fmtEdge(e)).join(', ')} ⇒ tổng = ${ans}.`,
+          draft: tr.steps.map(s => s.cap),
+          tip: 'Mọi MST đều có đúng n − 1 cạnh; dùng Nháp chạm chọn từng cạnh để đếm tổng trọng số!',
+          fig: baseFig, frames: toFrames(baseFig, tr.steps), keys: LABELS_NUM.slice(0, n),
+          raw: isK ? { op: 'kruskal', n, edges, tieMode: 'sum', ask: 'total' } : { op: 'prim', n, edges, start, ask: 'total' }
+        };
+      }
+
+      if (qk === 'kruskal_kth') {
+        const k = ri(2, kr.mstEdges.length);
+        const e = kr.mstEdges[k - 1];
+        const ans = `${e[0]}–${e[1]} (${e[2]})`;
+        const otherEdges = kr.sortedEdges.filter(x => !(x[0] === e[0] && x[1] === e[1]));
+        if (otherEdges.length < 3) return null;
+        const p = pack(ans, [
+          [`${kr.mstEdges[k - 2][0]}–${kr.mstEdges[k - 2][1]} (${kr.mstEdges[k - 2][2]})`, `Đây là cạnh được chọn thứ ${k - 1}, không phải thứ ${k}.`],
+          [`${otherEdges[otherEdges.length - 1][0]}–${otherEdges[otherEdges.length - 1][1]} (${otherEdges[otherEdges.length - 1][2]})`, 'Cạnh này nặng hơn hoặc bị bỏ do tạo chu trình.'],
+          ...(kr.firstCycleEdge ? [[`${kr.firstCycleEdge[0]}–${kr.firstCycleEdge[1]} (${kr.firstCycleEdge[2]})`, 'Cạnh này bị BỎ vì tạo chu trình với các cạnh đã chọn!']] : []),
+          [`${otherEdges[0][0]}–${otherEdges[0][1]} (${otherEdges[0][2]})`, 'Xét nhầm thứ tự cạnh khi sắp xếp.'],
+        ]);
+        return p && {
+          ...p, type: 'G6 · Cạnh thứ k trong Kruskal',
+          stem: `Chạy <b>Kruskal</b> trên đồ thị dưới đây <i>(nếu cùng trọng số thì ưu tiên cạnh có tổng hai đỉnh <code>u + v</code> nhỏ hơn)</i>. Cạnh <b>được chọn vào MST thứ ${k}</b> là:`,
+          pro: `Danh sách cạnh MST theo thứ tự nạp: ${kr.mstEdges.map((x, i) => `#${i + 1}: ${fmtEdge(x)}`).join(', ')}.`,
+          draft: kr.steps.map(s => s.cap),
+          tip: 'Quy ước HK211-Q22: trọng số bằng nhau thì cộng thử u + v xem cặp nào nhỏ hơn thì lấy trước!',
+          fig: baseFig, frames: toFrames(baseFig, kr.steps), keys: LABELS_NUM.slice(0, n),
+          raw: { op: 'kruskal', n, edges, tieMode: 'sum', ask: 'kth_edge', k }
+        };
+      }
+
+      if (qk === 'kruskal_cycle') {
+        if (!kr.firstCycleEdge) return null;
+        const fc = kr.firstCycleEdge;
+        const ans = `${fc[0]}–${fc[1]} (${fc[2]})`;
+        const cands = kr.mstEdges.filter(x => !(x[0] === fc[0] && x[1] === fc[1]));
+        if (cands.length < 3) return null;
+        const p = pack(ans, cands.slice(0, 3).map(x => [`${x[0]}–${x[1]} (${x[2]})`, 'Cạnh này nối 2 thành phần khác nhau nên được NHẬN vào MST, không tạo chu trình.']));
+        return p && {
+          ...p, type: 'G6 · Cạnh đầu tiên bị bỏ (Kruskal)',
+          stem: `Chạy <b>Kruskal</b> trên đồ thị dưới đây <i>(cùng trọng số chọn tổng đỉnh <code>u + v</code> nhỏ hơn)</i>. Cạnh <b>đầu tiên bị bỏ qua vì tạo chu trình</b> là:`,
+          pro: `Khi xét tới ${ans}, cả hai đầu ${fc[0]} và ${fc[1]} đã nằm trong cùng một nhóm DSU nên thêm cạnh này sẽ khép kín chu trình.`,
+          draft: kr.steps.map(s => s.cap),
+          tip: 'Câu Q40-Q38: theo dõi nhóm liên thông mỗi bước, hễ thấy 2 đầu đã nối thông từ trước thì gạch bỏ ngay!',
+          fig: baseFig, frames: toFrames(baseFig, kr.steps), keys: LABELS_NUM.slice(0, n),
+          raw: { op: 'kruskal', n, edges, tieMode: 'sum', ask: 'first_cycle' }
+        };
+      }
+
+      // prim_order
+      const ans = fmtSeq(pr.order);
+      const bfs = bfsTrace(n, edges, false, start, LABELS_NUM);
+      const sw1 = [...pr.order]; if (sw1.length >= 4) [sw1[2], sw1[3]] = [sw1[3], sw1[2]];
+      const sw2 = [...pr.order]; if (sw2.length >= 3) [sw2[1], sw2[2]] = [sw2[2], sw2[1]];
+      const p = pack(ans, [
+        [fmtSeq(bfs.order) !== ans ? fmtSeq(bfs.order) : fmtSeq([...pr.order].reverse()), 'Nạp theo thứ tự BFS (không xét trọng số cạnh nhỏ nhất)!'],
+        [fmtSeq(sw1), 'Chọn sai đỉnh có key[] nhỏ nhất ở biên MST hiện tại.'],
+        [fmtSeq(sw2), 'Chọn sai đỉnh đầu tiên kề gốc.'],
+      ]);
+      return p && {
+        ...p, type: 'G6 · Thứ tự nạp đỉnh Prim',
+        stem: `Chạy <b>Prim</b> xuất phát từ đỉnh <b>${start}</b> trên đồ thị dưới đây <i>(bằng key chọn đỉnh nhỏ hơn)</i>. Thứ tự các đỉnh được nạp vào MST là:`,
+        pro: `Prim luôn kéo dài cây hiện tại bằng cạnh rẻ nhất nối từ vùng đã nạp sang vùng chưa nạp.`,
+        draft: pr.steps.slice(1).map(s => s.cap),
+        tip: 'Khác Dijkstra (cộng dồn từ gốc), Prim chỉ so trực tiếp TRỌNG SỐ CẠNH adj[u][v] < key[v]!',
+        fig: baseFig, frames: toFrames(baseFig, pr.steps), keys: LABELS_NUM.slice(0, n),
+        raw: { op: 'prim', n, edges, start, ask: 'order' }
+      };
+    }
+
+    // mst_theory (Cycle property / +c shift / complexity)
+    const kind = pick(['cycle_prop', 'shift_c', 'complexity']);
+    if (kind === 'cycle_prop') {
+      const ans = 'Cạnh có trọng số LỚN NHẤT duy nhất trên một chu trình bất kỳ không bao giờ thuộc MST nào.';
+      const p = pack(ans, [
+        ['Cây đường đi ngắn nhất từ đỉnh nguồn (Dijkstra) luôn đồng thời là MST.', 'Sai! Ví dụ tam giác A–B(5), A–C(5), B–C(2): Dijkstra từ A ra tổng 10, MST chỉ bằng 7.'],
+        ['Cạnh có trọng số nhỏ nhất trên một chu trình không bao giờ thuộc MST.', 'Ngược rồi: cạnh nhẹ nhất thường được ưu tiên giữ lại, còn cạnh NẶNG NHẤT duy nhất trên chu trình mới bị loại.'],
+        ['Đồ thị liên thông luôn chỉ có duy nhất một cây khung nhỏ nhất.', 'Sai khi có nhiều cạnh bằng trọng số có thể thay thế nhau.'],
+      ]);
+      return p && {
+        ...p, type: 'G6 · Tính chất chu trình (Cycle Property)',
+        stem: 'Phát biểu nào sau đây <b>LUÔN ĐÚNG</b> về Cây khung nhỏ nhất (MST) của đồ thị vô hướng liên thông?',
+        pro: 'Nếu cạnh nặng nhất duy nhất e trên một chu trình C nằm trong MST, ta có thể bỏ e và thay bằng một cạnh khác nhẹ hơn trên C để được cây khung nhẹ hơn ⇒ vô lý!',
+        draft: ['Cycle Property (Q40-Q40): cạnh nặng nhất duy nhất trên mọi chu trình ∉ MST.'],
+        tip: 'Nhớ nhanh: Chu trình → bỏ thằng NẶNG NHẤT; Cắt (Cut) → lấy thằng NHẸ NHẤT.',
+        fig: null, frames: [], keys: [],
+        raw: { op: 'mst_theory', kind: 'cycle_prop', ansText: ans }
+      };
+    }
+
+    if (kind === 'shift_c') {
+      const V = ri(40, 120), E = ri(V + 20, 350), mst = ri(200, 600), c = ri(3, 9);
+      const ans = mst + (V - 1) * c;
+      const p = pack(ans, [
+        [mst + E * c, 'Nhân nhầm với tổng số cạnh E thay vì số cạnh trong cây khung (V − 1)!'],
+        [mst + V * c, 'Cây khung có V − 1 cạnh, không phải V cạnh.'],
+        [mst + c, 'Mỗi cạnh trong (V − 1) cạnh của MST đều tăng thêm ' + c + ', không chỉ cộng 1 lần.'],
+      ]);
+      return p && {
+        ...p, type: 'G6 · Dịch đồng loạt trọng số +c',
+        stem: `Đồ thị vô hướng liên thông có <b>V = ${V} đỉnh</b>, <b>E = ${E} cạnh</b> và tổng trọng số MST bằng <b>${mst}</b>. Nếu cộng thêm <b>+${c}</b> vào trọng số của TẤT CẢ ${E} cạnh, tổng trọng số MST mới bằng:`,
+        pro: `Mọi cây khung đều có đúng V − 1 = ${V - 1} cạnh; thứ tự so sánh giữa các cây khung không đổi nên MST mới tăng thêm (V − 1)·${c} = ${(V - 1) * c}.`,
+        draft: [`MST có V − 1 = ${V - 1} cạnh`, `Tổng mới = ${mst} + ${V - 1} × ${c} = ${ans}`],
+        tip: 'Câu R241-Q103: cộng +c vào mọi cạnh ⇒ MST tăng (V − 1)·c, đừng nhân với E!',
+        fig: null, frames: [], keys: [],
+        raw: { op: 'mst_theory', kind: 'shift_c', V, E, mst, c, ansText: String(ans) }
+      };
+    }
+
+    const ans = 'Kruskal: O(m log m) | Prim + Heap (AdjList): O(m log n) | Prim + Ma trận kề: O(n²)';
+    const p = pack(ans, [
+      ['Kruskal: O(n²) | Prim + Heap (AdjList): O(m log m) | Prim + Ma trận kề: O(n + m)', 'Kruskal phụ thuộc vào sắp m cạnh nên là O(m log m); Prim ma trận kề quét n×n là O(n²).'],
+      ['Kruskal: O(m log n) | Prim + Heap (AdjList): O(n² log n) | Prim + Ma trận kề: O(m²)', 'Đảo sai độ phức tạp giữa Prim dùng Heap và Prim dùng ma trận.'],
+      ['Cả Kruskal và Prim + Ma trận kề đều có độ phức tạp O(m log m)', 'Prim ma trận kề không sắp cạnh nên chỉ tốn O(n²), lợi thế với đồ thị dày.'],
+    ]);
+    return p && {
+      ...p, type: 'G6 · Độ phức tạp Kruskal & Prim',
+      stem: 'Bộ độ phức tạp nào sau đây là <b>ĐÚNG</b> cho đồ thị liên thông có <code>n</code> đỉnh, <code>m</code> cạnh?',
+      pro: 'Kruskal tốn O(m log m) để sắp cạnh; Prim + Priority Queue tốn O((n+m)log n) = O(m log n); Prim + Ma trận kề tốn O(n²).',
+      draft: ['Đồ thị thưa (m ≈ n) → Kruskal / Prim+Heap; đồ thị dày (m ≈ n²) → Prim Ma trận O(n²)'],
+      tip: 'Câu Q40-Q39: thấy ma trận kề + Prim là nhớ ngay O(n²)!',
+      fig: null, frames: [], keys: [],
+      raw: { op: 'mst_theory', kind: 'complexity', ansText: ans }
+    };
+  }
+
+  function genLevel6() {
+    // Ải 7: Trùm cuối — Code C++ (241G-Q14..22, 231-Q52..56, R241-Q104..107) + trace cứng
+    if (rnd() < 0.55) {
+      const codeBank = [
+        {
+          algo: 'bfs', slot: 'mark_enqueue', type: 'G2 · Code C++ BFS (241G-Q16,17)',
+          stem: `Điền hai chỗ trống <code>/* (1) */</code> và <code>/* (2) */</code> trong hàm BFS dùng ma trận trọng số <code>wm[nover][nover]</code> (0 nghĩa là không có cạnh):
+<pre style="text-align:left;padding:8px;border-radius:8px;background:var(--sage-soft);overflow-x:auto">if (!visited[i]) {
+  q.push(i);
+  /* (1) */
+  while (!q.empty()) {
+    int v = q.front(); q.pop();
+    for (int j = 0; j &lt; nover; ++j)
+      if (/* (2) */) { q.push(j); visited[j] = true; }
+  }
+}</pre>`,
+          ans: 'visited[i] = true; | wm[v][j] != 0 && !visited[j]',
+          d: [
+            ['visited[i] = false; | wm[v][j] != 0', 'Thiếu kiểm !visited[j] sẽ đẩy lặp vô hạn vào Queue nếu đồ thị có chu trình!'],
+            ['visited[i] = true; | wm[v][j] == 0 && !visited[j]', 'wm[v][j] == 0 nghĩa là KHÔNG có cạnh nối v với j!'],
+            ['visited[i - 1] = true; | wm[v][j] != 0 && visited[j]', 'Đánh dấu nhầm chỉ số i−1 và kiểm nhầm visited[j] đã thăm.'],
+          ],
+          pro: 'Đánh dấu visited[i] = true ngay lúc đẩy gốc i vào Queue; chỉ mở rộng sang j khi CÓ cạnh (wm[v][j] != 0) VÀ j CHƯA thăm (!visited[j]).',
+          tip: 'Mọi bài BFS đều phải đánh dấu visited NGAY LÚC ENQUEUE, không đợi tới lúc pop!'
+        },
+        {
+          algo: 'dfs', slot: 'dfs_util', type: 'G2 · Code C++ DFS (241G-Q14,15)',
+          stem: `Điền hai chỗ trống <code>/* (1) */</code> và <code>/* (2) */</code> để DFS duyệt hết cả đồ thị có nhiều TPLT:
+<pre style="text-align:left;padding:8px;border-radius:8px;background:var(--sage-soft);overflow-x:auto">void dfsUtil(int v, bool visited[], vector&lt;int&gt;&amp; res) {
+  visited[v] = true; res.push_back(v);
+  for (int i = 0; i &lt; nover; ++i)
+    if (wm[v][i] != 0 &amp;&amp; !visited[i]) /* (1) */
+}
+for (int i = 0; i &lt; nover; ++i)
+  if (/* (2) */) dfsUtil(i, visited, res);</pre>`,
+          ans: 'dfsUtil(i, visited, res); | visited[i] == false',
+          d: [
+            ['dfsUtil(v, visited, res); | visited[i] == true', 'Gọi lại v gây đệ quy vô tận, và kiểm tra == true sẽ bỏ qua đỉnh chưa thăm!'],
+            ['dfsUtil(i + 1, visited, res); | visited[i] == false', 'Truyền nhầm i + 1 thay vì đỉnh kề i vừa tìm thấy.'],
+            ['dfsUtil(i, visited, res); | visited[v] == false', 'Biến v không tồn tại ở vòng for bên ngoài; phải kiểm visited[i]!'],
+          ],
+          pro: 'Bên trong dfsUtil gọi đệ quy xuống đỉnh kề i; vòng lặp ngoài kiểm tra !visited[i] (tức visited[i] == false) để quét đủ mọi thành phần liên thông.',
+          tip: 'Đề 241G-Q14,15: kiểm tra kỹ tên biến vòng lặp (i hay v) và tham số gọi đệ quy!'
+        },
+        {
+          algo: 'dijkstra', slot: 'relax', type: 'G4 · Code C++ Dijkstra (231-Q52..56)',
+          stem: `Điền <code>/* (1) */</code> và <code>/* (2) */</code> trong cài đặt Dijkstra dùng ma trận trọng số <code>wm[][]</code>:
+<pre style="text-align:left;padding:8px;border-radius:8px;background:var(--sage-soft);overflow-x:auto">for (int count = 0; count &lt; /* (1) */; count++) {
+  int u = minDistance(dist, sptSet);
+  sptSet[u] = true;
+  for (int v = 0; v &lt; nover; v++)
+    if (!sptSet[v] &amp;&amp; wm[u][v] &amp;&amp; dist[u] != INT_MAX &amp;&amp; /* (2) */)
+      dist[v] = dist[u] + wm[u][v];
+}</pre>`,
+          ans: 'nover - 1 | dist[u] + wm[u][v] < dist[v]',
+          d: [
+            ['nover | wm[u][v] < dist[v]', 'Điều kiện wm[u][v] < dist[v] thiếu dist[u] là công thức của PRIM, không phải Dijkstra!'],
+            ['nover - 1 | dist[v] + wm[u][v] < dist[u]', 'So sánh ngược hướng từ v về u thay vì từ u đi sang v.'],
+            ['nover - 1 | dist[u] + wm[u][v] > dist[v]', 'Dấu > làm chọn đường dài hơn thay vì ngắn hơn!'],
+          ],
+          pro: 'Chốt tối đa nover − 1 cạnh (vì đỉnh cuối cùng không còn ai chưa chốt để relax), và relax so sánh tổng đường đi mới dist[u] + wm[u][v] < dist[v].',
+          tip: 'Đừng nhầm Dijkstra (dist[u] + wm[u][v] < dist[v]) với Prim (adj[u][v] < key[v])!'
+        },
+        {
+          algo: 'prim', slot: 'key_cmp', type: 'G6 · Code C++ Prim (R241-Q104..107)',
+          stem: `Điền <code>/* (1) */</code> và <code>/* (2) */</code> trong thuật toán <b>Prim</b> tìm cây khung nhỏ nhất (ma trận <code>adj[][]</code>):
+<pre style="text-align:left;padding:8px;border-radius:8px;background:var(--sage-soft);overflow-x:auto">key[0] = 0; parent[0] = -1;
+for (int count = 0; count &lt; n - 1; count++) {
+  int u = minKey(key, mstSet);
+  /* (1) */
+  for (int v = 0; v &lt; n; v++)
+    if (adj[u][v] &amp;&amp; !mstSet[v] &amp;&amp; /* (2) */) {
+      parent[v] = u; key[v] = adj[u][v];
+    }
+}</pre>`,
+          ans: 'mstSet[u] = true; | adj[u][v] < key[v]',
+          d: [
+            ['mstSet[u] = true; | key[u] + adj[u][v] < key[v]', 'Cộng thêm key[u] là công thức của DIJKSTRA, không phải Prim!'],
+            ['mstSet[v] = true; | adj[u][v] < key[v]', 'Đánh dấu nhầm biến v ngoài vòng for thay vì đỉnh u vừa chọn.'],
+            ['mstSet[u] = true; | adj[u][v] > key[v]', 'Dấu > chọn cạnh lớn nhất thay vì cạnh nhỏ nhất.'],
+          ],
+          pro: 'Đánh dấu đỉnh u vừa chọn vào mstSet[u] = true; Prim chỉ quan tâm trọng số cạnh nối trực tiếp từ cây vào v nên điều kiện là adj[u][v] < key[v].',
+          tip: 'So sánh vàng R241-Q106: Dijkstra cộng dồn dist[u] + w; Prim chỉ lấy thẳng trọng số cạnh adj[u][v]!'
+        }
+      ];
+      const item = pick(codeBank);
+      const p = pack(item.ans, item.d);
+      return p && {
+        ...p, type: item.type,
+        stem: item.stem, pro: item.pro, draft: [`Đáp án chuẩn: ${item.ans}`], tip: item.tip,
+        fig: null, frames: [], keys: [],
+        raw: { op: 'code_fill', algo: item.algo, slot: item.slot, ansText: item.ans }
+      };
+    }
+
+    // Còn lại trộn câu tính tay khó hơn ở các ải 3–6
+    return pick([genLevel2, genLevel3, genLevel4, genLevel5])();
+  }
+
+  const GENS = [genLevel0, genLevel1, genLevel2, genLevel3, genLevel4, genLevel5, genLevel6];
+
+  function gen(level) {
+    const idx = Math.max(0, Math.min(6, level | 0));
+    for (let t = 0; t < 120; t++) {
+      const q = GENS[idx]();
+      if (q && q.opts && q.opts.length === 4 && new Set(q.opts.map(o => o[0])).size === 4 && q.opts[q.ans][1] === 'Đúng.') {
+        return q;
+      }
+    }
+    throw new Error('Không sinh được câu hỏi hợp lệ cho ải ' + level);
+  }
+
+  return {
+    INF, LABELS_NUM, LABELS_ALPHA,
+    setSeed, fmtArr, fmtSeq, fmtEdge, layoutGraph,
+    adjList, adjMatrix, components, compRangeAfterDelete,
+    bfsTrace, dfsRecTrace, dfsStackTrace,
+    isValidTopo, kahnTrace, dfsTopoTrace,
+    dijkstraTrace, bellmanFordTrace, floydWarshall,
+    kruskalTrace, primTrace,
+    gen
+  };
+})();
+
+if (typeof module !== 'undefined') module.exports = GR;
+</script>
+<script>
+const LESSON = (() => {
+  const PRESETS = [
+    { id: 'q40', name: 'Đề thật Q40-Q29/30 (7 đỉnh)', n: 7, start: 0, edges: [[0,1],[0,2],[1,3],[1,4],[2,4],[2,5],[4,6],[5,6]] },
+    { id: 'star', name: 'Nhánh cụt nối thẳng (6 đỉnh)', n: 6, start: 0, edges: [[0,1],[0,2],[1,2],[2,3],[2,4],[3,5],[4,5]] },
+    { id: 'cycle', name: 'Đồ thị vòng kín có cầu (6 đỉnh)', n: 6, start: 0, edges: [[0,1],[0,2],[1,2],[2,3],[3,4],[3,5],[4,5]] },
+  ];
+
+  function mixQ(q) {
+    if (!q) return null;
+    const idx = q.o.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    return { ...q, o: idx.map(i => q.o[i]), a: idx.indexOf(q.a) };
+  }
+
+  function buildSteps(cfg, dfsMode = 'rec') {
+    const n = cfg.n, edges = cfg.edges, start = cfg.start ?? 0;
+    const coords = GR.layoutGraph(n, 'circle');
+    const bfs = GR.bfsTrace(n, edges, false, start);
+    const dfs = dfsMode === 'stack' ? GR.dfsStackTrace(n, edges, false, start) : GR.dfsRecTrace(n, edges, false, start);
+    const total = Math.max(bfs.steps.length, dfs.steps.length);
+    const steps = [];
+
+    for (let i = 0; i < total; i++) {
+      const b = bfs.steps[Math.min(i, bfs.steps.length - 1)];
+      const d = dfs.steps[Math.min(i, dfs.steps.length - 1)];
+      let q = null;
+      if (i === 2 && bfs.steps[2] && dfs.steps[2] && bfs.steps[2].cur !== dfs.steps[2].cur) {
+        const bNext = bfs.steps[2].cur;
+        const dNext = dfs.steps[2].cur;
+        q = mixQ({
+          t: `Tại bước này, BFS vừa lấy đỉnh ${bNext} ra khỏi Queue. Ở bên DFS (${dfsMode === 'stack' ? 'Stack đẩy tăng dần' : 'Đệ quy'}), đỉnh nào đang được thăm?`,
+          o: [
+            `Đỉnh ${dNext}`,
+            `Đỉnh ${bNext} giống hệt BFS`,
+            `Quay lại đỉnh ${start}`,
+          ],
+          a: 0,
+          explain: dfsMode === 'stack'
+            ? `Stack đẩy tăng dần đặt đỉnh lớn hơn lên trên cùng nên pop ${dNext} trước!`
+            : `DFS đệ quy đâm sâu ngay vào con nhỏ nhất của ${dfs.steps[1].cur ?? start} là ${dNext}, không vòng qua ${bNext} như BFS.`
+        });
+      }
+      if (i === total - 1 && cfg.id === 'q40') {
+        q = mixQ({
+          t: 'Trong bài toán Q40-Q30 trên đồ thị này, parent[6] của BFS bằng bao nhiêu?',
+          o: [`parent[6] = ${bfs.parent[6]}`, 'parent[6] = 5', 'parent[6] = 3'],
+          a: 0,
+          explain: `Vì đỉnh ${bfs.parent[6]} đứng trước 5 trong Queue nên nó đẩy và đánh dấu visited[6] trước!`
+        });
+      }
+      steps.push({
+        idx: i, n, edges, coords, bfs: b, dfs: d, dfsMode,
+        ev: `BFS: ${b.cap}  |  DFS: ${d.cap}`,
+        msg: i === 0
+          ? `Cùng xuất phát từ đỉnh ${start}. Hãy quan sát Queue bên trái (vào trước ra trước) và ${dfsMode === 'stack' ? 'Stack đẩy tăng dần' : 'ngăn xếp đệ quy'} bên phải.`
+          : `BFS đã thăm [${b.order.join(', ')}]; DFS đã thăm [${d.order.join(', ')}].`,
+        q,
+        pre: q ? { bfs: bfs.steps[Math.max(0, i - 1)], dfs: dfs.steps[Math.max(0, i - 1)] } : null
+      });
+    }
+    return { steps, bfs, dfs };
+  }
+
+  function buildWrongDemos() {
+    const n = 5, edges = [[0,1],[0,2],[1,3],[1,4],[2,4]];
+    const coords = GR.layoutGraph(n, 'circle');
+    const rec = GR.dfsRecTrace(n, edges, false, 0);
+    const stk = GR.dfsStackTrace(n, edges, false, 0);
+    const tab1 = [
+      { n, edges, coords, r: rec.steps[0], w: stk.steps[0], rOrder: [], wOrder: [], msg: 'Cùng xuất phát tại đỉnh 0 có 2 kề là 1 và 2.' },
+      { n, edges, coords, r: rec.steps[1], w: stk.steps[1], rOrder: rec.steps[1].order, wOrder: stk.steps[1].order, msg: 'Bước 1: Cả hai đều thăm 0. Nhưng Stack đẩy 1 rồi đẩy 2 ⇒ 2 nằm trên đỉnh Stack!' },
+      { n, edges, coords, r: rec.steps[2], w: stk.steps[2], rOrder: rec.steps[2].order, wOrder: stk.steps[2].order, msg: `LỆCH NHAU! Đệ quy đi vào nhánh nhỏ (${rec.order[1]}), còn Stack pop ${stk.order[1]} ở đỉnh Stack!` },
+      { n, edges, coords, r: rec.steps[rec.steps.length - 1], w: stk.steps[stk.steps.length - 1], rOrder: rec.order, wOrder: stk.order, msg: `Kết quả: Đệ quy = [${rec.order.join(', ')}] ≠ Stack đẩy tăng dần = [${stk.order.join(', ')}].` },
+    ];
+
+    const bfsOk = GR.bfsTrace(n, edges, false, 0);
+    // Mô phỏng lỗi quên visited[v] = true khi enqueue trên đồ thị có tam giác/kim cương 0-1, 0-2, 1-4, 2-4
+    const tab2 = [
+      { n, edges, coords, rQ: [0], wQ: [0], rHL: {0:'cur'}, wHL: {0:'cur'}, msg: 'Pop 0: cả hai đẩy 1 và 2 vào Queue.' },
+      { n, edges, coords, rQ: [1,2], wQ: [1,2], rHL: {0:'done',1:'queue',2:'queue'}, wHL: {0:'done',1:'queue',2:'queue'}, msg: 'Bản đúng đánh dấu visited[1]=true, visited[2]=true ngay. Bản sai CHƯA đánh dấu.' },
+      { n, edges, coords, rQ: [2,3,4], wQ: [2,3,4], rHL: {0:'done',1:'done',2:'queue',3:'queue',4:'queue'}, wHL: {0:'done',1:'done',2:'queue',3:'queue',4:'cur'}, msg: 'Pop 1: đẩy 3 và 4. Bản đúng đánh dấu visited[4]=true ngay lập tức.' },
+      { n, edges, coords, rQ: [3,4], wQ: [3,4,4], rHL: {0:'done',1:'done',2:'done',3:'queue',4:'queue'}, wHL: {0:'done',1:'done',2:'done',3:'queue',4:'bad'}, msg: 'LỖI NỔ QUEUE! Pop 2 thấy 4 chưa có nhãn visited (ở bản sai) ⇒ ĐẨY TRÙNG đỉnh 4 lần thứ 2: Queue = [3, 4, 4]!' },
+    ];
+    return { stackDiff: tab1, dupQueue: tab2, recOrder: rec.order, stkOrder: stk.order, bfsOk };
+  }
+
+  return { PRESETS, buildSteps, buildWrongDemos };
+})();
+
+if (typeof document !== 'undefined') {
+  const $ = s => document.querySelector(s);
+  const state = { preset: LESSON.PRESETS[0], dfsMode: 'rec', data: null, step: 0, timer: null, pred: false, answered: {}, wsTab: 'stackDiff', wsStep: 0, demos: LESSON.buildWrongDemos() };
+
+  function drawMiniGraph(n, edges, coords, hlN = {}, hlE = {}, orderBadges = null) {
+    const W = 400, H = 235;
+    let s = '';
+    for (const [u, v] of edges) {
+      const a = coords[u], b = coords[v];
+      const r = hlE[`${u}-${v}`] || hlE[`${v}-${u}`] || '';
+      const st = r === 'cur' ? '#f43f8e' : r === 'tree' ? 'var(--c4)' : 'var(--sline)';
+      s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${st}" stroke-width="${r ? 3.5 : 2}"/>`;
+    }
+    for (let i = 0; i < n; i++) {
+      const { x, y } = coords[i];
+      const r = hlN[i] || '';
+      let fill = 'var(--cellbg)', tc = 'var(--sink)', st = 'var(--sline)', sw = 2.4;
+      if (r === 'cur') { fill = 'var(--c2)'; tc = '#111'; st = 'var(--c2)'; sw = 3.2; }
+      else if (r === 'queue' || r === 'new') { fill = 'var(--c1)'; tc = '#081a33'; st = 'var(--c1)'; sw = 3; }
+      else if (r === 'done') { fill = 'var(--c4)'; tc = '#062b1f'; st = 'var(--c4)'; sw = 2.8; }
+      else if (r === 'bad') { fill = 'var(--cbad)'; tc = '#fff'; st = 'var(--cbad)'; sw = 3.2; }
+      s += `<circle cx="${x}" cy="${y}" r="18" fill="${fill}" stroke="${st}" stroke-width="${sw}"/>`;
+      s += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14.5" font-weight="800" fill="${tc}">${i}</text>`;
+      if (orderBadges && orderBadges.includes(i)) {
+        const k = orderBadges.indexOf(i) + 1;
+        s += `<text x="${x + 17}" y="${y - 13}" font-size="11" font-weight="800" font-family="JetBrains Mono,monospace" fill="var(--c2)">#${k}</text>`;
+      }
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Đồ thị">${s}</svg>`;
+  }
+
+  function renderMain() {
+    const st = state.data.steps[state.step];
+    const showPre = state.pred && st.q && !state.answered[state.step];
+    const bView = showPre ? st.pre.bfs : st.bfs;
+    const dView = showPre ? st.pre.dfs : st.dfs;
+    $('#bfsSvg').innerHTML = drawMiniGraph(st.n, st.edges, st.coords, bView.hlNodes, bView.hlEdges, bView.order);
+    $('#dfsSvg').innerHTML = drawMiniGraph(st.n, st.edges, st.coords, dView.hlNodes, dView.hlEdges, dView.order);
+    $('#bfsMeta').innerHTML = `<span>Queue:</span>` + (bView.queue.length ? bView.queue.map(x => `<span class="qpill cur">${x}</span>`).join('') : '<span class="qpill">trống</span>') + `<span>Thăm: [${bView.order.join(', ')}]</span>`;
+    const stk = dView.stack || [];
+    $('#dfsMeta').innerHTML = `<span>Stack:</span>` + (stk.length ? stk.map(x => `<span class="qpill cur">${x}</span>`).join('') : '<span class="qpill">trống</span>') + `<span>Thăm: [${dView.order.join(', ')}]</span>`;
+    $('#dfsTitle').textContent = state.dfsMode === 'stack' ? 'Phải: DFS dùng Stack (Đẩy tăng dần → pop lớn trước)' : 'Phải: DFS Đệ quy (Đâm sâu nhánh nhỏ trước)';
+    $('#stepEv').textContent = showPre ? 'Hãy dự đoán trước khi xem bước này…' : st.ev;
+    $('#stepMsg').textContent = showPre ? 'Chọn một phương án bên trên để kiểm tra mô hình tư duy của bạn.' : st.msg;
+    $('#cnt').textContent = `Bước ${state.step}/${state.data.steps.length - 1}`;
+    $('#sl').max = state.data.steps.length - 1;
+    $('#sl').value = state.step;
+    $('#pvBtn').disabled = state.step === 0;
+    $('#nxBtn').disabled = state.step >= state.data.steps.length - 1;
+
+    const pb = $('#predBox');
+    if (state.pred && st.q) {
+      pb.hidden = false;
+      const ansChosen = state.answered[state.step];
+      pb.innerHTML = `<b>Đoán trước: ${st.q.t}</b><div class="predict-opts">${st.q.o.map((txt, j) => `<button type="button" class="btn ${ansChosen === j ? 'pri' : ''}" data-p="${j}">${txt}</button>`).join('')}</div>`
+        + (ansChosen !== undefined ? `<div class="predict-fb" style="color:${ansChosen === st.q.a ? 'var(--c4)' : 'var(--cbad)'}">${ansChosen === st.q.a ? '✔ Chuẩn! ' : '✘ Chưa đúng! '}${st.q.explain}</div>` : '');
+    } else {
+      pb.hidden = true;
+    }
+  }
+
+  function renderTraceTable() {
+    const tbody = $('#traceTbl tbody');
+    tbody.innerHTML = state.data.bfs.steps.map((s, idx) => `<tr class="${idx === state.step ? 'chg' : ''}">
+      <td class="n">${idx}</td>
+      <td class="n">${s.cur ?? '—'}</td>
+      <td class="n">[${s.queue.join(', ')}]</td>
+      <td class="n">${s.order.join(', ')}</td>
+      <td class="n">[${s.dist.map(d => d >= GR.INF / 2 ? '∞' : d).join(', ')}]</td>
+      <td class="n">[${s.parent.join(', ')}]</td>
+    </tr>`).join('');
+  }
+
+  function renderWrong() {
+    const arr = state.demos[state.wsTab];
+    const d = arr[state.wsStep];
+    $('#wsCnt').textContent = `Bước ${state.wsStep}/${arr.length - 1}`;
+    $('#wsPrev').disabled = state.wsStep === 0;
+    $('#wsNext').disabled = state.wsStep >= arr.length - 1;
+    $('#wsExplain').textContent = d.msg;
+    if (state.wsTab === 'stackDiff') {
+      $('#wsRightTitle').textContent = '✔ DFS Đệ quy (đi nhánh nhỏ trước)';
+      $('#wsWrongTitle').textContent = '⚠ DFS dùng Stack đẩy tăng dần (đi nhánh lớn trước!)';
+      $('#wsRightSvg').innerHTML = drawMiniGraph(d.n, d.edges, d.coords, d.r.hlNodes, d.r.hlEdges, d.rOrder);
+      $('#wsWrongSvg').innerHTML = drawMiniGraph(d.n, d.edges, d.coords, d.w.hlNodes, d.w.hlEdges, d.wOrder);
+      $('#wsRightInfo').innerHTML = `<span>Thứ tự: [${d.rOrder.join(', ')}]</span>`;
+      $('#wsWrongInfo').innerHTML = `<span>Thứ tự: [${d.wOrder.join(', ')}]</span>`;
+    } else {
+      $('#wsRightTitle').textContent = '✔ Đánh dấu visited NGAY khi enqueue';
+      $('#wsWrongTitle').textContent = '✘ Quên đánh dấu lúc enqueue (đẩy trùng!)';
+      $('#wsRightSvg').innerHTML = drawMiniGraph(d.n, d.edges, d.coords, d.rHL);
+      $('#wsWrongSvg').innerHTML = drawMiniGraph(d.n, d.edges, d.coords, d.wHL);
+      $('#wsRightInfo').innerHTML = `<span>Queue đúng: [${d.rQ.join(', ')}]</span>`;
+      $('#wsWrongInfo').innerHTML = `<span>Queue sai: [${d.wQ.join(', ')}]</span>`;
+    }
+  }
+
+  // Arcade: Bạn là máy (Faded Support)
+  let arcMode = 1, arcUser = [];
+  function renderArcade() {
+    const area = $('#arcadeArea');
+    if (arcMode === 1) {
+      const g = LESSON.PRESETS[0];
+      const b = GR.bfsTrace(g.n, g.edges, false, 0);
+      const qCur = b.steps[3]; // đang xét tới lượt lấy ra đỉnh 2
+      area.innerHTML = `<p><b>Màn 1 — Dự đoán bước kế tiếp (được gợi ý):</b> Trên đồ thị Q40, Queue vừa pop <code>0</code> (đẩy 1, 2), rồi pop <code>1</code> (đẩy 3, 4). Queue hiện đang là <code>[${qCur.queue.join(', ')}]</code>. Đỉnh nào được lấy ra tiếp theo và sẽ đẩy thêm đỉnh nào chưa thăm?</p>
+        <div class="svg-wrap">${drawMiniGraph(g.n, g.edges, GR.layoutGraph(g.n, 'circle'), qCur.hlNodes, qCur.hlEdges, qCur.order)}</div>
+        <div class="ctl" id="arcBtns">
+          <button type="button" class="btn" data-ans="0">Pop 3 → đẩy 6</button>
+          <button type="button" class="btn" data-ans="1">Pop 2 → đẩy 5</button>
+          <button type="button" class="btn" data-ans="0">Pop 2 → đẩy 4 và 5</button>
+        </div>
+        <div id="arcFb" style="margin-top:8px;font-weight:700"></div>`;
+      area.querySelectorAll('[data-ans]').forEach(btn => btn.onclick = () => {
+        const ok = btn.dataset.ans === '1';
+        $('#arcFb').textContent = ok ? '✔ Chính xác! 2 ở đầu Queue nên pop 2; 4 đã thăm (visited) từ lúc 1 đẩy rồi nên chỉ đẩy thêm 5.' : '✘ Coi lại đầu Queue là bên trái (2), và 4 đã được đánh dấu visited khi 1 đẩy vào!';
+        $('#arcFb').style.color = ok ? 'var(--c4)' : 'var(--cbad)';
+      });
+    } else {
+      const n = 5, edges = [[0,1],[0,3],[1,2],[1,4],[3,4]];
+      const coords = GR.layoutGraph(n, 'circle');
+      const targetOrder = GR.bfsTrace(n, edges, false, 0).order;
+      const hl = {}; arcUser.forEach((v, idx) => hl[v] = idx === arcUser.length - 1 ? 'cur' : 'done');
+      area.innerHTML = `<p><b>Màn 2 — Tự làm ca mới từ đầu (không gợi ý):</b> Chạm lần lượt từng đỉnh theo đúng thứ tự duyệt <b>BFS từ đỉnh 0</b> (kề tăng dần).</p>
+        <div class="svg-wrap" id="arcTap">${drawMiniGraph(n, edges, coords, hl, {}, arcUser)}</div>
+        <div class="ctl"><span>Thứ tự bạn chọn: <code>${arcUser.join(' → ') || 'chưa chọn'}</code></span><button type="button" class="btn" id="arcReset">Làm lại</button></div>
+        <div id="arcFb2" style="margin-top:8px;font-weight:700"></div>`;
+      const svg = $('#arcTap svg');
+      svg.querySelectorAll('circle').forEach((c, idx) => {
+        c.style.cursor = 'pointer';
+        c.onclick = () => {
+          const v = idx;
+          if (arcUser.includes(v) || arcUser.length >= n) return;
+          const expected = targetOrder[arcUser.length];
+          if (v !== expected) {
+            $('#arcFb2').textContent = `✘ Sai bước #${arcUser.length + 1}: chọn ${v} là lệch khỏi hàng đợi FIFO! Hãy thử đỉnh khác.`;
+            $('#arcFb2').style.color = 'var(--cbad)';
+            return;
+          }
+          arcUser.push(v);
+          renderArcade();
+          if (arcUser.length === n) {
+            $('#arcFb2').textContent = `✔ Xuất sắc! Hoàn tất chuẩn BFS [${targetOrder.join(', ')}].`;
+            $('#arcFb2').style.color = 'var(--c4)';
+          }
+        };
+      });
+      $('#arcReset').onclick = () => { arcUser = []; renderArcade(); };
+    }
+  }
+
+  function renderRecall() {
+    const qs = [
+      { q: '1. Vì sao phải đánh dấu visited[v] = true NGAY KHI đẩy v vào Queue?', o: ['Để tránh 2 đỉnh cùng đẩy v vào Queue nhiều lần', 'Để sắp xếp Queue tăng dần', 'Để biến Queue thành Stack'], a: 0 },
+      { q: '2. Trên cùng đồ thị 0:[1,2], 1:[3], 2:[], DFS dùng Stack đẩy kề tăng dần sẽ thăm đỉnh nào ngay sau 0?', o: ['1', '2', '3'], a: 1 },
+      { q: '3. Trong BFS từ đỉnh 0, nếu cả đỉnh 4 và đỉnh 5 đều nối tới 6 (và 4 đứng trước 5 trong Queue), thì parent[6] là:', o: ['4', '5', '0'], a: 0 },
+    ];
+    $('#recallBox').innerHTML = qs.map((item, qi) => `<div class="quiz-item"><b>${item.q}</b><div class="ctl">${item.o.map((txt, oi) => `<button type="button" class="btn" data-rq="${qi}" data-ro="${oi}">${txt}</button>`).join('')}</div><div class="rfb" id="rfb${qi}" style="font-weight:700"></div></div>`).join('');
+    $('#recallBox').addEventListener('click', e => {
+      const b = e.target.closest('[data-rq]');
+      if (!b) return;
+      const qi = +b.dataset.rq, ro = +b.dataset.ro, ok = ro === qs[qi].a;
+      const fb = $('#rfb' + qi);
+      fb.textContent = ok ? '✔ Chính xác!' : '✘ Chưa đúng — xem lại mục 4 hoặc mục 7 bên trên.';
+      fb.style.color = ok ? 'var(--good)' : 'var(--bad)';
+    });
+  }
+
+  function reload(cfg) {
+    clearInterval(state.timer); state.timer = null;
+    state.preset = cfg; state.step = 0; state.answered = {};
+    state.data = LESSON.buildSteps(cfg, state.dfsMode);
+    renderMain(); renderTraceTable();
+  }
+
+  $('#presetSel').innerHTML = LESSON.PRESETS.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  $('#presetSel').onchange = e => reload(LESSON.PRESETS.find(p => p.id === e.target.value));
+  $('#dfsModeSel').onchange = e => { state.dfsMode = e.target.value; reload(state.preset); };
+  $('#applyBtn').onclick = () => {
+    const parts = $('#edgeInput').value.split(',').map(s => s.trim().split('-').map(Number)).filter(a => a.length === 2 && !isNaN(a[0]) && !isNaN(a[1]));
+    if (!parts.length) return;
+    const mx = Math.max(...parts.flat());
+    if (mx > 7) return;
+    reload({ id: 'custom', name: 'Tự nhập', n: mx + 1, start: 0, edges: parts });
+  };
+  $('#predToggle').onchange = e => { state.pred = e.target.checked; renderMain(); };
+  $('#predBox').addEventListener('click', e => {
+    const b = e.target.closest('[data-p]');
+    if (!b) return;
+    state.answered[state.step] = +b.dataset.p;
+    renderMain();
+  });
+  const go = d => { state.step = Math.max(0, Math.min(state.data.steps.length - 1, state.step + d)); renderMain(); renderTraceTable(); };
+  $('#pvBtn').onclick = () => go(-1);
+  $('#nxBtn').onclick = () => go(1);
+  $('#sl').oninput = e => { state.step = +e.target.value; renderMain(); renderTraceTable(); };
+  $('#plBtn').onclick = () => {
+    if (state.timer) { clearInterval(state.timer); state.timer = null; $('#plBtn').textContent = '▶ Chạy'; return; }
+    if (state.step >= state.data.steps.length - 1) state.step = 0;
+    $('#plBtn').textContent = '❚❚ Dừng';
+    state.timer = setInterval(() => {
+      if (state.step >= state.data.steps.length - 1) { clearInterval(state.timer); state.timer = null; $('#plBtn').textContent = '▶ Chạy'; return; }
+      go(1);
+    }, 1300);
+  };
+  $('#wsTab1').onclick = () => { state.wsTab = 'stackDiff'; state.wsStep = 0; $('#wsTab1').setAttribute('aria-pressed', 'true'); $('#wsTab2').setAttribute('aria-pressed', 'false'); renderWrong(); };
+  $('#wsTab2').onclick = () => { state.wsTab = 'dupQueue'; state.wsStep = 0; $('#wsTab2').setAttribute('aria-pressed', 'true'); $('#wsTab1').setAttribute('aria-pressed', 'false'); renderWrong(); };
+  $('#wsPrev').onclick = () => { state.wsStep = Math.max(0, state.wsStep - 1); renderWrong(); };
+  $('#wsNext').onclick = () => { state.wsStep = Math.min(state.demos[state.wsTab].length - 1, state.wsStep + 1); renderWrong(); };
+  $('#mk1').onclick = () => { arcMode = 1; $('#mk1').setAttribute('aria-pressed', 'true'); $('#mk2').setAttribute('aria-pressed', 'false'); renderArcade(); };
+  $('#mk2').onclick = () => { arcMode = 2; arcUser = []; $('#mk2').setAttribute('aria-pressed', 'true'); $('#mk1').setAttribute('aria-pressed', 'false'); renderArcade(); };
+
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.key === 'ArrowLeft') go(-1);
+    else if (e.key === 'ArrowRight') go(1);
+    else if (e.key === ' ') { e.preventDefault(); $('#plBtn').click(); }
+  });
+
+  reload(LESSON.PRESETS[0]);
+  renderWrong();
+  renderArcade();
+  renderRecall();
+}
+</script>
+</body>
+</html>

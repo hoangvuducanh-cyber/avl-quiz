@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học Tìm Kiếm — Binary, Jump &amp; Interpolation Search</title>
+<meta name="description" content="Bài học trực quan từng bước về Binary Search, Jump Search và Interpolation Search theo quy ước BK: vùng bị loại mờ đi, đếm phép so sánh và lỗi lặp vô hạn.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --page-bg:#eef3fb;--card-bg:#ffffff;--ink:#141a29;--mut:#525b73;--line:#d6dff0;
+  --acc:#1240e0;--onacc:#ffffff;--good:#0f766e;--bad:#c81e1e;
+  --sh:0 10px 28px rgba(60,40,90,.10);--r-outer:28px;--r-panel:22px;--r-cell:14px;--r-pill:999px;
+  --hf:"Nunito",sans-serif;--bf:"Nunito",sans-serif;--cf:"JetBrains Mono",monospace;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --page-bg:#0a111e;--card-bg:#121b2e;--ink:#edf2ff;--mut:#9fb0cf;--line:#253452;
+    --acc:#7ea6ff;--onacc:#081226;--good:#4fd6c3;--bad:#ff7b7b;--sh:0 10px 28px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page-bg);color:var(--ink);font:16px/1.6 var(--bf);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f43f8e;outline-offset:2px}
+.mono,code,.ev,.cnt,.ix,.tbl td.n{font-family:var(--cf);font-variant-ligatures:none!important}
+.touch-zone{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wrap{max-width:1120px;margin:0 auto;padding:16px max(14px,3vw) 56px;display:grid;gap:20px}
+.topbar,.card{background:var(--card-bg);border-radius:var(--r-outer);padding:clamp(16px,2.5vw,26px);box-shadow:var(--sh);display:grid;gap:12px}
+.topbar-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.topbar h1{margin:0;font:800 clamp(22px,3.2vw,32px)/1.15 var(--hf)}
+.topbar .sub{margin:4px 0 0;color:var(--mut);font-size:15px}
+.nav-links{display:flex;flex-wrap:wrap;gap:8px}
+.nav-pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 15px;border-radius:var(--r-pill);text-decoration:none;font-weight:700;font-size:14px;background:var(--page-bg);color:var(--ink);transition:transform .16s ease}
+.nav-pill:hover{transform:translateY(-1px)}
+.nav-pill[aria-current="page"]{background:var(--acc);color:var(--onacc)}
+.card h2{margin:0;font:800 clamp(20px,2.5vw,26px)/1.2 var(--hf)}
+.analogy{font-size:16.5px;margin:0;max-width:74ch}
+.intro-pic{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--page-bg);border-radius:var(--r-panel);padding:14px}
+.book-strip{display:flex;gap:4px;flex:1 1 280px;align-items:center;overflow-x:auto}
+.book-tab{flex:1;min-width:34px;padding:8px 4px;border-radius:10px;text-align:center;font:700 13px var(--cf);background:var(--card-bg);border:2px solid var(--line)}
+.book-tab.dim{opacity:.28;text-decoration:line-through}
+.book-tab.hit{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.answer-line{font:800 16px var(--bf);color:var(--acc);margin:2px 0 0}
+
+.legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.leg-item{background:var(--page-bg);border-radius:var(--r-panel);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.leg-badge{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--cf);border:3px solid var(--line);background:var(--card-bg)}
+.leg-badge.ci{border-color:#1240e0;color:#1240e0;background:rgba(18,64,224,.1)}
+.leg-badge.cp{border-color:#d97706;color:#b45309;background:rgba(217,119,6,.12)}
+.leg-badge.cc{border-color:#0f766e;color:#fff;background:#0f766e}
+.leg-badge.cd{border-style:dashed;opacity:.4}
+.leg-text b{display:block;font-size:14.5px}
+.leg-text span{font-size:13.5px;color:var(--mut);display:block}
+
+/* Skins từ ui-skins.html */
+.L{--r:22px;--cr:14px;--shadow:0 10px 28px rgba(60,40,90,.10);--hf:"Nunito",sans-serif;--bf:"Nunito",sans-serif;--cf:"JetBrains Mono",monospace;border-radius:28px;padding:clamp(16px,2.5vw,26px);background:var(--sbg);background-image:var(--pat,none);color:var(--sink);font:16.5px/1.55 var(--bf);box-shadow:var(--shadow);display:grid;gap:16px}
+[data-skin="blue"]{--sbg:#114b80;--pat:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:20px 20px;--spanel:rgba(8,35,68,.62);--sink:#eef6ff;--smut:#b6d2ee;--sline:rgba(238,246,255,.42);--acc:#9ee0ff;--onacc:#0b2e52;--hl:rgba(255,255,255,.15);--cellbg:rgba(255,255,255,.07);--c1:#9ee0ff;--c2:#ffd08a;--c3:#ffa8d6;--c4:#b6f5c9;--cbad:#ff8a8a;--shadow:0 10px 28px rgba(0,0,0,.25)}
+[data-skin="note"]{--sbg:#fdfdf8;--pat:linear-gradient(#dde7f5 1px,transparent 1px),linear-gradient(90deg,#dde7f5 1px,transparent 1px);background-size:22px 22px;--spanel:rgba(255,255,255,.92);--sink:#1b2a6b;--smut:#4c5a8a;--sline:#b9c8e6;--acc:#d7263d;--onacc:#ffffff;--hl:rgba(255,230,0,.45);--cellbg:#ffffff;--c1:#1b4fd1;--c2:#c2410c;--c3:#a0218a;--c4:#0f7a4a;--cbad:#c81e1e}
+[data-skin="sheet"]{--sbg:#f2f5ff;--spanel:#ffffff;--sink:#0b0d12;--smut:#4a5170;--sline:#d3dbf7;--acc:#1240e0;--onacc:#fff;--hl:#dbe3ff;--cellbg:#fff;--c1:#1240e0;--c2:#c2410c;--c3:#c8107a;--c4:#0f766e;--cbad:#c81e1e}
+[data-skin="arcade"]{--sbg:#ffd23f;--spanel:#ffffff;--sink:#111111;--smut:#3d3d3d;--sline:#e3b92c;--acc:#ff4d00;--onacc:#ffffff;--hl:#ffe98f;--cellbg:#fff8dc;--c1:#0050ff;--c2:#d9480f;--c3:#c80064;--c4:#008552;--cbad:#c81e1e;--shadow:0 10px 24px rgba(120,80,0,.18)}
+@media(prefers-color-scheme:dark){
+  [data-skin="note"]{--sbg:#162033;--pat:linear-gradient(rgba(150,180,235,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(150,180,235,.10) 1px,transparent 1px);--spanel:rgba(22,34,56,.92);--sink:#e9f0ff;--smut:#9eb2d9;--sline:#30456e;--acc:#ff6b7d;--onacc:#1a060a;--hl:rgba(255,214,68,.24);--cellbg:#1c2b47;--c1:#8bb5ff;--c2:#ffb87a;--c3:#ff8ed4;--c4:#6ee7b7;--cbad:#ff8a8a}
+  [data-skin="sheet"]{--sbg:#141b2d;--spanel:#1b243b;--sink:#eef3ff;--smut:#9fb0cf;--sline:#314064;--acc:#8ab4ff;--onacc:#0b1325;--hl:#273759;--cellbg:#162036;--c1:#8ab4ff;--c2:#ffb87a;--c3:#ff8ed4;--c4:#6ee7b7;--cbad:#ff8a8a}
+  [data-skin="arcade"]{--sbg:#332609;--spanel:#1f190d;--sink:#fff5d6;--smut:#d8c494;--sline:#6a5219;--acc:#ffd23f;--onacc:#1b1303;--hl:rgba(255,210,63,.22);--cellbg:#2c2210;--c1:#85b3ff;--c2:#ffad66;--c3:#ff85c0;--c4:#6ce5b1;--cbad:#ff8a8a;--shadow:0 10px 28px rgba(0,0,0,.45)}
+}
+.L h2{margin:0;font:800 clamp(20px,2.7vw,27px)/1.18 var(--hf);color:var(--sink)}
+.L .subhead{margin:3px 0 0;color:var(--smut);font-size:14.5px}
+.L .panel{background:var(--spanel);border-radius:var(--r);padding:clamp(14px,2vw,18px);box-shadow:var(--shadow);border:0}
+.L .panel h3{margin:0 0 10px;font:800 14px var(--bf);text-transform:uppercase;letter-spacing:.04em;color:var(--smut)}
+.c1{color:var(--c1);font-weight:700}.c2{color:var(--c2);font-weight:700}.c3{color:var(--c3);font-weight:700}.c4{color:var(--c4);font-weight:700}.cbad{color:var(--cbad);font-weight:700}
+
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 16px;border-radius:var(--r-pill);font:700 15px var(--bf);background:var(--cellbg);color:var(--sink);box-shadow:0 3px 10px rgba(0,0,0,.14);transition:transform .14s ease}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.pri,.btn[aria-pressed="true"]{background:var(--acc);color:var(--onacc)}
+.ctl input[type="range"]{flex:1 1 150px;min-height:44px;accent-color:var(--acc)}
+.cnt{font-size:14px;font-weight:700;color:var(--smut);padding:0 4px}
+.pill-badge{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--r-pill);background:var(--hl);font-weight:700;font-size:14px}
+
+.custom-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-radius:var(--r);background:var(--spanel)}
+.custom-bar label{font-size:14px;font-weight:700;color:var(--smut)}
+.custom-bar select,.custom-bar input[type="text"],.custom-bar input[type="number"]{min-height:44px;padding:0 12px;border-radius:var(--r-pill);border:2px solid var(--sline);background:var(--cellbg);color:var(--sink);font-size:14.5px;font-weight:700}
+.custom-bar input[type="text"]{flex:1 1 180px;font-family:var(--cf)}
+.custom-bar input[type="number"]{width:84px;font-family:var(--cf)}
+.toggle-pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:var(--r-pill);background:var(--spanel);cursor:pointer;font-weight:700;font-size:14.5px}
+.toggle-pill input{width:20px;height:20px;accent-color:var(--acc)}
+.err-msg{color:var(--c2);font-size:13.5px;font-weight:700}
+
+.cells-wrap{overflow-x:auto;max-width:100%;padding:4px 0}
+.cells-row{display:flex;flex-wrap:wrap;gap:7px;align-items:flex-start}
+.cell{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:48px}
+.cell .ix{font-size:12px;color:var(--smut);font-weight:700}
+.cell .v{min-width:48px;height:50px;padding:0 6px;border-radius:var(--r-cell);border:2.5px solid var(--sline);background:var(--cellbg);color:var(--sink);display:grid;place-items:center;font:800 16px var(--cf);transition:opacity .22s ease,transform .2s ease}
+.cell.out{opacity:.26}
+.cell.mid .v{border-color:var(--c2);box-shadow:0 0 0 3px color-mix(in srgb,var(--c2) 35%,transparent)}
+.cell.ok .v{background:var(--c4);color:#09271b;border-color:var(--c4)}
+.cell.bad .v{border-color:var(--cbad);background:rgba(255,100,100,.18)}
+.cell.pick .v{background:var(--acc);color:var(--onacc);border-color:var(--acc);transform:translateY(-2px)}
+.ptags{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:20px}
+.ptag{font:800 11px var(--cf);padding:1px 5px;border-radius:6px;background:var(--hl);color:var(--sink)}
+.ptag.lo{color:var(--c1)}.ptag.mid{color:var(--c2)}.ptag.hi{color:var(--c3)}
+
+.say-box .ev{font:600 14.5px/1.6 var(--cf);border-bottom:1.5px dashed var(--sline);padding-bottom:8px;margin-bottom:8px;overflow-wrap:anywhere}
+.say-box .msg{margin:0;font-size:16px;min-height:3em}
+
+.predict-box{background:var(--hl);border-radius:var(--r-cell);padding:12px 14px;margin-bottom:10px;display:grid;gap:8px}
+.predict-opts{display:flex;flex-wrap:wrap;gap:8px}
+.predict-opts button{min-height:44px;padding:6px 14px;border-radius:var(--r-pill);background:var(--cellbg);border:2px solid var(--sline);font-weight:700}
+.predict-opts button.ok{background:var(--c4);color:#09271b;border-color:var(--c4)}
+.predict-opts button.no{background:var(--cbad);color:#fff;border-color:var(--cbad)}
+
+.race-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.race-row{background:var(--cellbg);border-radius:var(--r-cell);padding:12px;display:grid;gap:8px}
+.race-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--sline)}
+th{font-size:12.5px;text-transform:uppercase;color:var(--smut)}
+tr.on{background:var(--hl);font-weight:700}
+
+.compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.side-badge{display:inline-flex;align-items:center;padding:3px 12px;border-radius:var(--r-pill);font:800 13px var(--bf);margin-bottom:8px}
+.side-badge.right{background:var(--c4);color:#08261a}
+.side-badge.wrong{background:#ff7b7b;color:#2b0505}
+.side-status{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--cellbg);font-size:15px;min-height:4.4em}
+
+.arc-prompt{margin:0;font:800 16.5px/1.4 var(--bf);color:var(--sink)}
+.arcade-fb{min-height:2.4em;font-weight:700;font-size:16px;padding:10px 14px;border-radius:14px;background:var(--cellbg)}
+.arcade-fb.ok{color:var(--c4)}.arcade-fb.no{color:var(--cbad)}
+
+.recap-list{margin:6px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:16px}
+.quiz-item{background:var(--page-bg);border-radius:var(--r-panel);padding:14px;display:grid;gap:8px}
+.quiz-opts{display:flex;flex-wrap:wrap;gap:8px}
+.quiz-opts button{min-height:44px;padding:6px 14px;border-radius:var(--r-pill);background:var(--card-bg);border:2px solid var(--line);font-weight:700}
+.quiz-opts button.ok{background:#0f766e;color:#fff;border-color:#0f766e}
+.quiz-opts button.no{background:#c81e1e;color:#fff;border-color:#c81e1e}
+.cta-link{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:var(--r-pill);background:var(--acc);color:var(--onacc);text-decoration:none;font:800 16px var(--bf);justify-self:start}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div>
+        <h1>Tìm kiếm trên mảng đã sắp: Binary, Jump &amp; Interpolation</h1>
+        <p class="sub">Quy ước BK (0-index): <code>mid = ⌊(low+high)/2⌋</code>, mỗi vòng không khớp = <code>2</code> phép so sánh (<code>==</code> và <code>&lt;</code>).</p>
+      </div>
+      <nav class="nav-links" aria-label="Các bài học DSA">
+        <a class="nav-pill" href="../../">🏠 Trạm ôn</a>
+        <a class="nav-pill" href="../avl/">AVL</a>
+        <a class="nav-pill" href="../bst/">BST</a>
+        <a class="nav-pill" href="../hash/">Băm</a>
+        <a class="nav-pill" href="../heap/">Heap</a>
+        <a class="nav-pill" href="../search/" aria-current="page">Tìm kiếm</a>
+        <a class="nav-pill" href="../sort/">Sắp xếp</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>1. Tra từ điển mà lật từng trang từ chữ A thì tới sáng</h2>
+    <p class="analogy">
+      Mảng đã sắp xếp giống cuốn từ điển theo thứ tự vần. Lật ngay trang giữa để vứt bỏ hẳn một nửa sách là <b>Binary Search</b>; nhảy từng bó <code>√n</code> trang rồi mới rà là <b>Jump Search</b>; còn nhắm tỷ lệ chữ cần tìm gần đầu hay cuối sách để mở thẳng tới chỗ đó là <b>Interpolation Search</b>.
+    </p>
+    <div class="intro-pic" aria-label="Minh họa vứt bỏ nửa mảng">
+      <div class="book-strip">
+        <span class="book-tab dim">1</span><span class="book-tab dim">5</span><span class="book-tab dim">8</span><span class="book-tab dim">11</span><span class="book-tab dim">19</span><span class="book-tab dim">22</span><span class="book-tab dim">31</span>
+        <span class="book-tab">35</span><span class="book-tab">40</span><span class="book-tab">45</span><span class="book-tab hit">48</span><span class="book-tab">49</span><span class="book-tab">50</span>
+      </div>
+      <div class="answer-line">Mỗi lần so sánh với điểm giữa, cả nửa sai tự mờ đi ngay — không bao giờ xét lại!</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Cách đọc hình</h2>
+    <div class="legend-grid">
+      <div class="leg-item"><div class="leg-badge ci">low/hi</div><div class="leg-text"><b>Biên khoảng tìm [low..high]</b><span>Thu hẹp dần bằng <code>mid + 1</code> hoặc <code>mid − 1</code>.</span></div></div>
+      <div class="leg-item"><div class="leg-badge cp">mid</div><div class="leg-text"><b>Ô đang dò (mid / pos)</b><span>Giá trị đem ra so sánh với <code>x</code> ở nhịp hiện tại.</span></div></div>
+      <div class="leg-item"><div class="leg-badge cc">✓</div><div class="leg-text"><b>Tìm thấy x</b><span>Dừng ngay khi <code>a[mid] == x</code>.</span></div></div>
+      <div class="leg-item"><div class="leg-badge cd">mờ</div><div class="leg-text"><b>Vùng đã loại bỏ</b><span>Bị gạch bỏ chắc chắn không chứa <code>x</code>.</span></div></div>
+    </div>
+  </section>
+
+  <section class="L" data-skin="blue" id="sec-stepper">
+    <div class="topbar-row">
+      <div>
+        <h2>3. Giảng từng bước: Quan sát vùng tìm co lại</h2>
+        <p class="subhead">Xem số phép so sánh tăng lên từng vòng và cách tính chỉ số <code>mid</code> / <code>pos</code>.</p>
+      </div>
+      <label class="toggle-pill touch-zone">
+        <input type="checkbox" id="guess-toggle">
+        <span>Tự đoán trước</span>
+        <span id="guess-score" class="mono">0/0</span>
+      </label>
+    </div>
+
+    <div class="ctl touch-zone" id="preset-bar" role="group" aria-label="Ví dụ dựng sẵn"></div>
+
+    <div class="custom-bar">
+      <label for="cust-algo">Thuật toán:</label>
+      <select id="cust-algo">
+        <option value="binary">Binary Search (<=)</option>
+        <option value="binary_lt">Binary Search (<)</option>
+        <option value="jump">Jump Search (m=⌊√n⌋)</option>
+        <option value="interp">Interpolation Search</option>
+      </select>
+      <label for="cust-arr">Mảng tăng dần:</label>
+      <input id="cust-arr" type="text" value="1, 5, 8, 11, 19, 22, 31, 35, 40, 45, 48, 49, 50" aria-label="Mảng tăng dần">
+      <label for="cust-key">Tìm x:</label>
+      <input id="cust-key" type="number" value="48" aria-label="Khóa cần tìm">
+      <button class="btn pri" id="cust-run" type="button">Chạy thử</button>
+      <span class="err-msg" id="cust-err" aria-live="polite"></span>
+    </div>
+
+    <div class="ctl touch-zone">
+      <button class="btn" id="st-prev" type="button">◀ Trước</button>
+      <button class="btn pri" id="st-play" type="button">Chạy</button>
+      <button class="btn" id="st-next" type="button">Tiếp ▶</button>
+      <input id="st-slider" type="range" min="0" value="0" aria-label="Thanh kéo bước">
+      <span class="cnt" id="st-cnt">Bước 1/1</span>
+    </div>
+
+    <div class="panel">
+      <h3>Mảng &amp; con trỏ dò</h3>
+      <div class="cells-wrap touch-zone"><div class="cells-row" id="st-cells"></div></div>
+    </div>
+
+    <div class="panel say-box">
+      <h3>Thế số &amp; Vì sao</h3>
+      <div id="st-predict-area"></div>
+      <div class="ev" id="st-ev"></div>
+      <p class="msg" id="st-msg"></p>
+    </div>
+  </section>
+
+  <section class="L" data-skin="note" id="sec-compare-3">
+    <div class="topbar-row">
+      <div>
+        <h2>4. So sánh 3 thuật toán trên cùng một mảng &amp; Bảng trace</h2>
+        <p class="subhead">Một thanh điều khiển kéo cả Binary, Jump và Interpolation chạy song song trên đề HK231.</p>
+      </div>
+      <div class="ctl touch-zone">
+        <button class="btn" id="r-prev" type="button">◀ Trước</button>
+        <button class="btn pri" id="r-play" type="button">Chạy</button>
+        <button class="btn" id="r-next" type="button">Tiếp ▶</button>
+        <span class="cnt" id="r-cnt">Bước 1/1</span>
+      </div>
+    </div>
+
+    <div class="race-grid" id="race-grid"></div>
+
+    <div class="panel">
+      <h3>Bảng trace chi tiết của bài đang chọn ở mục 3</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Nhịp</th><th>Biên / Khối</th><th>Chỉ số dò</th><th>Giá trị</th><th>So sánh</th><th>Ghi chú</th></tr></thead>
+          <tbody id="trace-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="L" data-skin="sheet" id="sec-wrong">
+    <div class="topbar-row">
+      <div>
+        <h2>5. Đúng và sai: Hai cái bẫy làm mất điểm trắng</h2>
+        <p class="subhead">Xem bản code sai chạy song song với bản đúng để thấy nó kẹt hoặc đếm thiếu ở đâu.</p>
+      </div>
+      <div class="ctl touch-zone">
+        <button class="btn" id="cmp-tab-loop" type="button" aria-pressed="true">Lỗi 1: low = mid (lặp vô hạn)</button>
+        <button class="btn" id="cmp-tab-cmp" type="button" aria-pressed="false">Lỗi 2: Đếm 1 phép/vòng (HK221-Q5)</button>
+      </div>
+    </div>
+    <div class="ctl touch-zone">
+      <button class="btn" id="cmp-prev" type="button">◀ Trước</button>
+      <button class="btn pri" id="cmp-play" type="button">Chạy</button>
+      <button class="btn" id="cmp-next" type="button">Tiếp ▶</button>
+      <span class="cnt" id="cmp-cnt">Bước 1/1</span>
+    </div>
+    <div class="compare-grid">
+      <div class="panel">
+        <span class="side-badge right">Bản đúng</span>
+        <div class="cells-wrap"><div class="cells-row" id="cmp-right-cells"></div></div>
+        <div class="side-status" id="cmp-right-msg"></div>
+      </div>
+      <div class="panel">
+        <span class="side-badge wrong">Bản sai</span>
+        <div class="cells-wrap"><div class="cells-row" id="cmp-wrong-cells"></div></div>
+        <div class="side-status" id="cmp-wrong-msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="L" data-skin="arcade" id="sec-arcade">
+    <div class="topbar-row">
+      <div>
+        <h2>6. Bạn là máy: Tự tay dò vị trí tiếp theo</h2>
+        <p class="subhead">Màn 1 hỗ trợ một bước trên bài quen; Màn 2 tự làm trọn vẹn một ca mới từ đầu tới cuối.</p>
+      </div>
+      <div class="ctl touch-zone">
+        <button class="btn" id="arc-s1" type="button" aria-pressed="true">Màn 1: Điền 1 nhịp (có gợi ý)</button>
+        <button class="btn" id="arc-s2" type="button" aria-pressed="false">Màn 2: Tự làm ca mới</button>
+        <button class="btn pri" id="arc-new" type="button">Ván mới</button>
+        <span class="pill-badge mono" id="arc-score">Đúng 0 · Sai 0</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="arc-prompt" id="arc-prompt" style="margin-bottom:10px"></div>
+      <div class="cells-wrap touch-zone"><div class="cells-row" id="arc-cells"></div></div>
+      <div class="arcade-fb" id="arc-fb" style="margin-top:12px" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>7. Nhớ 3 câu là đủ + Ôn lại từ trí nhớ</h2>
+    <ol class="recap-list">
+      <li><b>Binary Search (0-index):</b> luôn cập nhật <code>low = mid + 1</code> hoặc <code>high = mid − 1</code> (không dùng <code>low = mid</code>); mỗi vòng không trúng chạy <b>2</b> phép so sánh (<code>if ==</code> và <code>else if &lt;</code>).</li>
+      <li><b>Jump Search khối m = √n:</b> nhảy đến <code>min(step, n) − 1</code>, nhớ cập nhật <code>prev = step</code>; độ phức tạp <code>O(√n)</code>.</li>
+      <li><b>Interpolation Search:</b> <code>pos = lo + ⌊(hi−lo)*(x−a[lo])/(a[hi]−a[lo])⌋</code>; nhớ ép <code>float</code> trước khi chia trong C++ và coi chừng mảng hàm mũ tụt về <code>O(n)</code>.</li>
+    </ol>
+    <div id="recall-quiz" style="display:grid;gap:12px"></div>
+    <a class="cta-link" href="../../base/">Luyện đề ngay →</a>
+  </section>
+</div>
+
+<script>
+// Engine Nền tảng DSA BK — Độ phức tạp, List/Stack/Queue, Binary/Jump/Interpolation Search, QuickSort Partition & ShellSort
+const BA = (() => {
+  let _s = 1234567;
+  const setSeed = s => { _s = (s >>> 0) || 1; };
+  const rand = () => { _s = (Math.imul(_s, 1664525) + 1013904223) >>> 0; return _s / 4294967296; };
+  const rint = (a, b) => a + Math.floor(rand() * (b - a + 1));
+  const pick = a => a[Math.floor(rand() * a.length)];
+  const shuffle = a => {
+    const b = [...a];
+    for (let i = b.length - 1; i > 0; i--) { const j = rint(0, i); [b[i], b[j]] = [b[j], b[i]]; }
+    return b;
+  };
+  const fmtArr = a => '[' + a.join(', ') + ']';
+
+  const uniqInts = (n, lo, hi) => {
+    const s = new Set();
+    while (s.size < n) s.add(rint(lo, hi));
+    return [...s];
+  };
+  const sortedUniq = (n, lo, hi) => uniqInts(n, lo, hi).sort((a, b) => a - b);
+
+  // Bảo đảm 4 phương án khác nhau; nếu thiếu thì bù từ fallback()
+  function pack(good, bads, fallback) {
+    const seen = new Set([good[0]]);
+    const pool = [];
+    for (const b of bads) {
+      if (b && b[0] !== undefined && !seen.has(b[0])) {
+        seen.add(b[0]);
+        pool.push(b);
+      }
+      if (pool.length === 3) break;
+    }
+    let guard = 0;
+    while (pool.length < 3 && guard++ < 80) {
+      const cand = fallback(guard);
+      if (cand && !seen.has(cand[0])) { seen.add(cand[0]); pool.push(cand); }
+    }
+    const opts = shuffle([good, ...pool.slice(0, 3)]);
+    return { opts, ans: opts.findIndex(o => o[0] === good[0]) };
+  }
+
+  // ---------- 1. CÁC BỘ CHẠY THUẬT TOÁN THUẦN (dùng chung cho bài luyện + bài học + draft) ----------
+
+  function binarySearchTrace(arr, x, loopMode = '<=') {
+    const n = arr.length;
+    let low = 0, high = n - 1;
+    const mids = [], steps = [];
+    let cmp = 0, found = false, idx = -1;
+    const dimMask = (lo, hi) => {
+      const d = [];
+      for (let k = 0; k < n; k++) if (k < lo || k > hi) d.push(k);
+      return d;
+    };
+
+    steps.push({
+      arr: [...arr], low, high, mid: null, cmpDelta: 0, cmpTotal: 0,
+      dim: [], hl: {}, action: 'init',
+      ev: `Khởi tạo: low = 0, high = ${high}, target = ${x} (${loopMode === '<=' ? 'while (low <= high)' : 'while (low < high)'}).`,
+      msg: `Bắt đầu tìm ${x} trên đoạn chỉ số [0..${high}] gồm ${n} phần tử.`
+    });
+
+    while (loopMode === '<=' ? low <= high : low < high) {
+      const mid = (low + high) >> 1;
+      mids.push(mid);
+      const v = arr[mid];
+      let cmpDelta = 1;
+      if (v === x) {
+        cmp += cmpDelta;
+        found = true; idx = mid;
+        steps.push({
+          arr: [...arr], low, high, mid, val: v, cmpDelta, cmpTotal: cmp,
+          dim: dimMask(low, high), hl: { [mid]: 'ok', [low]: 'low', [high]: 'high' }, action: 'found',
+          ev: `mid = ⌊(${low}+${high})/2⌋ = ${mid}; a[${mid}] = ${v} == ${x} (1 phép so sánh, tổng ${cmp})`,
+          msg: `Khớp tại a[${mid}] = ${x}! Dừng ngay vì lệnh if (==) đã đúng (không chạy else if).`
+        });
+        break;
+      }
+      cmpDelta = 2;
+      cmp += cmpDelta;
+      const oldLow = low, oldHigh = high;
+      let nextLow = low, nextHigh = high, dir = '';
+      if (v < x) {
+        nextLow = mid + 1;
+        dir = `a[${mid}] = ${v} < ${x} → bỏ nửa trái [0..${mid}], đặt low = ${mid} + 1 = ${nextLow}`;
+      } else {
+        nextHigh = mid - 1;
+        dir = `a[${mid}] = ${v} > ${x} → bỏ nửa phải [${mid}..${n - 1}], đặt high = ${mid} − 1 = ${nextHigh}`;
+      }
+      steps.push({
+        arr: [...arr], low: oldLow, high: oldHigh, mid, nextLow, nextHigh, val: v, cmpDelta, cmpTotal: cmp,
+        dim: dimMask(oldLow, oldHigh), hl: { [mid]: 'mid', [oldLow]: 'low', [oldHigh]: 'high' },
+        action: v < x ? 'go_right' : 'go_left',
+        ev: `mid = ⌊(${oldLow}+${oldHigh})/2⌋ = ${mid}; kiểm tra a[${mid}]==${x} (S) & a[${mid}]<${x} (${v < x ? 'Đ' : 'S'}) → +2 phép (tổng ${cmp})`,
+        msg: dir
+      });
+      low = nextLow; high = nextHigh;
+    }
+
+    if (!found) {
+      steps.push({
+        arr: [...arr], low, high, mid: null, cmpDelta: 0, cmpTotal: cmp,
+        dim: dimMask(1, 0), hl: {}, action: 'miss',
+        ev: `Dừng vòng ${loopMode === '<=' ? 'while (low <= high)' : 'while (low < high)'} vì ${low} ${loopMode === '<=' ? '>' : '≥'} ${high} → trả -1 (tổng ${cmp} phép so sánh).`,
+        msg: `Điều kiện lặp sai (${low} và ${high}). Không tìm thấy ${x}, tổng cộng tốn ${cmp} phép so sánh.`
+      });
+    }
+    return { found, idx, mids, cmp, steps };
+  }
+
+  function binarySearchBuggyTrace(arr, x, bug = 'low_eq_mid') {
+    const n = arr.length;
+    if (bug === 'flip_lt') {
+      // HK231 Q25: arr[mid] < x lại rẽ sang trái (idx1 .. idx3 - 1)
+      let l = 0, r = n - 1, guard = 0, res = -1;
+      const steps = [];
+      while (r >= l && guard++ < 15) {
+        const m = l + ((r - l) >> 1);
+        const val = arr[m];
+        if (val === x) {
+          steps.push({ arr: [...arr], low: l, high: r, mid: m, val, action: 'found', ev: `arr[${m}]=${val}==${x} → trả ${m}` });
+          res = m; break;
+        }
+        if (val < x) {
+          steps.push({ arr: [...arr], low: l, high: r, mid: m, val, action: 'bug_left', ev: `LỖI: arr[${m}]=${val} < ${x} nhưng lại gọi trái (${l}, ${m - 1})!` });
+          r = m - 1;
+        } else {
+          steps.push({ arr: [...arr], low: l, high: r, mid: m, val, action: 'right', ev: `arr[${m}]=${val} > ${x} → gọi phải (${m + 1}, ${r})` });
+          l = m + 1;
+        }
+      }
+      if (res === -1) steps.push({ arr: [...arr], low: l, high: r, mid: null, action: 'miss', ev: `Biên chéo nhau (${l} > ${r}) → trả -1 dù ${x} có trong mảng!` });
+      return { res, steps };
+    }
+    // bug === 'low_eq_mid': low = mid thay vì mid + 1 → kẹt lặp vô hạn khi low + 1 == high
+    let low = 0, high = n - 1, guard = 0, loopDetected = false;
+    const steps = [];
+    const seen = new Set();
+    while (low <= high && guard++ < 9) {
+      const key = low + ',' + high;
+      if (seen.has(key)) { loopDetected = true; break; }
+      seen.add(key);
+      const mid = (low + high) >> 1;
+      const val = arr[mid];
+      if (val === x) {
+        steps.push({ arr: [...arr], low, high, mid, val, action: 'found', ev: `mid=${mid}: a[${mid}]=${val}==${x}` });
+        return { found: true, idx: mid, loopDetected: false, steps };
+      }
+      if (val < x) {
+        steps.push({ arr: [...arr], low, high, mid, val, action: 'stuck_or_right', ev: `mid=${mid}: a[${mid}]=${val} < ${x} → đặt sai low = mid = ${mid}` });
+        low = mid;
+      } else {
+        steps.push({ arr: [...arr], low, high, mid, val, action: 'left', ev: `mid=${mid}: a[${mid}]=${val} > ${x} → high = ${mid - 1}` });
+        high = mid - 1;
+      }
+    }
+    if (!loopDetected && seen.has(low + ',' + high)) loopDetected = true;
+    steps.push({ arr: [...arr], low, high, mid: (low + high) >> 1, action: 'loop', ev: `KẸT VÒNG LẶP VÔ HẠN tại low=${low}, high=${high} vì mid = ⌊(${low}+${high})/2⌋ = ${low}!` });
+    return { found: false, idx: -1, loopDetected: true, steps };
+  }
+
+  function jumpSearchTrace(arr, x, block) {
+    const n = arr.length;
+    const m = block || Math.floor(Math.sqrt(n));
+    let step = m, prev = 0, cmp = 0;
+    const steps = [];
+    steps.push({
+      arr: [...arr], prev: 0, step: m, idx: null, cmpDelta: 0, cmpTotal: 0, phase: 'init', dim: [],
+      ev: `Jump Search (m = ${m}): prev = 0, step = ${m}, tìm ${x}.`,
+      msg: `Nhảy theo khối kích thước m = ${m}, kiểm tra phần tử cuối mỗi khối trước.`
+    });
+    while (true) {
+      const idx = Math.min(step, n) - 1;
+      cmp++;
+      const cond = arr[idx] < x;
+      const dim = [];
+      for (let k = 0; k < prev; k++) dim.push(k);
+      steps.push({
+        arr: [...arr], prev, step, idx, val: arr[idx], cmpDelta: 1, cmpTotal: cmp, phase: 'jump', dim,
+        ev: `Pha nhảy: kiểm tra a[min(${step},${n})−1] = a[${idx}] = ${arr[idx]} < ${x} → ${cond ? 'Đúng' : 'Sai'} (+1 phép, tổng ${cmp})`,
+        msg: cond ? `${arr[idx]} < ${x}, bỏ cả khối [${prev}..${idx}], cập nhật prev=${step}, step=${step + m}.`
+          : `${arr[idx]} ≥ ${x}, dừng nhảy! Khóa nếu có nằm trong khối [${prev}..${idx}].`
+      });
+      if (!cond) break;
+      prev = step;
+      step += m;
+      if (prev >= n) {
+        steps.push({
+          arr: [...arr], prev, step, idx: null, cmpDelta: 0, cmpTotal: cmp, phase: 'miss', dim: arr.map((_, i) => i),
+          ev: `prev = ${prev} ≥ n (${n}) → trả -1 (tổng ${cmp} phép so sánh).`,
+          msg: `Đã vượt hết cuối mảng mà mọi khối đều nhỏ hơn ${x}.`
+        });
+        return { found: false, idx: -1, cmp, block: m, steps };
+      }
+    }
+    const endBlock = Math.min(step, n);
+    while (true) {
+      cmp++;
+      const cond = arr[prev] < x;
+      const dim = [];
+      for (let k = 0; k < n; k++) if (k < prev || k >= endBlock) dim.push(k);
+      steps.push({
+        arr: [...arr], prev, step, idx: prev, val: arr[prev], cmpDelta: 1, cmpTotal: cmp, phase: 'linear', dim,
+        ev: `Đi bộ tuyến tính: a[${prev}] = ${arr[prev]} < ${x} → ${cond ? 'Đúng' : 'Sai'} (+1 phép, tổng ${cmp})`,
+        msg: cond ? `${arr[prev]} < ${x}, tiến prev lên ${prev + 1}.`
+          : `${arr[prev]} ≥ ${x}, dừng vòng đi bộ để kiểm tra a[${prev}] == ${x}.`
+      });
+      if (!cond) break;
+      prev++;
+      if (prev === endBlock) {
+        steps.push({
+          arr: [...arr], prev, step, idx: null, cmpDelta: 0, cmpTotal: cmp, phase: 'miss', dim: arr.map((_, i) => i),
+          ev: `prev chạm biên khối ${endBlock} → trả -1 (tổng ${cmp} phép so sánh).`,
+          msg: `Hết khối [${prev - m}..${endBlock - 1}] mà không thấy ${x}.`
+        });
+        return { found: false, idx: -1, cmp, block: m, steps };
+      }
+    }
+    cmp++;
+    const found = arr[prev] === x;
+    steps.push({
+      arr: [...arr], prev, step, idx: prev, val: arr[prev], cmpDelta: 1, cmpTotal: cmp, phase: found ? 'found' : 'miss',
+      dim: arr.map((_, i) => i).filter(i => i !== prev),
+      ev: `Kiểm tra chốt: if (a[${prev}] == ${x}) → ${arr[prev]} == ${x} là ${found ? 'Đúng' : 'Sai'} (+1 phép, tổng ${cmp})`,
+      msg: found ? `Tìm thấy ${x} tại chỉ số ${prev} sau tổng cộng ${cmp} phép so sánh!`
+        : `a[${prev}] = ${arr[prev]} ≠ ${x} → trả -1 (tổng ${cmp} phép so sánh).`
+    });
+    return { found, idx: found ? prev : -1, cmp, block: m, steps };
+  }
+
+  function interpSearchTrace(arr, x) {
+    const n = arr.length;
+    let lo = 0, hi = n - 1;
+    const probes = [], steps = [];
+    const dimMask = (l, h) => {
+      const d = [];
+      for (let k = 0; k < n; k++) if (k < l || k > h) d.push(k);
+      return d;
+    };
+    steps.push({
+      arr: [...arr], low: lo, high: hi, pos: null, rawPos: null, dim: [],
+      ev: `Interpolation Search: lo = 0 (a[0]=${arr[0]}), hi = ${hi} (a[${hi}]=${arr[hi]}), x = ${x}.`,
+      msg: `Ước lượng vị trí theo tỷ lệ đường thẳng nối (lo, a[lo]) và (hi, a[hi]).`
+    });
+    while (lo <= hi && x >= arr[lo] && x <= arr[hi]) {
+      const rawPos = lo === hi ? lo : lo + (hi - lo) * (x - arr[lo]) / (arr[hi] - arr[lo]);
+      const pos = Math.floor(rawPos);
+      probes.push(pos);
+      const val = arr[pos];
+      const formula = lo === hi ? `lo == hi == ${lo}`
+        : `pos = ${lo} + ⌊(${hi}−${lo})×(${x}−${arr[lo]})/(${arr[hi]}−${arr[lo]})⌋ = ⌊${rawPos.toFixed(2)}⌋ = ${pos}`;
+      if (val === x) {
+        steps.push({
+          arr: [...arr], low: lo, high: hi, pos, rawPos, val, dim: dimMask(lo, hi), action: 'found',
+          ev: `${formula}; a[${pos}] = ${val} == ${x} (lần dò #${probes.length})`,
+          msg: `Trúng ngay a[${pos}] = ${x} sau ${probes.length} lần dò!`
+        });
+        return { found: true, idx: pos, probes, steps };
+      }
+      steps.push({
+        arr: [...arr], low: lo, high: hi, pos, rawPos, val, dim: dimMask(lo, hi), action: val < x ? 'go_right' : 'go_left',
+        ev: `${formula}; a[${pos}] = ${val} ${val < x ? '<' : '>'} ${x} (lần dò #${probes.length})`,
+        msg: val < x ? `${val} < ${x} → dời lo = ${pos} + 1 = ${pos + 1}.`
+          : `${val} > ${x} → dời hi = ${pos} − 1 = ${pos - 1}.`
+      });
+      if (val < x) lo = pos + 1; else hi = pos - 1;
+    }
+    steps.push({
+      arr: [...arr], low: lo, high: hi, pos: null, rawPos: null, dim: arr.map((_, i) => i), action: 'miss',
+      ev: `Dừng vì ngoài biên [a[lo]..a[hi]] hoặc lo > hi → trả -1 (đã dò ${probes.length} vị trí).`,
+      msg: `Không tìm thấy ${x}.`
+    });
+    return { found: false, idx: -1, probes, steps };
+  }
+
+  function quickPartitionTrace(arrIn, left = 0, right = arrIn.length - 1) {
+    const a = [...arrIn];
+    const n = right - left + 1;
+    const mid = left + (n >> 1);
+    const pivot = a[mid];
+    const steps = [];
+    const swaps = [];
+
+    steps.push({
+      arr: [...a], left, right, pivot, pivotIdx: mid, i: null, j: null, phase: 'pick',
+      ev: `N = ${n} (0-index) → mid = ${left} + ⌊${n}/2⌋ = ${mid} → pivot = a[${mid}] = ${pivot}`,
+      msg: `Chọn phần tử ở chỉ số N/2 (đếm từ 0) là a[${mid}] = ${pivot} làm pivot.`
+    });
+
+    if (left !== mid) {
+      [a[left], a[mid]] = [a[mid], a[left]];
+      swaps.push([left, mid]);
+    }
+    steps.push({
+      arr: [...a], left, right, pivot, pivotIdx: left, i: left + 1, j: right, phase: 'park',
+      swap: left !== mid ? [left, mid] : null,
+      ev: `Bước 1: đưa pivot ${pivot} sang đầu đoạn a[${left}] ↔ a[${mid}] → ${fmtArr(a)}`,
+      msg: `Cất tạm pivot ${pivot} sang vị trí đầu [${left}] để hai con trỏ i, j quét phần còn lại.`
+    });
+
+    let i = left + 1, j = right;
+    while (true) {
+      while (i <= right && a[i] < pivot) i++;
+      while (j > left && a[j] > pivot) j--;
+      if (i >= j) {
+        steps.push({
+          arr: [...a], left, right, pivot, pivotIdx: left, i, j, phase: 'cross',
+          ev: `Quét dừng khi i = ${i} ≥ j = ${j} (hai con trỏ đã chạm/vượt nhau).`,
+          msg: `Mọi phần tử bên trái đến [${j}] đều < ${pivot}, từ [${j + 1}] về phải đều ≥ ${pivot}.`
+        });
+        break;
+      }
+      const vi = a[i], vj = a[j];
+      steps.push({
+        arr: [...a], left, right, pivot, pivotIdx: left, i, j, phase: 'found_pair',
+        ev: `i dừng tại [${i}]=${vi} ≥ ${pivot}; j dừng tại [${j}]=${vj} < ${pivot} → chuẩn bị đổi chỗ`,
+        msg: `${vi} đứng nhầm bên trái, ${vj} đứng nhầm bên phải → đổi chỗ hai phần tử này.`
+      });
+      [a[i], a[j]] = [a[j], a[i]];
+      swaps.push([i, j]);
+      steps.push({
+        arr: [...a], left, right, pivot, pivotIdx: left, i, j, phase: 'swap', swap: [i, j],
+        ev: `Đổi a[${i}] (${vi}) ↔ a[${j}] (${vj}) → ${fmtArr(a)}`,
+        msg: `Đã đổi [${i}] ↔ [${j}], tăng i = ${i + 1}, giảm j = ${j - 1} để quét tiếp.`
+      });
+      i++; j--;
+    }
+
+    if (left !== j) {
+      [a[left], a[j]] = [a[j], a[left]];
+      swaps.push([left, j]);
+    }
+    steps.push({
+      arr: [...a], left, right, pivot, pivotIdx: j, i, j, phase: 'restore',
+      swap: left !== j ? [left, j] : null,
+      ev: `Bước 3: trả pivot ${pivot} từ [${left}] về chốt j = [${j}] → ${fmtArr(a)}`,
+      msg: `Hoàn tất partition! Pivot ${pivot} chốt tại [${j}]; bên trái < ${pivot}, bên phải > ${pivot}.`
+    });
+    return { arr: a, pivot, pivotInitIdx: mid, pivotFinalIdx: j, swaps, steps };
+  }
+
+  function shellPassTrace(arrIn, gap) {
+    const a = [...arrIn];
+    const n = a.length;
+    const groups = [];
+    const steps = [];
+    steps.push({
+      arr: [...a], gap, groupIdx: -1, indices: [], before: [], after: [],
+      ev: `ShellSort với step = ${gap}: chia mảng ${n} phần tử thành ${gap} nhóm theo (chỉ số mod ${gap}).`,
+      msg: `Các phần tử cách nhau đúng ${gap} bước tạo thành một nhóm độc lập để sắp xếp tăng dần.`
+    });
+    for (let g = 0; g < gap; g++) {
+      const indices = [];
+      for (let k = g; k < n; k += gap) indices.push(k);
+      const before = indices.map(k => a[k]);
+      const after = [...before].sort((x, y) => x - y);
+      for (let t = 0; t < indices.length; t++) a[indices[t]] = after[t];
+      groups.push({ g, indices, before, after });
+      steps.push({
+        arr: [...a], gap, groupIdx: g, indices, before, after,
+        ev: `Nhóm ${g} (chỉ số ${indices.join(', ')}): [${before.join(', ')}] → sắp thành [${after.join(', ')}]`,
+        msg: `Trả [${after.join(', ')}] về đúng các vị trí ${indices.join(', ')}, các nhóm khác giữ nguyên.`
+      });
+    }
+    steps.push({
+      arr: [...a], gap, groupIdx: gap, indices: [], before: [], after: [],
+      ev: `Xong lượt step = ${gap}: mảng = ${fmtArr(a)}`,
+      msg: `Đã ghép lại toàn bộ ${gap} nhóm theo đúng chỉ số gốc.`
+    });
+    return { arr: a, gap, groups, steps };
+  }
+
+  const PREC = { '+': 1, '-': 1, '−': 1, '*': 2, '×': 2, '/': 2, '^': 3 };
+  function tokenizeExpr(str) {
+    return (str.match(/\d+|[A-Za-z]+|[+\-*/^()]|\S/g) || []);
+  }
+  function infixToPostfixTrace(tokensIn) {
+    const tokens = Array.isArray(tokensIn) ? tokensIn : tokenizeExpr(tokensIn);
+    const st = [], out = [], steps = [];
+    let maxStack = 0;
+    for (const tk of tokens) {
+      if (/^[A-Za-z0-9]+$/.test(tk)) {
+        out.push(tk);
+        steps.push({ tk, action: 'out', stack: [...st], out: [...out], maxStack });
+      } else if (tk === '(') {
+        st.push(tk);
+        if (st.length > maxStack) maxStack = st.length;
+        steps.push({ tk, action: 'push(', stack: [...st], out: [...out], maxStack });
+      } else if (tk === ')') {
+        while (st.length && st[st.length - 1] !== '(') out.push(st.pop());
+        if (st.length && st[st.length - 1] === '(') st.pop();
+        steps.push({ tk, action: 'pop)', stack: [...st], out: [...out], maxStack });
+      } else if (PREC[tk]) {
+        while (st.length && st[st.length - 1] !== '(' && PREC[st[st.length - 1]] >= PREC[tk]) {
+          out.push(st.pop());
+        }
+        st.push(tk);
+        if (st.length > maxStack) maxStack = st.length;
+        steps.push({ tk, action: 'op', stack: [...st], out: [...out], maxStack });
+      }
+    }
+    while (st.length) {
+      out.push(st.pop());
+      steps.push({ tk: 'EOF', action: 'flush', stack: [...st], out: [...out], maxStack });
+    }
+    return { postfix: out.join(' '), maxStack, steps };
+  }
+
+  function bracketTrace(str) {
+    const st = [], steps = [];
+    let maxStack = 0, valid = true;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === '(') {
+        st.push(ch);
+        if (st.length > maxStack) maxStack = st.length;
+        steps.push({ i, ch, size: st.length, maxStack, ok: true });
+      } else if (ch === ')') {
+        if (!st.length) { valid = false; steps.push({ i, ch, size: -1, maxStack, ok: false }); break; }
+        st.pop();
+        steps.push({ i, ch, size: st.length, maxStack, ok: true });
+      }
+    }
+    if (st.length) valid = false;
+    return { valid, maxStack, steps };
+  }
+
+  function dllBuildTrace(headAdds, tailAdds) {
+    const list = [], steps = [];
+    for (const v of headAdds) {
+      list.unshift(v);
+      steps.push({ op: 'addHead', v, list: [...list] });
+    }
+    for (const v of tailAdds) {
+      list.push(v);
+      steps.push({ op: 'addTail', v, list: [...list] });
+    }
+    return { list, steps };
+  }
+
+  // ---------- 2. SINH CÂU HỎI TỪNG ẢI (0..6) ----------
+
+  // Trợ giúp mô tả hàm f(n) theo bậc tăng trưởng tiệm cận
+  const TERM_BANK = [
+    { kind: 'log', logPow: 1, text: (c, k) => `${c}·log₂(n) + ${k}`, rank: 1, desc: 'O(log n)' },
+    { kind: 'log', logPow: 2, text: (c, k) => `${c}·(log₂ n)² − ${k}`, rank: 1.5, desc: 'O(log² n)' },
+    { kind: 'sqrt', text: (c, k) => `${c}·√n + ${k}`, rank: 2, desc: 'O(√n)' },
+    { kind: 'lin', text: (c, k) => `${c}·n + ${k}·log₂(n)`, rank: 3, desc: 'O(n)' },
+    { kind: 'nlogn', text: (c, k) => `${c}·n·log₂(n) − ${k}`, rank: 4, desc: 'O(n log n)' },
+    { kind: 'poly2', text: (c, k) => `(n + ${c})(n − ${k})/2`, rank: 5, desc: 'O(n²)' },
+    { kind: 'poly2', text: (c, k) => `${c}·n² + 25·n + ${k}`, rank: 5, desc: 'O(n²)' },
+    { kind: 'poly3', text: (c, k) => `(n² + ${c})(n/2 + ${k})`, rank: 6, desc: 'O(n³)' },
+    { kind: 'poly3', text: (c, k) => `n·(n² − ${c})/${k}`, rank: 6, desc: 'O(n³)' },
+    { kind: 'exp', text: () => `2ⁿ`, rank: 7, desc: 'O(2ⁿ)' }
+  ];
+
+  function qBigoRank() {
+    const useTie = rand() < 0.55;
+    const names = ['P', 'Q', 'R', 'S'];
+    let chosen;
+    if (useTie) {
+      const tieDeg = pick([5, 6]);
+      const tiePool = TERM_BANK.filter(t => t.rank === tieDeg);
+      const otherPool = TERM_BANK.filter(t => t.rank !== tieDeg);
+      const others = shuffle(otherPool).slice(0, 2);
+      // đảm bảo 2 item còn lại khác bậc nhau
+      if (others[0].rank === others[1].rank) return qBigoRank();
+      chosen = shuffle([tiePool[0], tiePool[1], others[0], others[1]]);
+    } else {
+      const byRank = new Map();
+      for (const t of shuffle(TERM_BANK)) if (!byRank.has(t.rank)) byRank.set(t.rank, t);
+      chosen = shuffle([...byRank.values()]).slice(0, 4);
+    }
+    const items = chosen.map((t, i) => ({
+      name: names[i],
+      kind: t.kind,
+      rank: t.rank,
+      desc: t.desc,
+      expr: t.text(rint(2, 9), rint(2, 7))
+    }));
+    const groups = new Map();
+    for (const it of items) {
+      if (!groups.has(it.rank)) groups.set(it.rank, []);
+      groups.get(it.rank).push(it.name);
+    }
+    const sortedRanks = [...groups.keys()].sort((a, b) => a - b);
+    const ansText = sortedRanks.map(r => groups.get(r).sort().join(' = ')).join(' < ');
+
+    const bads = [];
+    // Bẫy 1: đổi '=' thành '<' hoặc ngược lại
+    bads.push([sortedRanks.map(r => groups.get(r).sort().join(' < ')).join(' < '), 'Hai biểu thức cùng bậc lớn nhất phải nối bằng dấu “=” (bỏ hằng số nhân).']);
+    // Bẫy 2: đảo 2 bậc giữa
+    const flat = sortedRanks.flatMap(r => groups.get(r).sort());
+    bads.push([`${flat[0]} < ${flat[2]} < ${flat[1]} < ${flat[3]}`, 'Xếp sai thứ tự giữa bậc giữa (nhớ: log^c n < √n < n < n log n < n² < n³ < 2ⁿ).']);
+    bads.push([`${flat[1]} < ${flat[0]} < ${flat[2]} = ${flat[3]}`, 'Nhầm hằng số nhân lớn làm thay đổi bậc tiệm cận Big-O.']);
+
+    const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => [`${flat[g % 4]} < ${flat[(g + 1) % 4]} < ${flat[(g + 2) % 4]} < ${flat[(g + 3) % 4]}`, 'Thứ tự tăng trưởng sai.']);
+    const lines = items.map(it => `${it.name} = ${it.expr}`);
+    return {
+      type: 'F1 · Xếp hạng Big-O',
+      stem: `Cho 4 biểu thức đếm số phép toán:<br><code>${lines.join('</code> &nbsp;|&nbsp; <code>')}</code><br>Thứ tự độ phức tạp tăng dần đúng theo quy ước Big-O là:`,
+      opts, ans,
+      pro: 'Bỏ toàn bộ hằng số nhân và số hạng bậc thấp, giữ đúng số hạng trội nhất của mỗi biểu thức rồi xếp theo thang <code>log^c n &lt; √n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ</code>.',
+      draft: [...items.map(it => `${it.name}: trội ${it.desc}`), `Xếp tăng dần: ${ansText}`],
+      tip: 'Thế thử n = 1000 (log₂1000 ≈ 10) nếu phân vân giữa đa thức và n log n; nhớ các biểu thức cùng bậc nối bằng dấu “=”.',
+      fig: { kind: 'code', code: lines.join('\n') },
+      frames: [], keys: [],
+      raw: { op: 'bigo_rank', items: items.map(({ name, rank, desc }) => ({ name, rank, desc })), ask: 'order' }
+    };
+  }
+
+  function qLoopBigo() {
+    const mode = pick(['mul_for', 'nested_add_mul', 'tri_sum']);
+    if (mode === 'mul_for') {
+      const k = rint(2, 5);
+      const ansText = `O(log_${k}(n))`;
+      const code = `for (int i = 0; i < n; i++) i *= ${k};`;
+      const bads = [
+        ['O(∞) (vòng lặp vô hạn)', 'Sai: cuối mỗi vòng có i++ nên i = 0 thành 0*k+1 = 1, thoát được điểm 0!'],
+        ['O(n)', 'Sai: i tăng theo cấp số nhân ≈ k^t, không phải cộng từng đơn vị.'],
+        [`O(n / ${k})`, 'Sai: i *= k là nhân chứ không phải cộng thêm k.']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => [`O(n^${g + 1})`, 'Không phải đa thức.']);
+      return {
+        type: 'F2 · Độ phức tạp vòng lặp',
+        stem: `Tìm độ phức tạp Big-O của đoạn code C++ (với hằng số <code>k = ${k}</code>):<br><code>${code}</code>`,
+        opts, ans,
+        pro: `Ở vòng 1: <code>i=0</code> nhân ${k} vẫn là 0, nhưng lệnh <code>i++</code> của vòng for đẩy <code>i</code> lên 1. Từ vòng sau: <code>1 → ${k + 1} → ${k * (k + 1) + 1} → …</code> tăng theo lũy thừa <code>${k}^t</code>.`,
+        draft: [`Vòng 1: i = 0 * ${k} = 0 → i++ thành 1`, `Các vòng sau i tăng ~ ${k}^t < n`, `⇒ t ≈ log_${k}(n) → ${ansText}`],
+        tip: 'Gặp dạng 221-Q41 nhớ soi kỹ xem có i++ ở phần đầu for hay không — chỉ khi mất i++ thì i=0 mới lặp vô hạn.',
+        fig: { kind: 'code', code },
+        frames: [], keys: [],
+        raw: { op: 'loop_bigo', variant: 'mul_for', k, stepAdd: 1, ask: 'bigo' }
+      };
+    }
+    if (mode === 'nested_add_mul') {
+      const stepAdd = pick([1, 2, 3]);
+      const k = pick([2, 3, 4]);
+      const code = `for (int i = 1; i <= n; i += ${stepAdd})\n  for (int j = 1; j <= n; j *= ${k})\n    sum++;`;
+      const ansText = 'O(n log n)';
+      const bads = [
+        ['O(n²)', 'Sai: vòng trong nhân j *= ' + k + ' chỉ chạy log_' + k + '(n) lần, không phải n lần.'],
+        ['O(log² n)', 'Sai: vòng ngoài i += ' + stepAdd + ' chạy O(n) lần.'],
+        ['O(n)', 'Sai: phải nhân số lần lặp hai vòng lồng nhau độc lập.']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => [`O(n^${g + 2})`, 'Sai bậc.']);
+      return {
+        type: 'F2 · Độ phức tạp vòng lồng',
+        stem: `Độ phức tạp Big-O của đoạn code C++ dưới đây là:`,
+        opts, ans,
+        pro: `Vòng ngoài <code>i += ${stepAdd}</code> chạy <code>⌊n/${stepAdd}⌋ = O(n)</code> lần. Vòng trong <code>j *= ${k}</code> chạy <code>O(log_${k} n) = O(log n)</code> lần.`,
+        draft: [`Ngoài (+${stepAdd}): O(n)`, `Trong (*${k}): O(log n)`, `Lồng độc lập ⇒ O(n) × O(log n) = O(n log n)`],
+        tip: 'Bước cộng hằng (+c) cho O(n), bước nhân hằng (*k) cho O(log n); lồng nhau thì nhân lại.',
+        fig: { kind: 'code', code },
+        frames: [], keys: [],
+        raw: { op: 'loop_bigo', variant: 'nested_add_mul', k, stepAdd, ask: 'bigo' }
+      };
+    }
+    const code = `for (int i = 1; i <= n; i++)\n  for (int j = 1; j <= i; j++)\n    sum++;`;
+    const ansText = 'O(n²)';
+    const bads = [
+      ['O(n log n)', 'Sai: tổng 1 + 2 + … + n = n(n+1)/2 là bậc n².'],
+      ['O(n)', 'Sai: mỗi giá trị i chạy trung bình n/2 lần ở vòng trong.'],
+      ['O(n³)', 'Sai: chỉ có 2 vòng lặp lồng nhau.']
+    ];
+    const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => [`O(2^n)`, 'Sai bậc.']);
+    return {
+      type: 'F3 · Vòng lặp tam giác',
+      stem: `Đoạn code lặp tam giác dưới đây có độ phức tạp Big-O là:`,
+      opts, ans,
+      pro: 'Số lần chạy <code>sum++</code> bằng <code>1 + 2 + … + n = n(n + 1)/2</code>.',
+      draft: ['Tổng = n(n+1)/2 = n²/2 + n/2', 'Bỏ hằng số 1/2 và n/2 ⇒ O(n²)'],
+      tip: 'Cận trên của vòng trong là i thay đổi từ 1..n thì tổng là cấp số cộng n(n+1)/2 = Θ(n²).',
+      fig: { kind: 'code', code },
+      frames: [], keys: [],
+      raw: { op: 'loop_bigo', variant: 'tri_sum', k: 1, stepAdd: 1, ask: 'bigo' }
+    };
+  }
+
+  function qRecCmp() {
+    // Tổng quát hóa 221-Q12: baseCount = 2 (if x==0, if x==1) hoặc baseCount = 3 (if x==0,1,2)
+    const baseCount = pick([2, 3]);
+    let code, ansText, draft;
+    if (baseCount === 2) {
+      code = `int func(int x) {\n  if (x == 0) return 1;\n  if (x == 1) return func(0);\n  return func(x - 1) + x;\n}`;
+      ansText = '2N + 1';
+      draft = ['Mỗi tầng x ≥ 1 chạy 2 lệnh if (x==0 và x==1)', 'Tầng đáy func(0) chạy 1 lệnh if (x==0)', 'Tổng = 2N + 1 (thử N=1 → 3)'];
+    } else {
+      code = `int func(int x) {\n  if (x == 0) return 1;\n  if (x == 1) return 2;\n  if (x == 2) return func(1) + 1;\n  return func(x - 1) + x;\n}`;
+      ansText = '3N - 1';
+      draft = ['Các tầng x = N..2 (có N−1 tầng) chạy cả 3 lệnh if', 'Tầng cuối func(1) chạy 2 lệnh if (x==0 và x==1)', 'Tổng = 3(N − 1) + 2 = 3N − 1 (thử N=2 → 5, N=3 → 8)'];
+    }
+    const minN = baseCount === 2 ? 'N > 0' : 'N ≥ 2';
+    const bads = baseCount === 2
+      ? [['2N', 'Quên +1 phép if (x == 0) ở tầng đáy func(0).'], ['N', 'Mỗi tầng x ≥ 1 chạy tới 2 phép so sánh if, không phải 1.'], ['N²', 'Đây là đệ quy tuyến tính giảm x−1 mỗi lần, không phân nhánh đôi.']]
+      : [['2N + 1', 'Thế N=3 chỉ ra 7, nhưng thực tế g(3) chạy 3 + 3 + 2 = 8 phép.'], ['3N', 'Tầng g(1) chỉ chạy 2 lệnh if rồi return, không chạy lệnh thứ 3.'], ['3N - 2', 'Thiếu 1 phép ở tầng cơ sở g(1).']];
+    const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => [`${g + 4}N`, 'Sai công thức.']);
+    return {
+      type: 'F2 · Đệ quy đếm if',
+      stem: `Số lần phép so sánh trong các câu lệnh <code>if</code> được thực thi khi gọi <code>func(N)</code> (với <code>${minN}</code>) là:`,
+      opts, ans,
+      pro: 'Đếm số lệnh <code>if</code> chạy ở mỗi tầng đệ quy rồi cộng luôn tầng dừng cơ sở cuối cùng. Có thể thử ngay với giá trị <code>N</code> nhỏ nhất và <code>N+1</code> để kiểm tra.',
+      draft,
+      tip: 'Mẹo 8 giây: thế N nhỏ nhất chạy tay rồi thay vào 4 đáp án; nếu có 2 đáp án trùng thì thế thêm N + 1.',
+      fig: { kind: 'code', code },
+      frames: [], keys: [],
+      raw: { op: 'rec_cmp', baseCount, N: baseCount === 2 ? 1 : 2, ask: 'expr' }
+    };
+  }
+
+  function qArr1d2d() {
+    const m = rint(3, 8), n = rint(4, 10);
+    const ansText = 'Tương đương O(N)';
+    const bads = [
+      ['Mảng 2D chậm hơn hẳn vì O(N²)', 'Sai: hai vòng lặp chạy 0..m-1 và 0..n-1 với m·n = N nên chỉ lặp N lần.'],
+      ['Mảng 1D có O(N) còn 2D có O(m²)', 'Sai: vòng trong chạy theo n chứ không phải m.'],
+      ['Mảng 2D nhanh gấp đôi mảng 1D', 'Sai: tổng số phần tử cần in đều bằng N = m·n.']
+    ];
+    const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => [`O(log N)`, 'Sai.']);
+    return {
+      type: 'F3 · Duyệt 1D vs 2D',
+      stem: `Lưu ma trận <code>${m} × ${n}</code> phần tử (<code>N = ${m * n}</code>) bằng mảng 2 chiều (2 vòng <code>for</code>) hay mảng 1 chiều kích thước <code>N</code> (1 vòng <code>for</code>). Độ phức tạp khi in toàn bộ phần tử là:`,
+      opts, ans,
+      pro: 'Đừng thấy 2 vòng <code>for</code> lồng nhau mà kết luận <code>O(N²)</code>! Phải nhìn cận lặp: vòng ngoài <code>m</code>, vòng trong <code>n</code> ⇒ tổng số phần tử thăm = <code>m × n = N</code>.',
+      draft: [`1D: 1 vòng 0..${m * n - 1} → ${m * n} ô → O(N)`, `2D: ${m} hàng × ${n} cột → ${m * n} ô → O(m·n) = O(N)`],
+      tip: 'Câu 221-Q13: độ phức tạp tiệm cận của hai cách in đều là O(N), tương đương nhau.',
+      fig: null, frames: [], keys: [],
+      raw: { op: 'arr_1d_2d', m, n, ask: 'cmp' }
+    };
+  }
+
+  function qInfixMax() {
+    const EXPRS = [
+      ['4', '+', '3', '*', '(', '6', '*', '3', '-', '12', ')'],
+      ['5', '+', '2', '*', '(', '8', '-', '3', '*', '(', '4', '+', '1', ')', ')'],
+      ['9', '-', '4', '*', '(', '2', '+', '3', '*', '5', ')'],
+      ['6', '+', '(', '3', '*', '4', '-', '2', ')', '/', '5'],
+      ['7', '*', '(', '2', '+', '3', '*', '(', '5', '-', '1', ')', ')']
+    ];
+    const tokens = pick(EXPRS);
+    const tr = infixToPostfixTrace(tokens);
+    const maxS = tr.maxStack;
+    // Đếm bẫy: quên đếm '(' trên stack
+    const opsOnly = tokens.filter(t => PREC[t]).length;
+    const noParen = Math.max(1, maxS - tokens.filter(t => t === '(').length);
+    const bads = [
+      [String(noParen), 'Sai vì quên tính dấu “(” cũng được push lên Stack khi đổi sang hậu tố.'],
+      [String(maxS + 1), 'Sai: toán tử có độ ưu tiên thấp hơn/bằng đã pop toán tử cũ ra trước khi push.'],
+      [String(opsOnly + 1), 'Sai: chỉ đếm tổng số toán tử là thừa vì chúng bị pop dần khi gặp độ ưu tiên thấp hơn hoặc “)”.']
+    ];
+    const { opts, ans } = pack([String(maxS), 'Đúng.'], bads, g => [String(maxS + g + 1), 'Sai số lượng tối đa trên Stack.']);
+    const frames = tr.steps.slice(0, 12).map((s, idx) => ({
+      kind: 'stack', tokens, stepIdx: idx, stack: s.stack, out: s.out,
+      cap: `Đọc “${s.tk}” → Stack [${s.stack.join(' ')}] (${s.stack.length}) · Max = ${s.maxStack}`
+    }));
+    return {
+      type: 'F5 · Infix → Postfix (Max Stack)',
+      stem: `Chuyển biểu thức trung tố <code>${tokens.join(' ')}</code> sang hậu tố bằng Stack (quy ước BK: chỉ đẩy toán tử và dấu mở ngoặc <code>(</code> vào Stack). Số phần tử <b>tối đa</b> trên Stack tại một thời điểm là:`,
+      opts, ans,
+      pro: 'Toán hạng đưa thẳng ra Output; chỉ toán tử và dấu <code>(</code> đi vào Stack. Khi gặp toán tử mới có độ ưu tiên <b>≤</b> đỉnh Stack (trừ <code>(</code>) thì phải pop trước rồi mới push.',
+      draft: [...tr.steps.map(s => `${s.tk} → Stack [${s.stack.join(',')}] (size ${s.stack.length})`), `Max stack = ${maxS}; Postfix = ${tr.postfix}`],
+      tip: 'Cẩn thận bẫy 221-Q16: dấu “(” NẰM TRÊN STACK nên phải đếm vào kích thước tối đa!',
+      fig: { kind: 'stack', tokens, stack: [], out: [] },
+      frames, keys: tokens,
+      raw: { op: 'infix_max', tokens, ask: 'max_stack' }
+    };
+  }
+
+  function qBracketMax() {
+    const STRINGS = [
+      '(()(())(()))',
+      '((()())(()))',
+      '(()(()()))()',
+      '((())(()))()',
+      '(()((())))'
+    ];
+    const str = pick(STRINGS);
+    const tr = bracketTrace(str);
+    const mx = tr.maxStack;
+    const totalOpen = [...str].filter(c => c === '(').length;
+    const bads = [
+      [String(mx - 1), 'Thiếu 1: quên tính ngoặc ngoài cùng vẫn đang nằm ở đáy Stack.'],
+      [String(mx + 1), 'Dư 1: gặp dấu “)” phải pop ngay cặp trên đỉnh ra trước khi tính tiếp.'],
+      [String(totalOpen), 'Sai: đó là tổng số dấu “(” trong cả chuỗi, không phải kích thước tối đa cùng lúc.']
+    ];
+    const { opts, ans } = pack([String(mx), 'Đúng.'], bads, g => [String(mx + g + 1), 'Sai độ sâu ngoặc.']);
+    const frames = tr.steps.map(s => ({
+      kind: 'stack', tokens: [...str], stepIdx: s.i, stack: Array(Math.max(0, s.size)).fill('('), out: [],
+      cap: `Ký tự [${s.i}] = “${s.ch}” → Stack size = ${s.size} (Max = ${s.maxStack})`
+    }));
+    return {
+      type: 'F5 · Kiểm tra ngoặc (Max Stack)',
+      stem: `Dùng Stack kiểm tra chuỗi ngoặc hợp lệ <code>${str}</code> (push khi gặp <code>(</code>, pop khi gặp <code>)</code>). Kích thước <b>tối đa</b> của Stack trong quá trình chạy là:`,
+      opts, ans,
+      pro: 'Đánh số theo quy tắc <code>+1</code> khi gặp <code>(</code> và <code>-1</code> khi gặp <code>)</code>; số lớn nhất trên băng chính là kích thước Stack tối đa.',
+      draft: [`Chuỗi: ${str}`, `Theo dõi độ sâu: ${tr.steps.map(s => s.size).join(' ')}`, `Max = ${mx}`],
+      tip: 'Khi chỉ có 1 loại ngoặc (), mẹo +1/-1 cho kết quả trong 5 giây (221-Q39).',
+      fig: { kind: 'stack', tokens: [...str], stack: [], out: [] },
+      frames, keys: [...str],
+      raw: { op: 'bracket_max', str, ask: 'max_stack' }
+    };
+  }
+
+  function qDllSteps() {
+    const hLen = rint(4, 6), tLen = rint(5, 7);
+    const pool = uniqInts(hLen + tLen, 1, 40);
+    const headAdds = pool.slice(0, hLen);
+    const tailAdds = pool.slice(hLen);
+    const tr = dllBuildTrace(headAdds, tailAdds);
+    const n = tr.list.length;
+    const fromIdx = rint(Math.floor(n * 0.4), n - 2);
+    let toIdx = rint(0, n - 1);
+    while (Math.abs(toIdx - fromIdx) < 2) toIdx = rint(0, n - 1);
+    const dist = Math.abs(fromIdx - toIdx);
+
+    const bads = [
+      [String(Math.max(1, dist - 1)), 'Đây là số nút trung gian đi qua, chưa cộng bước nhảy tới nút đích.'],
+      [String(dist + 1), 'Đếm dư 1 bước (tính nhầm cả nút xuất phát).'],
+      [String(dist + 2), 'Nhầm chiều addHead không bị đảo ngược nên tính sai vị trí nút.']
+    ];
+    const { opts, ans } = pack([String(dist), 'Đúng.'], bads, g => [String(dist + g + 2), 'Sai số bước nhảy next/prev.']);
+    return {
+      type: 'F4 · Doubly Linked List',
+      stem: `Tạo danh sách liên kết kép (DLL) rỗng, thực hiện lần lượt: <code>addHead</code> các số <code>${headAdds.join(', ')}</code>, rồi <code>addTail</code> các số <code>${tailAdds.join(', ')}</code>. Số bước nhảy con trỏ (<code>next</code> hoặc <code>prev</code>) từ nút ở chỉ số <code>${fromIdx}</code> (giá trị <b>${tr.list[fromIdx]}</b>) tới nút ở chỉ số <code>${toIdx}</code> (giá trị <b>${tr.list[toIdx]}</b>) là:`,
+      opts, ans,
+      pro: '<code>addHead</code> chèn vào đầu nên dãy bị <b>đảo ngược</b>, còn <code>addTail</code> nối vào đuôi nên giữ nguyên thứ tự. Sau khi có băng DLL hoàn chỉnh, số bước giữa chỉ số <code>u</code> và <code>v</code> bằng <code>|u − v|</code>.',
+      draft: [`addHead(${headAdds.join(',')}) → [${[...headAdds].reverse().join(', ')}]`, `Nối addTail(${tailAdds.join(',')}) → ${fmtArr(tr.list)}`, `Từ [${fromIdx}]=${tr.list[fromIdx]} tới [${toIdx}]=${tr.list[toIdx]}: |${fromIdx} − ${toIdx}| = ${dist} bước`],
+      tip: 'Luôn viết hết thành một băng số đánh chỉ số 0..n−1 rồi lấy hiệu hai chỉ số (như 221-Q22).',
+      fig: { kind: 'dll', arr: tr.list, hl: { [fromIdx]: 'low', [toIdx]: 'ok' } },
+      frames: [], keys: [],
+      raw: { op: 'dll_steps', headAdds, tailAdds, fromIdx, toIdx, ask: 'steps' }
+    };
+  }
+
+  function qLlTheory() {
+    const subop = pick(['del_one', 'node_def', 'sq_diff', 'cqueue']);
+    if (subop === 'del_one') {
+      const ansText = 'head = NULL; tail = NULL;';
+      const bads = [
+        ['head = NULL; tail = NULL; count = 0;', 'Sai: đề không khai báo biến count thì không được tự thêm count = 0 (bẫy 221-Q17).'],
+        ['head = head->next; delete tail;', 'Sai: chưa cập nhật tail về NULL nên tail trở thành con trỏ treo.'],
+        ['tail = NULL; head->next = NULL;', 'Sai: head vẫn trỏ tới vùng nhớ đã giải phóng.']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => ['head = tail;', 'Sai.']);
+      return {
+        type: 'F4 · Xóa nút SLL (221-Q17)',
+        stem: `Cho danh sách liên kết đơn có <code>head</code> và <code>tail</code> cùng trỏ tới 1 nút duy nhất. Sau khi <code>delete</code> nút đó, cặp câu lệnh chuẩn nhất là:`,
+        opts, ans,
+        pro: 'Khi danh sách chỉ còn 1 nút, xóa xong danh sách trở thành rỗng nên cả <code>head</code> và <code>tail</code> phải bằng <code>NULL</code>.',
+        draft: ['Trước khi xóa: head == tail != NULL', 'Xóa nút xong danh sách rỗng ⇒ head = NULL; tail = NULL;'],
+        tip: 'Gặp câu 221-Q17 đừng chọn phương án tự bịa thêm biến count = 0.',
+        fig: null, frames: [], keys: [],
+        raw: { op: 'll_theory', subop: 'del_one', ask: 'text' }
+      };
+    }
+    if (subop === 'node_def') {
+      const ansText = 'Node của DLL có 2 con trỏ liên kết (prev và next), Node của SLL chỉ có 1 con trỏ next';
+      const bads = [
+        ['Node của SLL chỉ được phép chứa đúng 1 biến dữ liệu', 'Sai: một Node có thể chứa nhiều trường dữ liệu (int, string, struct...).'],
+        ['DLL không thể duyệt ngược từ tail về head', 'Sai: DLL có con trỏ prev chính để duyệt ngược.'],
+        ['Xóa cuối SLL luôn tốn O(1) không cần duyệt', 'Sai: SLL chỉ có next nên muốn sửa tail->prev phải duyệt O(n).']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => ['SLL dùng mảng tĩnh', 'Sai.']);
+      return {
+        type: 'F4 · Lý thuyết SLL/DLL',
+        stem: `Phát biểu nào sau đây <b>ĐÚNG</b> về sự khác biệt giữa Singly Linked List (SLL) và Doubly Linked List (DLL)?`,
+        opts, ans,
+        pro: 'Điểm phân biệt bản chất giữa SLL và DLL nằm ở số lượng con trỏ liên kết trong mỗi Node (1 con trỏ <code>next</code> vs 2 con trỏ <code>prev, next</code>), không phụ thuộc số trường dữ liệu.',
+        draft: ['SLL Node: [data... | next]', 'DLL Node: [prev | data... | next]'],
+        tip: 'Câu 221-Q9/Q23: nhiều trường dữ liệu vẫn là SLL nếu chỉ có 1 con trỏ liên kết.',
+        fig: null, frames: [], keys: [],
+        raw: { op: 'll_theory', subop: 'node_def', ask: 'text' }
+      };
+    }
+    if (subop === 'sq_diff') {
+      const ansText = 'Cài được bằng cả mảng lẫn danh sách liên kết';
+      const bads = [
+        ['Stack chỉ cài được bằng mảng vì cần truy cập chỉ số ngẫu nhiên', 'Sai: Stack chỉ thao tác ở 1 đầu nên dùng Linked List (push/pop tại head) rất tự nhiên (221-Q35).'],
+        ['Stack hoạt động theo FIFO còn Queue theo LIFO', 'Sai ngược: Stack = LIFO (vào sau ra trước), Queue = FIFO (vào trước ra trước).'],
+        ['Queue chỉ thao tác ở một đầu giống Stack', 'Sai: Queue vào ở rear và ra ở front.']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => ['Không dùng được con trỏ', 'Sai.']);
+      return {
+        type: 'F5 · Stack & Queue',
+        stem: `Theo giáo trình BK Chương 3, nhận định nào sau đây <b>ĐÚNG</b> về cài đặt Stack và Queue?`,
+        opts, ans,
+        pro: 'Cả Stack lẫn Queue đều cài được bằng mảng (động/vòng) hoặc danh sách liên kết ở độ phức tạp <code>O(1)</code> cho mỗi thao tác đầu/cuối.',
+        draft: ['Stack = LIFO (1 đầu); Queue = FIFO (2 đầu)', 'Cả hai đều cài được bằng Mảng hoặc Linked List'],
+        tip: 'Hễ thấy câu khẳng định “Stack chỉ cài được bằng mảng” là gạch ngay.',
+        fig: null, frames: [], keys: [],
+        raw: { op: 'll_theory', subop: 'sq_diff', ask: 'text' }
+      };
+    }
+    // Circular array queue (Chapter3_List_p2.pdf p.100-103)
+    const cap = 5;
+    const ops = [
+      ['enq', rint(10, 20)], ['enq', rint(21, 35)], ['enq', rint(36, 50)],
+      ['deq'], ['deq'],
+      ['enq', rint(51, 70)], ['enq', rint(71, 90)], ['enq', rint(91, 99)]
+    ];
+    let front = -1, rear = -1;
+    const storage = Array(cap).fill('_');
+    for (const op of ops) {
+      if (op[0] === 'enq') {
+        if (front === -1) front = 0;
+        rear++;
+        storage[rear % cap] = op[1];
+      } else {
+        front++;
+      }
+    }
+    const lastVal = ops[ops.length - 1][1];
+    const rearIdx = rear % cap;
+    const bads = [
+      [String(rear), `Quên phép chia dư (% ${cap}) khi mảng vòng quay lại đầu.`],
+      [String((rearIdx + 1) % cap), 'Đếm lệch 1 ô (nhầm rear tăng sau khi ghi).'],
+      [String(front % cap), 'Đây là vị trí của front, không phải rear.']
+    ];
+    const { opts, ans } = pack([String(rearIdx), 'Đúng.'], bads, g => [String((rearIdx + g + 2) % cap), 'Sai chỉ số vòng.']);
+    const opStr = ops.map(o => o[0] === 'enq' ? `enQueue(${o[1]})` : 'deQueue()').join(' → ');
+    return {
+      type: 'F5 · Queue vòng (Slide Ch3)',
+      stem: `Cho <code>ArrayQueue</code> dung lượng <code>capacity = ${cap}</code> (<code>front = rear = -1</code> ban đầu; mỗi lần <code>enQueue</code> tăng <code>rear++</code> rồi ghi vào <code>storage[rear % capacity]</code>). Thực hiện: <code>${opStr}</code>. Giá trị cuối <code>${lastVal}</code> nằm ở chỉ số nào trong <code>storage</code>?`,
+      opts, ans,
+      pro: 'Theo code slide BK Chương 3 p.101: có 6 lần <code>enQueue</code> nên <code>rear</code> từ -1 tăng thành 5; vị trí ghi trong mảng là <code>5 % 5 = 0</code> (xoay vòng lại đầu mảng).',
+      draft: [`6 lần enQueue ⇒ rear = -1 + 6 = 5`, `2 lần deQueue ⇒ front = 2`, `storage[rear % ${cap}] = storage[${rear} % ${cap}] = storage[${rearIdx}] = ${lastVal}`],
+      tip: 'Với code BK Chương 3, rear tăng liên tục nhưng chỉ số mảng luôn là rear % capacity.',
+      fig: { kind: 'arr', arr: storage, hl: { [rearIdx]: 'ok', [front % cap]: 'low' }, tags: { [rearIdx]: 'rear', [front % cap]: 'front' } },
+      frames: [], keys: [],
+      raw: { op: 'll_theory', subop: 'cqueue', cap, ops, ask: 'value' }
+    };
+  }
+
+  function qBsMids() {
+    const n = pick([11, 13, 15]);
+    const arr = sortedUniq(n, 2, 75);
+    const targetIdx = pick([1, 2, n - 3, n - 2, (n >> 1) + 2]);
+    const target = arr[targetIdx];
+    const tr = binarySearchTrace(arr, target, '<=');
+    const ansText = fmtArr(tr.mids);
+    const bads = [
+      [fmtArr(tr.mids.slice(0, -1)), 'Thiếu bước mid cuối cùng lúc tìm thấy phần tử.'],
+      [fmtArr(tr.mids.map((m, i) => i === tr.mids.length - 1 ? Math.max(0, m - 1) : m)), 'Sai công thức chia nguyên hoặc cập nhật sai low = mid thay vì mid + 1.'],
+      [fmtArr(tr.mids.map(m => Math.min(n - 1, m + 1))), 'Nhầm chỉ số 1-index hoặc lấy trần thay vì chia nguyên ⌊(low+high)/2⌋.']
+    ];
+    const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => [fmtArr([...tr.mids.slice(0, -1), (tr.mids.at(-1) + g) % n]), 'Dãy mid sai.']);
+    const frames = tr.steps.map(s => ({
+      kind: 'arr', arr: s.arr, dim: s.dim, hl: s.hl,
+      tags: { ...(s.low <= s.high ? { [s.low]: 'low', [s.high]: 'high' } : {}), ...(s.mid !== null ? { [s.mid]: 'mid' } : {}) },
+      cap: s.ev
+    }));
+    return {
+      type: 'SE1 · Binary Search (Dãy mid)',
+      stem: `Dùng Binary Search chuẩn BK (0-index, <code>while (low &lt;= high)</code>, <code>mid = ⌊(low + high) / 2⌋</code>) tìm <code>x = ${target}</code> trong mảng <code>${n}</code> phần tử sau. Dãy chỉ số <code>mid</code> đi qua lần lượt là:`,
+      opts, ans,
+      pro: 'Ghi bảng nháp <code>low | high | mid | a[mid]</code> từng vòng; chia nguyên lấy phần nguyên dưới <code>⌊(low+high)/2⌋</code> và cập nhật <code>low = mid + 1</code> hoặc <code>high = mid − 1</code>.',
+      draft: tr.steps.filter(s => s.mid !== null).map(s => `(${s.low}, ${s.high}) → mid=${s.mid} (a[${s.mid}]=${s.val})`),
+      tip: 'Cẩn thận khi khoảng chỉ còn 2 phần tử như (10, 11): mid = ⌊21/2⌋ = 10, không làm tròn lên.',
+      fig: { kind: 'arr', arr, tags: { 0: 'low', [n - 1]: 'high' } },
+      frames, keys: arr,
+      raw: { op: 'bs_mids', arr, target, loopMode: '<=', ask: 'mids' }
+    };
+  }
+
+  function qBsCmp() {
+    const n = pick([9, 11, 13]);
+    const arr = sortedUniq(n, 3, 70);
+    const useLt = rand() < 0.55;
+    const loopMode = useLt ? '<' : '<=';
+    const miss = useLt || rand() < 0.5;
+    const target = miss ? arr[n - 1] + rint(4, 15) : arr[pick([1, n - 2, (n >> 1) + 1])];
+    const tr = binarySearchTrace(arr, target, loopMode);
+    const cmp = tr.cmp;
+    const code = `int i, low = 0, high = n - 1;\nwhile (low ${loopMode} high) {\n  i = (low + high) / 2;\n  if (a[i] == target) return i;\n  else if (a[i] < target) low = i + 1;\n  else high = i - 1;\n}`;
+    const loops = tr.mids.length;
+    const bads = [
+      [String(loops), 'Sai: mỗi vòng không khớp chạy CẢ if (==) lẫn else if (<) = 2 phép so sánh!'],
+      [String(useLt ? cmp + 2 : Math.max(1, cmp - 2)), useLt ? 'Nhầm điều kiện thành while (low <= high) nên chạy dư thêm 1 vòng cuối.' : 'Nhầm điều kiện thành while (low < high) nên dừng sớm mất vòng cuối.'],
+      [String(cmp + 1), 'Đếm nhầm số phép so sánh trong câu lệnh cuối.']
+    ];
+    const { opts, ans } = pack([String(cmp), 'Đúng.'], bads, g => [String(cmp + g + 2), 'Đếm sai số phép so sánh.']);
+    const frames = tr.steps.map(s => ({
+      kind: 'arr', arr: s.arr, dim: s.dim, hl: s.hl,
+      tags: { ...(s.low <= s.high ? { [s.low]: 'low', [s.high]: 'high' } : {}), ...(s.mid !== null ? { [s.mid]: 'mid' } : {}) },
+      cap: s.ev
+    }));
+    return {
+      type: 'SE1 · Đếm phép so sánh Binary',
+      stem: `Cho đoạn code Binary Search (<code>n = ${n}</code>) tìm <code>target = ${target}</code> trên mảng dưới đây. Tổng số phép so sánh trong các câu lệnh <code>if / else if</code> được thực hiện là:`,
+      opts, ans,
+      pro: `Để ý 2 điểm mấu chốt: (1) vòng lặp dùng <code>while (low ${loopMode} high)</code>; (2) mỗi vòng không khớp chạy cả <code>if (==)</code> và <code>else if (&lt;)</code> = <b>2 phép</b>, còn vòng tìm thấy chỉ chạy <b>1 phép</b>.`,
+      draft: [...tr.steps.filter(s => s.mid !== null).map(s => s.ev), `Tổng phép so sánh = ${cmp}`],
+      tip: 'Gặp dạng 221-Q5 nhớ soi kỹ dấu < hay <= ở while và nhân 2 cho mỗi vòng chưa trúng đích.',
+      fig: { kind: 'code_arr', code, arr, tags: { 0: 'low', [n - 1]: 'high' } },
+      frames, keys: arr,
+      raw: { op: 'bs_cmp', arr, target, loopMode, ask: 'cmp' }
+    };
+  }
+
+  function qBsBug() {
+    if (rand() < 0.6) {
+      // Biến thể HK231-Q25 foo1 đảo nhánh < sang trái
+      const arr = sortedUniq(5, 2, 45);
+      const target = arr[3]; // nằm nửa phải nên bị bắn ngược sang trái → -1
+      const hi = 5;
+      const code = `int foo1(int *arr, int l, int r, int x) {\n  if (r >= l) {\n    int m = l + (r - l) / 2;\n    if (arr[m] == x) return m;\n    if (arr[m] < x) return foo1(arr, l, m - 1, x);\n    return foo1(arr, m + 1, r, x);\n  }\n  return -1;\n}\n// Gọi: foo1(arr, 0, ${hi}, ${target})`;
+      const bads = [
+        ['3', `Bẫy kinh điển 231-Q25: nhìn mảng thấy ${target} ở [3] mà không soi dòng if (arr[m] < x)!`],
+        ['2', 'Đây là vị trí mid đầu tiên, không phải giá trị trả về.'],
+        ['0', 'Khi r < l hàm dừng và trả -1, không phải 0.']
+      ];
+      const { opts, ans } = pack(['-1', 'Đúng.'], bads, g => [String(g), 'Sai giá trị trả về.']);
+      const tr = binarySearchBuggyTrace(arr, target, 'flip_lt');
+      const frames = tr.steps.map(s => ({
+        kind: 'arr', arr: s.arr, hl: s.mid !== null ? { [s.mid]: 'mid' } : {},
+        tags: s.mid !== null ? { [s.mid]: 'idx3' } : {}, cap: s.ev
+      }));
+      return {
+        type: 'SE1 · Trace code Binary có bug',
+        stem: `Cho mảng <code>${fmtArr(arr)}</code> và hàm đệ quy <code>foo1</code> dưới đây. Kết quả in ra là:`,
+        opts, ans,
+        pro: `Ở lần gọi đầu <code>m = ⌊(0+${hi})/2⌋ = 2</code>, <code>arr[2] = ${arr[2]} &lt; ${target}</code>. Nhưng code sai gọi <code>foo1(arr, 0, 1, ${target})</code> — rẽ sang nửa trái chứa toàn số nhỏ hơn ${target}!`,
+        draft: tr.steps.map(s => s.ev),
+        tip: 'Không bao giờ thấy hàm giống Binary Search rồi khoanh vị trí thật của x; luôn soi dòng điều kiện < đi trái hay phải.',
+        fig: { kind: 'code_arr', code, arr, tags: { 0: 'l', 4: 'n-1' } },
+        frames, keys: arr,
+        raw: { op: 'bs_bug', bugType: 'flip_lt', arr, lo: 0, hi, target, ask: 'ret' }
+      };
+    }
+    // Biến thể HK231-Q13 fun1 tìm phần tử cuối của dãy k số liên tiếp
+    const v = pick([18, 22, 27]);
+    const k = pick([3, 4]);
+    const startRun = rint(4, 6);
+    const arr = [];
+    for (let i = 0; i < 13; i++) {
+      if (i < startRun) arr.push(1 + i * 3);
+      else if (i < startRun + k) arr.push(v);
+      else arr.push(v + 12 + (i - startRun - k) * 4);
+    }
+    // Chạy đúng code fun1 (231-Q13)
+    let s = 0, e = 12, mid = s + ((e - s) >> 1), ansIdx = -1, guard = 0;
+    const trSteps = [];
+    while (s <= e && guard++ < 20) {
+      if (arr[mid] === v) {
+        if (mid - k >= 0 && arr[mid - k] === arr[mid]) {
+          trSteps.push(`s=${s}, e=${e}, mid=${mid}: arr[mid−${k}]=${v} → e=${mid - 1}`);
+          e = mid - 1;
+        } else if (mid - (k - 1) >= 0 && arr[mid - (k - 1)] === arr[mid]) {
+          trSteps.push(`s=${s}, e=${e}, mid=${mid}: arr[mid−${k - 1}]=${v} → ans=${mid}, break`);
+          ansIdx = mid; break;
+        } else {
+          trSteps.push(`s=${s}, e=${e}, mid=${mid}: dời s=${mid + 1}`);
+          s = mid + 1;
+        }
+      } else if (v < arr[mid]) {
+        trSteps.push(`s=${s}, e=${e}, mid=${mid}: ${v} < ${arr[mid]} → e=${mid - 1}`);
+        e = mid - 1;
+      } else {
+        trSteps.push(`s=${s}, e=${e}, mid=${mid}: ${v} > ${arr[mid]} → s=${mid + 1}`);
+        s = mid + 1;
+      }
+      mid = s + ((e - s) >> 1);
+    }
+    const targetIdx = startRun + k - 1;
+    const code = `while (s <= e) {\n  if (arr[mid] == key) {\n    if (arr[mid - k] == arr[mid]) e = mid - 1;\n    else if (arr[mid - (k - 1)] == arr[mid]) { ans = mid; break; }\n    else s = mid + 1;\n  } else if (key < arr[mid]) e = mid - 1;\n  else s = mid + 1;\n  mid = s + (e - s) / 2;\n}`;
+    const bads = [
+      [String(startRun), 'Đây là chỉ số đầu tiên của chuỗi v, nhưng code trả về chỉ số cuối (thứ k) của chuỗi.'],
+      [String(targetIdx - 1), 'Thiếu 1 vị trí (quên rằng mid−(k−1) chính là đầu chuỗi nên mid là phần tử thứ k).'],
+      [String(targetIdx + 1), 'Vượt quá cuối chuỗi v.']
+    ];
+    const { opts, ans } = pack([String(ansIdx), 'Đúng.'], bads, g => [String(g + 1), 'Sai chỉ số.']);
+    return {
+      type: 'SE1 · Trace fun1 (231-Q13)',
+      stem: `Cho mảng 13 phần tử <code>${fmtArr(arr)}</code> và đoạn code <code>fun1</code> với <code>key = ${v}, k = ${k}</code>. Giá trị <code>ans</code> khi vòng lặp dừng là:`,
+      opts, ans,
+      pro: `Điều kiện dừng <code>arr[mid−${k - 1}] == arr[mid]</code> (và <code>arr[mid−${k}] ≠ arr[mid]</code>) tìm đúng chỉ số kết thúc của đoạn gồm <code>k = ${k}</code> số <code>${v}</code> liên tiếp.`,
+      draft: trSteps,
+      tip: 'Đọc ý nghĩa 2 nhánh if: tìm điểm cuối chuỗi k phần tử bằng key; chỉ số các số ' + v + ` là ${startRun}..${targetIdx} → chốt ngay ${targetIdx}.`,
+      fig: { kind: 'code_arr', code, arr, tags: { [startRun]: 'đầu', [targetIdx]: 'cuối' } },
+      frames: [], keys: arr,
+      raw: { op: 'bs_bug', bugType: 'fun1_k', arr, lo: 0, hi: 12, target: v, k, ask: 'ret' }
+    };
+  }
+
+  function qJumpCmp() {
+    const useBlock4 = rand() < 0.55;
+    const n = useBlock4 ? 16 : 25;
+    const block = useBlock4 ? 4 : 5;
+    const arr = sortedUniq(n, 0, 95);
+    const pickIdx = rint(block + 1, n - 2);
+    const target = arr[pickIdx];
+    const tr = jumpSearchTrace(arr, target, block);
+    const cmp = tr.cmp;
+    const bads = [
+      [String(cmp - 1), 'Quên +1 phép kiểm tra chốt if (arr[prev] == x) ở cuối hàm foo2.'],
+      [String(cmp - 2), 'Quên 2 phép ở bước chặn tại target (kiểm tra arr[prev] < x sai và arr[prev] == x đúng).'],
+      [String(cmp + 1), 'Đếm dư 1 bước nhảy hoặc 1 bước đi bộ.']
+    ];
+    const { opts, ans } = pack([String(cmp), 'Đúng.'], bads, g => [String(cmp + g + 2), 'Sai tổng phép so sánh.']);
+    const frames = tr.steps.map(s => ({
+      kind: 'arr', arr: s.arr, dim: s.dim,
+      hl: s.idx !== null ? { [s.idx]: s.phase === 'found' ? 'ok' : 'mid' } : {},
+      tags: { ...(s.prev < n ? { [s.prev]: 'prev' } : {}), ...(s.idx !== null ? { [s.idx]: 'check' } : {}) },
+      cap: s.ev
+    }));
+    return {
+      type: 'SE2 · Jump Search (Đếm so sánh)',
+      stem: `Dùng Jump Search theo chuẩn code <code>foo2</code> (<code>while (arr[min(step,n)−1] &lt; x)</code> rồi <code>while (arr[prev] &lt; x)</code> rồi <code>if (arr[prev] == x)</code>) với kích thước khối <code>m = ${block}</code> để tìm <code>x = ${target}</code> trong mảng ${n} phần tử. Tổng số phép so sánh thực hiện là:`,
+      opts, ans,
+      pro: 'Tổng phép so sánh của <code>foo2</code> = (số lần nhảy kiểm tra cuối khối) + (số bước đi bộ qua phần tử <code>&lt; x</code>) + (2 phép tại <code>x</code>: <code>arr[prev] &lt; x</code> sai và <code>arr[prev] == x</code> đúng).',
+      draft: [...tr.steps.slice(1).map(s => s.ev), `Tổng = ${cmp} phép so sánh`],
+      tip: 'Nhẩm kiểu 211-Q8: số lần nhảy + số phần tử < x trong khối đó + 2.',
+      fig: { kind: 'arr', arr, block, tags: { 0: 'prev', [block - 1]: 'm-1' } },
+      frames, keys: arr,
+      raw: { op: 'jump_cmp', arr, target, block, ask: 'cmp' }
+    };
+  }
+
+  function qInterpFirst() {
+    const isExp = rand() < 0.5;
+    const arr = isExp
+      ? [2, 4, 8, 16, 32, 64, 128]
+      : sortedUniq(rint(10, 15), 2, 95);
+    const target = isExp ? pick([16, 32, 64]) : arr[rint(2, arr.length - 3)];
+    const tr = interpSearchTrace(arr, target);
+    const pos0 = tr.probes[0];
+    const n = arr.length;
+    const wrongMid = (n - 1) >> 1;
+    const wrongRound = Math.round(tr.steps[1].rawPos);
+    const bads = [
+      [String(wrongMid), 'Đây là mid của Binary Search, không phải công thức nội suy!'],
+      [String(wrongRound === pos0 ? pos0 + 1 : wrongRound), 'Interpolation dùng chia nguyên lấy phần nguyên dưới ⌊pos⌋, không làm tròn lên.'],
+      [String(Math.max(0, pos0 - 1)), 'Tính lệch công thức (quên cộng low hoặc trừ 1 ở mẫu).']
+    ];
+    const { opts, ans } = pack([String(pos0), 'Đúng.'], bads, g => [String((pos0 + g) % n), 'Sai công thức pos.']);
+    const frames = tr.steps.map(s => ({
+      kind: 'arr', arr: s.arr, dim: s.dim,
+      hl: s.pos !== null ? { [s.pos]: s.action === 'found' ? 'ok' : 'mid' } : {},
+      tags: { [s.low]: 'lo', [s.high]: 'hi', ...(s.pos !== null ? { [s.pos]: 'pos' } : {}) },
+      cap: s.ev
+    }));
+    return {
+      type: 'SE3 · Interpolation (pos đầu tiên)',
+      stem: `Chạy Interpolation Search (0-index) tìm <code>x = ${target}</code> trên mảng ${n} phần tử dưới đây. Vị trí dò <b>đầu tiên</b> <code>pos</code> (lấy phần nguyên) là:`,
+      opts, ans,
+      pro: `Áp dụng công thức <code>pos = low + ⌊(high − low) × (x − a[low]) / (a[high] − a[low])⌋</code> với <code>low = 0, high = ${n - 1}</code>.`,
+      draft: [tr.steps[1].ev, `Vị trí dò đầu tiên pos = ${pos0}`],
+      tip: 'Trên dãy tăng hàm mũ 2^k (Q40-Q18), đường thẳng nội suy bị võng xuống thấp nên pos thường nhỏ hơn chỉ số thật.',
+      fig: { kind: 'arr', arr, tags: { 0: 'lo', [n - 1]: 'hi' } },
+      frames, keys: arr,
+      raw: { op: 'interp_first', arr, target, ask: 'pos' }
+    };
+  }
+
+  function qInterpCount() {
+    let arr, target, tr, guard = 0;
+    while (guard++ < 50) {
+      arr = sortedUniq(rint(18, 25), 1, 99);
+      target = arr[rint(3, arr.length - 4)];
+      tr = interpSearchTrace(arr, target);
+      if (tr.probes.length >= 2 && tr.probes.length <= 4) break;
+    }
+    const cnt = tr.probes.length;
+    const bads = [
+      [String(Math.max(1, cnt - 1)), 'Thiếu lần dò cuối cùng lúc a[pos] == x.'],
+      [String(cnt + 1), 'Đếm dư thêm 1 lần sau khi đã tìm thấy x.'],
+      [String(binarySearchTrace(arr, target, '<=').mids.length), 'Đây là số bước của Binary Search, không phải Interpolation Search!']
+    ];
+    const { opts, ans } = pack([String(cnt), 'Đúng.'], bads, g => [String(cnt + g + 1), 'Sai số vị trí dò.']);
+    const frames = tr.steps.map(s => ({
+      kind: 'arr', arr: s.arr, dim: s.dim,
+      hl: s.pos !== null ? { [s.pos]: s.action === 'found' ? 'ok' : 'mid' } : {},
+      tags: { [s.low]: 'lo', [s.high]: 'hi', ...(s.pos !== null ? { [s.pos]: 'pos' } : {}) },
+      cap: s.ev
+    }));
+    return {
+      type: 'SE3 · Interpolation (Số lần dò)',
+      stem: `Dùng Interpolation Search để tìm <code>x = ${target}</code> trong mảng <code>${arr.length}</code> phần tử dưới đây. Tổng số vị trí dò đã đi qua cho đến khi dừng là:`,
+      opts, ans,
+      pro: 'Mỗi vòng tính <code>pos = lo + ⌊(hi−lo)*(x−a[lo])/(a[hi]−a[lo])⌋</code>, kiểm tra <code>a[pos]</code> rồi cập nhật <code>lo = pos + 1</code> hoặc <code>hi = pos − 1</code>.',
+      draft: [...tr.steps.slice(1).map(s => s.ev), `Các pos đã dò: [${tr.probes.join(' → ')}] (${cnt} lần)`],
+      tip: 'Mở tab Mảng → bấm “Máy tính” để tính nhanh công thức pos với nút ÷ (chia nguyên)!',
+      fig: { kind: 'arr', arr, tags: { 0: 'lo', [arr.length - 1]: 'hi' } },
+      frames, keys: arr,
+      raw: { op: 'interp_count', arr, target, ask: 'probes' }
+    };
+  }
+
+  function qSearchTheory() {
+    const subop = pick(['interp_worst', 'jump_opt', 'foo3_cnt', 'foo2_fill']);
+    if (subop === 'interp_worst') {
+      const ansText = 'O(n) — xảy ra khi giá trị mảng tăng cực nhanh (ví dụ lũy thừa 2^k)';
+      const bads = [
+        ['O(log log n) trong mọi trường hợp', 'O(log log n) chỉ là trường hợp trung bình khi dữ liệu phân bố đều.'],
+        ['O(log n)', 'Đó là độ phức tạp xấu nhất của Binary Search, không phải Interpolation Search.'],
+        ['O(√n)', 'Đó là độ phức tạp của Jump Search.']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => ['O(1)', 'Sai.']);
+      return {
+        type: 'SE3 · Lý thuyết Interpolation',
+        stem: `Độ phức tạp trường hợp <b>xấu nhất (worst-case)</b> của Interpolation Search là bao nhiêu và xảy ra khi nào?`,
+        opts, ans,
+        pro: 'Khi dữ liệu phân bố không đều (tăng hàm mũ <code>2, 4, 8, …, 2^k</code>), công thức tuyến tính luôn đoán lệch về sát biên làm thu hẹp mỗi vòng chỉ 1 phần tử ⇒ <code>O(n)</code>.',
+        draft: ['Phân bố đều: O(log log n)', 'Phân bố lệch (lũy thừa): O(n)'],
+        tip: 'Nhớ nhanh: đều = log log n, xấu nhất = n.',
+        fig: null, frames: [], keys: [],
+        raw: { op: 'search_theory', subop: 'interp_worst', ask: 'text' }
+      };
+    }
+    if (subop === 'jump_opt') {
+      const ansText = 'm = √n và O(√n)';
+      const bads = [
+        ['m = √n và O(log n)', 'Sai độ phức tạp: Jump Search vẫn đi bộ trong khối kích thước √n nên là O(√n).'],
+        ['m = log n và O(log n)', 'Sai kích thước khối tối ưu.'],
+        ['m = n / 2 và O(n)', 'Nhảy n/2 thì phần đi bộ tuyến tính vẫn tốn O(n).']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => ['m = 2 và O(n)', 'Sai.']);
+      return {
+        type: 'SE2 · Lý thuyết Jump Search',
+        stem: `Trên mảng đã sắp xếp gồm <code>n</code> phần tử, kích thước khối <code>m</code> tối ưu và độ phức tạp của Jump Search (Q40-Q19) là:`,
+        opts, ans,
+        pro: 'Tổng chi phí tối đa gồm <code>n/m</code> bước nhảy và <code>m−1</code> bước đi bộ. Tổng <code>n/m + m</code> nhỏ nhất khi <code>m = √n</code>, khi đó chi phí là <code>O(√n)</code>.',
+        draft: ['Số bước ≈ n/m + m', 'Cực tiểu theo bất đẳng thức Cauchy khi n/m = m ⇒ m = √n ⇒ O(√n)'],
+        tip: 'Câu cho điểm Q40-Q19: cùng xuất hiện √n ở cả kích thước khối và Big-O.',
+        fig: null, frames: [], keys: [],
+        raw: { op: 'search_theory', subop: 'jump_opt', ask: 'text' }
+      };
+    }
+    if (subop === 'foo3_cnt') {
+      const ansText = 'Có đúng 2 câu lệnh dùng được (bản nhân float(i2−i1) đầu, kể cả dạng đổi dấu cả tử và mẫu)';
+      const code = `1) pos = i1 + float(i2-i1) * (x-arr[i1]) / (arr[i2]-arr[i1]);\n2) pos = i1 + float(i2-i1) * (x-arr[i1]) / (arr[i1]-arr[i2]);\n3) pos = i1 + float(i2-i1) * (arr[i1]-x) / (arr[i1]-arr[i2]);\n4) pos = i1 + float(i2-i1) * ((x-arr[i1]) / (arr[i2]-arr[i1]));`;
+      const bads = [
+        ['Chỉ có đúng 1 câu lệnh (1)', 'Sai: câu (3) nhân cả tử và mẫu với −1 nên giá trị đại số bằng hệt câu (1)!'],
+        ['Có đúng 3 câu lệnh (1), (3), (4)', 'Sai: câu (4) bọc ngoặc làm (x−arr[i1]) / (arr[i2]−arr[i1]) thành chia int/int = 0!'],
+        ['Cả 4 câu lệnh đều dùng được', 'Sai: câu (2) âm chỉ số (tràn biên), câu (4) chia nguyên ra 0.']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => ['Không có câu nào đúng', 'Sai.']);
+      return {
+        type: 'SE3 · Bẫy int/int foo3 (231-Q17)',
+        stem: `Xét 4 câu lệnh C++ cho hàm Interpolation Search <code>foo3(int *arr, int n, int x)</code> với <code>i1 = low, i2 = high</code>. Có bao nhiêu câu lệnh dùng được?`,
+        opts, ans,
+        pro: 'Trong C++, chia hai biến <code>int</code> cho nhau sẽ cắt cụt phần thập phân về <code>0</code>! Câu (4) bọc ngoặc ép phép chia <code>int/int</code> chạy trước khi nhân với <code>float</code>. Câu (1) và (3) ép <code>float</code> từ trái nên tính đúng (riêng câu 3 đổi dấu cả tử lẫn mẫu).',
+        draft: ['(1) float*(a)/(b) → ĐÚNG', '(2) mẫu đảo dấu âm → SAI (ra ngoài mảng)', '(3) float*(-a)/(-b) = (1) → ĐÚNG', '(4) float*((int)/(int)) → int/int = 0 → SAI'],
+        tip: 'Gặp 231-Q17: đừng quên (-)/(-) vẫn là (+) nên có tới 2 câu lệnh đúng!',
+        fig: { kind: 'code', code },
+        frames: [], keys: [],
+        raw: { op: 'search_theory', subop: 'foo3_cnt', ask: 'text' }
+      };
+    }
+    const ansText = 'while (arr[min(step, n) - 1] < x) { prev = step; step += sqrt(n); }';
+    const bads = [
+      ['while (arr[step - 1] < x) { prev = step; step += sqrt(n); }', 'Sai: khi step > n sẽ đọc tràn ra ngoài mảng arr[step − 1]!'],
+      ['while (arr[min(step, n) - 1] < x) { step += sqrt(n); }', 'Sai: quên cập nhật prev = step nên pha sau lại đi bộ lại từ 0.'],
+      ['while (arr[min(step, n)] <= x) { prev = step; step += sqrt(n); }', 'Sai chỉ số: cuối khối kích thước step nằm ở min(step, n) − 1 và dùng dấu <.']
+    ];
+    const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => ['Không có đáp án đúng', 'Sai.']);
+    return {
+      type: 'SE2 · Điền code Jump Search',
+      stem: `Hoàn thiện vòng lặp nhảy khối trong hàm <code>foo2(int arr[], int x, int n)</code> (đã có <code>int step = sqrt(n), prev = 0;</code> và phía sau là <code>while (arr[prev] &lt; x)</code>):`,
+      opts, ans,
+      pro: 'Vòng nhảy cần đủ 2 chi tiết: dùng <code>min(step, n) − 1</code> để không tràn mảng ở khối cuối, và lưu lại <code>prev = step</code> trước khi cộng <code>step += sqrt(n)</code>.',
+      draft: ['Chống tràn mảng cuối: min(step, n) - 1', 'Nhớ đầu khối tiếp: prev = step'],
+      tip: 'Kiểm nhanh 2 từ khóa bắt buộc: min(step, n) - 1 và prev = step.',
+      fig: null, frames: [], keys: [],
+      raw: { op: 'search_theory', subop: 'foo2_fill', ask: 'text' }
+    };
+  }
+
+  function genPartitionInput() {
+    const n = pick([9, 10]);
+    const arr = uniqInts(n, 4, 98);
+    // Đảm bảo có ít nhất 2 phần tử sai phía để partition có swap thực sự
+    const mid = n >> 1;
+    const piv = arr[mid];
+    const hasLeftBig = arr.slice(0, mid).some(v => v > piv);
+    const hasRightSmall = arr.slice(mid + 1).some(v => v < piv);
+    if (!hasLeftBig || !hasRightSmall) return genPartitionInput();
+    return arr;
+  }
+
+  function qQsPart() {
+    const arr = genPartitionInput();
+    const tr = quickPartitionTrace(arr);
+    const ansText = fmtArr(tr.arr);
+    const n = arr.length, mid = n >> 1, piv = arr[mid], pIdx = tr.pivotFinalIdx;
+
+    // Bẫy 1: không đưa pivot sang trái mà giữ a[0] nguyên / bẫy đổi 1-index
+    const trapNoPark = [...tr.arr];
+    if (pIdx > 0) [trapNoPark[0], trapNoPark[1]] = [trapNoPark[1], trapNoPark[0]];
+    // Bẫy 2: đảo 2 phần tử bên phải hoặc bên trái
+    const trapSwapRight = [...tr.arr];
+    if (pIdx + 2 < n) [trapSwapRight[pIdx + 1], trapSwapRight[pIdx + 2]] = [trapSwapRight[pIdx + 2], trapSwapRight[pIdx + 1]];
+    else if (pIdx >= 2) [trapSwapRight[0], trapSwapRight[1]] = [trapSwapRight[1], trapSwapRight[0]];
+    // Bẫy 3: quên bước 3 trả pivot từ [0] về [j]
+    const trapForgotRestore = [...tr.steps[tr.steps.length - 2].arr];
+    // Bẫy 4: chọn 1-index mid (mid - 1)
+    const alt = [...arr]; [alt[0], alt[mid - 1]] = [alt[mid - 1], alt[0]];
+
+    const bads = [
+      [fmtArr(trapNoPark), 'Sai cặp đầu/trái (đừng tự động đổi a[0] nếu dùng đúng 3 bước park → quét → trả pivot).'],
+      [fmtArr(trapSwapRight), 'Sai thứ tự bên trong một nửa: hai phần tử đã nằm đúng phía không tự đổi chỗ nhau.'],
+      [fmtArr(trapForgotRestore), `Quên bước 3 trả pivot ${piv} từ [0] về vị trí chốt [${pIdx}]!`]
+    ];
+    const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => [fmtArr(shuffle(arr)), 'Trạng thái partition sai.']);
+    const frames = tr.steps.map(s => ({
+      kind: 'arr', arr: s.arr,
+      hl: { ...(s.pivotIdx !== null ? { [s.pivotIdx]: 'ok' } : {}), ...(s.swap ? { [s.swap[0]]: 'new', [s.swap[1]]: 'new' } : {}) },
+      tags: { ...(s.pivotIdx !== null ? { [s.pivotIdx]: 'piv' } : {}), ...(s.i !== null && s.i < n ? { [s.i]: 'i' } : {}), ...(s.j !== null && s.j >= 0 ? { [s.j]: 'j' } : {}) },
+      cap: s.ev
+    }));
+    return {
+      type: 'F6 · QuickSort Partition',
+      stem: `Cho mảng ${n} phần tử (0-index): <code>${fmtArr(arr)}</code>. Chọn phần tử tại chỉ số <code>N/2 = ${mid}</code> (<code>${piv}</code>) làm pivot theo đúng thuật toán slide BK (cất sang trái <code>[0]</code>, quét <code>i</code> từ 1 tìm <code>≥ pivot</code> và <code>j</code> từ ${n - 1} tìm <code>≤ pivot</code>, đổi khi <code>i &lt; j</code>, cuối cùng trả pivot về <code>j</code>). Mảng sau 1 bước partition đầu tiên là:`,
+      opts, ans,
+      pro: 'Luôn kiểm tra 2 lớp: (1) mọi số bên trái pivot phải <code>&lt; pivot</code>, bên phải <code>&gt; pivot</code>; (2) những phần tử đã đứng đúng phía không bị xáo trộn nếu chưa từng tham gia đổi chỗ.',
+      draft: tr.steps.map(s => s.ev),
+      tip: 'Cẩn thận khi đọc đề: N=10 thì N/2 = 5 (đếm từ 0: 0,1,2,3,4,5), đừng đếm từ 1!',
+      fig: { kind: 'arr', arr, tags: { [mid]: 'pivot' }, hl: { [mid]: 'ok' } },
+      frames, keys: arr,
+      raw: { op: 'qs_part', arr, ask: 'array' }
+    };
+  }
+
+  function qQsPivotPos() {
+    const arr = genPartitionInput();
+    const tr = quickPartitionTrace(arr);
+    const pIdx = tr.pivotFinalIdx, n = arr.length, mid = n >> 1;
+    const bads = [
+      [String(pIdx === mid ? mid - 1 : mid), 'Bẫy: chỉ số N/2 là vị trí pivot BAN ĐẦU, vị trí sau partition bằng số phần tử < pivot!'],
+      [String(Math.min(n - 1, pIdx + 1)), 'Lệch 1 vị trí (đếm nhầm luôn chính pivot hoặc tính theo 1-index).'],
+      [String(Math.max(0, pIdx - 1)), 'Thiếu 1 vị trí do bỏ sót một phần tử nhỏ hơn pivot.']
+    ];
+    const { opts, ans } = pack([String(pIdx), 'Đúng.'], bads, g => [String((pIdx + g) % n), 'Sai chỉ số pivot.']);
+    const frames = tr.steps.map(s => ({
+      kind: 'arr', arr: s.arr,
+      hl: { ...(s.pivotIdx !== null ? { [s.pivotIdx]: 'ok' } : {}), ...(s.swap ? { [s.swap[0]]: 'new', [s.swap[1]]: 'new' } : {}) },
+      tags: { ...(s.pivotIdx !== null ? { [s.pivotIdx]: 'piv' } : {}), ...(s.i !== null && s.i < n ? { [s.i]: 'i' } : {}), ...(s.j !== null && s.j >= 0 ? { [s.j]: 'j' } : {}) },
+      cap: s.ev
+    }));
+    return {
+      type: 'F6 · Vị trí chốt Pivot',
+      stem: `Thực hiện partition QuickSort (0-index, chọn <code>pivot = a[N/2]</code>) trên mảng <code>${fmtArr(arr)}</code>. Sau bước partition này, pivot <code>${tr.pivot}</code> nằm cố định tại chỉ số nào?`,
+      opts, ans,
+      pro: `Vị trí cuối cùng của pivot luôn bằng đúng <b>số phần tử nhỏ hơn pivot</b> (tính từ chỉ số 0). Có ${pIdx} số nhỏ hơn ${tr.pivot} nên pivot chốt tại [${pIdx}].`,
+      draft: [`N=${n}, mid=${mid} → pivot = a[${mid}] = ${tr.pivot}`, `Đếm số phần tử < ${tr.pivot}: có ${pIdx} số`, `⇒ Pivot chốt tại chỉ số ${pIdx}`],
+      tip: 'Không cần chạy hết cả partition nếu đề chỉ hỏi vị trí pivot: chỉ cần đếm có bao nhiêu số nhỏ hơn pivot!',
+      fig: { kind: 'arr', arr, tags: { [mid]: 'pivot' }, hl: { [mid]: 'ok' } },
+      frames, keys: arr,
+      raw: { op: 'qs_pivot_pos', arr, ask: 'pivot_idx' }
+    };
+  }
+
+  function qQsSub() {
+    const arr = genPartitionInput();
+    const tr = quickPartitionTrace(arr);
+    const p = tr.pivotFinalIdx, n = arr.length;
+    const ansText = `[0..${p - 1}] và [${p + 1}..${n - 1}]`;
+    const bads = [
+      [`[0..${p}] và [${p + 1}..${n - 1}]`, 'Sai: phần tử pivot ở chỉ số ' + p + ' đã đứng đúng chỗ vĩnh viễn, không đưa vào gọi đệ quy lại!'],
+      [`[0..${p - 1}] và [${p}..${n - 1}]`, 'Sai: lặp lại pivot ở nửa phải dễ gây đệ quy vô hạn.'],
+      [`[0..${(n >> 1) - 1}] và [${(n >> 1) + 1}..${n - 1}]`, 'Sai: nhầm vị trí chia theo N/2 thay vì pivot_position sau partition.']
+    ];
+    const { opts, ans } = pack([ansText, 'Đúng.'], bads, g => [`[0..${g}] và [${g + 1}..${n - 1}]`, 'Sai khoảng đệ quy.']);
+    return {
+      type: 'F6 · Đệ quy QuickSort 2 phía',
+      stem: `Theo slide BK (<code>Sorting.pdf</code> p.50), sau khi <code>Partition(0, ${n - 1})</code> trên mảng <code>${fmtArr(arr)}</code> trả về vị trí pivot, hai lời gọi <code>recursiveQuickSort</code> kế tiếp xử lý 2 đoạn chỉ số nào?`,
+      opts, ans,
+      pro: `Sau partition, pivot tại <code>[${p}]</code> đã nằm đúng vị trí cuối cùng của mảng đã sắp xếp nên ta gọi <code>recursiveQuickSort(left, p − 1)</code> và <code>recursiveQuickSort(p + 1, right)</code>.`,
+      draft: [`Pivot ${tr.pivot} chốt tại p = ${p}`, `Hai đoạn con: [0..${p - 1}] và [${p + 1}..${n - 1}]`],
+      tip: 'Luôn chừa pivot ở giữa ra: (left, p-1) và (p+1, right).',
+      fig: { kind: 'arr', arr: tr.arr, hl: { [p]: 'ok' }, tags: { [p]: 'pivot' } },
+      frames: [], keys: arr,
+      raw: { op: 'qs_sub', arr, ask: 'subranges' }
+    };
+  }
+
+  function qShellPass() {
+    const gap = pick([3, 4]);
+    const n = gap === 3 ? 10 : 11;
+    let arr, tr, blockTrap, concatTrap, g1Trap, guard = 0;
+    while (guard++ < 40) {
+      arr = uniqInts(n, 3, 95);
+      tr = shellPassTrace(arr, gap);
+      // Bẫy 1: sort từng cụm gap phần tử kề nhau
+      blockTrap = [];
+      for (let s = 0; s < n; s += gap) blockTrap.push(...arr.slice(s, s + gap).sort((a, b) => a - b));
+      // Bẫy 2: nối đuôi từng nhóm
+      concatTrap = tr.groups.flatMap(g => g.after);
+      // Bẫy 3: đúng nhóm 0 nhưng giữ nhóm 1 sai
+      g1Trap = [...tr.arr];
+      if (tr.groups[1] && tr.groups[1].indices.length >= 2) {
+        const [i0, i1] = tr.groups[1].indices;
+        [g1Trap[i0], g1Trap[i1]] = [g1Trap[i1], g1Trap[i0]];
+      }
+      const s0 = fmtArr(tr.arr);
+      if (fmtArr(blockTrap) !== s0 && fmtArr(concatTrap) !== s0 && fmtArr(g1Trap) !== s0) break;
+    }
+    const ansText = fmtArr(tr.arr);
+    const bads = [
+      [fmtArr(blockTrap), `Bẫy phổ biến: sắp xếp cụm ${gap} phần tử kề nhau thay vì nhảy cách ${gap} ô!`],
+      [fmtArr(concatTrap), 'Bẫy: trích các nhóm ra rồi nối đuôi nhau thay vì trả về đúng chỉ số ban đầu.'],
+      [fmtArr(g1Trap), 'Đúng Nhóm 0 nhưng sắp sai Nhóm 1 (cẩn thận khi có hai đáp án trùng Nhóm 0)!']
+    ];
+    const { opts, ans } = pack([ansText, 'Đúng.'], bads, () => [fmtArr(shuffle(arr)), 'Sai trạng thái sau lượt ShellSort.']);
+    const frames = tr.steps.map(s => ({
+      kind: 'arr', arr: s.arr, gap,
+      hl: Object.fromEntries((s.indices || []).map(ix => [ix, 'mid'])),
+      cap: s.ev
+    }));
+    return {
+      type: `F7 · ShellSort (step = ${gap})`,
+      stem: `Sắp xếp mảng <code>${fmtArr(arr)}</code> bằng ShellSort (0-index). Trạng thái mảng ngay sau lượt đầu tiên với bước nhảy <code>step = ${gap}</code> là:`,
+      opts, ans,
+      pro: `Chia mảng thành ${gap} nhóm rời theo phần dư <code>i mod ${gap}</code>, sắp xếp tăng dần từng nhóm rồi đặt trả lại <b>đúng vào các chỉ số ban đầu</b>.`,
+      draft: tr.groups.map(g => `Nhóm ${g.g} [${g.indices.join(',')}]: [${g.before.join(',')}] → [${g.after.join(',')}]`),
+      tip: `Mẹo 10 giây (221-Q40): sort trước Nhóm 0 (chỉ số 0, ${gap}, ${2 * gap}…) để loại ngay đáp án bẫy; nếu trùng Nhóm 0 thì sort thêm Nhóm 1.`,
+      fig: { kind: 'arr', arr, gap },
+      frames, keys: arr,
+      raw: { op: 'shell_pass', arr, gap, ask: 'array' }
+    };
+  }
+
+  function qSortTable() {
+    const subop = pick(['heap_best', 'stable_pick', 'quick_worst', 'merge_space']);
+    if (subop === 'heap_best') {
+      const ansText = 'O(n log n)';
+      const bads = [
+        ['O(n)', 'Bẫy 221-Q34! Dù mảng đã có thứ tự, HeapSort vẫn phải build Heap rồi rút đỉnh n lần reheapDown ⇒ luôn O(n log n) (trừ mảng toàn số bằng hệt nhau).'],
+        ['O(log n)', 'Không thuật toán sắp xếp so sánh nào chạy dưới tuyến tính.'],
+        ['O(n²)', 'Đó là worst-case của Insertion/QuickSort, không phải HeapSort.']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, () => ['O(1)', 'Sai.']);
+      return {
+        type: 'F8 · Độ phức tạp Sort (221-Q34)',
+        stem: `Theo giáo trình BK và đề HK221-Q34, độ phức tạp thời gian trường hợp <b>tốt nhất (best-case)</b> của giải thuật <b>HeapSort</b> là:`,
+        opts, ans,
+        pro: 'HeapSort luôn thực hiện pha build Heap <code>O(n)</code> và <code>n</code> lần rút phần tử đỉnh kèm <code>reheapDown</code> <code>O(log n)</code> bất kể thứ tự đầu vào.',
+        draft: ['HeapSort best = avg = worst = O(n log n)', 'Bộ nhớ phụ O(1), KHÔNG ổn định (unstable)'],
+        tip: 'Thấy “HeapSort best-case” → khoanh ngay O(n log n), đừng nhầm sang O(n) của Insertion Sort!',
+        fig: null, frames: [], keys: [],
+        raw: { op: 'sort_table', subop: 'heap_best', ask: 'text' }
+      };
+    }
+    if (subop === 'stable_pick') {
+      const ansText = 'MergeSort luôn đạt O(n log n) trong mọi trường hợp và có tính ổn định (stable)';
+      const bads = [
+        ['QuickSort luôn đạt O(n log n) và có tính ổn định (stable)', 'Sai cả hai: QuickSort worst-case O(n²) và KHÔNG stable.'],
+        ['ShellSort có tính ổn định (stable) và độ phức tạp tốt nhất O(n)', 'Sai: ShellSort hoán đổi nhảy xa nên KHÔNG stable.'],
+        ['HeapSort có tính ổn định (stable) và dùng O(n) bộ nhớ phụ', 'Sai ngược: HeapSort KHÔNG stable và chỉ tốn O(1) bộ nhớ phụ.']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, () => ['BubbleSort O(n log n)', 'Sai.']);
+      return {
+        type: 'F8 · Bảng độ phức tạp & Stable',
+        stem: `Phát biểu nào sau đây <b>ĐÚNG</b> về độ phức tạp và tính ổn định (stable) của các thuật toán sắp xếp?`,
+        opts, ans,
+        pro: 'Trong 5 thuật toán hay thi (Insertion, Shell, Merge, Quick, Heap): chỉ có <b>Insertion Sort</b> và <b>Merge Sort</b> là <b>stable</b>; Shell/Quick/Heap đều <b>không stable</b>.',
+        draft: ['Stable: Insertion ✓, Merge ✓', 'Unstable: Shell ✗, Quick ✗, Heap ✗'],
+        tip: 'Hai từ khóa ghép đúng: MergeSort ↔ always O(n log n) + stable.',
+        fig: null, frames: [], keys: [],
+        raw: { op: 'sort_table', subop: 'stable_pick', ask: 'text' }
+      };
+    }
+    if (subop === 'quick_worst') {
+      const ansText = 'O(n²) — xảy ra khi pivot liên tục rơi vào phần tử nhỏ nhất hoặc lớn nhất';
+      const bads = [
+        ['O(n log n) trong mọi trường hợp', 'Sai: khi mảng đã sắp và chọn pivot ở biên, kích thước chỉ giảm 1 mỗi tầng ⇒ O(n²).'],
+        ['O(n) khi mảng đã sắp sẵn', 'Sai: nếu chọn pivot biên trên mảng đã sắp, QuickSort rơi vào O(n²) (chính là worst-case!).'],
+        ['O(√n)', 'Sai bậc hoàn toàn.']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, () => ['O(n log² n)', 'Sai.']);
+      return {
+        type: 'F8 · Worst-case QuickSort',
+        stem: `Trường hợp xấu nhất (worst-case) của QuickSort có độ phức tạp bao nhiêu và xảy ra khi nào?`,
+        opts, ans,
+        pro: 'Khi mỗi lần partition chia thành hai phần quá lệch (0 và n−1 phần tử), cây đệ quy sâu n tầng ⇒ tổng công <code>n + (n−1) + … + 1 = O(n²)</code>.',
+        draft: ['Chia cân bằng: O(n log n)', 'Chia lệch hẳn 0 và n−1: O(n²)'],
+        tip: 'QuickSort trung bình rất nhanh O(n log n) nhưng worst-case vẫn là O(n²).',
+        fig: null, frames: [], keys: [],
+        raw: { op: 'sort_table', subop: 'quick_worst', ask: 'text' }
+      };
+    }
+    const ansText = 'MergeSort tốn O(n) bộ nhớ phụ cho mảng; HeapSort chỉ tốn O(1)';
+    const bads = [
+      ['QuickSort không dùng bộ nhớ phụ nào (kể cả stack đệ quy)', 'Sai: QuickSort dùng O(log n) đến O(n) stack đệ quy.'],
+      ['MergeSort sắp xếp tại chỗ với O(1) bộ nhớ phụ trên mảng', 'Sai: trộn 2 mảng con cần mảng phụ O(n).'],
+      ['HeapSort tốn O(n) bộ nhớ phụ giống MergeSort', 'Sai: HeapSort hoán đổi ngay trên mảng gốc nên O(1) bộ nhớ phụ.']
+    ];
+    const { opts, ans } = pack([ansText, 'Đúng.'], bads, () => ['InsertionSort tốn O(n)', 'Sai.']);
+    return {
+      type: 'F8 · Bộ nhớ phụ Sort',
+      stem: `Nhận định nào sau đây <b>ĐÚNG</b> về bộ nhớ phụ (auxiliary space) khi sắp xếp mảng?`,
+      opts, ans,
+      pro: '<code>MergeSort</code> cần mảng tạm kích thước <code>n</code> khi trộn nên tốn <code>O(n)</code> bộ nhớ phụ; còn <code>HeapSort</code> và <code>ShellSort</code> sắp xếp tại chỗ (<code>O(1)</code>).',
+      draft: ['MergeSort: O(n) RAM phụ', 'HeapSort / ShellSort / InsertionSort: O(1) RAM phụ'],
+      tip: 'MergeSort đổi O(n) RAM phụ lấy O(n log n) chắc chắn và tính ổn định.',
+      fig: null, frames: [], keys: [],
+      raw: { op: 'sort_table', subop: 'merge_space', ask: 'text' }
+    };
+  }
+
+  function qCodeFill() {
+    const subop = pick(['bs_mid', 'jump_cond', 'interp_cast', 'qs_swap', 'cqueue_enq']);
+    if (subop === 'bs_mid') {
+      const code = `while (low <= high) {\n  int mid = low + (high - low) / 2;\n  if (arr[mid] == x) return mid;\n  if (arr[mid] < x) /* ... */;\n  else high = mid - 1;\n}`;
+      const ansText = 'low = mid + 1';
+      const bads = [
+        ['low = mid', 'Lỗi lặp vô hạn! Khi low + 1 == high, mid == low nên đoạn [low..high] không bao giờ thu hẹp!'],
+        ['high = mid - 1', 'Sai hướng: arr[mid] < x nghĩa là x nằm ở nửa PHẢI.'],
+        ['low = mid - 1', 'Sai hướng và mở rộng thêm vùng đã loại.']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, () => ['low++', 'Chậm O(n).']);
+      return {
+        type: 'Điền code · Binary Search',
+        stem: `Điền biểu thức thay cho <code>/* ... */</code> trong đoạn Binary Search tìm <code>x</code> trên mảng tăng dần:`,
+        opts, ans,
+        pro: 'Vì <code>arr[mid] &lt; x</code> nên cả <code>arr[mid]</code> lẫn toàn bộ nửa trái đều nhỏ hơn <code>x</code>. Phải đẩy biên trái vượt qua <code>mid</code>: <code>low = mid + 1</code>.',
+        draft: ['arr[mid] < x ⇒ nửa trái vô ích ⇒ low = mid + 1', 'Không dùng low = mid vì sẽ kẹt vô hạn khi còn 2 phần tử'],
+        tip: 'Luôn nhớ +1 và -1 ở Binary Search để tránh lặp vô hạn.',
+        fig: { kind: 'code', code },
+        frames: [], keys: [],
+        raw: { op: 'code_fill', subop: 'bs_mid', ask: 'code' }
+      };
+    }
+    if (subop === 'jump_cond') {
+      const code = `int step = sqrt(n), prev = 0;\nwhile (/* ... */) {\n  prev = step;\n  step += sqrt(n);\n  if (prev >= n) return -1;\n}`;
+      const ansText = 'arr[min(step, n) - 1] < x';
+      const bads = [
+        ['arr[step - 1] < x', 'Thiếu min(step, n) gây truy cập ngoài mảng khi bước nhảy vượt quá n!'],
+        ['arr[min(step, n)] < x', 'Lệch 1 ô ở chỉ số 0-index (tràn khi step == n).'],
+        ['arr[prev] < x', 'Kiểm tra đầu khối thay vì cuối khối thì thành tìm tuyến tính mất ý nghĩa nhảy khối.']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, () => ['arr[step] <= x', 'Sai biên.']);
+      return {
+        type: 'Điền code · Jump Search',
+        stem: `Điền điều kiện vòng nhảy khối trong <code>foo2</code> (231-Q39):`,
+        opts, ans,
+        pro: 'Phần tử cuối của khối hiện tại nằm ở chỉ số <code>min(step, n) − 1</code> (tránh đọc quá <code>arr[n−1]</code>).',
+        draft: ['Cuối khối [prev .. step-1] là min(step, n) - 1', 'Tiếp tục nhảy chừng nào cuối khối < x'],
+        tip: 'Trong 231-Q39 luôn có 2 lá chắn: min(step, n) - 1 và prev = step.',
+        fig: { kind: 'code', code },
+        frames: [], keys: [],
+        raw: { op: 'code_fill', subop: 'jump_cond', ask: 'code' }
+      };
+    }
+    if (subop === 'interp_cast') {
+      const code = `int pos = /* ... */;`;
+      const ansText = 'lo + float(hi - lo) * (x - arr[lo]) / (arr[hi] - arr[lo])';
+      const bads = [
+        ['lo + float(hi - lo) * ((x - arr[lo]) / (arr[hi] - arr[lo]))', 'Bẫy C++: cặp ngoặc ép (x−arr[lo]) / (arr[hi]−arr[lo]) chạy phép chia int/int = 0!'],
+        ['lo + float(hi - lo) * (x - arr[lo]) / (arr[lo] - arr[hi])', 'Sai dấu ở mẫu số làm pos bị âm.'],
+        ['lo + (hi - lo) / 2', 'Đó là công thức Binary Search, không phải Interpolation Search.']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, () => ['0', 'Sai.']);
+      return {
+        type: 'Điền code · Interpolation Search',
+        stem: `Chọn dòng gán đúng cho vị trí dò <code>pos</code> trong Interpolation Search C++ (<code>arr</code> là mảng <code>int</code>):`,
+        opts, ans,
+        pro: 'Phải để <code>float(hi − lo)</code> nhân trước khi chia <code>(arr[hi] − arr[lo])</code> để tránh phép chia số nguyên <code>int / int</code> cho kết quả <code>0</code>.',
+        draft: ['(x - arr[lo]) / (arr[hi] - arr[lo]) trong int luôn bằng 0 nếu x < arr[hi]!', 'Nhân float(hi - lo) ở ngoài trước khi chia'],
+        tip: 'Thấy dấu ngoặc bọc riêng thương 2 hiệu int trong C++ là loại ngay.',
+        fig: { kind: 'code', code },
+        frames: [], keys: [],
+        raw: { op: 'code_fill', subop: 'interp_cast', ask: 'code' }
+      };
+    }
+    if (subop === 'qs_swap') {
+      const code = `// pivot đã cất ở a[left]\nint i = left + 1, j = right;\nwhile (true) {\n  while (i <= right && a[i] < pivot) i++;\n  while (j > left && a[j] > pivot) j--;\n  if (i >= j) break;\n  swap(a[i++], a[j--]);\n}\n/* ... */;\nreturn j;`;
+      const ansText = 'swap(a[left], a[j])';
+      const bads = [
+        ['swap(a[left], a[i])', 'Sai: khi dừng i đã vượt sang vùng ≥ pivot, còn j đang trỏ phần tử cuối của vùng < pivot!'],
+        ['swap(a[right], a[j])', 'Sai: pivot được cất tạm ở a[left], không phải a[right].'],
+        ['swap(a[0], a[i])', 'Sai cả chỉ số left lẫn con trỏ chốt j.']
+      ];
+      const { opts, ans } = pack([ansText, 'Đúng.'], bads, () => ['swap(a[i], a[j])', 'Sai.']);
+      return {
+        type: 'Điền code · QuickSort Partition',
+        stem: `Điền lệnh trả pivot về đúng vị trí chốt trước khi <code>return j;</code> trong hàm Partition BK:`,
+        opts, ans,
+        pro: 'Khi <code>i ≥ j</code>, <code>a[j]</code> là phần tử ngoài cùng bên phải chắc chắn <code>≤ pivot</code>, còn pivot đang cất ở <code>a[left]</code> nên đổi <code>swap(a[left], a[j])</code>.',
+        draft: ['Pivot cất tạm ở a[left]', 'Trả pivot về ranh giới trái tại chỉ số j ⇒ swap(a[left], a[j])'],
+        tip: 'Nhớ mẹo 3 bước: Park a[left] → Quét i, j → Trả về j.',
+        fig: { kind: 'code', code },
+        frames: [], keys: [],
+        raw: { op: 'code_fill', subop: 'qs_swap', ask: 'code' }
+      };
+    }
+    const code = `void enQueue(int value) {\n  if (isFull()) throw string("Queue is full");\n  if (front == -1) front = 0;\n  rear++;\n  /* ... */;\n}`;
+    const ansText = 'storage[rear % capacity] = value';
+    const bads = [
+      ['storage[rear] = value', 'Thiếu phép % capacity nên ghi tràn mảng khi Queue xoay vòng.'],
+      ['storage[front % capacity] = value', 'Ghi đè lên đầu hàng đợi (front) thay vì cuối hàng đợi (rear).'],
+      ['storage[(rear + 1) % capacity] = value', 'Sai lệch 1 ô vì lệnh trên đã tăng rear++ rồi!']
+    ];
+    const { opts, ans } = pack([ansText, 'Đúng.'], bads, () => ['front++', 'Sai.']);
+    return {
+      type: 'Điền code · Circular ArrayQueue',
+      stem: `Điền lệnh ghi giá trị vào mảng vòng trong phương thức <code>enQueue</code> (Slide BK Chương 3 p.101):`,
+      opts, ans,
+      pro: 'Vì đã có lệnh <code>rear++</code> ở dòng ngay trên, ta chỉ việc ghi vào ô vòng <code>storage[rear % capacity] = value</code>.',
+      draft: ['front == -1 ⇒ đặt front = 0', 'Đã rear++ trước đó ⇒ ghi vào storage[rear % capacity]'],
+      tip: 'Soi kỹ dòng trên có rear++ chưa trước khi chọn rear hay rear + 1.',
+      fig: { kind: 'code', code },
+      frames: [], keys: [],
+      raw: { op: 'code_fill', subop: 'cqueue_enq', ask: 'code' }
+    };
+  }
+
+  // ---------- 3. PHÂN BỔ 7 ẢI ----------
+  function gen(level) {
+    const L = Math.max(0, Math.min(6, level | 0));
+    if (L === 0) return pick([qBigoRank, qLoopBigo, qRecCmp, qArr1d2d])();
+    if (L === 1) return pick([qInfixMax, qBracketMax, qDllSteps, qLlTheory])();
+    if (L === 2) return pick([qBsMids, qBsCmp, qBsBug])();
+    if (L === 3) return pick([qJumpCmp, qInterpFirst, qInterpCount, qSearchTheory])();
+    if (L === 4) return pick([qQsPart, qQsPivotPos, qQsSub])();
+    if (L === 5) return pick([qShellPass, qSortTable])();
+    return pick([qCodeFill, qCodeFill, qBsCmp, qQsPart, qShellPass, qInfixMax])();
+  }
+
+  return {
+    setSeed, rand, rint, pick, shuffle, fmtArr,
+    binarySearchTrace, binarySearchBuggyTrace,
+    jumpSearchTrace, interpSearchTrace,
+    quickPartitionTrace, shellPassTrace,
+    infixToPostfixTrace, bracketTrace, dllBuildTrace,
+    tokenizeExpr, PREC,
+    gen
+  };
+})();
+
+if (typeof window !== 'undefined') window.BA = BA;
+if (typeof module !== 'undefined') module.exports = BA;
+
+
+const LESSON = (() => {
+  const PRESETS = [
+    { id: 'bs_hk231', label: 'HK231-Q59: Binary tìm 48', algo: 'binary', arr: [1, 5, 8, 11, 19, 22, 31, 35, 40, 45, 48, 49, 50], key: 48 },
+    { id: 'bs_miss', label: 'Ca biên HK221-Q5: while (<) tìm 99', algo: 'binary_lt', arr: [4, 9, 13, 18, 25, 31, 39, 44, 50, 56, 61, 65, 68], key: 99 },
+    { id: 'interp_exp', label: 'Q40-Q18: Interpolation hàm mũ 2^k', algo: 'interp', arr: [2, 4, 8, 16, 32, 64, 128], key: 32 },
+    { id: 'jump_hk211', label: 'HK211-Q8: Jump Search (m=4)', algo: 'jump', block: 4, arr: [0, 1, 1, 2, 3, 5, 8, 13, 21, 55, 77, 89, 101, 201, 256, 780], key: 8 }
+  ];
+
+  function mixQ(q) {
+    if (!q) return q;
+    const idx = q.o.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    return { ...q, o: idx.map(i => q.o[i]), a: idx.indexOf(q.a) };
+  }
+
+  function buildSearchSteps(cfg) {
+    const arr = cfg.arr, key = cfg.key, algo = cfg.algo || 'binary';
+    let rawSteps = [], finalIdx = -1, meta = {};
+    if (algo === 'binary' || algo === 'binary_lt') {
+      const tr = BA.binarySearchTrace(arr, key, algo === 'binary_lt' ? '<' : '<=');
+      finalIdx = tr.idx;
+      meta = { cmp: tr.cmp, mids: tr.mids };
+      rawSteps = tr.steps.map((s, idx) => {
+        let q = null;
+        if (idx === 1 && s.mid !== null && s.val !== key) {
+          const next = tr.steps[2];
+          q = {
+            t: `a[${s.mid}] = ${s.val} ${s.val < key ? '<' : '>'} ${key}. Cặp biên [low, high] ở vòng sau là gì?`,
+            o: [
+              `[${next.low}, ${next.high}]`,
+              s.val < key ? `[${s.mid}, ${s.high}] (giữ low = mid)` : `[${s.low}, ${s.mid}] (giữ high = mid)`,
+              `[${s.low}, ${s.mid - 1}]`
+            ],
+            a: 0,
+            explain: `Vì đã kiểm tra a[${s.mid}] ≠ ${key}, phải bỏ luôn cả ô ${s.mid} bằng ${s.val < key ? 'low = mid + 1' : 'high = mid − 1'}.`
+          };
+        }
+        return {
+          arr: s.arr, low: s.low, high: s.high, probe: s.mid, val: s.val, dim: s.dim,
+          ok: s.action === 'found', cmpTotal: s.cmpTotal, ev: s.ev, msg: s.msg,
+          pre: { arr: s.arr, low: s.low, high: s.high, probe: s.mid, dim: s.dim }, q
+        };
+      });
+    } else if (algo === 'jump') {
+      const tr = BA.jumpSearchTrace(arr, key, cfg.block);
+      finalIdx = tr.idx;
+      meta = { cmp: tr.cmp, block: tr.block };
+      rawSteps = tr.steps.map((s, idx) => {
+        let q = null;
+        if (idx === 1 && tr.steps.length > 2) {
+          q = {
+            t: `Jump Search khối m = ${tr.block}: nếu a[min(step, n) − 1] ≥ ${key}, bước tiếp theo làm gì?`,
+            o: [
+              `Dừng nhảy, đi bộ tuyến tính từ prev = ${s.prev}`,
+              `Quay lui lại đầu mảng [0] để tìm lại`,
+              `Tiếp tục nhảy sang khối tiếp theo`
+            ],
+            a: 0,
+            explain: `Khi cuối khối đạt hoặc vượt ${key}, phần tử cần tìm chỉ có thể nằm trong đoạn [prev..min(step,n)−1].`
+          };
+        }
+        return {
+          arr: s.arr, low: s.prev, high: Math.min(s.step, arr.length) - 1, probe: s.idx, val: s.val, dim: s.dim,
+          ok: s.phase === 'found', cmpTotal: s.cmpTotal, ev: s.ev, msg: s.msg,
+          pre: { arr: s.arr, low: s.prev, high: Math.min(s.step, arr.length) - 1, probe: s.idx, dim: s.dim }, q
+        };
+      });
+    } else {
+      const tr = BA.interpSearchTrace(arr, key);
+      finalIdx = tr.idx;
+      meta = { probes: tr.probes };
+      rawSteps = tr.steps.map((s, idx) => {
+        let q = null;
+        if (idx === 1) {
+          const midGuess = (s.low + s.high) >> 1;
+          const ansPos = s.pos;
+          q = {
+            t: `Với ${BA.fmtArr(arr)} tìm ${key}, công thức Interpolation cho vị trí dò đầu tiên pos = ?`,
+            o: [String(ansPos), String(midGuess === ansPos ? ansPos + 2 : midGuess), String(Math.min(arr.length - 1, ansPos + 3))],
+            a: 0,
+            explain: s.ev
+          };
+        }
+        return {
+          arr: s.arr, low: s.low, high: s.high, probe: s.pos, val: s.val, dim: s.dim,
+          ok: s.action === 'found', cmpTotal: idx, ev: s.ev, msg: s.msg,
+          pre: { arr: s.arr, low: s.low, high: s.high, probe: s.pos, dim: s.dim }, q
+        };
+      });
+    }
+    return { steps: rawSteps.map(st => ({ ...st, q: mixQ(st.q) })), finalIdx, meta };
+  }
+
+  function buildWrongDemos() {
+    const arrLoop = [5, 12, 19, 27, 34, 41];
+    const rLoop = BA.binarySearchTrace(arrLoop, 41, '<=');
+    const wLoop = BA.binarySearchBuggyTrace(arrLoop, 41, 'low_eq_mid');
+    const len1 = Math.max(rLoop.steps.length, wLoop.steps.length);
+    const loop = [];
+    for (let i = 0; i < len1; i++) {
+      const rs = rLoop.steps[Math.min(i, rLoop.steps.length - 1)];
+      const ws = wLoop.steps[Math.min(i, wLoop.steps.length - 1)];
+      loop.push({
+        arr: arrLoop,
+        rLow: rs.low, rHigh: rs.high, rProbe: rs.mid, rDim: rs.dim, rOk: rs.action === 'found', rMsg: rs.ev,
+        wLow: ws.low, wHigh: ws.high, wProbe: ws.mid, wBad: ws.action === 'loop', wMsg: ws.ev,
+        rDone: rLoop.found, wLoop: wLoop.loopDetected
+      });
+    }
+
+    const arrCmp = [4, 9, 13, 18, 25, 31, 39, 44, 50, 56, 61, 65, 68];
+    const rCmp = BA.binarySearchTrace(arrCmp, 99, '<');
+    const cmp = rCmp.steps.map((rs, idx) => {
+      const wrongTotal = Math.min(idx, rCmp.mids.length);
+      return {
+        arr: arrCmp,
+        rLow: rs.low, rHigh: rs.high, rProbe: rs.mid, rDim: rs.dim, rOk: false, rTotal: rs.cmpTotal,
+        rMsg: `Đếm đủ 2 phép/vòng (if == và else if <): tổng = ${rs.cmpTotal} phép.`,
+        wLow: rs.low, wHigh: rs.high, wProbe: rs.mid, wBad: idx === rCmp.steps.length - 1, wTotal: wrongTotal,
+        wMsg: `Đếm nhầm 1 phép/vòng: ra ${wrongTotal} phép (thiếu hẳn phép else if!).`
+      };
+    });
+    return { loop, cmp };
+  }
+
+  return { PRESETS, mixQ, buildSearchSteps, buildWrongDemos };
+})();
+
+</script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  function renderCells(el, arr, opts = {}) {
+    const dim = new Set(opts.dim || []);
+    el.innerHTML = arr.map((v, i) => {
+      const tags = [];
+      if (opts.low === i) tags.push('<span class="ptag lo">low</span>');
+      if (opts.probe === i) tags.push(`<span class="ptag mid">${opts.probeLabel || 'mid'}</span>`);
+      if (opts.high === i) tags.push('<span class="ptag hi">high</span>');
+      const cls = ['cell', dim.has(i) ? 'out' : '', opts.probe === i ? 'mid' : '', (opts.ok && opts.probe === i) ? 'ok' : '', opts.bad && opts.probe === i ? 'bad' : '', opts.clickable ? 'touch-zone' : ''].filter(Boolean).join(' ');
+      if (opts.clickable) {
+        return `<button type="button" class="${cls}" data-ix="${i}"><span class="ix">${i}</span><span class="v">${v}</span><span class="ptags">${tags.join('')}</span></button>`;
+      }
+      return `<div class="${cls}"><span class="ix">${i}</span><span class="v">${v}</span><span class="ptags">${tags.join('')}</span></div>`;
+    }).join('');
+  }
+
+  // ----- Mục 3: Stepper + Tự đoán trước -----
+  let curPreset = 0, stData = LESSON.buildSearchSteps(LESSON.PRESETS[0]), stIdx = 0, stPlay = null;
+  let guessMode = false, gRight = 0, gTotal = 0, answered = new Set();
+
+  function updatePresetBar() {
+    $('#preset-bar').innerHTML = LESSON.PRESETS.map((p, i) =>
+      `<button type="button" class="btn" aria-pressed="${i === curPreset}" data-pr="${i}">${p.label}</button>`
+    ).join('');
+  }
+
+  function loadPreset(i) {
+    clearInterval(stPlay); stPlay = null; $('#st-play').textContent = 'Chạy';
+    curPreset = i;
+    const p = LESSON.PRESETS[i];
+    $('#cust-algo').value = p.algo;
+    $('#cust-arr').value = p.arr.join(', ');
+    $('#cust-key').value = p.key;
+    $('#cust-err').textContent = '';
+    stData = LESSON.buildSearchSteps(p);
+    stIdx = 0; answered = new Set();
+    updatePresetBar();
+    renderMain();
+  }
+
+  function renderMain() {
+    const s = stData.steps[stIdx];
+    const hideAns = guessMode && s.q && !answered.has(stIdx);
+    const view = hideAns ? s.pre : s;
+    const algoVal = $('#cust-algo').value;
+    renderCells($('#st-cells'), view.arr, {
+      low: view.low, high: view.high, probe: view.probe, dim: view.dim,
+      ok: !hideAns && s.ok, probeLabel: algoVal === 'interp' ? 'pos' : 'mid'
+    });
+    $('#st-slider').max = stData.steps.length - 1;
+    $('#st-slider').value = stIdx;
+    $('#st-cnt').textContent = `Bước ${stIdx + 1}/${stData.steps.length}`;
+    $('#st-prev').disabled = stIdx === 0;
+    $('#st-next').disabled = stIdx === stData.steps.length - 1;
+
+    const pa = $('#st-predict-area');
+    if (guessMode && s.q) {
+      pa.innerHTML = `<div class="predict-box"><b>Đoán trước khi chạy:</b> ${esc(s.q.t)}
+        <div class="predict-opts">${s.q.o.map((t, k) => `<button type="button" data-qo="${k}">${esc(t)}</button>`).join('')}</div>
+        <div id="pred-fb"></div></div>`;
+      pa.querySelectorAll('[data-qo]').forEach(b => b.onclick = () => {
+        if (answered.has(stIdx)) return;
+        const pick = +b.dataset.qo;
+        answered.add(stIdx);
+        gTotal++; if (pick === s.q.a) gRight++;
+        $('#guess-score').textContent = `${gRight}/${gTotal}`;
+        pa.querySelectorAll('[data-qo]').forEach((x, k) => {
+          x.disabled = true;
+          if (k === s.q.a) x.classList.add('ok');
+          else if (k === pick) x.classList.add('no');
+        });
+        $('#pred-fb').innerHTML = `<span class="${pick === s.q.a ? 'c4' : 'cbad'}">${pick === s.q.a ? 'Chính xác!' : 'Chưa đúng!'}</span> ${esc(s.q.explain)}`;
+        renderCells($('#st-cells'), s.arr, { low: s.low, high: s.high, probe: s.probe, dim: s.dim, ok: s.ok, probeLabel: algoVal === 'interp' ? 'pos' : 'mid' });
+      });
+    } else {
+      pa.innerHTML = '';
+    }
+    $('#st-ev').textContent = hideAns ? 'Đang ẩn đáp án để bạn đoán trước…' : s.ev;
+    $('#st-msg').textContent = hideAns ? 'Chọn một phương án phía trên.' : s.msg;
+    renderTraceTable();
+  }
+
+  function renderTraceTable() {
+    $('#trace-body').innerHTML = stData.steps.map((s, i) => `
+      <tr class="${i === stIdx ? 'on' : ''}">
+        <td class="n">${i + 1}</td>
+        <td class="n">[${s.low}..${s.high}]</td>
+        <td class="n">${s.probe !== null && s.probe !== undefined ? s.probe : '—'}</td>
+        <td class="n">${s.val !== undefined ? s.val : '—'}</td>
+        <td class="n">${s.cmpTotal}</td>
+        <td>${esc(s.msg)}</td>
+      </tr>`).join('');
+  }
+
+  $('#preset-bar').addEventListener('click', e => { const b = e.target.closest('[data-pr]'); if (b) loadPreset(+b.dataset.pr); });
+  $('#cust-run').onclick = () => {
+    const arr = $('#cust-arr').value.split(/[\s,;]+/).filter(Boolean).map(Number);
+    const key = Number($('#cust-key').value);
+    if (arr.length < 3 || arr.length > 20 || arr.some(Number.isNaN) || Number.isNaN(key)) {
+      $('#cust-err').textContent = 'Nhập 3–20 số nguyên hợp lệ.'; return;
+    }
+    for (let i = 1; i < arr.length; i++) if (arr[i] < arr[i - 1]) {
+      $('#cust-err').textContent = 'Mảng tìm kiếm phải tăng dần.'; return;
+    }
+    $('#cust-err').textContent = '';
+    curPreset = -1; updatePresetBar();
+    stData = LESSON.buildSearchSteps({ algo: $('#cust-algo').value, arr, key });
+    stIdx = 0; answered = new Set();
+    renderMain();
+  };
+  $('#guess-toggle').onchange = e => { guessMode = e.target.checked; renderMain(); };
+  $('#st-prev').onclick = () => { if (stIdx > 0) { stIdx--; renderMain(); } };
+  $('#st-next').onclick = () => { if (stIdx < stData.steps.length - 1) { stIdx++; renderMain(); } };
+  $('#st-slider').oninput = e => { stIdx = +e.target.value; renderMain(); };
+  $('#st-play').onclick = () => {
+    if (stPlay) { clearInterval(stPlay); stPlay = null; $('#st-play').textContent = 'Chạy'; return; }
+    if (stIdx >= stData.steps.length - 1) stIdx = 0;
+    $('#st-play').textContent = 'Dừng';
+    stPlay = setInterval(() => {
+      if (stIdx >= stData.steps.length - 1) { clearInterval(stPlay); stPlay = null; $('#st-play').textContent = 'Chạy'; return; }
+      stIdx++; renderMain();
+    }, 1300);
+  };
+
+  // ----- Mục 4: So sánh 3 thuật toán trên cùng mảng HK231 -----
+  const RACE_ARR = [1, 5, 8, 11, 19, 22, 31, 35, 40, 45, 48, 49, 50], RACE_KEY = 48;
+  const rBin = BA.binarySearchTrace(RACE_ARR, RACE_KEY, '<=').steps;
+  const rJmp = BA.jumpSearchTrace(RACE_ARR, RACE_KEY, 3).steps;
+  const rInt = BA.interpSearchTrace(RACE_ARR, RACE_KEY).steps;
+  const raceMax = Math.max(rBin.length, rJmp.length, rInt.length);
+  let raceIdx = 0, raceTimer = null;
+
+  function renderRace() {
+    const rows = [
+      { title: 'Binary Search (O(log n))', s: rBin[Math.min(raceIdx, rBin.length - 1)], lbl: 'mid', isInt: false },
+      { title: 'Jump Search m = 3 (O(√n))', s: rJmp[Math.min(raceIdx, rJmp.length - 1)], lbl: 'dò', isInt: false },
+      { title: 'Interpolation Search (O(log log n))', s: rInt[Math.min(raceIdx, rInt.length - 1)], lbl: 'pos', isInt: true }
+    ];
+    $('#race-grid').innerHTML = rows.map((r, k) => `<div class="race-row">
+      <div class="race-head"><b>${r.title}</b><span class="mono">${esc(r.s.ev)}</span></div>
+      <div class="cells-wrap"><div class="cells-row" id="rc-${k}"></div></div>
+    </div>`).join('');
+    rows.forEach((r, k) => {
+      const s = r.s;
+      renderCells($(`#rc-${k}`), s.arr, {
+        low: s.low ?? s.prev, high: s.high ?? (s.step !== undefined ? Math.min(s.step, RACE_ARR.length) - 1 : undefined),
+        probe: r.isInt ? s.pos : (s.mid ?? s.idx), dim: s.dim,
+        ok: s.action === 'found' || s.phase === 'found', probeLabel: r.lbl
+      });
+    });
+    $('#r-cnt').textContent = `Bước ${raceIdx + 1}/${raceMax}`;
+  }
+  $('#r-prev').onclick = () => { if (raceIdx > 0) { raceIdx--; renderRace(); } };
+  $('#r-next').onclick = () => { if (raceIdx < raceMax - 1) { raceIdx++; renderRace(); } };
+  $('#r-play').onclick = () => {
+    if (raceTimer) { clearInterval(raceTimer); raceTimer = null; $('#r-play').textContent = 'Chạy'; return; }
+    if (raceIdx >= raceMax - 1) raceIdx = 0;
+    $('#r-play').textContent = 'Dừng';
+    raceTimer = setInterval(() => {
+      if (raceIdx >= raceMax - 1) { clearInterval(raceTimer); raceTimer = null; $('#r-play').textContent = 'Chạy'; return; }
+      raceIdx++; renderRace();
+    }, 1200);
+  };
+
+  // ----- Mục 5: Đúng và sai -----
+  const demos = LESSON.buildWrongDemos();
+  let cmpTab = 'loop', cmpIdx = 0, cmpTimer = null;
+  function renderCompare() {
+    const list = demos[cmpTab];
+    const s = list[cmpIdx];
+    $('#cmp-tab-loop').setAttribute('aria-pressed', cmpTab === 'loop');
+    $('#cmp-tab-cmp').setAttribute('aria-pressed', cmpTab === 'cmp');
+    $('#cmp-cnt').textContent = `Bước ${cmpIdx + 1}/${list.length}`;
+    renderCells($('#cmp-right-cells'), s.arr, { low: s.rLow, high: s.rHigh, probe: s.rProbe, dim: s.rDim, ok: s.rOk });
+    renderCells($('#cmp-wrong-cells'), s.arr, { low: s.wLow, high: s.wHigh, probe: s.wProbe, bad: s.wBad });
+    $('#cmp-right-msg').textContent = s.rMsg;
+    $('#cmp-wrong-msg').textContent = s.wMsg;
+  }
+  $('#cmp-tab-loop').onclick = () => { cmpTab = 'loop'; cmpIdx = 0; renderCompare(); };
+  $('#cmp-tab-cmp').onclick = () => { cmpTab = 'cmp'; cmpIdx = 0; renderCompare(); };
+  $('#cmp-prev').onclick = () => { if (cmpIdx > 0) { cmpIdx--; renderCompare(); } };
+  $('#cmp-next').onclick = () => { if (cmpIdx < demos[cmpTab].length - 1) { cmpIdx++; renderCompare(); } };
+  $('#cmp-play').onclick = () => {
+    if (cmpTimer) { clearInterval(cmpTimer); cmpTimer = null; $('#cmp-play').textContent = 'Chạy'; return; }
+    if (cmpIdx >= demos[cmpTab].length - 1) cmpIdx = 0;
+    $('#cmp-play').textContent = 'Dừng';
+    cmpTimer = setInterval(() => {
+      if (cmpIdx >= demos[cmpTab].length - 1) { clearInterval(cmpTimer); cmpTimer = null; $('#cmp-play').textContent = 'Chạy'; return; }
+      cmpIdx++; renderCompare();
+    }, 1300);
+  };
+
+  // ----- Mục 6: Bạn là máy (hỗ trợ giảm dần) -----
+  let arcStage = 1, arcOk = 0, arcErr = 0, arc = null;
+  function initArcade(stage) {
+    arcStage = stage;
+    $('#arc-s1').setAttribute('aria-pressed', stage === 1);
+    $('#arc-s2').setAttribute('aria-pressed', stage === 2);
+    if (stage === 1) {
+      arc = { arr: [2, 7, 13, 18, 24, 31, 45, 52, 60], target: 45, low: 5, high: 8, dim: [0, 1, 2, 3, 4], done: false, fb: 'Gợi ý: ở bước trước mid=4 (24 < 45) nên ta vừa dời low = 5, high = 8. Hãy chạm ô mid tiếp theo!' };
+    } else {
+      const a = [3, 8, 12, 17, 23, 30, 38, 44, 51];
+      const t = a[Math.floor(Math.random() * a.length)];
+      arc = { arr: a, target: t, low: 0, high: a.length - 1, dim: [], done: false, fb: 'Chạm ô giữa mid = ⌊(low + high) / 2⌋ ở mỗi vòng cho tới khi gặp số cần tìm.' };
+    }
+    renderArcade();
+  }
+  function renderArcade() {
+    $('#arc-score').textContent = `Đúng ${arcOk} · Sai ${arcErr}`;
+    $('#arc-prompt').textContent = arc.done
+      ? `Hoàn tất tìm kiếm giá trị ${arc.target}! Bấm “Ván mới” để làm thêm.`
+      : `${arcStage === 1 ? 'Màn 1' : 'Màn 2'}: Tìm giá trị ${arc.target} trên đoạn [${arc.low}..${arc.high}]. Chạm vào ô mid tiếp theo!`;
+    renderCells($('#arc-cells'), arc.arr, { low: arc.low, high: arc.high, dim: arc.dim, probe: arc.done ? arc.hitIdx : null, ok: arc.done, clickable: !arc.done });
+    $('#arc-fb').textContent = arc.fb;
+    $('#arc-fb').className = 'arcade-fb' + (arc.fbKind ? ' ' + arc.fbKind : '');
+  }
+  $('#arc-cells').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ix]');
+    if (!b || arc.done) return;
+    const pick = +b.dataset.ix;
+    const mid = (arc.low + arc.high) >> 1;
+    if (pick !== mid) {
+      arcErr++; arc.fbKind = 'no';
+      arc.fb = `Chưa đúng: với low=${arc.low}, high=${arc.high}, ta có mid = ⌊(${arc.low}+${arc.high})/2⌋ = ${mid}, không phải ${pick}.`;
+      return renderArcade();
+    }
+    arcOk++; arc.fbKind = 'ok';
+    const val = arc.arr[mid];
+    if (val === arc.target) {
+      arc.done = true; arc.hitIdx = mid;
+      arc.fb = `Chuẩn! a[${mid}] = ${val} == ${arc.target}, dừng tìm kiếm!`;
+    } else if (arcStage === 1) {
+      arc.done = true; arc.hitIdx = mid;
+      arc.fb = `Chính xác! mid = ⌊(5+8)/2⌋ = ${mid} (a[${mid}]=${val}). Sang Màn 2 để tự làm trọn vẹn một ca mới.`;
+    } else {
+      if (val < arc.target) arc.low = mid + 1; else arc.high = mid - 1;
+      arc.dim = arc.arr.map((_, k) => k).filter(k => k < arc.low || k > arc.high);
+      arc.fb = `Đúng mid = ${mid}! Vì ${val} ${val < arc.target ? '<' : '>'} ${arc.target}, khoảng mới là [${arc.low}..${arc.high}].`;
+    }
+    renderArcade();
+  });
+  $('#arc-s1').onclick = () => initArcade(1);
+  $('#arc-s2').onclick = () => initArcade(2);
+  $('#arc-new').onclick = () => initArcade(arcStage);
+
+  // ----- Mục 7: 4 câu ôn từ trí nhớ (trộn thứ tự) -----
+  const RECALL_RAW = [
+    { t: 'Chạy Binary Search với mảng có 13 phần tử tìm phần tử lớn hơn mọi phần tử trong mảng. Nếu dùng while (low < high) và mỗi vòng có if (==) + else if (<), tổng số phép so sánh là:', o: ['6 phép', '8 phép', '3 phép', '4 phép'], a: 0, exp: '3 vòng (mid=6,9,11) dừng khi low=12==high, mỗi vòng 2 phép ⇒ 6 phép.' },
+    { t: 'Trong Binary Search chuẩn BK, tại sao không được viết low = mid khi arr[mid] < target?', o: ['Bị lặp vô hạn khi low + 1 == high', 'Làm bỏ sót phần tử đầu tiên', 'Làm độ phức tạp tăng lên O(n)'], a: 0, exp: 'Khi còn 2 ô (low+1==high), mid==low nên đặt low=mid không làm khoảng co lại.' },
+    { t: 'Trong C++ cho Interpolation Search, biểu thức nào bị lỗi chia số nguyên ra 0?', o: ['pos = lo + float(hi-lo) * ((x-a[lo]) / (a[hi]-a[lo]))', 'pos = lo + float(hi-lo) * (x-a[lo]) / (a[hi]-a[lo])', 'pos = lo + float(hi-lo) * (a[lo]-x) / (a[lo]-a[hi])'], a: 0, exp: 'Cặp ngoặc ép int/int thực hiện phép chia nguyên trước khi nhân float.' },
+    { t: 'Kích thước khối tối ưu m và độ phức tạp của Jump Search là:', o: ['m = √n và O(√n)', 'm = √n và O(log n)', 'm = n/2 và O(n)'], a: 0, exp: 'Cực tiểu tổng n/m + m tại m = √n cho độ phức tạp O(√n).' }
+  ].map(q => LESSON.mixQ(q));
+
+  $('#recall-quiz').innerHTML = RECALL_RAW.map((q, qi) => `<div class="quiz-item"><b>Câu ${qi + 1}: ${esc(q.t)}</b>
+    <div class="quiz-opts">${q.o.map((opt, oi) => `<button type="button" data-rq="${qi}" data-ro="${oi}">${esc(opt)}</button>`).join('')}</div>
+    <div class="rq-fb" id="rq-fb-${qi}"></div></div>`).join('');
+  $('#recall-quiz').addEventListener('click', e => {
+    const b = e.target.closest('[data-rq]'); if (!b) return;
+    const qi = +b.dataset.rq, oi = +b.dataset.ro, q = RECALL_RAW[qi];
+    const box = b.closest('.quiz-item');
+    box.querySelectorAll('button').forEach((x, k) => {
+      x.disabled = true;
+      if (k === q.a) x.classList.add('ok');
+      else if (k === oi) x.classList.add('no');
+    });
+    $(`#rq-fb-${qi}`).innerHTML = `<b style="color:${oi === q.a ? 'var(--good)' : 'var(--bad)'}">${oi === q.a ? 'Đúng!' : 'Chưa đúng.'}</b> ${esc(q.exp)}`;
+  });
+
+  document.addEventListener('keydown', e => {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); $('#st-prev').click(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); $('#st-next').click(); }
+    else if (e.key === ' ') { e.preventDefault(); $('#st-play').click(); }
+  });
+
+  updatePresetBar();
+  renderMain();
+  renderRace();
+  renderCompare();
+  initArcade(1);
+})();
+</script>
+</body>
+</html>

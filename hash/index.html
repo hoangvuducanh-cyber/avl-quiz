@@ -317,8 +317,8 @@ body.dfull main,body.dfull header{margin-right:0}
 <body>
 <header>
  <div><h1>Luyện BĂM tính giờ</h1><div class="sub">DSA BK · từ số 0 đến 10 điểm</div></div>
- <div class="stats">
-   <a class="pill" href="../">← Luyện AVL</a>
+ <div class="stats"><a class="pill" href="../">🏠 Trạm ôn</a>
+   <a class="pill" href="../avl/">← Luyện AVL</a>
    <a class="pill" href="../hoc/hash/">📖 Học Băm</a>
    <a class="pill" href="../bst/">Luyện BST →</a>
    <a class="pill" href="../heap/">Luyện HEAP →</a>
@@ -327,6 +327,120 @@ body.dfull main,body.dfull header{margin-right:0}
  </div>
 </header>
 <main class="wrap" id="app"><p>Đang tải…</p></main>
+<script>// ---------- DSALog: tiến độ chung cho mọi trang ôn DSA (cùng origin => chung localStorage) ----------
+// Ghi từng lần trả lời, nguyên nhân sai, hàng đợi ôn lại cách quãng (đúng ở 3 ngày khác nhau mới thuộc).
+// DSA: móc vào trang luyện (seed tái tạo câu, chế độ 1 câu cho Trạm ôn, chip "Sai vì…", hỏi độ chắc).
+(function (root) {
+  const KEY = 'dsa-log-v1', MAXLOG = 4000, GAPS = [1, 3, 7];
+  const CAUSES = ['hiểu sai khái niệm', 'chọn sai cách/công thức', 'sai một bước', 'tính nhầm', 'đọc sai đề', 'không kịp giờ', 'quên kiến thức'];
+  const CONF = [['sure', 'Chắc chắn'], ['half', 'Hơi chắc'], ['guess', 'Đoán']];
+  let clock = () => new Date();
+  const day = d => { const x = d || clock(); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  const addDays = (ds, n) => { const [y, m, d] = ds.split('-').map(Number); return day(new Date(y, m - 1, d + n)); };
+  const blank = () => ({ v: 1, log: [], queue: {}, nextId: 1, exam: '', mocks: [] });
+  let mem = null;
+  // luôn đọc lại: trạm và trang luyện trong iframe cùng ghi một khóa, bản giữ trong bộ nhớ sẽ đè mất dữ liệu của bên kia
+  function load() {
+    try { mem = { ...blank(), ...JSON.parse(root.localStorage.getItem(KEY) || '{}') }; } catch (e) { mem = blank(); }
+    return mem;
+  }
+  function save() { try { root.localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }
+  const qkey = r => r.topic + '.' + r.level + '.' + r.seed;
+
+  const DSALog = {
+    CAUSES, CONF, GAPS,
+    data: () => load(),
+    today: () => day(),
+    rec(r) {
+      const s = load();
+      const e = { id: s.nextId++, t: clock().getTime(), d: day(), topic: r.topic, level: r.level, seed: r.seed, type: r.type || '', ok: !!r.ok, ms: Math.round(r.ms || 0), conf: r.conf || null, mode: r.mode || 'quiz', cause: null };
+      s.log.push(e); if (s.log.length > MAXLOG) s.log.splice(0, s.log.length - MAXLOG);
+      if (r.seed != null) {
+        const k = qkey(e), it = s.queue[k];
+        if (!e.ok) s.queue[k] = { topic: e.topic, level: e.level, seed: e.seed, type: e.type, wins: [], due: e.d, conf: e.conf, prio: e.conf === 'sure' ? 2 : 1, misses: (it ? it.misses : 0) + 1 };
+        else if (it) {
+          if (!it.wins.includes(e.d)) it.wins.push(e.d);
+          if (it.wins.length >= GAPS.length) delete s.queue[k];
+          else { it.due = addDays(e.d, GAPS[it.wins.length - 1]); it.prio = 0; }
+        }
+      }
+      save(); return e.id;
+    },
+    setCause(id, cause) { const s = load(), e = s.log.find(x => x.id === id); if (e) { e.cause = cause; save(); } },
+    due(limit) {
+      const s = load(), t = day();
+      return Object.values(s.queue).filter(q => q.due <= t).sort((a, b) => b.prio - a.prio || a.due.localeCompare(b.due)).slice(0, limit || 999);
+    },
+    queueSize: () => Object.keys(load().queue).length,
+    setExam(ds) { load().exam = ds || ''; save(); },
+    addMock(m) { load().mocks.push(m); save(); },
+    export() { return btoa(unescape(encodeURIComponent(JSON.stringify(load())))); },
+    import(code) { const o = JSON.parse(decodeURIComponent(escape(atob(String(code).trim())))); if (!o || !Array.isArray(o.log)) throw new Error('Mã không hợp lệ'); mem = { ...blank(), ...o }; save(); },
+    _setClock(f) { clock = f; mem = null; },
+    _reset() { mem = blank(); save(); },
+  };
+
+  // ---------- móc trang luyện ----------
+  const P = (() => { try { return new URLSearchParams(root.location ? root.location.search : ''); } catch (e) { return new URLSearchParams(''); } })();
+  const one = P.get('one');
+  const DSA = {
+    one: !!one,
+    level: one ? +one.split('.')[0] : null,
+    forced: one ? +one.split('.')[1] : null,
+    fb: P.get('fb') !== '0',
+    conf: P.get('conf') === '1',
+    mode: P.get('m') || (one ? (P.get('fb') === '0' ? 'mock' : 'hub') : 'quiz'),
+    lastId: null,
+    seed() { if (this.forced != null && !this._used) { this._used = true; return this.forced; } return 1 + Math.floor(Math.random() * 2147483646); },
+    limit(x) { return this.one ? 1e7 : x; },
+    // trả true nếu đang chờ người học chọn độ chắc (answer sẽ được gọi lại sau)
+    askConf(S, j, again) {
+      const box = root.document.getElementById('dsaConf');
+      if (!this.conf || j === -1 || S.conf) { if (box) box.remove(); return false; }
+      if (box) box.remove();
+      const d = root.document.createElement('div');
+      d.id = 'dsaConf'; d.className = 'dsa-conf';
+      d.innerHTML = `<b>Mày chọn ${'ABCD'[j]}. Chắc cỡ nào?</b><div>${CONF.map(([k, t]) => `<button data-c="${k}">${t}</button>`).join('')}</div>`;
+      d.onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; S.conf = b.dataset.c; d.remove(); again(j); };
+      root.document.body.append(d);
+      return true;
+    },
+    // gọi ngay sau khi chấm; trả true nếu trang không được hiện lời giải (thi thử)
+    after(topic, S, q, j, ok, sec, appEl) {
+      this.lastId = DSALog.rec({ topic, level: S.qlv, seed: S.seed, type: q.type, ok, ms: sec * 1000, conf: S.conf || null, mode: this.mode });
+      if (this.one && root.parent !== root) root.parent.postMessage({ dsa: 'done', topic, level: S.qlv, seed: S.seed, j, ok, ms: Math.round(sec * 1000), conf: S.conf || null, id: this.lastId, type: q.type }, '*');
+      if (this.one && !this.fb) { appEl.innerHTML = '<div class="dsa-sent">✓ Đã ghi đáp án. Bấm “Câu tiếp” ở trên.</div>'; return true; }
+      return false;
+    },
+    causeHTML() {
+      return `<div class="dsa-cause" data-id="${this.lastId}"><b>Sai vì…</b> ${CAUSES.map(c => `<button data-cause="${c}">${c}</button>`).join('')}<span class="dsa-cause-ok" hidden>✓ đã ghi vào sổ lỗi</span></div>`;
+    },
+    boot(start, home) {
+      const doc = root.document;
+      const st = doc.createElement('style');
+      st.textContent = `.dsa-cause{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;padding:10px;border-radius:14px;background:var(--surface,#f4f1e8)}
+.dsa-cause button{min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--edge-soft,#ccc);background:var(--card,#fff);color:var(--ink,#222);font:600 14px inherit;cursor:pointer}
+.dsa-cause button.on{background:var(--brick,#c0392b);color:var(--on-brick,#fff);border-color:var(--brick,#c0392b)}
+.dsa-conf{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;background:var(--card,#fff);color:var(--ink,#222);border:2px solid var(--edge,#333);border-radius:22px;padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.25);text-align:center;width:min(94vw,440px)}
+.dsa-conf div{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.dsa-conf button{flex:1;min-height:48px;border-radius:999px;border:1.5px solid var(--edge,#333);background:var(--surface,#f4f1e8);color:var(--ink,#222);font:700 15px inherit;cursor:pointer}
+.dsa-sent{margin:16px 0;padding:16px;border-radius:18px;background:var(--surface,#f4f1e8);font-weight:700;text-align:center}
+body.dsa-one header,body.dsa-one #bk,body.dsa-one .hearts,body.dsa-one .combo,body.dsa-one .prog,body.dsa-one .timer,body.dsa-one .tleft,body.dsa-one #nq{display:none!important}
+body.dsa-one .top{min-height:0;margin:0}`;
+      doc.head.append(st);
+      doc.addEventListener('click', e => {
+        const b = e.target.closest('[data-cause]'); if (!b) return;
+        const box = b.closest('.dsa-cause'); DSALog.setCause(+box.dataset.id, b.dataset.cause);
+        box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+        box.querySelector('.dsa-cause-ok').hidden = false;
+      });
+      if (this.one) { doc.body.classList.add('dsa-one'); start(this.level); } else home();
+    },
+  };
+  root.DSALog = DSALog; root.DSA = DSA;
+  if (typeof module !== 'undefined') module.exports = { DSALog, DSA };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script>// Lõi Băm (Hash) + bộ sinh câu hỏi. Dùng chung cho trang (nhúng inline) và cho test bằng node.
 // Quy ước đề BK: dò bậc hai cộng dương h(k,i)=(h(k)+c2*i^2) mod m; băm kép (h1+i*h2) mod m;
 // xóa dùng đánh dấu 'DEL' (✕), tìm thất bại dừng ở ô trống null (_), đi xuyên qua DEL.
@@ -1458,8 +1572,8 @@ function ask() {
   stop();
   const boss = S.lv === 7;
   const lv = boss ? 4 + Math.floor(Math.random() * 3) : S.lv;
-  S.q = HS.gen(lv);
-  S.limit = Math.round(LEVELS[lv].time * S.tmul);
+  S.qlv = lv; S.seed = DSA.seed(); HS.setSeed(S.seed); S.q = HS.gen(lv);
+  S.limit = DSA.limit(Math.round(LEVELS[lv].time * S.tmul));
   S.t0 = performance.now(); S.done = false;
   const q = S.q;
   app.innerHTML = `
@@ -1491,9 +1605,11 @@ function stop() { clearInterval(tick); clearInterval(play); tick = play = null; 
 
 function answer(j) {
   if (S.done) return;
+  if (DSA.askConf(S, j, answer)) return;
   S.done = true; stop(); Draft.done();
   const q = S.q, sec = (performance.now() - S.t0) / 1000, good = j === q.ans;
   S.times.push(sec);
+  if (DSA.after('hash', S, q, j, good, sec, $('#sol'))) return;
   let gain = 0;
   if (good) {
     S.ok++; S.combo++;
@@ -1515,6 +1631,7 @@ function answer(j) {
     <div class="box"><h3>Nháp của Pro</h3><div class="draft">${q.draft.map(l => `<div>${esc(l)}</div>`).join('')}</div></div>
     ${q.frames.length ? `<div class="box film"><h3>Phim từng bước</h3><div class="stage" id="stg"></div><div class="cap" id="cap"></div>
       <div class="ctl"><button id="pv" aria-label="Khung trước">◀</button><span class="dots" id="dt"></span><button id="nx" aria-label="Khung sau">▶</button><button id="pl">▶ Chạy</button></div></div>` : ''}
+    ${good ? '' : DSA.causeHTML()}
     ${q.tip ? `<div class="tip">💡 <b>Mẹo:</b> ${q.tip}</div>` : ''}
     <button class="next" id="nq">${last ? 'Xem kết quả →' : 'Câu tiếp →'} <small>(Enter)</small></button></div>`;
   if (q.frames.length) { film = { i: 0, F: q.frames }; show(); $('#pv').onclick = () => go(-1); $('#nx').onclick = () => go(1); $('#pl').onclick = auto; if (!good) auto(); }
@@ -2153,7 +2270,7 @@ const Draft = (() => {
   };
 })();
 
-home();
+DSA.boot(start, home);
 }
 </script>
 </body>
