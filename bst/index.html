@@ -328,7 +328,7 @@ body.dfull main,body.dfull header{margin-right:0}
     mode: P.get('m') || (one ? (P.get('fb') === '0' ? 'mock' : 'hub') : 'quiz'),
     lastId: null,
     seed() { if (this.forced != null && !this._used) { this._used = true; return this.forced; } return 1 + Math.floor(Math.random() * 2147483646); },
-    limit(x) { return this.one ? 1e7 : x; },
+    limit(x) { return this.mode === 'mock' ? 1e7 : x; }, // thi thử: đã có đồng hồ chung 60 phút
     // trả true nếu đang chờ người học chọn độ chắc (answer sẽ được gọi lại sau)
     askConf(S, j, again) {
       const box = root.document.getElementById('dsaConf');
@@ -361,7 +361,7 @@ body.dfull main,body.dfull header{margin-right:0}
 .dsa-conf div{display:flex;gap:8px;justify-content:center;margin-top:8px}
 .dsa-conf button{flex:1;min-height:48px;border-radius:999px;border:1.5px solid var(--edge,#333);background:var(--surface,#f4f1e8);color:var(--ink,#222);font:700 15px inherit;cursor:pointer}
 .dsa-sent{margin:16px 0;padding:16px;border-radius:18px;background:var(--surface,#f4f1e8);font-weight:700;text-align:center}
-body.dsa-one header,body.dsa-one #bk,body.dsa-one .hearts,body.dsa-one .combo,body.dsa-one .prog,body.dsa-one .timer,body.dsa-one .tleft,body.dsa-one #nq{display:none!important}
+body.dsa-one header,body.dsa-one #bk,body.dsa-one .hearts,body.dsa-one .combo,body.dsa-one .prog,body.dsa-one #nq,body.dsa-mock .timer,body.dsa-mock .tleft{display:none!important}
 body.dsa-one .top{min-height:0;margin:0}`;
       doc.head.append(st);
       doc.addEventListener('click', e => {
@@ -370,7 +370,7 @@ body.dsa-one .top{min-height:0;margin:0}`;
         box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
         box.querySelector('.dsa-cause-ok').hidden = false;
       });
-      if (this.one) { doc.body.classList.add('dsa-one'); start(this.level); } else home();
+      if (this.one) { doc.body.classList.add('dsa-one'); if (this.mode === 'mock') doc.body.classList.add('dsa-mock'); start(this.level); } else home();
     },
   };
   root.DSALog = DSALog; root.DSA = DSA;
