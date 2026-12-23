@@ -513,6 +513,9 @@ code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
 .tl .big{margin:0}
 #mau2{grid-column:1/-1;justify-content:center;font:700 16px "Be Vietnam Pro",system-ui,sans-serif}
 .xoa-gach{position:absolute;z-index:2;min-height:44px;width:146px;padding:0 10px;border:1.5px solid var(--brick-ink);border-radius:10px;background:var(--card);color:var(--brick-ink);font-family:inherit;font-weight:700;font-size:14px;white-space:nowrap}
+/* câu quỷ: hộp vạch bẫy ngay dưới kết quả */
+.bayq{border-color:var(--brick)}.bayq h3{color:var(--brick)}.bayq p{margin:0 0 8px;font-size:17px;line-height:1.5}.bayq p:last-child{margin:0;font-weight:700}
+.bayq p:last-child b{display:inline-block;margin-right:8px;font-size:13.5px;font-weight:800;padding:1px 9px;border-radius:var(--r-pill);background:var(--moss);color:var(--on-moss)}
 </style>
 </head>
 <body>
@@ -755,7 +758,7 @@ const CARDS = [
     b: ['Mỗi khóa ghi dãy ô đã ghé.', 'Ô có người: gạch ✗ rồi ghé ô tiếp.', 'Đếm hết dấu ✗.'], bay: 'Đếm số LẦN đụng, không phải số khóa bị đụng.', nho: 'Mỗi ✗ là một lần đụng.' },
   { id: 'bam-la', t: 'hash', re: /Công thức dò lạ/, ten: 'Công thức dò lạ', w: 3, p: 4, clip: ['v11c', 'v20d'],
     hoi: 'Đề cho công thức như (h + 2i + 1) mod m, chèn rồi hỏi kết quả.', nhin: 'Thay i = 0, 1, 2 vào để ra dãy bước nhảy trước khi làm.',
-    b: ['Tính bước nhảy cho i = 0, 1, 2, 3.', 'Lấy ô gốc cộng bước nhảy.', 'Lần nào cũng cộng vào ô GỐC, không cộng dồn.'], vd: '2i + 1: nhảy 1, 3, 5, 7. Lần đầu đã lệch 1 ô.', bay: 'Tưởng lần thử đầu luôn đứng ở ô gốc.', nho: 'Thay i vào, đừng tin tên gọi.' },
+    b: ['Tính bước nhảy cho i = 0, 1, 2, 3.', 'Lấy ô gốc cộng bước nhảy.', 'Lần nào cũng cộng vào ô GỐC, không cộng dồn.'], vd: 'Đụng thì dò 2i + 1: gốc, rồi +1, +3, +5.', bay: 'Ô gốc còn trống mà đã nhảy +1 theo công thức.', nho: 'Thay i vào, đừng tin tên gọi.' },
   { id: 'bam-tt', t: 'hash', re: /^Dò tuyến tính/, ten: 'Dò tuyến tính', w: 8, p: 5, clip: ['v11b'],
     hoi: 'Ô đã có người thì sang ô kế bên, tới khi có chỗ.', nhin: 'Kẻ hàng ô 0 tới m − 1 ra nháp.',
     b: ['Khóa mod m ra ô gốc.', 'Có người: sang phải 1 ô. Hết bảng: vòng về ô 0.', 'Trống thì ngồi.'], vd: 'm = 7, ô 5 và 6 có người, khóa gốc 5 → 5 ✗, 6 ✗, 0 ✓.', bay: 'Quên vòng về ô 0.', nho: 'Gốc, +1, +2, +3.' },
@@ -1057,7 +1060,18 @@ const clipsOf = (c, q) => [...new Set([...(q && q.raw && QCLIP[q.raw.op === 'tra
 // bỏ A, B, C, D đi mà vẫn hỏi được: đáp án là một số hoặc một dãy số, và đề không bắt chọn trong các dãy cho sẵn
 const KHONGDIEN = /Đếm phát biểu|Đọc code|dist|Đường đi ngắn|Đếm đụng độ|Khóa gây|Trong stack|Trong queue|Suy ngược|Topo hợp lệ|Topo nào|topo nào|BST sai|BST hợp lệ|Kiểm tra|3 lần|Dịch đồng loạt|Kích thước|TPLT/;
 const dienDuoc = q => /^\[?(-?\d+|_)((, | | → )(-?\d+|_))*\]?$/.test(q.opts[q.ans][0]) && !KHONGDIEN.test(q.type) && !/(dãy|mảng|nhóm|bộ|cây) (khóa |số )?nào|dưới đây (là|có)|phát biểu/i.test(q.stem);
-if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP, dienDuoc };
+// 8 kiểu bẫy của đề trường: [tên, cách gài, cách né, mã câu đề thật dính kiểu này]
+const KIEUBAY = {
+  quy: ['Đổi quy ước', 'Đếm từ 0 hay từ 1, cây một nút cao 0 hay 1, lấy số thay bên trái hay bên phải.', 'Khoanh tròn quy ước trong đề trước khi làm.', [20114, 22149, 23141, 21123]],
+  lech: ['Hỏi lệch', 'Bắt trace cả cây rồi hỏi một con số khác: số lá, tổng mức 2, đỉnh thứ 4.', 'Trace xong đọc lại câu hỏi một lần nữa.', [21120, 22144, 22101, 21122, 21110]],
+  ct: ['Công thức bị sửa', 'Nhìn quen nhưng bị đổi một chỗ: 2i², (3k + 2) mod m, heap 3 con, cây khung lớn nhất.', 'Thay i = 0, 1, 2 vào trước. Đừng làm theo thói quen.', [22102, 20111, 20117, 21107]],
+  nguoc: ['Hỏi ngược', 'Cho kết quả, hỏi đầu vào: chèn số nào, bộ nào, dãy nào.', 'Tìm điều kiện trước, rồi mới soi đáp án. Đừng thử cả bốn.', [20108, 22104, 23103, 23114, 22118]],
+  dai: ['Chuỗi dài', 'Xóa, chèn, xóa liền tay. Sai một bước là hỏng hết.', 'Vẽ lại sau từng lệnh.', [22121, 21119, 21104, 22147, 20116]],
+  code: ['Code gài lỗi', 'Thiếu một dòng, lật một dấu. Hỏi nó chạy ra gì, không hỏi nó định làm gì.', 'Chạy đúng từng dòng, đừng tin tên hàm.', [23147, 23105, 23158, 23148]],
+  sai: ['Tất cả đều sai', 'Bốn phương án giống nhau gần hết, có khi không cái nào đúng.', 'Tự ra đáp số trước rồi mới nhìn phương án.', [23136, 23147, 23158, 23145, 23115]],
+  chu: ['Một chữ lật nghĩa', 'Luôn, chắc chắn, nhiều nhất. Đổi một chữ là câu đúng thành sai.', 'Gạch chân các chữ tuyệt đối, thử tìm một ví dụ ngược.', [22125, 22108, 21109, 22128, 23124]],
+};
+if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP, dienDuoc, KIEUBAY };
 </script>
 <script>// Lõi Cây nhị phân & BST + bộ sinh câu hỏi. Dùng chung cho trang (nhúng inline) và test bằng node.
 // Quy ước đề BK: cây rỗng cao 0, lá cao 1; gốc ở mức (level) 0;
@@ -2677,6 +2691,181 @@ bool sym(Node* t) {
 bool ExpTree::isSymmetric() { return sym(root); }`, pro: 'Hàm <code>same</code> (so hai cây) là khung hay dùng. Nhớ thứ tự: cùng trống thì đúng, một bên trống thì sai, rồi mới so giá trị. So giá trị trước khi kiểm tra trống là chương trình chết.', d: ['cùng trống → true', 'một trống → false', 'bằng nhau và giống hai nhánh'] },
   ];
 })();
+
+// Kho câu quỷ: câu sinh ngẫu nhiên, khó cỡ đề thật và có cài bẫy. Kiểu bẫy (KIEUBAY) nằm ở cards.js.
+// Hạt = số thứ tự mẫu * 1e6 + số ngẫu nhiên. Sổ lỗi lưu hạt này, nên mẫu mới chỉ được thêm vào CUỐI mỗi file.
+// Mỗi mẫu trả về { q: đề, r: đáp án, w: [[giá trị sai, dính bẫy gì]], so: đệm thêm số lân cận, tc: cho phép gài "Tất cả đều sai",
+//                  bay: bẫy nằm ở đâu, pro: cách làm, d: nháp, fig, F: khung hình, raw: số liệu để kiem.py giải lại }
+const KHO = (() => {
+  const L = [], S = v => Array.isArray(v) ? v.join(', ') : String(v);
+  let x0 = 1;
+  const rnd = () => (x0 = x0 * 48271 % 2147483647) / 2147483647;
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = a => a[Math.floor(rnd() * a.length)];
+  const shuffle = b => { const a = [...b]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const X = { rnd, ri, pick, shuffle, so: (n, lo = 5, hi = 95) => { const s = new Set(); while (s.size < n) s.add(ri(lo, hi)); return [...s]; }, moi: (co, lo = 5, hi = 95) => { let x; do x = ri(lo, hi); while (co.includes(x)); return x; } };
+  function goi(d, m, i) {
+    const R = S(d.r), seen = new Set([R]), W = [];
+    for (const [v, y] of d.w) { if (v === null || v === undefined || Number.isNaN(v)) continue; const s = S(v); if (seen.has(s) || !s) continue; seen.add(s); W.push([s, y]); }
+    if (d.so) for (const k of shuffle([1, -1, 2, -2, 3])) { const v = d.r + k; if (v >= 0 && !seen.has(String(v))) { seen.add(String(v)); W.push([String(v), 'Lệch vài đơn vị. Soi lại từng dòng nháp.']); } }
+    if (W.length < 3) return null;
+    const gai = !!d.tc && rnd() < (m.k === 'sai' ? 1 : 0.3), an = gai && W.length > 3 && rnd() < (m.k === 'sai' ? 0.45 : 0.25);
+    const opts = shuffle(an ? W.slice(0, 4) : [[R, 'Đúng.'], ...W.slice(0, 3)]);
+    if (gai) opts.push([d.tcChu || 'Tất cả đều sai', an ? 'Đúng.' : 'Có một đáp án đúng ở trên mà.']);
+    const q = {
+      quy: m.k, mau: i, type: '@' + m.c, stem: d.q, fig: d.fig || null, keys: d.keys || null, opts, ans: an ? opts.length - 1 : opts.findIndex(o => o[0] === R), frames: d.F || [], draft: d.d || [], bay: d.bay, giay: d.giay || 200, codeVi: d.codeVi,
+      pro: d.pro + (an && m.k !== 'chu' ? ` Đáp số thật là <b>${R.replace(/</g, '&lt;')}</b>, không có trong bốn phương án.` : ''), raw: { ...d.raw, op: d.raw.op, r: an ? null : R },
+    };
+    q.ghi = d.dien !== 0 && dienDuoc(q); q.tu = !gai && q.ghi && rnd() < 0.35; // ghi: bỏ phương án vẫn hỏi được, tu: hỏi kiểu tự điền luôn
+    return q;
+  }
+  function gen(s) {
+    const i = Math.floor(s / 1e6) % L.length; x0 = s * 7919 % 2147483646 + 1; rnd(); rnd();
+    for (let t = 0; t < 4000; t++) { const d = L[i].f(X), q = d && goi(d, L[i], i); if (q) return q; }
+    throw new Error('kho: không sinh được mẫu ' + i);
+  }
+  // "Một chữ lật nghĩa": mỗi câu viết {chữ đúng|chữ sai}, đổi đúng một chữ là thành câu sai
+  const doi = (s, k) => s.replace(/\{(.*?)\|(.*?)\}/g, (_, a, b) => k ? a : b), to = s => s.replace(/\{(.*?)\|(.*?)\}/g, (_, a, b) => `<b>${a}</b> (không phải “${b}”)`);
+  function chu(BANK, ve) {
+    return X => {
+      const sai = X.rnd() < 0.55, B = X.shuffle(BANK).slice(0, 5), [m, ...K] = B;
+      return { q: `Về <b>${ve}</b>, câu nào <b>${sai ? 'SAI' : 'ĐÚNG'}</b>?`, r: doi(m[0], !sai), w: K.map(x => [doi(x[0], sai), sai ? 'Câu này đúng. ' + x[1] : 'Câu này sai. ' + x[1]]), tc: 1, tcChu: sai ? 'Không câu nào sai' : 'Tất cả đều sai', giay: 110,
+        bay: 'Các câu chỉ khác sự thật đúng một chữ. Đọc lướt là thấy câu nào cũng quen, cũng đúng.', pro: `${B.map(x => to(x[0]) + ' ' + x[1]).join('<br><br>')}<br><br>`, d: B.slice(0, 4).map(x => (x[0].match(/\{(.*?)\|/g) || []).map(y => y.slice(1, -1)).join(', ')), dien: 0, raw: { op: 'chu', n: B.map(x => BANK.indexOf(x)), sai } };
+    };
+  }
+  return { L, X, S, gen, chu, doi, them: (k, c, ten, f) => { L.push({ k, c, ten, f }); }, hat: i => i * 1e6 + 1 + Math.floor(Math.random() * 999998) };
+})();
+// Câu quỷ: cây nhị phân, BST.
+(() => {
+  const { them, chu, X } = KHO, { pre, ino, post, lvl, leaves, nodes, H, size, buildBST } = BS, cl = BS.cl;
+  const tong = a => a.reduce((x, y) => x + y, 0), con = n => !!n.l + !!n.r, ngoac = t => !t ? 'N' : t.l || t.r ? `${t.k}(${ngoac(t.l)},${ngoac(t.r)})` : String(t.k);
+  const xoa = (t, k, m) => BS.delBST(cl(t), k, m), chen = (t, k) => { t = cl(t); return BS.bst(t, k) || t; };
+  const LAY = { pred: 'số lớn nhất bên trái', succ: 'số nhỏ nhất bên phải' }, kia = m => m === 'pred' ? 'succ' : 'pred';
+  const cayDep = (n, lo, hi) => { for (;;) { const t = buildBST(X.so(n, lo, hi)), h = H(t); if (h >= 4 && h <= 5) return t; } };
+
+  // xóa, chèn, xóa liền tay
+  const chuoi = (X, ba) => {
+    const t = cayDep(X.ri(8, 10)), hai = nodes(t).filter(n => con(n) === 2); if (!hai.length) return null;
+    const a = X.pick(hai).k, m = X.pick(['pred', 'succ']), b = X.moi(ino(t)), t1 = xoa(t, a, m), t2 = chen(t1, b), c = X.pick(nodes(t2).filter(n => n.k !== b && con(n) > 0)).k, t3 = ba ? xoa(t2, c, m) : t2;
+    const lam = f => pre(f), o = kia(m), sai = ba ? xoa(chen(xoa(t, a, o), b), c, o) : chen(xoa(t, a, o), b);
+    if (String(pre(sai)) === String(pre(t3))) return null;
+    return { q: `Cây BST trong hình. Xóa <b>${a}</b>, rồi chèn <b>${b}</b>${ba ? `, rồi xóa <b>${c}</b>` : ''}. Khi xóa nút có hai con thì lấy <b>${LAY[m]}</b> lên thay. Preorder của cây cuối là:`, fig: { t, hl: { [a]: 'bad' } }, keys: [b], r: pre(t3),
+      w: [[pre(sai), `Dính bẫy quy ước: đề bảo lấy ${LAY[m]}, đây là lấy ${LAY[o]}.`], ba ? [pre(t2), `Quên bước cuối: chưa xóa ${c}.`] : [pre(t1), `Quên bước cuối: chưa chèn ${b}.`], [lvl2(t3), 'Đó là đọc theo tầng, không phải Preorder.'], [post(t3), 'Đó là Postorder.'], [ino(t3), 'Đó là Inorder.']], tc: 1,
+      bay: `Đề ghi rõ lấy <b>${LAY[m]}</b>. Tay quen lấy bên kia là ra một đáp án sai có sẵn trong bốn phương án.`,
+      pro: `Vẽ lại cây sau từng lệnh, đừng làm trong đầu. Xóa ${a}: ${LAY[m]} là ${m === 'pred' ? BS.maxNode(find(t, a).l).k : BS.minNode(find(t, a).r).k}, đưa lên thay.`, d: [`xóa ${a}: ${pre(t1).join(' ')}`, `chèn ${b}: ${pre(t2).join(' ')}`, ...(ba ? [`xóa ${c}: ${pre(t3).join(' ')}`] : [])],
+      F: [{ t, hl: { [a]: 'bad' }, cap: `Cây ban đầu, sắp xóa ${a}` }, { t: t1, hl: { [m === 'pred' ? BS.maxNode(find(t, a).l).k : BS.minNode(find(t, a).r).k]: 'mid' }, cap: `Xóa ${a}: ${LAY[m]} lên thay` }, { t: t2, hl: { [b]: 'new', ...(ba ? { [c]: 'bad' } : {}) }, cap: `Chèn ${b}${ba ? `, sắp xóa ${c}` : ''}` }, ...(ba ? [{ t: t3, hl: {}, cap: `Xóa ${c} xong` }] : [])], raw: { op: 'bst_xcx', pre: pre(t), a, b, c: ba ? c : null, m } };
+  };
+  const lvl2 = t => BS.levelOrder(t).flat(9), find = (t, k) => nodes(t).find(n => n.k === k);
+  them('dai', 'bst-xoa', 'Xóa, chèn, xóa liền tay', X => chuoi(X, true));
+
+  // cùng một cây, đổi quy ước đếm
+  them('quy', 'bst-chen', 'Cao và sâu: đếm từ 0 hay từ 1', X => {
+    const ks = X.so(X.ri(8, 11)), t = buildBST(ks), h = H(t); if (h < 4 || h > 7) return null;
+    const k = X.pick(['canh', 'sau', 'muc']), D = 3, f = i => lvl(t, i).length;
+    if (k !== 'canh' && f(D) === f(D - 1)) return null;
+    const r = k === 'canh' ? h - 1 : k === 'sau' ? f(D) : f(D - 1);
+    return { q: `Chèn lần lượt <b>${ks.join(', ')}</b> vào BST rỗng. ${k === 'canh' ? 'Quy ước cây <b>một nút cao 0</b>. Cây cao bao nhiêu?' : k === 'sau' ? 'Có mấy nút ở <b>độ sâu 3</b>, với gốc ở độ sâu <b>0</b>?' : 'Có mấy nút ở <b>mức 3</b>, với gốc ở mức <b>1</b>?'}`, keys: ks, r, so: 1,
+      w: k === 'canh' ? [[h, 'Dính bẫy quy ước: đây là đếm số nút. Đề cho cây một nút cao 0 thì phải đếm cạnh.'], [h - 2, 'Trừ dư một lần.']] : [[k === 'sau' ? f(D - 1) : f(D), `Dính bẫy quy ước: đếm từ ${k === 'sau' ? 1 : 0}, trong khi đề cho gốc là ${k === 'sau' ? 0 : 1}.`], [f(1), 'Lệch hai tầng.']],
+      bay: 'Cùng một cây, đổi quy ước gốc là đáp số lệch một. Trường này đề thì đếm từ 0, đề thì đếm từ 1.', pro: `Ghi số tầng ngay cạnh hình: gốc là ${k === 'muc' ? 1 : 0}, xuống một tầng cộng một. Rồi mới đếm.`, d: Array.from({ length: h }, (_, i) => `${k === 'muc' ? i + 1 : i}: ${lvl(t, i).join(' ')}`), F: BS.insSeqFrames(ks).F, raw: { op: 'bst_quy', ks, k } };
+  });
+
+  const HOI = {
+    la: ['Tổng các khóa ở <b>nút lá</b> là:', t => tong(leaves(t)), 'tổng nút lá'], m2: ['Tổng các khóa ở <b>mức 2</b> (gốc là mức 0) là:', t => tong(lvl(t, 2)), 'tổng mức 2'], m1: ['', t => tong(lvl(t, 1)), 'tổng mức 1'],
+    mot: ['Có mấy nút có <b>đúng một con</b>?', t => nodes(t).filter(n => con(n) === 1).length, 'số nút có một con'], hai: ['Có mấy nút có <b>đủ hai con</b>?', t => nodes(t).filter(n => con(n) === 2).length, 'số nút có hai con'],
+    nla: ['Có mấy <b>nút lá</b>?', t => leaves(t).length, 'số nút lá'], cao: ['Cây cao bao nhiêu (cây một nút cao 1)?', t => H(t), 'chiều cao'],
+  };
+  them('lech', 'bst-dungpost', 'BST từ một dãy, hỏi thứ khác', X => {
+    const t = cayDep(X.ri(7, 9)), kd = X.pick(['pre', 'post']), s = kd === 'pre' ? pre(t) : post(t), k = X.pick(['la', 'm2', 'mot', 'hai']), so = k === 'la' || k === 'm2' ? ['la', 'm2', 'm1'] : ['mot', 'hai', 'nla', 'cao'], r = HOI[k][1](t);
+    return { q: `Cây <b>BST</b> có ${kd === 'pre' ? 'Preorder' : 'Postorder'}: <b>${s.join(', ')}</b>. ${HOI[k][0]}`, r, so: 1, w: so.filter(x => x !== k).map(x => [HOI[x][1](t), `Dính bẫy hỏi lệch: đó là ${HOI[x][2]}.`]).concat([[k === 'la' ? tong(ino(t)) - r : null, 'Đó là tổng các nút không phải lá.']]), keys: [],
+      bay: 'Dựng cây xong là não tưởng đã xong việc. Đề hỏi một con số khác, và các con số dễ nhầm đều nằm sẵn trong phương án.', pro: `Gốc là số <b>${kd === 'pre' ? 'đầu' : 'cuối'}</b>. Số nhỏ hơn gốc dồn về trái, lớn hơn dồn về phải, làm lại với từng cụm. Vẽ xong đọc lại câu hỏi một lần nữa.`,
+      d: [`gốc: ${t.k}`, ...Array.from({ length: H(t) - 1 }, (_, i) => `mức ${i + 1}: ${lvl(t, i + 1).join(' ')}`), `đáp số: ${r}`], F: [{ t, hl: {}, cap: 'Cây dựng lại' }, { t, hl: Object.fromEntries((k === 'la' || k === 'nla' ? leaves(t) : k === 'm2' ? lvl(t, 2) : nodes(t).filter(n => con(n) === (k === 'mot' ? 1 : 2)).map(n => n.k)).map(x => [x, 'mid'])), cap: `Đề hỏi ${HOI[k][2]}: ${r}` }], raw: { op: 'bst_tu', kd, s, k } };
+  });
+
+  them('lech', 'bst-dung', 'Dựng cây từ hai dãy chữ, hỏi thứ khác', X => {
+    const V = 'ABCDEFGHI'.slice(0, X.ri(7, 9)).split(''), xay = a => { if (!a.length) return null; const i = X.ri(0, a.length - 1); return { k: a[i], l: xay(a.slice(0, i)), r: xay(a.slice(i + 1)) }; };
+    const t = xay(X.shuffle(V)), h = H(t); if (h < 4 || h > 5 || !t.l || !t.r || size(t.l) === size(t.r)) return null;
+    const kd = X.pick(['Preorder', 'Postorder']), k = X.pick(['phai', 'nla', 'hai', 'cao']), a = kd === 'Preorder' ? pre(t) : post(t), r = k === 'phai' ? size(t.r) : HOI[k][1](t);
+    return { q: `Cây nhị phân (không phải BST) có ${kd} <b>${a.join(' ')}</b> và Inorder <b>${ino(t).join(' ')}</b>. ${k === 'phai' ? 'Nhánh <b>phải</b> của gốc có mấy nút?' : HOI[k][0]}`, r, so: 1,
+      w: [...(k === 'phai' ? [[size(t.l), 'Dính bẫy hỏi lệch: đó là nhánh trái.'], [size(t.l) + 1, 'Đếm luôn cả gốc.']] : []), ...['nla', 'hai', 'cao'].filter(x => x !== k && k !== 'phai').map(x => [HOI[x][1](t), `Dính bẫy hỏi lệch: đó là ${HOI[x][2]}.`])],
+      bay: k === 'phai' ? 'Câu này không cần dựng cây. Ai dựng cả cây là mất ba phút.' : 'Dựng xong phải đọc lại câu hỏi. Số lá, số nút hai con và chiều cao hay sát nhau.', pro: k === 'phai' ? `Gốc là chữ ${kd === 'Preorder' ? 'đầu' : 'cuối'} của ${kd}: ${t.k}. Trong Inorder, đếm số chữ đứng bên phải ${t.k}. Hết.` : `Gốc là chữ ${kd === 'Preorder' ? 'đầu' : 'cuối'} của ${kd}. Tìm nó trong Inorder để chia hai bên, rồi làm lại với từng bên.`,
+      d: [`gốc ${t.k} | trái: ${ino(t.l).join(' ')} | phải: ${ino(t.r).join(' ')}`, `đáp số: ${r}`], F: [{ t, hl: { [t.k]: 'mid' }, cap: 'Cây dựng lại' }], raw: { op: 'dung', kd, a, i: ino(t), k } };
+  });
+
+  const CT = {
+    maxc: [() => X.ri(3, 6), h => `Cây nhị phân cao <b>${h}</b>, quy ước cây <b>một nút cao 0</b>. Nhiều nhất bao nhiêu nút?`, h => 2 ** (h + 1) - 1, h => [[2 ** h - 1, 'Dính bẫy quy ước: công thức này dùng khi cây một nút cao 1.'], [2 ** h, 'Đó là số nút ở tầng cuối.'], [2 ** (h + 1), 'Quên trừ 1.']], 'Cao 0 mà có 1 nút thì công thức là 2^(h+1) − 1. Thử h = 0: ra 1, khớp.', h => `2^${h + 1} − 1`],
+    comp: [() => X.ri(4, 7), h => `Cây <b>complete</b> cao <b>${h}</b> (cây một nút cao 1). <b>Ít nhất</b> bao nhiêu nút?`, h => 2 ** (h - 1), h => [[h, 'Đó là cây thường, mỗi tầng một nút. Complete bắt các tầng trên phải đầy.'], [2 ** h - 1, 'Đó là nhiều nhất.'], [2 ** (h - 1) - 1, 'Mới đếm các tầng đầy, còn thiếu một nút ở tầng cuối.']], 'Các tầng trên đầy hết, tầng cuối chỉ cần một nút: (2^(h−1) − 1) + 1.', h => `2^${h - 1} − 1 nút ở trên, thêm 1`],
+    full: [() => X.ri(6, 25), l => `Cây <b>full</b> (nút nào cũng có 0 hoặc 2 con) có <b>${l}</b> lá. Cây có tất cả bao nhiêu nút?`, l => 2 * l - 1, l => [[2 * l, 'Quên trừ 1.'], [2 * l + 1, 'Cộng thay vì trừ.'], [l - 1, 'Đó là số nút trong.'], [2 ** l - 1, 'Đó là công thức theo chiều cao, không phải theo số lá.']], 'Cây full: số nút trong luôn bằng số lá trừ 1. Thử cây ba nút: 2 lá, 1 nút trong.', l => `trong: ${l} − 1 = ${l - 1}`],
+    fmin: [() => X.ri(4, 9), h => `Cây <b>full</b> (nút nào cũng có 0 hoặc 2 con) cao <b>${h}</b> (cây một nút cao 1). <b>Ít nhất</b> bao nhiêu nút?`, h => 2 * h - 1, h => [[h, 'Đó là cây thường. Full thì nút nào có con là phải đủ hai con.'], [2 ** h - 1, 'Đó là nhiều nhất.'], [2 ** (h - 1), 'Đó là ít nhất của cây complete.'], [2 * h, 'Tầng đầu chỉ có một nút là gốc.']], 'Gốc một nút, mỗi tầng dưới ít nhất hai nút.', h => `1 + 2 × ${h - 1}`],
+    haic: [() => X.ri(5, 30), n => `Cây nhị phân có <b>${n}</b> nút đủ hai con, còn lại không biết. Cây có bao nhiêu <b>lá</b>?`, n => n + 1, n => [[n, 'Lá luôn nhiều hơn nút hai con đúng 1.'], [2 * n, 'Nhân đôi là sai. Con của nút này có thể lại là nút hai con.'], [2 * n + 1, 'Đó là tổng số nút nếu cây full.'], ['Không đủ dữ kiện', 'Nút một con không làm đổi số lá, nên vẫn tính được.']], 'Mọi cây nhị phân: số lá = số nút hai con + 1. Nút một con không ảnh hưởng.', n => `${n} + 1`],
+    minc: [() => X.ri(17, 200), n => `Cây nhị phân có <b>${n}</b> nút, quy ước cây <b>một nút cao 0</b>. Cây cao <b>ít nhất</b> bao nhiêu?`, n => Math.floor(Math.log2(n)), n => [[Math.floor(Math.log2(n)) + 1, 'Dính bẫy quy ước: đó là khi cây một nút cao 1.'], [n - 1, 'Đó là cao nhất, cây thành đường thẳng.'], [Math.floor(Math.log2(n)) - 1, 'Cây thấp vậy không chứa đủ.']], 'Tìm dãy 1, 3, 7, 15, 31, 63, 127, 255: số đầu tiên lớn hơn hoặc bằng n là cây có bấy nhiêu tầng. Đếm từ 0 thì trừ 1.', n => { let h = 1; while (2 ** h - 1 < n) h++; return `${2 ** (h - 1) - 1} < ${n} ≤ ${2 ** h - 1}: ${h} tầng, đếm từ 0 là ${h - 1}`; }],
+  };
+  them('quy', 'bst-ct', 'Công thức đổi quy ước, đổi loại cây', X => {
+    const k = X.pick(Object.keys(CT)), [g, q, f, w, pro, d] = CT[k], v = g(), r = f(v);
+    return { q: q(v), r, w: w(v), so: 1, bay: 'Đề đổi một chữ (complete, full, một nút cao 0) là công thức khác hẳn. Thuộc lòng một công thức là chết.', pro: pro + ' Quên thì vẽ cây nhỏ xíu 1 tới 3 nút để thử công thức.', d: [d(v), `= ${r}`], giay: 120, raw: { op: 'bst_ct', k, v } };
+  });
+
+  // code sai một ký tự
+  const f = (t, g) => !t ? 0 : g(t), CODE = {
+    la1: ['đếm số nút lá', `int f(Node* root) {\n  if (root == NULL) return 0;\n  if (!root->left && !root->right) return 1;\n  return f(root->left) + f(root->right) + 1;\n}`, t => size(t), t => leaves(t).length, 'Dòng cuối thừa <code>+ 1</code>: nút trong cũng bị cộng. Thành ra đếm <b>mọi nút</b>.', ['', 'trống thì 0', 'lá thì 1', 'nút trong cũng cộng 1, sai ở đây', '']],
+    la2: ['đếm số nút lá', `int f(Node* root) {\n  if (!root == NULL) return 0;\n  if (!root->left && !root->right) return 1;\n  return f(root->left) + f(root->right);\n}`, () => 0, t => leaves(t).length, '<code>!root == NULL</code> máy hiểu là <code>(!root) == NULL</code>. Gốc có thật thì !root là 0, bằng NULL, nên trả 0 ngay dòng đầu.', ['', 'gốc CÓ nút là trả 0 luôn', 'không bao giờ tới', 'không bao giờ tới', '']],
+    la3: ['đếm số nút lá', `int f(Node* root) {\n  if (root == NULL) return 0;\n  if (!root->left || !root->right) return 1;\n  return f(root->left) + f(root->right);\n}`, function g(t) { return f(t, t => !t.l || !t.r ? 1 : g(t.l) + g(t.r)); }, t => leaves(t).length, 'Dùng <code>||</code> thì nút chỉ có một con cũng trả 1 và dừng, không đi xuống nữa.', ['', 'trống thì 0', 'thiếu MỘT con là trả 1 và dừng', 'đủ hai con mới đi tiếp', '']],
+    cao1: ['tính chiều cao cây', `int f(Node* root) {\n  if (root == NULL) return 0;\n  return 1 + max(f(root->left), f(root->left));\n}`, function g(t) { return f(t, t => 1 + g(t.l)); }, t => H(t), 'Hai bên của max đều là <code>left</code>, nên chỉ đi thẳng xuống bên trái.', ['', 'trống thì 0', 'cả hai đều là bên trái', '']],
+    hai1: ['đếm số nút có đủ hai con', `int f(Node* root) {\n  if (root == NULL) return 0;\n  if (root->left && root->right)\n    return 1 + f(root->left) + f(root->right);\n  return 0;\n}`, function g(t) { return f(t, t => t.l && t.r ? 1 + g(t.l) + g(t.r) : 0); }, t => nodes(t).filter(n => con(n) === 2).length, 'Gặp nút một con là <code>return 0</code>, bỏ luôn cả cụm bên dưới nó.', ['', 'trống thì 0', 'đủ hai con', 'cộng 1 rồi đi hai bên', 'nút một con: bỏ cả cụm dưới', '']],
+    dem1: ['đếm số nút của cây', `int f(Node* root) {\n  if (root == NULL) return 1;\n  return 1 + f(root->left) + f(root->right);\n}`, t => 2 * size(t) + 1, t => size(t), 'Chỗ trống trả 1 nên mỗi chỗ trống cũng bị đếm. Cây n nút có n + 1 chỗ trống, tổng là 2n + 1.', ['', 'chỗ TRỐNG cũng tính 1', 'cộng cả hai bên', '']],
+  };
+  them('code', 'bst-code-dem', 'Hàm viết sai, chạy ra mấy', X => {
+    const id = X.pick(Object.keys(CODE)), [dinh, code, chay, y, vi, nghia] = CODE[id], t = cayDep(X.ri(7, 10)), r = chay(t), dung = y(t); if (r === dung) return null;
+    return { q: `Người viết định <b>${dinh}</b>. Gọi <code>f(root)</code> trên cây trong hình thì thật ra trả về mấy?${DT.ma(code)}`, fig: { t }, keys: [], r, so: 1, w: [[dung, `Dính bẫy: đó là số người viết MUỐN có. Đề hỏi code chạy ra gì.`], [size(t), 'Đó là tổng số nút.'], [leaves(t).length, 'Đó là số lá.'], [H(t), 'Đó là chiều cao.'], [r + 1, 'Lệch một.']],
+      bay: vi, pro: 'Đừng tin tên hàm hay lời đề. Đọc từng dòng, hỏi: nút nào thì dừng, nút nào được cộng 1.', d: [vi.replace(/<[^>]+>/g, ''), `chạy ra ${r}, đúng ra phải là ${dung}`], codeVi: code.split('\n').map((c, i) => ({ c, vi: nghia[i], on: false })), raw: { op: 'code_cay', id, pre: pre(t) } };
+  });
+
+  them('nguoc', 'bst-chen', 'Chèn số nào thì cây cao thêm', X => {
+    const t = cayDep(X.ri(7, 9)), h = H(t), co = ino(t), th = X.shuffle(Array.from({ length: 91 }, (_, i) => i + 5).filter(k => !co.includes(k))), cao = k => H(chen(t, k)) > h, len = X.rnd() < 0.6, r = th.find(k => cao(k) === len), w = []; if (r === undefined) return null;
+    for (const k of th) if (cao(k) !== len && w.length < 4 && Math.abs(k - r) > 1) w.push(k);
+    if (w.length < 4) return null; const o = [r, ...w];
+    return { q: `Cây BST trong hình. Chèn thêm số nào thì cây <b>${len ? 'cao thêm' : 'KHÔNG cao thêm'}</b>?`, fig: { t }, r, w: w.map(k => [k, `${k} rơi xuống ${len ? 'chỗ còn nông, cây vẫn cao như cũ.' : 'dưới lá sâu nhất, cây cao thêm.'}`]), tc: 1, dien: 0,
+      bay: 'Hỏi ngược. Thử chèn cả bốn số là phí giờ.', pro: `Tìm (các) lá ở tầng cuối: <b>${lvl(t, h - 1).join(', ')}</b>. Chỉ số nào rơi xuống ngay dưới chúng mới làm cây cao thêm. Ghi khoảng số rơi vào đó rồi soi đáp án.`, d: [`tầng cuối: ${lvl(t, h - 1).join(' ')}`, `${r}: ${len ? 'rơi dưới tầng cuối' : 'không rơi dưới tầng cuối'}`], F: [{ t, hl: Object.fromEntries(lvl(t, h - 1).map(k => [k, 'path'])), cap: 'Các lá ở tầng cuối' }, { t: chen(t, r), hl: { [r]: 'new' }, cap: `Chèn ${r}: ${len ? 'cây cao thêm' : 'chiều cao giữ nguyên'}` }], raw: { op: 'bst_cao', pre: pre(t), len, o } };
+  });
+
+  them('nguoc', 'bst-chen', 'Dãy chèn nào ra cây này', X => {
+    const t = cayDep(7), P = String(pre(t)), o = [], s = new Set(), ra = a => String(pre(buildBST(a))) === P;
+    const tron = () => { const a = [t.k], cho = [t.l, t.r].filter(Boolean); while (cho.length) { const [n] = cho.splice(X.ri(0, cho.length - 1), 1); a.push(n.k); if (n.l) cho.push(n.l); if (n.r) cho.push(n.r); } return a; };
+    const r = tron(); for (let i = 0; i < 200 && o.length < 4; i++) { const a = tron(), u = X.ri(1, a.length - 1), v = X.ri(1, a.length - 1); [a[u], a[v]] = [a[v], a[u]]; if (!ra(a) && !s.has(String(a))) { s.add(String(a)); o.push(a); } }
+    if (o.length < 4 || String(r) === P) return null;
+    const loi = a => { const vt = Object.fromEntries(a.map((k, i) => [k, i])), n = nodes(t).find(n => [n.l, n.r].some(c => c && vt[c.k] < vt[n.k])); if (!n) return 'Chèn thử thì ra cây khác.'; const c = [n.l, n.r].find(c => c && vt[c.k] < vt[n.k]); return `${c.k} chèn trước cha nó là ${n.k}, nên cây khác hẳn.`; };
+    return { q: 'Chèn lần lượt theo dãy nào vào BST rỗng thì ra <b>đúng cây trong hình</b>?', fig: { t }, r, w: o.map(a => [a, loi(a)]), tc: 1, dien: 0, bay: 'Dãy đúng không cần giống Preorder. Nhiều dãy khác nhau vẫn ra cùng một cây.', pro: 'Chỉ cần một điều kiện: <b>cha phải đứng trước con</b>. Lấy từng cặp cha con trên hình, soi trong dãy. Gặp con đứng trước cha là loại.', d: nodes(t).flatMap(n => [n.l, n.r].filter(Boolean).map(c => `${n.k} trước ${c.k}`)).slice(0, 6), F: BS.insSeqFrames(r).F, raw: { op: 'bst_day', pre: pre(t), o: [r, ...o] } };
+  });
+
+  them('sai', 'bst-xoa', 'Xóa rồi chèn, có gài “tất cả đều sai”', X => { const d = chuoi(X, false); return d && { ...d, bay: d.bay + ' Tự ra Preorder của mình trước, rồi mới nhìn bốn phương án.' }; });
+
+  // chỉ so với cha là chưa đủ
+  them('code', 'bst-code-day', 'Hàm kiểm tra BST bị thiếu', X => {
+    const gan = t => !t || ((!t.l || t.l.k < t.k) && (!t.r || t.r.k > t.k) && gan(t.l) && gan(t.r)), that = t => { const a = ino(t); return a.every((x, i) => !i || a[i - 1] < x); };
+    const g = n => { for (;;) { const t = buildBST(X.so(n, 5, 60)); if (H(t) === 3) return t; } }, doiSo = t => { t = cl(t); const n = X.pick(nodes(t).filter(n => n !== t)); n.k = X.moi(ino(t), 5, 60); return t; };
+    let r = null, w = [], i = 0; const s = new Set(); while (i++ < 400 && (!r || w.length < 4)) { const t = i % 3 ? doiSo(g(X.ri(5, 6))) : g(X.ri(5, 6)), b = ngoac(t); if (s.has(b)) continue; s.add(b); if (gan(t) && !that(t)) r = r || t; else if (w.length < 4 && (w.filter(x => that(x)).length < 2 || !that(t))) w.push(t); }
+    if (!r || w.length < 4) return null; const hong = ino(r).findIndex((x, i, a) => i && a[i - 1] > x);
+    return { q: `Hàm này định kiểm tra cây có phải BST không. Với cây nào thì nó trả về <b>true</b> dù cây <b>không phải BST</b>? (Dạng ngoặc: gốc(trái, phải), N là trống.)${DT.ma(`bool ok(Node* r) {\n  if (!r) return true;\n  if (r->left && r->left->key > r->key) return false;\n  if (r->right && r->right->key < r->key) return false;\n  return ok(r->left) && ok(r->right);\n}`)}`,
+      r: ngoac(r), w: w.map(t => [ngoac(t), that(t) ? 'Cây này là BST thật, hàm trả true là đúng.' : 'Có con sai chỗ với cha ngay, hàm bắt được và trả false.']), tc: 1, dien: 0, bay: 'Hàm chỉ so con với <b>cha</b>. Nút cháu có thể đúng với cha mà sai với ông.', pro: `Đọc Inorder từng cây. Cây cần tìm: từng cặp cha con đều ổn, nhưng Inorder không tăng dần: ${ino(r).join(', ')}, chỗ ${ino(r)[hong - 1]} đứng trước ${ino(r)[hong]} là hỏng. Muốn đúng thì phải truyền thêm cận trên và cận dưới.`, d: [`Inorder: ${ino(r).join(' ')}`, `${ino(r)[hong - 1]} > ${ino(r)[hong]} → không phải BST`], F: [{ t: r, hl: { [ino(r)[hong - 1]]: 'bad', [ino(r)[hong]]: 'bad' }, cap: 'Từng cặp cha con thì ổn, nhưng cả cây thì sai' }], raw: { op: 'bst_gia', o: [ngoac(r), ...w.map(ngoac)] } };
+  });
+
+  const FACT = [
+    ['Cây nhị phân cao h (cây một nút cao 1) có {nhiều nhất|đúng} 2^h − 1 nút.', 'Ít nhất thì chỉ h nút.'],
+    ['Mọi nút trong cây, {trừ gốc|kể cả gốc}, đều có bậc vào bằng 1.', 'Gốc không ai trỏ vào, bậc vào 0.'],
+    ['Đọc BST theo {Inorder|Preorder} thì ra dãy tăng dần.', 'Trái, gốc, phải là nhỏ tới lớn.'],
+    ['Tìm trong BST xấu nhất tốn {O(n)|O(log n)}.', 'Cây có thể lệch thành đường thẳng.'],
+    ['Chèn một số vào BST thường thì số đó {luôn|không phải lúc nào cũng} trở thành lá.', 'BST không chen vào giữa, không quay.'],
+    ['Cùng một tập số, chèn theo thứ tự khác nhau thì {có thể|không thể} ra cùng một BST.', 'Ví dụ 2 1 3 và 2 3 1 ra cùng một cây.'],
+    ['Biết Preorder và {Inorder|Postorder} của cây nhị phân bất kỳ thì dựng lại được đúng một cây.', 'Preorder với Postorder thì nút một con không biết nằm trái hay phải.'],
+    ['Chỉ cần Preorder là dựng lại được {BST|cây nhị phân bất kỳ}.', 'BST thì Inorder có sẵn: xếp tăng dần.'],
+    ['Cây complete {không nhất thiết|chắc chắn} là cây full.', 'Nút trong cuối có thể chỉ có con trái.'],
+    ['Độ sâu của một nút bằng số {tổ tiên|con cháu} của nó.', 'Từ nút đi lên gốc gặp bao nhiêu nút thì sâu bấy nhiêu.'],
+    ['Số nhỏ nhất của BST {không có con trái|luôn là lá}.', 'Nó vẫn có thể có con phải.'],
+    ['Mọi cây nhị phân khác rỗng: số lá bằng số nút {đủ hai con|có con} cộng 1.', 'Nút một con không làm đổi số lá.'],
+    ['Xóa nút có hai con khỏi BST: thay nó bằng số lớn nhất của nhánh {trái|phải} thì vẫn là BST.', 'Hoặc nhỏ nhất của nhánh phải.'],
+    ['Nút mới chèn vào BST có thể làm chiều cao tăng {nhiều nhất 1|2 hoặc hơn}.', 'Mỗi lần chỉ thêm một lá.'],
+  ];
+  them('chu', 'bst-lt', 'Cây: một chữ lật nghĩa', chu(FACT, 'cây nhị phân và BST'));
+  KHO.FACT = FACT;
+})();
 </script>
 <script>
 {
@@ -2759,7 +2948,7 @@ function home() {
   <div class="dang">${MYCARDS.map(c => { const [k, t] = HOT(c.w); return `<button data-c="${c.id}" class="${st(c.id)}"><i class="dot"></i><b>${c.ten}</b><span class="${k}">${t}</span></button>`; }).join('')}</div>
   <h2 class="sec">Đánh ải tính giờ <small>${PER} câu mỗi ải, sai 3 câu là thua · đã qua ${done}/${N}</small></h2>
   <div class="map">${LEVELS.map((L, i) => `<button class="lv" data-i="${i}"><span class="no">${i + 1}</span><b>${L[0]}</b><span>⏱ ${L[1]} giây mỗi câu</span><span class="stars">${stars(save.stars[i] || 0)}</span></button>`).join('')}
-    <button class="lv boss" data-i="-1"><span class="no">∞</span><b>Tử chiến</b><span>Câu khó trộn lẫn, một mạng, đồng hồ ngắn dần.</span><span class="stars">Kỷ lục ${save.best}</span></button></div>`;
+    <button class="lv boss" data-i="-1"><span class="no">∞</span><b>Tử chiến</b><span>Câu khó và câu quỷ trộn lẫn, một mạng, đồng hồ ngắn dần.</span><span class="stars">Kỷ lục ${save.best}</span></button></div>`;
   $$('.lv').forEach(b => b.onclick = () => +b.dataset.i < 0 ? start(-1) : cheat(+b.dataset.i));
   $$('.dang button').forEach(b => b.onclick = () => tram(b.dataset.c));
   scrollTo(0, 0);
@@ -2850,6 +3039,8 @@ function mau() { // mở bài mẫu: dừng giờ, tự so rồi tự chấm
   $$('.opt').forEach(b => b.onclick = () => answer(+b.dataset.j));
 }
 
+// câu quỷ của dạng c (hoặc bất kỳ): hạt để KHO dựng lại đúng câu đó
+const quy = c => { const xs = KHO.L.map((m, i) => i).filter(i => !c || KHO.L[i].c === c.id); return xs.length ? KHO.hat(xs[Math.floor(Math.random() * xs.length)]) : 0; };
 const DAGAP = new Set();
 function pickCard(c, s) {
   const lvs = LVC.map((l, i) => l.includes(c.id) ? i : -1).filter(i => i >= 0);
@@ -2869,13 +3060,15 @@ function ask() {
   let lv, seed, q;
   const want = S.tram || (DSA.card && byId[DSA.card]);
   const de = DSA.one && DSA.level === 90 ? DSA.forced : S.tram && S.n === 2 ? chot(S.tram) : 0;
+  const kho = de ? 0 : DSA.one && DSA.level === 80 ? DSA.forced : S.tram ? S.n === 1 && quy(S.tram) : S.boss && Math.random() < 0.6 && quy(); // trạm: câu 1 dễ, câu 2 quỷ, câu 3 đề thật
   if (de) { lv = 90; seed = de; q = DT.cau(THAT.find(x => x.id === de)); }
+  else if (kho) { lv = 80; seed = kho; q = KHO.gen(kho); }
   else if (want) [lv, seed, q] = pickCard(want, DSA.card ? +PQ.get('s') : Math.random() * 2147483645);
   else { lv = S.boss ? [4, 5, 6, 7][Math.floor(Math.random() * 4)] : S.lv; seed = DSA.seed(); E.setSeed(seed); q = E.gen(lv); }
-  if (!de && TUDIEN && dienDuoc(q)) dienHoa(q);
+  if (kho ? q.tu || TUDIEN && q.ghi : !de && TUDIEN && dienDuoc(q)) dienHoa(q);
   document.body.classList.toggle('tudien', !!q.dien);
   Object.assign(S, { qlv: lv, seed, q, go: '', conf: null, help: false, done: false, used: 0, t0: performance.now(), card: cardOf(TOPIC.id, q.type) });
-  S.limit = DSA.limit(de ? q.tl ? 1800 : q.dien ? 300 : 180 : Math.round(LEVELS[lv][1] * S.tmul * (q.dien ? 1.6 : 1)));
+  S.limit = DSA.limit(de ? q.tl ? 1800 : q.dien ? 300 : 180 : Math.round((kho ? q.giay : LEVELS[lv][1]) * S.tmul * (q.dien ? kho ? 1.2 : 1.6 : 1)));
   const c = S.card, mock = DSA.mode === 'mock';
   app.innerHTML = `
   <div class="bar"><div class="top"><button class="back" id="bk">← Thoát</button>
@@ -2884,7 +3077,7 @@ function ask() {
     <span class="prog">${S.boss ? 'Câu ' + (S.n + 1) : `Câu ${S.n + 1}/${S.per}`}</span>
     <span class="tleft" id="tl">${S.limit}s</span></div>
   <div class="timer" id="tm"><i id="tb"></i></div></div>
-  <div class="q"><div class="qh"><span class="tag">${q.that ? `Đề thật ${tenDe(q.that)} · ` : ''}${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
+  <div class="q"><div class="qh"><span class="tag">${q.that ? `Đề thật ${tenDe(q.that)} · ` : q.bay ? '😈 Câu quỷ · ' : ''}${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
     <div class="stem">${q.stem}</div>
     ${mock ? '' : wordsHTML(q)}
     ${q.fig ? `<div class="fig">${drawFig(q.fig)}</div>` : ''}
@@ -2956,7 +3149,7 @@ function help() {
   if (h.innerHTML) { h.innerHTML = ''; S.t0 = performance.now(); $('#sos').textContent = '🆘 Chưa biết làm'; return; }
   S.used += performance.now() - S.t0; S.t0 = 0; S.help = true; $('#sos').textContent = '✕ Đóng, làm tiếp';
   h.innerHTML = `<div class="hp"><p class="pau">⏸ Đồng hồ đang dừng. Đọc xong thì làm.</p>${cardHTML(c)}
-    ${S.q.codeVi && !S.q.tl ? `<h3>Code này nói gì</h3>${viHTML(S.q, true)}` : ''}${vidHTML(clipsOf(c, S.q), 'Clip dạng này')}
+    ${S.q.codeVi && !S.q.tl && !S.q.bay ? `<h3>Code này nói gì</h3>${viHTML(S.q, true)}` : ''}${vidHTML(clipsOf(c, S.q), 'Clip dạng này')}
     <button class="big" id="try">Hiểu rồi, làm tiếp</button></div>`;
   $('#try').onclick = () => { help(); $('.opts,.dien,.tl').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   h.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2985,17 +3178,18 @@ function answer(j) {
   head();
   const last = S.boss ? S.hearts === 0 : S.n + 1 >= S.per || S.hearts === 0, R = q.dien ? esc(q.dien) : 'ABCDE'[q.ans];
   const say = q.tl ? good ? 'Tốt. Mai viết lại một lần nữa cho chắc tay.' : 'Không sao. Chép lại bài mẫu một lần, mai tự viết lại.' : j === -1 ? `Hết giờ. Đáp án là <b>${R}</b>.` : good ? CHEER[(S.combo + S.n) % CHEER.length] : `Sai. ${q.dien && S.go && tach(q.dien, q).length === 1 ? `Mày ghi <b>${esc(S.go.trim())}</b>. ` : ''}Đáp án là <b>${R}</b>. ${esc(q.opts[j][1])}`;
-  const count = q.raw && q.raw.op === 'count';
+  const count = q.raw && /^(count|chu)$/.test(q.raw.op), kb = q.bay && KIEUBAY[q.quy];
   document.body.classList.add('ans');
   $('#sol').innerHTML = `<div class="sol">
     <div class="verdict ${good ? 'good' : 'bad'}"><span>${good ? '✔' : '✘'}</span><p>${say}</p><span class="gain">${good && !q.tl ? '+' + gain + ' XP · ' + Math.round(sec) + 's' : ''}</span></div>
     ${q.dien && !good ? soi(q) : ''}
+    ${kb ? `<div class="box bayq"><h3>😈 Bẫy: ${kb[0]}</h3><p>${q.bay}</p><p><b>Né</b>${kb[2]}</p></div>` : ''}
     ${count ? `<div class="box"><h3>Từng câu một</h3>${q.pro}</div>` : ''}
     ${q.codeVi ? `<div class="box"><h3>Code này nói gì</h3>${viHTML(q)}</div>` : ''}
     ${q.frames.length ? `<div class="box film"><h3>${q.frames[0].run ? 'Xem code chạy từng dòng' : 'Làm từng bước'}</h3>${q.note ? `<p class="pro" style="margin:0 0 10px">${esc(q.note)}</p>` : ''}<div class="stage" id="stg"></div><div class="cap" id="cap"></div>
       <div class="ctl"><button id="pv" aria-label="Bước trước">◀</button>${q.frames.length > (innerWidth < 600 ? 5 : 14) ? `<input type="range" id="sl" min="0" max="${q.frames.length - 1}" value="0" aria-label="Kéo tới bước">` : '<span class="dots" id="dt"></span>'}<button id="nx" aria-label="Bước sau">▶</button><button id="pl">Chạy lại</button></div></div>` : ''}
     <div class="box"><h3>${q.draft.length ? 'Ra giấy chỉ cần ghi thế này' : 'Làm thế này'}</h3>${q.draft.length ? `<div class="draft">${q.draft.map(l => `<div>${esc(l)}</div>`).join('')}</div>` : ''}${count ? '' : `<p class="pro">${q.pro}</p>`}</div>
-    <div class="nho1"><p><b>Nhớ</b>${c.nho}</p>${q.tip ? `<p><b>Mẹo</b>${q.tip}</p>` : ''}<p><b>Bẫy</b>${c.bay}</p></div>
+    <div class="nho1"><p><b>Nhớ</b>${c.nho}</p>${q.tip ? `<p><b>Mẹo</b>${q.tip}</p>` : ''}${kb ? '' : `<p><b>Bẫy</b>${c.bay}</p>`}</div>
     ${vidHTML(clipsOf(c, q), 'Clip: ' + c.ten)}
     <details class="dg"><summary><b>Xem lại cách làm dạng này</b></summary>${cardHTML(c)}</details>
     ${good || SHOW ? '' : DSA.causeHTML()}

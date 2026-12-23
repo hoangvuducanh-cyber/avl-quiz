@@ -507,6 +507,9 @@ code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
 .tl .big{margin:0}
 #mau2{grid-column:1/-1;justify-content:center;font:700 16px "Be Vietnam Pro",system-ui,sans-serif}
 .xoa-gach{position:absolute;z-index:2;min-height:44px;width:146px;padding:0 10px;border:1.5px solid var(--brick-ink);border-radius:10px;background:var(--card);color:var(--brick-ink);font-family:inherit;font-weight:700;font-size:14px;white-space:nowrap}
+/* câu quỷ: hộp vạch bẫy ngay dưới kết quả */
+.bayq{border-color:var(--brick)}.bayq h3{color:var(--brick)}.bayq p{margin:0 0 8px;font-size:17px;line-height:1.5}.bayq p:last-child{margin:0;font-weight:700}
+.bayq p:last-child b{display:inline-block;margin-right:8px;font-size:13.5px;font-weight:800;padding:1px 9px;border-radius:var(--r-pill);background:var(--moss);color:var(--on-moss)}
 </style>
 </head>
 <body>
@@ -749,7 +752,7 @@ const CARDS = [
     b: ['Mỗi khóa ghi dãy ô đã ghé.', 'Ô có người: gạch ✗ rồi ghé ô tiếp.', 'Đếm hết dấu ✗.'], bay: 'Đếm số LẦN đụng, không phải số khóa bị đụng.', nho: 'Mỗi ✗ là một lần đụng.' },
   { id: 'bam-la', t: 'hash', re: /Công thức dò lạ/, ten: 'Công thức dò lạ', w: 3, p: 4, clip: ['v11c', 'v20d'],
     hoi: 'Đề cho công thức như (h + 2i + 1) mod m, chèn rồi hỏi kết quả.', nhin: 'Thay i = 0, 1, 2 vào để ra dãy bước nhảy trước khi làm.',
-    b: ['Tính bước nhảy cho i = 0, 1, 2, 3.', 'Lấy ô gốc cộng bước nhảy.', 'Lần nào cũng cộng vào ô GỐC, không cộng dồn.'], vd: '2i + 1: nhảy 1, 3, 5, 7. Lần đầu đã lệch 1 ô.', bay: 'Tưởng lần thử đầu luôn đứng ở ô gốc.', nho: 'Thay i vào, đừng tin tên gọi.' },
+    b: ['Tính bước nhảy cho i = 0, 1, 2, 3.', 'Lấy ô gốc cộng bước nhảy.', 'Lần nào cũng cộng vào ô GỐC, không cộng dồn.'], vd: 'Đụng thì dò 2i + 1: gốc, rồi +1, +3, +5.', bay: 'Ô gốc còn trống mà đã nhảy +1 theo công thức.', nho: 'Thay i vào, đừng tin tên gọi.' },
   { id: 'bam-tt', t: 'hash', re: /^Dò tuyến tính/, ten: 'Dò tuyến tính', w: 8, p: 5, clip: ['v11b'],
     hoi: 'Ô đã có người thì sang ô kế bên, tới khi có chỗ.', nhin: 'Kẻ hàng ô 0 tới m − 1 ra nháp.',
     b: ['Khóa mod m ra ô gốc.', 'Có người: sang phải 1 ô. Hết bảng: vòng về ô 0.', 'Trống thì ngồi.'], vd: 'm = 7, ô 5 và 6 có người, khóa gốc 5 → 5 ✗, 6 ✗, 0 ✓.', bay: 'Quên vòng về ô 0.', nho: 'Gốc, +1, +2, +3.' },
@@ -1051,7 +1054,18 @@ const clipsOf = (c, q) => [...new Set([...(q && q.raw && QCLIP[q.raw.op === 'tra
 // bỏ A, B, C, D đi mà vẫn hỏi được: đáp án là một số hoặc một dãy số, và đề không bắt chọn trong các dãy cho sẵn
 const KHONGDIEN = /Đếm phát biểu|Đọc code|dist|Đường đi ngắn|Đếm đụng độ|Khóa gây|Trong stack|Trong queue|Suy ngược|Topo hợp lệ|Topo nào|topo nào|BST sai|BST hợp lệ|Kiểm tra|3 lần|Dịch đồng loạt|Kích thước|TPLT/;
 const dienDuoc = q => /^\[?(-?\d+|_)((, | | → )(-?\d+|_))*\]?$/.test(q.opts[q.ans][0]) && !KHONGDIEN.test(q.type) && !/(dãy|mảng|nhóm|bộ|cây) (khóa |số )?nào|dưới đây (là|có)|phát biểu/i.test(q.stem);
-if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP, dienDuoc };
+// 8 kiểu bẫy của đề trường: [tên, cách gài, cách né, mã câu đề thật dính kiểu này]
+const KIEUBAY = {
+  quy: ['Đổi quy ước', 'Đếm từ 0 hay từ 1, cây một nút cao 0 hay 1, lấy số thay bên trái hay bên phải.', 'Khoanh tròn quy ước trong đề trước khi làm.', [20114, 22149, 23141, 21123]],
+  lech: ['Hỏi lệch', 'Bắt trace cả cây rồi hỏi một con số khác: số lá, tổng mức 2, đỉnh thứ 4.', 'Trace xong đọc lại câu hỏi một lần nữa.', [21120, 22144, 22101, 21122, 21110]],
+  ct: ['Công thức bị sửa', 'Nhìn quen nhưng bị đổi một chỗ: 2i², (3k + 2) mod m, heap 3 con, cây khung lớn nhất.', 'Thay i = 0, 1, 2 vào trước. Đừng làm theo thói quen.', [22102, 20111, 20117, 21107]],
+  nguoc: ['Hỏi ngược', 'Cho kết quả, hỏi đầu vào: chèn số nào, bộ nào, dãy nào.', 'Tìm điều kiện trước, rồi mới soi đáp án. Đừng thử cả bốn.', [20108, 22104, 23103, 23114, 22118]],
+  dai: ['Chuỗi dài', 'Xóa, chèn, xóa liền tay. Sai một bước là hỏng hết.', 'Vẽ lại sau từng lệnh.', [22121, 21119, 21104, 22147, 20116]],
+  code: ['Code gài lỗi', 'Thiếu một dòng, lật một dấu. Hỏi nó chạy ra gì, không hỏi nó định làm gì.', 'Chạy đúng từng dòng, đừng tin tên hàm.', [23147, 23105, 23158, 23148]],
+  sai: ['Tất cả đều sai', 'Bốn phương án giống nhau gần hết, có khi không cái nào đúng.', 'Tự ra đáp số trước rồi mới nhìn phương án.', [23136, 23147, 23158, 23145, 23115]],
+  chu: ['Một chữ lật nghĩa', 'Luôn, chắc chắn, nhiều nhất. Đổi một chữ là câu đúng thành sai.', 'Gạch chân các chữ tuyệt đối, thử tìm một ví dụ ngược.', [22125, 22108, 21109, 22128, 23124]],
+};
+if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP, dienDuoc, KIEUBAY };
 </script>
 <script>// Lõi Đồ thị (Graph) + bộ sinh câu hỏi. Dùng chung cho trang (nhúng inline) và cho test bằng node.
 // Quy ước BK (trích xuất từ slide Graph.pdf + đề CK-HK211/221/231/Quiz40/241G/R241):
@@ -3246,6 +3260,204 @@ void dijkstra(int src) {
     { id: 21122, c: 'g-krus', q: '<b>Kruskal</b>: cạnh cùng trọng số thì lấy cạnh có tổng hai đỉnh nhỏ hơn trước. Tổng trọng số của cạnh được chọn thứ <b>1, 5 và 6</b>?', fig: g22, dien: '11', F: () => kr(g22), pro: 'Xếp cạnh từ nhỏ lên: 2-5 (1), 1-3 (3), 2-4 (3), 1-6 (4), 5-6 (4), 0-4 (6). Sáu cạnh này không tạo vòng nào. Lấy cạnh thứ 1, 5, 6: 1 + 4 + 6.', d: ['1) 2-5: 1', '2) 1-3: 3 · 3) 2-4: 3', '4) 1-6: 4 · 5) 5-6: 4', '6) 0-4: 6', '1 + 4 + 6 = 11'] },
   ];
 })();
+
+// Kho câu quỷ: câu sinh ngẫu nhiên, khó cỡ đề thật và có cài bẫy. Kiểu bẫy (KIEUBAY) nằm ở cards.js.
+// Hạt = số thứ tự mẫu * 1e6 + số ngẫu nhiên. Sổ lỗi lưu hạt này, nên mẫu mới chỉ được thêm vào CUỐI mỗi file.
+// Mỗi mẫu trả về { q: đề, r: đáp án, w: [[giá trị sai, dính bẫy gì]], so: đệm thêm số lân cận, tc: cho phép gài "Tất cả đều sai",
+//                  bay: bẫy nằm ở đâu, pro: cách làm, d: nháp, fig, F: khung hình, raw: số liệu để kiem.py giải lại }
+const KHO = (() => {
+  const L = [], S = v => Array.isArray(v) ? v.join(', ') : String(v);
+  let x0 = 1;
+  const rnd = () => (x0 = x0 * 48271 % 2147483647) / 2147483647;
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = a => a[Math.floor(rnd() * a.length)];
+  const shuffle = b => { const a = [...b]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const X = { rnd, ri, pick, shuffle, so: (n, lo = 5, hi = 95) => { const s = new Set(); while (s.size < n) s.add(ri(lo, hi)); return [...s]; }, moi: (co, lo = 5, hi = 95) => { let x; do x = ri(lo, hi); while (co.includes(x)); return x; } };
+  function goi(d, m, i) {
+    const R = S(d.r), seen = new Set([R]), W = [];
+    for (const [v, y] of d.w) { if (v === null || v === undefined || Number.isNaN(v)) continue; const s = S(v); if (seen.has(s) || !s) continue; seen.add(s); W.push([s, y]); }
+    if (d.so) for (const k of shuffle([1, -1, 2, -2, 3])) { const v = d.r + k; if (v >= 0 && !seen.has(String(v))) { seen.add(String(v)); W.push([String(v), 'Lệch vài đơn vị. Soi lại từng dòng nháp.']); } }
+    if (W.length < 3) return null;
+    const gai = !!d.tc && rnd() < (m.k === 'sai' ? 1 : 0.3), an = gai && W.length > 3 && rnd() < (m.k === 'sai' ? 0.45 : 0.25);
+    const opts = shuffle(an ? W.slice(0, 4) : [[R, 'Đúng.'], ...W.slice(0, 3)]);
+    if (gai) opts.push([d.tcChu || 'Tất cả đều sai', an ? 'Đúng.' : 'Có một đáp án đúng ở trên mà.']);
+    const q = {
+      quy: m.k, mau: i, type: '@' + m.c, stem: d.q, fig: d.fig || null, keys: d.keys || null, opts, ans: an ? opts.length - 1 : opts.findIndex(o => o[0] === R), frames: d.F || [], draft: d.d || [], bay: d.bay, giay: d.giay || 200, codeVi: d.codeVi,
+      pro: d.pro + (an && m.k !== 'chu' ? ` Đáp số thật là <b>${R.replace(/</g, '&lt;')}</b>, không có trong bốn phương án.` : ''), raw: { ...d.raw, op: d.raw.op, r: an ? null : R },
+    };
+    q.ghi = d.dien !== 0 && dienDuoc(q); q.tu = !gai && q.ghi && rnd() < 0.35; // ghi: bỏ phương án vẫn hỏi được, tu: hỏi kiểu tự điền luôn
+    return q;
+  }
+  function gen(s) {
+    const i = Math.floor(s / 1e6) % L.length; x0 = s * 7919 % 2147483646 + 1; rnd(); rnd();
+    for (let t = 0; t < 4000; t++) { const d = L[i].f(X), q = d && goi(d, L[i], i); if (q) return q; }
+    throw new Error('kho: không sinh được mẫu ' + i);
+  }
+  // "Một chữ lật nghĩa": mỗi câu viết {chữ đúng|chữ sai}, đổi đúng một chữ là thành câu sai
+  const doi = (s, k) => s.replace(/\{(.*?)\|(.*?)\}/g, (_, a, b) => k ? a : b), to = s => s.replace(/\{(.*?)\|(.*?)\}/g, (_, a, b) => `<b>${a}</b> (không phải “${b}”)`);
+  function chu(BANK, ve) {
+    return X => {
+      const sai = X.rnd() < 0.55, B = X.shuffle(BANK).slice(0, 5), [m, ...K] = B;
+      return { q: `Về <b>${ve}</b>, câu nào <b>${sai ? 'SAI' : 'ĐÚNG'}</b>?`, r: doi(m[0], !sai), w: K.map(x => [doi(x[0], sai), sai ? 'Câu này đúng. ' + x[1] : 'Câu này sai. ' + x[1]]), tc: 1, tcChu: sai ? 'Không câu nào sai' : 'Tất cả đều sai', giay: 110,
+        bay: 'Các câu chỉ khác sự thật đúng một chữ. Đọc lướt là thấy câu nào cũng quen, cũng đúng.', pro: `${B.map(x => to(x[0]) + ' ' + x[1]).join('<br><br>')}<br><br>`, d: B.slice(0, 4).map(x => (x[0].match(/\{(.*?)\|/g) || []).map(y => y.slice(1, -1)).join(', ')), dien: 0, raw: { op: 'chu', n: B.map(x => BANK.indexOf(x)), sai } };
+    };
+  }
+  return { L, X, S, gen, chu, doi, them: (k, c, ten, f) => { L.push({ k, c, ten, f }); }, hat: i => i * 1e6 + 1 + Math.floor(Math.random() * 999998) };
+})();
+// Câu quỷ: đồ thị.
+(() => {
+  const { them, chu, X } = KHO, tong = a => a.reduce((x, y) => x + y, 0), C2 = n => n * (n - 1) / 2, vo = 1e9;
+  // đồ thị nhỏ, chữ cái đặt lộn xộn trên hình; huong: có hướng, ts: trọng số khác nhau, dag: không có vòng
+  function ve(n, them, { huong, ts, dag, amTs } = {}) {
+    const L = 'ABCDEFGH'.slice(0, n).split(''), P = X.shuffle([...L.keys()]), E = [], co = new Set(), W = X.shuffle(Array.from({ length: 18 }, (_, i) => i + 1)); let g = 0;
+    const cho = (a, b) => { const k = Math.min(a, b) + '-' + Math.max(a, b); if (a === b || co.has(k)) return; co.add(k); const [u, v] = huong && !dag && X.rnd() < 0.45 ? [b, a] : [a, b]; E.push([P[u], P[v], ...(ts ? [W[E.length]] : [])]); };
+    for (let i = 1; i < n; i++) cho(X.ri(Math.max(0, i - 2), i - 1), i);
+    while (E.length < n - 1 + them && g++ < 90) { const a = X.ri(0, n - 2); cho(a, X.ri(a + 1, Math.min(n - 1, a + 3))); }
+    if (amTs) for (const e of X.shuffle([...E]).slice(0, amTs)) e[2] = -X.ri(1, 4);
+    if (!huong) E.forEach(e => { if (e[0] > e[1]) [e[0], e[1]] = [e[1], e[0]]; });
+    E.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const lay = GR.layoutGraph(n), coords = []; P.forEach((id, i) => { coords[id] = lay[i]; });
+    return { n, L, E, P, fig: { n, labels: L, coords, edges: E, directed: !!huong, weighted: !!ts, start: 0, hlNodes: {}, hlEdges: {}, dist: null, inDeg: null } };
+  }
+  const ke = (n, E, huong, lon) => { const a = Array.from({ length: n }, () => []); for (const [u, v] of E) { a[u].push(v); if (!huong) a[v].push(u); } a.forEach(x => x.sort((p, q) => lon ? q - p : p - q)); return a; };
+  const bfs = (a, s) => { const q = [s]; for (const u of q) for (const v of a[u]) if (!q.includes(v)) q.push(v); return q; }, dfs = (a, s, o = []) => { o.push(s); for (const v of a[s]) if (!o.includes(v)) dfs(a, v, o); return o; };
+  const dan = (G, o, chu) => o.map((v, i) => ({ ...G.fig, hlNodes: { ...Object.fromEntries(o.slice(0, i).map(x => [x, 'done'])), [v]: 'cur' }, cap: `${chu}: ${o.slice(0, i + 1).map(x => G.L[x]).join(' ')}` })), ten = (G, o) => o.map(v => G.L[v]).join(' '), canh = (G, e) => G.L[Math.min(e[0], e[1])] + G.L[Math.max(e[0], e[1])];
+  const manh = (n, E, bo = []) => { const d = [...Array(n).keys()], f = x => d[x] === x ? x : f(d[x]); for (const [u, v] of E) if (!bo.includes(u) && !bo.includes(v)) d[f(u)] = f(v); return new Set([...Array(n).keys()].filter(x => !bo.includes(x)).map(f)).size; };
+  const krus = (n, E, lon) => { const d = [...Array(n).keys()], f = x => d[x] === x ? x : f(d[x]), T = [], bo = []; for (const e of [...E].sort((a, b) => lon ? b[2] - a[2] : a[2] - b[2])) { const u = f(e[0]), v = f(e[1]); if (u === v) { if (T.length < n - 1) bo.push(e); } else { d[u] = v; T.push(e); } } return { T, bo, sum: tong(T.map(e => e[2])) }; };
+  const prim = (n, E, s) => { const S = [s], T = []; while (S.length < n) { const e = E.filter(e => S.includes(e[0]) !== S.includes(e[1])).sort((a, b) => a[2] - b[2])[0]; T.push(e); S.push(S.includes(e[0]) ? e[1] : e[0]); } return T; };
+  const khungCay = (G, T, chu) => T.map((e, i) => ({ ...G.fig, hlEdges: { ...Object.fromEntries(T.slice(0, i).map(x => [`${x[0]}-${x[1]}`, 'tree'])), [`${e[0]}-${e[1]}`]: 'cur' }, cap: `${chu} thứ ${i + 1}: ${canh(G, e)} (${e[2]})` }));
+
+  them('lech', 'g-bfs', 'BFS hay DFS, đỉnh đó được thăm thứ mấy', X => {
+    const G = ve(X.ri(7, 8), X.ri(2, 3), { huong: X.rnd() < 0.4 }), a = ke(G.n, G.E, G.fig.directed), B = bfs(a, 0), D = dfs(a, 0); if (B.length < G.n - 1 || String(B) === String(D)) return null;
+    const la = X.pick(['BFS', 'DFS']), o = la === 'BFS' ? B : D, k = la === 'BFS' ? D : B, c = o.filter(v => k.includes(v) && o.indexOf(v) !== k.indexOf(v) && o.indexOf(v) > 2); if (!c.length) return null; const t = X.pick(c), r = o.indexOf(t); const hoi = X.rnd() < 0.5;
+    return { q: `Chạy <b>${la}${la === 'DFS' ? ' đệ quy' : ''}</b> từ A, đỉnh kề xét theo bảng chữ cái. ${hoi ? `Tính cả A là thứ nhất, <b>${G.L[t]}</b> được thăm <b>thứ mấy</b>?` : `Có mấy đỉnh được thăm <b>trước</b> ${G.L[t]} (tính cả A)?`}`, fig: G.fig, r: hoi ? r + 1 : r, so: 1, w: [[k.indexOf(t) + (hoi ? 1 : 0), `Dính bẫy: đó là ${la === 'BFS' ? 'DFS' : 'BFS'}.`], [hoi ? r : r + 1, hoi ? 'Đó là số đỉnh đứng trước nó.' : `Đếm luôn cả ${G.L[t]}.`]],
+      bay: 'Chữ “trước” và “thứ mấy” lệch nhau một. BFS với DFS lại ra hai số khác nhau nữa.', pro: `Viết hết thứ tự ra rồi mới đếm. ${la === 'BFS' ? 'BFS: hàng đợi, ai vào trước ra trước, đánh dấu ngay lúc cho vào.' : 'DFS: gặp đỉnh kề chưa thăm là lao xuống ngay, hết đường mới lùi.'}`, d: [`${la}: ${ten(G, o)}`, `${G.L[t]} đứng thứ ${r + 1}`], F: dan(G, o, la), raw: { op: 'g_thu', n: G.n, E: G.E, h: G.fig.directed, la, t, hoi } };
+  });
+
+  them('quy', 'g-dfs', 'Ưu tiên chữ lớn trước', X => {
+    const G = ve(X.ri(6, 7), X.ri(2, 3)), la = X.pick(['BFS', 'DFS']), f = la === 'BFS' ? bfs : dfs, k = la === 'BFS' ? dfs : bfs, a = ke(G.n, G.E, false, true), b = ke(G.n, G.E, false), o = f(a, 0); if (String(o) === String(f(b, 0))) return null;
+    return { q: `Chạy <b>${la}${la === 'DFS' ? ' đệ quy' : ''}</b> từ A. Có nhiều đỉnh kề thì chọn chữ <b>đứng SAU trong bảng chữ cái</b> trước (Z trước A). Thứ tự thăm là:`, fig: G.fig, r: ten(G, o), tc: 1, w: [[ten(G, f(b, 0)), 'Dính bẫy quy ước: đó là chọn A trước Z như thường lệ.'], [ten(G, k(a, 0)), `Đó là ${la === 'BFS' ? 'DFS' : 'BFS'}.`], [ten(G, k(b, 0)), `Đó là ${la === 'BFS' ? 'DFS' : 'BFS'}, lại còn chọn A trước Z.`], [ten(G, [o[0], o[2], o[1], ...o.slice(3)]), 'Đỉnh thứ hai và thứ ba bị đảo chỗ.']],
+      bay: 'Đề lật thứ tự ưu tiên. Ai làm theo thói quen đều thấy đáp số của mình có trong phương án.', pro: 'Trước khi chạy, viết danh sách kề của từng đỉnh theo đúng thứ tự đề bảo. Xong rồi cứ đọc từ trái sang.', d: [...a.map((x, i) => `${G.L[i]}: ${ten(G, x)}`), `${la}: ${ten(G, o)}`], F: dan(G, o, la), raw: { op: 'g_lon', n: G.n, E: G.E, la } };
+  });
+
+  them('quy', 'g-dfs', 'Ma trận kề có hướng, có đỉnh không tới được', X => {
+    const n = X.ri(6, 7), G = ve(n, X.ri(2, 4), { huong: 1 }), M = Array.from({ length: n }, () => Array(n).fill(0)); G.E.forEach(([u, v]) => { M[u][v] = 1; }); const a = ke(n, G.E, true), E2 = G.E.map(([u, v]) => [v, u]), la = X.pick(['BFS', 'DFS']), f = la === 'BFS' ? bfs : dfs, o = f(a, 0), hoi = X.rnd() < 0.5; if (o.length === n || o.length < 3) return null; const V = o => hoi ? ten(G, o) : n - o.length, cot = f(ke(n, E2, true), 0), vh = f(ke(n, G.E, false), 0);
+    return { q: `Ma trận kề của đồ thị <b>có hướng</b> (dòng đi tới cột). Chạy ${la}${la === 'DFS' ? ' đệ quy' : ''} từ A, xét đỉnh kề theo bảng chữ cái. ${hoi ? 'Thứ tự thăm là:' : 'Có mấy đỉnh <b>không tới được</b>?'}${DT.bang(G.L, M)}`, r: V(o), so: !hoi, tc: hoi, w: [[V(cot), 'Dính bẫy: đọc theo cột. Dòng A mới là các mũi tên đi ra khỏi A.'], [V(vh), 'Dính bẫy: coi như vô hướng, đi ngược cả mũi tên.'], [hoi ? ten(G, (la === 'BFS' ? dfs : bfs)(a, 0)) : o.length, hoi ? `Đó là ${la === 'BFS' ? 'DFS' : 'BFS'}.` : 'Đó là số đỉnh tới được.'], [hoi ? G.L.join(' ') : null, 'Không phải đỉnh nào cũng tới được.'], [hoi ? ten(G, o.slice(0, -1)) : null, `Sót ${G.L[o.at(-1)]}.`]],
+      bay: 'Không có hình, mà lại có hướng. Đọc nhầm dòng với cột là đi ngược mũi tên.', pro: 'Dịch ma trận thành danh sách kề trước: đọc <b>từng dòng</b>, thấy số 1 thì ghi tên cột. Hết đường thì dừng, đừng nhảy sang đỉnh chưa tới.', d: [...a.map((x, i) => `${G.L[i]} → ${ten(G, x) || 'không có'}`), `${la}: ${ten(G, o)}`, `không tới: ${G.L.filter((_, i) => !o.includes(i)).join(' ')}`], F: dan(G, o, la), raw: { op: 'g_mt', n, M, la, hoi } };
+  });
+
+  const topoOk = (E, o) => { const v = Object.fromEntries(o.map((x, i) => [x, i])); return E.every(([a, b]) => v[a] < v[b]); };
+  const moi = (n, E) => { const R = [], d = Array(n).fill(0); E.forEach(e => d[e[1]]++); (function f(o) { if (R.length > 60) return; if (o.length === n) { R.push([...o]); return; } for (let v = 0; v < n; v++) if (!o.includes(v) && !d[v]) { E.forEach(e => { if (e[0] === v) d[e[1]]--; }); f([...o, v]); E.forEach(e => { if (e[0] === v) d[e[1]]++; }); } })([]); return R; };
+  them('sai', 'g-toposoi', 'Topo giống nhau gần hết', X => {
+    const G = ve(X.ri(6, 7), X.ri(2, 3), { huong: 1, dag: 1 }), R = moi(G.n, G.E); if (R.length < 3 || R.length > 60) return null; const o = X.pick(R), w = [], S = new Set(); for (let i = 0; i < 80 && w.length < 4; i++) { const a = [...X.pick(R)], j = X.ri(0, G.n - 2), k = Math.min(G.n - 1, j + X.ri(1, 2)); [a[j], a[k]] = [a[k], a[j]]; if (!topoOk(G.E, a) && !S.has(String(a))) { S.add(String(a)); w.push(a); } } if (w.length < 4) return null;
+    const loi = a => { const e = G.E.find(([u, v]) => a.indexOf(u) > a.indexOf(v)); return `Có mũi tên ${G.L[e[0]]} → ${G.L[e[1]]} mà ${G.L[e[1]]} lại đứng trước.`; };
+    return { q: 'Dãy nào là một thứ tự <b>topo</b> đúng của đồ thị?', fig: G.fig, r: ten(G, o), w: w.map(a => [ten(G, a), loi(a)]), tc: 1, dien: 0, bay: 'Topo có nhiều đáp án đúng. Đừng tự chạy ra một dãy rồi tìm dãy giống hệt.', pro: 'Cầm <b>từng mũi tên</b> đi soi từng dãy: đầu mũi tên phải đứng sau. Gặp một mũi tên sai là gạch cả dãy.', d: G.E.map(e => `${G.L[e[0]]} trước ${G.L[e[1]]}`), F: dan(G, o, 'Topo'), raw: { op: 'g_topo', n: G.n, E: G.E, o: [o, ...w] } };
+  });
+
+  them('nguoc', 'g-kahn', 'Có tất cả mấy thứ tự topo', X => {
+    const G = ve(X.ri(5, 6), X.ri(1, 3), { huong: 1, dag: 1 }), R = moi(G.n, G.E); if (R.length < 2 || R.length > 10) return null; const d = Array(G.n).fill(0); G.E.forEach(e => d[e[1]]++);
+    return { q: 'Đồ thị này có tất cả <b>mấy</b> thứ tự topo khác nhau?', fig: G.fig, r: R.length, so: 1, w: [[1, 'Chỉ có một khi lúc nào cũng chỉ có đúng một đỉnh sẵn sàng.'], [d.filter(x => !x).length, 'Đó là số đỉnh không có mũi tên đi vào lúc đầu.']], bay: 'Hỏi số lượng chứ không hỏi một dãy. Kiểu này hay bị đếm sót nhánh.', pro: 'Vẽ cây lựa chọn: mỗi bước ghi các đỉnh đang <b>không còn mũi tên đi vào</b>. Bước nào có hai đỉnh thì tách hai nhánh. Đếm số lá của cây lựa chọn.', d: R.slice(0, 10).map(o => ten(G, o)), F: dan(G, R[0], 'Một dãy topo'), giay: 220, raw: { op: 'g_dem', n: G.n, E: G.E } };
+  });
+
+  them('lech', 'g-dij', 'Dijkstra: hỏi thứ khác', X => {
+    const G = ve(X.ri(6, 7), X.ri(3, 4), { huong: X.rnd() < 0.5, ts: 1 }), h = G.fig.directed, D = Array(G.n).fill(vo), P = Array(G.n).fill(-1), S = [], sua = Array(G.n).fill(0), log = []; D[0] = 0;
+    while (S.length < G.n) { let u = -1; for (let v = 0; v < G.n; v++) if (!S.includes(v) && D[v] < vo && (u < 0 || D[v] < D[u])) u = v; if (u < 0) break; S.push(u); for (const [a, b, w] of G.E) for (const [x, y] of h ? [[a, b]] : [[a, b], [b, a]]) if (x === u && !S.includes(y) && D[u] + w < D[y]) { D[y] = D[u] + w; P[y] = u; sua[y]++; log.push(`${G.L[u]} sửa ${G.L[y]} = ${D[y]}`); } }
+    if (S.length < G.n || new Set(D).size < G.n) return null; const hoi = X.pick(['thu', 'sua', 'dist']), t = hoi === 'sua' ? sua.findIndex(x => x > 1) : X.ri(1, G.n - 1), k = X.ri(4, G.n - 1), a = ke(G.n, G.E, h); if (t < 0) return null;
+    const it = () => { const q = [0], c = { 0: 0 }; for (const u of q) for (const v of a[u]) if (!(v in c)) { const e = G.E.find(e => e[0] === u && e[1] === v || !h && e[0] === v && e[1] === u); c[v] = c[u] + e[2]; q.push(v); } return c[t]; }, canhIt = it(); if (hoi === 'dist' && canhIt === D[t]) return null; const F = GR.dijkstraTrace(G.n, G.E, h, 0, G.L).steps;
+    return { q: { thu: `Chạy Dijkstra từ A. Đỉnh nào được <b>chốt thứ ${k}</b> (A là thứ nhất)?`, sua: `Chạy Dijkstra từ A. Khoảng cách của <b>${G.L[t]}</b> được ghi mới <b>mấy lần</b> (tính cả lần đầu từ ∞)?`, dist: `Đường ngắn nhất từ A tới <b>${G.L[t]}</b> dài bao nhiêu?` }[hoi], fig: G.fig, r: hoi === 'thu' ? G.L[S[k - 1]] : hoi === 'sua' ? sua[t] : D[t], so: hoi !== 'thu',
+      w: hoi === 'thu' ? [[G.L[bfs(a, 0)[k - 1]], 'Đó là thứ tự BFS. Dijkstra chọn theo khoảng cách nhỏ nhất.'], [G.L[S[k]], `Đó là đỉnh thứ ${k + 1}.`], [G.L[S[k - 2]], `Đó là đỉnh thứ ${k - 1}.`], ...S.slice(1).map(v => [G.L[v], `Đó là đỉnh thứ ${S.indexOf(v) + 1}.`])] : hoi === 'sua' ? [[sua[t] - 1, 'Quên tính lần đầu từ ∞.'], [a.filter(x => x.includes(t)).length, 'Đó là số đỉnh nối tới nó. Đường dài hơn thì không ghi đè.']] : [[canhIt, 'Dính bẫy: đó là đường ít cạnh nhất, không phải đường ngắn nhất.'], [krus(G.n, G.E).sum, 'Đó là tổng cây khung.']],
+      bay: { thu: 'Trace đúng hết rồi mà đọc nhầm “chốt” với “được ghi khoảng cách” là sai.', sua: 'Chỉ đếm lần nào con số thật sự <b>nhỏ đi</b>.', dist: 'Đường đi thẳng, ít cạnh thường được gài làm phương án sai.' }[hoi], pro: 'Kẻ bảng: mỗi cột một đỉnh, mỗi dòng là một lần chốt. Số mới nhỏ hơn thì ghi đè, đừng tẩy số cũ. Nhìn bảng là trả lời được mọi kiểu hỏi.', d: [...log, `chốt: ${ten(G, S)}`, `dist: ${D.map((x, i) => G.L[i] + x).join(' ')}`], F: DT.phim(G.fig, F), giay: 240, raw: { op: 'g_dij', n: G.n, E: G.E, h, hoi, t, k } };
+  });
+
+  them('ct', 'g-krus', 'Cây khung LỚN nhất', X => {
+    const G = ve(X.ri(6, 7), X.ri(3, 5), { ts: 1 }), a = krus(G.n, G.E, true), b = krus(G.n, G.E), hoi = X.pick(['tong', 'canh']), k = X.ri(3, G.n - 1); if (hoi === 'canh' && canh(G, a.T[k - 1]) === canh(G, b.T[k - 1])) return null; const sx = [...G.E].sort((x, y) => y[2] - x[2]);
+    return { q: `Tìm cây khung có tổng trọng số <b>LỚN NHẤT</b> bằng kiểu Kruskal. ${hoi === 'tong' ? 'Tổng trọng số là:' : `Cạnh được chọn <b>thứ ${k}</b> là:`}`, fig: G.fig, r: hoi === 'tong' ? a.sum : canh(G, a.T[k - 1]), so: hoi === 'tong', w: hoi === 'tong' ? [[b.sum, 'Dính bẫy: đó là cây khung NHỎ nhất.'], [tong(sx.slice(0, G.n - 1).map(e => e[2])), `Lấy luôn ${G.n - 1} cạnh nặng nhất mà không né vòng.`], [tong(G.E.map(e => e[2])), 'Cộng hết mọi cạnh.']] : [[canh(G, b.T[k - 1]), 'Dính bẫy: đó là cây khung NHỎ nhất.'], [canh(G, sx[k - 1]), 'Quên né vòng.'], ...a.T.map((e, i) => [canh(G, e), `Đó là cạnh thứ ${i + 1}.`])],
+      bay: 'Chỉ đổi chữ “nhỏ” thành “lớn”. Đáp số của cây nhỏ nhất luôn nằm sẵn trong phương án.', pro: 'Làm y như Kruskal, chỉ xếp cạnh <b>giảm dần</b>. Cạnh nào khép vòng thì bỏ. Đủ n − 1 cạnh thì dừng.', d: [`xếp giảm: ${sx.map(e => canh(G, e) + e[2]).join(' ')}`, `lấy: ${a.T.map(e => canh(G, e)).join(' ')}`, `bỏ: ${a.bo.map(e => canh(G, e)).join(' ') || 'không'}`, `tổng ${a.sum}`], F: khungCay(G, a.T, 'Lấy cạnh'), raw: { op: 'g_lonnhat', n: G.n, E: G.E, hoi, k } };
+  });
+
+  them('lech', 'g-krus', 'Kruskal: cạnh nào bị loại', X => {
+    const G = ve(X.ri(6, 7), X.ri(4, 5), { ts: 1 }), a = krus(G.n, G.E), hoi = X.pick(['dau', 'so', 'cuoi']); if (!a.bo.length) return null; const cuoi = a.T.at(-1), sx = [...G.E].sort((x, y) => x[2] - y[2]);
+    return { q: `Chạy Kruskal tìm cây khung nhỏ nhất, dừng ngay khi đủ cạnh. ${{ dau: 'Cạnh <b>đầu tiên bị loại</b> vì khép vòng là:', so: 'Có mấy cạnh <b>bị loại</b> trước khi dừng?', cuoi: 'Cạnh <b>cuối cùng được chọn</b> là:' }[hoi]}`, fig: G.fig, r: hoi === 'dau' ? canh(G, a.bo[0]) : hoi === 'so' ? a.bo.length : canh(G, cuoi), so: hoi === 'so',
+      w: hoi === 'so' ? [[G.E.length - G.n + 1, 'Đó là mọi cạnh không nằm trong cây. Có cạnh chưa kịp xét tới vì đã đủ cây.'], [G.n - 1, 'Đó là số cạnh được chọn.']] : hoi === 'dau' ? [...a.bo.slice(1).map(e => [canh(G, e), 'Nó bị loại sau.']), [canh(G, sx.at(-1)), 'Đó là cạnh nặng nhất.'], ...a.T.slice(-3).map(e => [canh(G, e), 'Cạnh này được chọn.'])] : [[canh(G, sx[G.n - 2]), `Đó là cạnh nhẹ thứ ${G.n - 1}. Phải bỏ các cạnh khép vòng nữa.`], [canh(G, sx.at(-1)), 'Đó là cạnh nặng nhất, chưa kịp xét tới.'], [canh(G, a.bo.at(-1)), 'Cạnh này bị loại.'], ...a.T.slice(-4, -1).map(e => [canh(G, e), 'Cạnh này được chọn trước đó.'])],
+      bay: hoi === 'so' ? 'Cạnh chưa xét tới thì <b>không</b> tính là bị loại.' : 'Không hỏi tổng. Phải ghi lại từng cạnh lấy hay bỏ theo thứ tự.', pro: 'Xếp cạnh tăng dần thành một hàng, đi từ trái sang, đánh ✓ hoặc ✗. Hai đầu cạnh đã cùng một nhóm thì ✗.', d: [sx.map(e => canh(G, e) + e[2] + (a.T.includes(e) ? '✓' : a.bo.includes(e) ? '✗' : '')).join(' '), `đủ ${G.n - 1} cạnh thì dừng`], F: khungCay(G, a.T, 'Lấy cạnh'), raw: { op: 'g_krus', n: G.n, E: G.E, hoi } };
+  });
+
+  them('lech', 'g-prim', 'Prim và Kruskal, cạnh thứ k', X => {
+    const G = ve(X.ri(6, 7), X.ri(3, 5), { ts: 1 }), s = X.ri(0, G.n - 1), P = prim(G.n, G.E, s), K = krus(G.n, G.E).T, k = X.ri(2, G.n - 2), r = canh(G, P[k - 1]); if (r === canh(G, K[k - 1])) return null; const V = [s]; P.forEach(e => V.push(V.includes(e[0]) ? e[1] : e[0]));
+    return { q: `Chạy <b>Prim</b> từ đỉnh <b>${G.L[s]}</b>. Cạnh được chọn <b>thứ ${k}</b> là:`, fig: G.fig, r, w: [[canh(G, K[k - 1]), 'Dính bẫy: đó là Kruskal. Cùng một cây nhưng thứ tự lấy cạnh khác nhau.'], [canh(G, P[k]), `Đó là cạnh thứ ${k + 1}.`], [canh(G, P[k - 2]), `Đó là cạnh thứ ${k - 1}.`], ...(s ? [[canh(G, prim(G.n, G.E, 0)[k - 1]), 'Đó là khi bắt đầu từ A.']] : []), ...P.map((e, i) => [canh(G, e), `Đó là cạnh thứ ${i + 1}.`])],
+      bay: 'Hai thuật toán ra cùng cây khung, nên ai chạy nhầm vẫn thấy tổng đúng. Hỏi thứ tự là lộ ngay.', pro: 'Khoanh nhóm đỉnh đã lấy. Mỗi bước chỉ nhìn các cạnh <b>một đầu trong, một đầu ngoài</b>, lấy cạnh nhẹ nhất.', d: P.map((e, i) => `{${ten(G, V.slice(0, i + 1))}} → ${canh(G, e)}(${e[2]})`), F: khungCay(G, P, 'Prim lấy cạnh'), raw: { op: 'g_prim', n: G.n, E: G.E, s, k } };
+  });
+
+  them('nguoc', 'g-mst', 'Giảm trọng số tới mức nào thì được chọn', X => {
+    const G = ve(X.ri(6, 7), X.ri(3, 5), { ts: 1 }), T = krus(G.n, G.E).T, ng = G.E.filter(e => !T.includes(e)); if (!ng.length) return null; const e = X.pick(ng), duong = (u, v, b = -1) => { if (u === v) return []; for (const c of T) if (c !== b && c.slice(0, 2).includes(u)) { const d = duong(c[0] === u ? c[1] : c[0], v, c); if (d) return [c, ...d]; } return null; }, D = duong(e[0], e[1]), mx = Math.max(...D.map(c => c[2])), mn = Math.min(...D.map(c => c[2])), r = mx - 1; if (r < 1 || D.length < 2 || mx === e[2]) return null; const nang = D.find(c => c[2] === mx);
+    return { q: `Cạnh <b>${canh(G, e)}</b> (trọng số ${e[2]}) không nằm trong cây khung nhỏ nhất. Trọng số là số nguyên. Phải giảm nó xuống còn <b>nhiều nhất bao nhiêu</b> thì nó chắc chắn được chọn?`, fig: G.fig, r, so: 1, w: [[mx, `Bằng ${mx} thì hai cạnh ngang nhau, có thể vẫn chọn cạnh cũ. Chưa chắc chắn.`], [e[2] - 1, 'Giảm một đơn vị chưa đủ. Nó vẫn là cạnh nặng nhất trên vòng.'], [mn - 1 > 0 ? mn - 1 : mn, 'Không cần nhẹ hơn mọi cạnh trên vòng. Chỉ cần thắng cạnh nặng nhất.'], [mn, 'Đó là cạnh nhẹ nhất trên vòng.']],
+      bay: 'Tưởng phải chạy lại Kruskal nhiều lần. Thật ra chỉ cần nhìn một vòng.', pro: `Thêm ${canh(G, e)} vào cây khung thì ra đúng một vòng: ${D.map(c => `${canh(G, c)}(${c[2]})`).join(', ')}. Muốn vào cây, nó phải nhẹ hơn hẳn cạnh nặng nhất trên vòng là ${canh(G, nang)}(${mx}).`, d: [`cây: ${T.map(c => canh(G, c) + c[2]).join(' ')}`, `vòng: ${D.map(c => canh(G, c) + c[2]).join(' ')}`, `nặng nhất ${mx} → tối đa ${r}`], F: [{ ...G.fig, hlEdges: Object.fromEntries(T.map(c => [`${c[0]}-${c[1]}`, 'tree'])), cap: 'Cây khung nhỏ nhất hiện giờ' }, { ...G.fig, hlEdges: { ...Object.fromEntries(D.map(c => [`${c[0]}-${c[1]}`, 'tree'])), [`${nang[0]}-${nang[1]}`]: 'bad', [`${e[0]}-${e[1]}`]: 'cur' }, cap: `Vòng khép bởi ${canh(G, e)}. Phải thắng ${canh(G, nang)}(${mx})` }], raw: { op: 'g_giam', n: G.n, E: G.E, e: e.slice(0, 2) } };
+  });
+
+  const CT = {
+    lt: [() => [X.ri(6, 12), 0], n => `Đồ thị đơn vô hướng có <b>${n}</b> đỉnh. Ít nhất bao nhiêu cạnh thì <b>chắc chắn</b> liên thông, dù nối kiểu gì?`, n => C2(n - 1) + 1, n => [[n - 1, `Dính bẫy: ${n - 1} cạnh chỉ là CÓ THỂ liên thông. Nối vụng thì vẫn rời.`], [C2(n - 1), 'Vẫn còn cách để một đỉnh đứng riêng.'], [C2(n), 'Đó là đồ thị đầy đủ. Không cần nhiều vậy.'], [n, 'Có vòng rồi nhưng vẫn có thể còn đỉnh rời.']], n => `Trường hợp xấu nhất: ${n - 1} đỉnh nối kín với nhau, một đỉnh đứng riêng. Hết ${C2(n - 1)} cạnh vẫn chưa liên thông. Thêm một cạnh nữa là phải dính.`],
+    kt: [() => [X.ri(8, 14), X.ri(2, 4)], (n, k) => `Đồ thị đơn vô hướng có <b>${n}</b> đỉnh và đúng <b>${k}</b> thành phần liên thông. <b>Nhiều nhất</b> bao nhiêu cạnh?`, (n, k) => C2(n - k + 1), (n, k) => [[n - k, 'Đó là ít nhất, khi mỗi thành phần là một cây.'], [C2(n), 'Đó là khi chỉ có một thành phần.'], [C2(n - k), 'Dồn thiếu một đỉnh.'], [n - 1, 'Đó là số cạnh của một cây.']], (n, k) => `Để ${k - 1} đỉnh đứng riêng, dồn ${n - k + 1} đỉnh còn lại nối kín với nhau: ${n - k + 1} × ${n - k} / 2.`],
+    rung: [() => [X.ri(9, 25), X.ri(2, 5)], (n, k) => `Đồ thị vô hướng <b>không có vòng</b>, <b>${n}</b> đỉnh, <b>${k}</b> thành phần liên thông. Có bao nhiêu cạnh?`, (n, k) => n - k, (n, k) => [[n - 1, 'Đó là khi chỉ có một thành phần.'], [n - k + 1, 'Lệch một.'], [n + k, 'Phải trừ.']], (n, k) => `Mỗi thành phần là một cây, thiếu một cạnh so với số đỉnh của nó. ${k} thành phần thì thiếu ${k}.`],
+    huong: [() => [X.ri(5, 12), 0], n => `Đồ thị <b>có hướng</b>, đơn, không khuyên, có <b>${n}</b> đỉnh. Nhiều nhất bao nhiêu cạnh?`, n => n * (n - 1), n => [[C2(n), 'Dính bẫy: đó là vô hướng.'], [n * n, 'Tính luôn cả khuyên (đỉnh tự nối chính nó).'], [n * (n + 1), 'Cộng thay vì trừ.']], n => `Mỗi đỉnh có mũi tên tới ${n - 1} đỉnh còn lại. Đi và về là hai cạnh khác nhau.`],
+    dag: [() => [X.ri(5, 12), 0], n => `Đồ thị có hướng <b>không có vòng</b> (DAG), <b>${n}</b> đỉnh. Nhiều nhất bao nhiêu cạnh?`, n => C2(n), n => [[n * (n - 1), 'Dính bẫy: đó là có hướng nhưng cho phép vòng. Có cả đi lẫn về là thành vòng.'], [n - 1, 'Đó là cây.'], [n * n, 'Không có vòng thì cũng không có khuyên.']], n => `Xếp các đỉnh thành hàng theo thứ tự topo. Chỉ được nối từ trước ra sau, nên mỗi cặp đỉnh có nhiều nhất một cạnh: ${n} × ${n - 1} / 2.`],
+    ds: [() => [X.ri(6, 12), X.ri(12, 30)], (n, e) => `Đồ thị <b>vô hướng</b> ${n} đỉnh, <b>${e}</b> cạnh, lưu bằng danh sách kề. Tổng số nút trong mọi danh sách là:`, (n, e) => 2 * e, (n, e) => [[e, 'Dính bẫy: đó là đồ thị có hướng. Vô hướng thì mỗi cạnh nằm ở cả hai đầu.'], [n * n, 'Đó là số ô của ma trận kề.'], [n + 2 * e, 'Cộng luôn mảng đầu danh sách. Đề chỉ hỏi số nút trong các danh sách.'], [n + e, 'Đó là mảng đầu cộng số cạnh.']], (n, e) => `Cạnh AB nằm trong danh sách của A, và cả của B. Vậy là ${e} × 2.`],
+    ko: [() => [X.ri(5, 10), X.ri(6, 10)], (n, e) => `Ma trận kề của đồ thị đơn <b>vô hướng</b> ${n} đỉnh, <b>${e}</b> cạnh có bao nhiêu <b>số 0</b>?`, (n, e) => n * n - 2 * e, (n, e) => [[n * n - e, 'Dính bẫy: vô hướng thì mỗi cạnh chiếm hai ô.'], [2 * e, 'Đó là số ô bằng 1.'], [n * (n - 1) - 2 * e, 'Quên đường chéo. Đường chéo cũng toàn số 0.']], (n, e) => `Cả bảng ${n} × ${n} = ${n * n} ô. Mỗi cạnh chiếm hai ô số 1.`],
+  };
+  them('quy', 'g-luu', 'Công thức đếm cạnh, đổi một chữ', X => {
+    const k = X.pick(Object.keys(CT)), [g, q, f, w, pro] = CT[k], v = g(), r = f(...v); if (k === 'ko' && v[1] > C2(v[0])) return null;
+    return { q: q(...v), r, w: w(...v), so: 1, bay: 'Vô hướng hay có hướng, có thể hay chắc chắn, có vòng hay không: đổi một chữ là đổi công thức.', pro: pro(...v) + ' Quên thì thử với 3 đỉnh.', d: [pro(...v).replace(/<[^>]+>/g, ''), `= ${r}`], giay: 120, raw: { op: 'g_ct', k, v } };
+  });
+
+  const hh = d => { d = [...d].sort((a, b) => b - a); while (d.length && d[0] > 0) { const k = d.shift(); if (k > d.length) return false; for (let i = 0; i < k; i++) if (--d[i] < 0) return false; d.sort((a, b) => b - a); } return true; };
+  them('nguoc', 'g-bac', 'Dãy bậc nào không thể có', X => {
+    const n = X.ri(5, 6), g = () => Array.from({ length: n }, () => X.ri(1, n - 1)).sort((a, b) => b - a), T = [], S = new Set(); let r = null; const kieu = X.pick(['le', 'le', 'hh']);
+    for (let i = 0; i < 400 && (T.length < 4 || !r); i++) { const d = g(), k = String(d), s = tong(d); if (S.has(k)) continue; S.add(k); if (hh(d)) { if (T.length < 4) T.push(d); } else if (!r && (kieu === 'le' ? s % 2 : s % 2 === 0)) r = d; } if (!r || T.length < 4) return null;
+    return { q: `Đồ thị đơn vô hướng ${n} đỉnh. Dãy bậc nào <b>KHÔNG thể</b> có?`, r, w: T.map(d => [d, `Tổng ${tong(d)} là số chẵn, và vẽ ra được.`]), tc: 1, dien: 0, bay: kieu === 'le' ? 'Trông như phải vẽ thử bốn đồ thị. Thật ra chỉ cần cộng.' : 'Cộng ra số chẵn hết. Phải xem có đỉnh nào đòi nhiều hàng xóm hơn số đang có.', pro: kieu === 'le' ? `Tổng bậc luôn gấp đôi số cạnh nên phải <b>chẵn</b>. Dãy này cộng ra ${tong(r)}, là số lẻ.` : `Tổng ${tong(r)} vẫn chẵn nên phải thử tiếp: lấy đỉnh bậc lớn nhất nối với các đỉnh lớn kế nó, mỗi đỉnh trừ 1, xếp lại, lặp. Tới lúc có số âm hoặc không đủ đỉnh để nối là không vẽ được.`, d: [r, ...T.slice(0, 3)].map(d => `${d.join(' + ')} = ${tong(d)}`), giay: 120, raw: { op: 'g_bac', n, o: [r, ...T] } };
+  });
+
+  them('nguoc', 'g-tplt', 'Bỏ cái nào thì đồ thị vỡ ra', X => {
+    const G = ve(X.ri(7, 8), X.ri(1, 3)), dinh = X.rnd() < 0.5, hoi = X.pick(['dem', 'dem', 'nao']), c = dinh ? [...Array(G.n).keys()] : G.E, vo = x => dinh ? manh(G.n, G.E, [x]) > 1 : manh(G.n, G.E.filter(e => e !== x)) > 1, V = c.filter(vo), K = c.filter(x => !vo(x)), t = x => dinh ? G.L[x] : canh(G, x), tenC = dinh ? 'đỉnh' : 'cạnh'; if (!V.length) return null;
+    if (hoi === 'nao' && K.length < 3) return null; const bac = i => G.E.filter(e => e[0] === i || e[1] === i).length, la = [...Array(G.n).keys()].filter(i => bac(i) === 1).length, r = hoi === 'dem' ? V.length : t(X.pick(V));
+    return { q: hoi === 'dem' ? `Có mấy <b>${tenC}</b> mà chỉ cần xóa một mình nó${dinh ? ' (và các cạnh dính vào nó)' : ''} là đồ thị <b>hết liên thông</b>?` : `Xóa <b>${tenC}</b> nào thì đồ thị hết liên thông?`, fig: G.fig, r, so: hoi === 'dem', dien: hoi === 'dem' ? 1 : 0, w: hoi === 'dem' ? [[la, 'Đó là số đỉnh bậc 1.'], [K.length, `Đó là số ${tenC} xóa đi vẫn liền.`]] : X.shuffle(K).slice(0, 4).map(x => [t(x), `Bỏ ${t(x)} vẫn đi vòng được.`]), tc: hoi === 'nao',
+      bay: dinh ? 'Đỉnh bậc 1 xóa đi thì đồ thị <b>vẫn liền</b>. Hàng xóm của nó mới là chỗ hiểm.' : 'Cạnh nằm trên một vòng thì xóa thoải mái. Chỉ cạnh không nằm trên vòng nào mới làm vỡ.', pro: dinh ? 'Tô các vòng trước. Đỉnh hiểm là chỗ duy nhất nối hai cụm với nhau.' : 'Tô hết các vòng. Cạnh nào còn lại chưa tô là cạnh hiểm.', d: [`hiểm: ${V.map(t).join(' ')}`, `không sao: ${K.map(t).join(' ')}`], F: [{ ...G.fig, ...(dinh ? { hlNodes: Object.fromEntries(V.map(v => [v, 'bad'])) } : { hlEdges: Object.fromEntries(V.map(e => [`${e[0]}-${e[1]}`, 'bad'])) }), cap: `Tô đỏ: bỏ ${tenC} này là vỡ` }], raw: { op: 'g_vo', n: G.n, E: G.E, dinh, hoi } };
+  });
+
+  them('code', 'g-code-duyet', 'Đánh dấu trễ, hoặc đổi queue thành stack', X => {
+    const G = ve(X.ri(6, 7), X.ri(3, 4)), a = ke(G.n, G.E), k = X.pick(['tre', 'stack', 'stack2']), out = [], day = []; let dem = 0;
+    const chay = k => { const q = [0], v = Array(G.n).fill(0), o = []; let d = 1; if (k !== 'stack2') v[0] = 1; if (k === 'tre') v[0] = 0; while (q.length) { const u = k === 'tre' || k === 'bfs' ? q.shift() : q.pop(); if (k === 'stack2') { if (v[u]) continue; v[u] = 1; } if (k === 'tre') v[u] = 1; o.push(u); for (const w of a[u]) if (!v[w]) { if (k === 'stack' || k === 'bfs') v[w] = 1; q.push(w); d++; } if (d > 60) break; } return [o, d]; };
+    const [o, d] = chay(k), hoi = k === 'tre' ? X.pick(['in', 'dem']) : 'in'; if (k === 'tre' && (o.length === G.n || o.length > 12)) return null; const B = bfs(a, 0), D = dfs(a, 0); if (k !== 'tre' && (String(o) === String(D) || String(o) === String(B))) return null;
+    const code = k === 'tre' ? `queue<int> q; q.push(0);\nwhile (!q.empty()) {\n  int u = q.front(); q.pop();\n  vis[u] = true; cout << u;\n  for (int v : adj[u])\n    if (!vis[v]) q.push(v);\n}` : k === 'stack' ? `stack<int> s; s.push(0); vis[0] = true;\nwhile (!s.empty()) {\n  int u = s.top(); s.pop(); cout << u;\n  for (int v : adj[u])\n    if (!vis[v]) { vis[v] = true; s.push(v); }\n}` : `stack<int> s; s.push(0);\nwhile (!s.empty()) {\n  int u = s.top(); s.pop();\n  if (vis[u]) continue;\n  vis[u] = true; cout << u;\n  for (int v : adj[u])\n    if (!vis[v]) s.push(v);\n}`, kia = chay(k === 'stack' ? 'stack2' : 'stack')[0];
+    return { q: `Đoạn này chạy trên đồ thị trong hình (đỉnh 0 là A, danh sách kề xếp theo bảng chữ cái, in ra tên đỉnh). ${hoi === 'in' ? 'In ra gì?' : 'Có tất cả mấy lần <code>push</code> (tính cả lần đầu)?'}${DT.ma(code)}`, fig: G.fig, r: hoi === 'in' ? ten(G, o) : d, so: hoi === 'dem', tc: hoi === 'in', w: hoi === 'dem' ? [[G.n, 'Dính bẫy: đó là BFS chuẩn, mỗi đỉnh vào hàng một lần. Code này đánh dấu trễ nên có đỉnh vào nhiều lần.'], [2 * G.E.length, 'Đó là tổng bậc.'], [d - 1, 'Quên lần push đầu tiên.']] : [[ten(G, B), k === 'tre' ? 'Dính bẫy: đó là BFS chuẩn. Code này in trùng.' : 'Đó là BFS. Stack lấy đỉnh vào sau cùng.'], [ten(G, D), 'Đó là DFS đệ quy. Stack lấy đỉnh vào sau cùng nên đi chữ lớn trước.'], [k === 'tre' ? null : ten(G, kia), k === 'stack' ? 'Đó là khi đánh dấu lúc lấy ra. Code đánh dấu ngay lúc push.' : 'Đó là khi đánh dấu ngay lúc push. Code đánh dấu lúc lấy ra.'], [ten(G, bfs(ke(G.n, G.E, false, true), 0)), 'Đó là BFS chọn chữ lớn trước.'], [ten(G, [o[0], o[2], o[1], ...o.slice(3)]), 'Đảo hai đỉnh.']],
+      bay: k === 'tre' ? 'Chỗ đặt <code>vis = true</code> bị dời xuống lúc lấy ra. Đỉnh có hai hàng xóm cùng đẩy vào là bị in hai lần.' : `Stack thì đỉnh đẩy vào <b>sau</b> được lấy ra <b>trước</b>. ${k === 'stack' ? 'Đánh dấu ngay lúc push nên thứ tự khác cả DFS đệ quy.' : 'Đánh dấu lúc lấy ra nên giống DFS nhưng ưu tiên chữ lớn.'}`, pro: `Kẻ hai cột: bên trái là ${k === 'tre' ? 'queue' : 'stack'}, bên phải là các đỉnh đã đánh dấu. Mỗi vòng ghi lại cả hai.`, d: [...a.map((x, i) => `${G.L[i]}: ${ten(G, x)}`), `in: ${ten(G, o)}`, ...(k === 'tre' ? [`push ${d} lần`] : [])], F: k === 'tre' ? [] : dan(G, o, 'In'), codeVi: code.split('\n').map(c => ({ c, vi: /vis\[[uv0]\] = true/.test(c) ? 'đánh dấu ở đây' : /pop/.test(c) ? (k === 'tre' ? 'lấy đỉnh vào trước' : 'lấy đỉnh vào sau cùng') : /push\(v\)/.test(c) ? 'chưa đánh dấu thì đẩy vào' : '', on: /vis\[[uv]\] = true/.test(c) })), giay: 240, raw: { op: 'g_code', n: G.n, E: G.E, k, hoi } };
+  });
+
+  them('quy', 'g-bell', 'Bellman-Ford: sau đúng một vòng', X => {
+    const G = ve(X.ri(5, 6), X.ri(2, 3), { huong: 1, dag: 1, ts: 1, amTs: X.ri(1, 2) }), s = G.P[0], E = X.shuffle(G.E), n = G.n; const chay = (dong, v) => { let D = Array(n).fill(vo); D[s] = 0; for (let i = 0; i < v; i++) { const T = dong ? [...D] : D; for (const [a, b, w] of E) if (T[a] < vo && T[a] + w < D[b]) D[b] = T[a] + w; } return D; }, S = D => D.map((x, i) => `${G.L[i]} ${x >= vo ? '∞' : x}`).join(', ');
+    const r = chay(false, 1), d = chay(true, 1), het = chay(false, n - 1); if (S(r) === S(d) || S(r) === S(het)) return null; const lc = E.map(e => { return `${G.L[e[0]]}→${G.L[e[1]]}(${e[2]})`; }), D = Array(n).fill(vo); D[s] = 0; const B = [], F = []; for (const [a, b, w] of E) { const doi = D[a] < vo && D[a] + w < D[b]; if (doi) D[b] = D[a] + w; B.push(`${G.L[a]}→${G.L[b]}: ${D[a] >= vo ? 'gốc còn ∞, bỏ qua' : doi ? `${G.L[b]} = ${D[b]}` : 'không nhỏ hơn'}`); F.push({ ...G.fig, hlEdges: { [`${a}-${b}`]: 'cur' }, dist: [...D], cap: B.at(-1) }); }
+    return { q: `Bellman-Ford từ <b>${G.L[s]}</b>, xét cạnh theo đúng thứ tự: <code>${lc.join(', ')}</code>. Giá trị mới được <b>dùng ngay</b> trong cùng vòng. Sau <b>đúng 1 vòng</b>, khoảng cách là:`, fig: { ...G.fig, start: s }, r: S(r), tc: 1, w: [[S(d), 'Dính bẫy: đó là chỉ dùng số của vòng trước. Đề cho dùng ngay số mới.'], [S(het), 'Dính bẫy: đó là kết quả cuối cùng. Đề chỉ hỏi sau 1 vòng.'], [S(chay(false, 2)), 'Đó là sau 2 vòng.'], ...(() => { const i = r.findIndex((x, i) => i !== s && x < vo), y = [...r]; y[i] += 1; const z = [...r]; const j = r.findLastIndex((x, i) => i !== s && x < vo); z[j] -= 2; return [[S(y), `Sai ở ${G.L[i]}.`], [S(z), `Sai ở ${G.L[j]}.`]]; })()],
+      bay: 'Sau 1 vòng chứ không phải chạy hết. Thứ tự cạnh trong đề quyết định đáp số.', pro: 'Đi từng cạnh từ trái sang đúng một lượt. Gốc cạnh còn ∞ thì bỏ qua. Sửa số xong dùng luôn cho cạnh kế.', d: B, F, giay: 220, raw: { op: 'g_bell', n, E, s } };
+  });
+
+  const FACT = [
+    ['Dijkstra {có thể sai|vẫn đúng} khi có cạnh âm.', 'Đỉnh đã chốt không được sửa lại.'],
+    ['BFS tìm được đường {ít cạnh nhất|có tổng trọng số nhỏ nhất}.', 'Có trọng số thì dùng Dijkstra.'],
+    ['Đồ thị có thứ tự topo khi và chỉ khi nó có hướng và {không có vòng|liên thông}.', 'Có vòng thì ai cũng chờ ai.'],
+    ['Cây khung của đồ thị n đỉnh có đúng {n − 1|n} cạnh.', 'Thêm một cạnh nữa là có vòng.'],
+    ['Nếu mọi trọng số khác nhau thì cây khung nhỏ nhất {là duy nhất|có thể có nhiều cái}.', 'Trùng trọng số mới có thể nhiều cây.'],
+    ['Đường đi giữa hai đỉnh trên cây khung nhỏ nhất {chưa chắc|chắc chắn} là đường ngắn nhất.', 'Cây khung tối ưu tổng, không tối ưu từng cặp.'],
+    ['Đồ thị vô hướng: tổng bậc các đỉnh bằng {hai lần|đúng} số cạnh.', 'Mỗi cạnh góp bậc cho hai đầu.'],
+    ['Số đỉnh bậc lẻ của đồ thị vô hướng luôn là số {chẵn|lẻ}.', 'Vì tổng bậc là số chẵn.'],
+    ['Đồ thị thưa thì nên lưu bằng {danh sách kề|ma trận kề}.', 'Ma trận tốn n² ô dù ít cạnh.'],
+    ['BFS với danh sách kề tốn {O(V + E)|O(V²)}.', 'Dùng ma trận kề mới là O(V²).'],
+    ['BFS dùng {hàng đợi|ngăn xếp}.', 'Ngăn xếp là của DFS.'],
+    ['Bellman-Ford phát hiện được {vòng âm|mọi vòng}.', 'Chạy thêm một vòng mà còn sửa được là có vòng âm.'],
+    ['Cộng thêm 5 vào mọi cạnh thì cây khung nhỏ nhất {không đổi|có thể đổi}.', 'Cây nào cũng n − 1 cạnh, tăng như nhau.'],
+    ['Cộng thêm 5 vào mọi cạnh thì đường ngắn nhất {có thể đổi|không đổi}.', 'Đường nhiều cạnh bị cộng nhiều hơn.'],
+    ['Đồ thị có hướng: tổng bậc vào {bằng|gấp đôi} số cạnh.', 'Mỗi mũi tên chỉ đâm vào một đỉnh.'],
+    ['Đồ thị vô hướng, cứ còn đỉnh chưa thăm thì gọi DFS từ đó: số lần gọi bằng số {thành phần liên thông|vòng}.', 'Mỗi lần chạy quét sạch một cụm.'],
+  ];
+  them('chu', 'g-lt', 'Đồ thị: một chữ lật nghĩa', chu(FACT, 'đồ thị'));
+  KHO.FACT = FACT;
+})();
 </script>
 <script>
 {
@@ -3328,7 +3540,7 @@ function home() {
   <div class="dang">${MYCARDS.map(c => { const [k, t] = HOT(c.w); return `<button data-c="${c.id}" class="${st(c.id)}"><i class="dot"></i><b>${c.ten}</b><span class="${k}">${t}</span></button>`; }).join('')}</div>
   <h2 class="sec">Đánh ải tính giờ <small>${PER} câu mỗi ải, sai 3 câu là thua · đã qua ${done}/${N}</small></h2>
   <div class="map">${LEVELS.map((L, i) => `<button class="lv" data-i="${i}"><span class="no">${i + 1}</span><b>${L[0]}</b><span>⏱ ${L[1]} giây mỗi câu</span><span class="stars">${stars(save.stars[i] || 0)}</span></button>`).join('')}
-    <button class="lv boss" data-i="-1"><span class="no">∞</span><b>Tử chiến</b><span>Câu khó trộn lẫn, một mạng, đồng hồ ngắn dần.</span><span class="stars">Kỷ lục ${save.best}</span></button></div>`;
+    <button class="lv boss" data-i="-1"><span class="no">∞</span><b>Tử chiến</b><span>Câu khó và câu quỷ trộn lẫn, một mạng, đồng hồ ngắn dần.</span><span class="stars">Kỷ lục ${save.best}</span></button></div>`;
   $$('.lv').forEach(b => b.onclick = () => +b.dataset.i < 0 ? start(-1) : cheat(+b.dataset.i));
   $$('.dang button').forEach(b => b.onclick = () => tram(b.dataset.c));
   scrollTo(0, 0);
@@ -3419,6 +3631,8 @@ function mau() { // mở bài mẫu: dừng giờ, tự so rồi tự chấm
   $$('.opt').forEach(b => b.onclick = () => answer(+b.dataset.j));
 }
 
+// câu quỷ của dạng c (hoặc bất kỳ): hạt để KHO dựng lại đúng câu đó
+const quy = c => { const xs = KHO.L.map((m, i) => i).filter(i => !c || KHO.L[i].c === c.id); return xs.length ? KHO.hat(xs[Math.floor(Math.random() * xs.length)]) : 0; };
 const DAGAP = new Set();
 function pickCard(c, s) {
   const lvs = LVC.map((l, i) => l.includes(c.id) ? i : -1).filter(i => i >= 0);
@@ -3438,13 +3652,15 @@ function ask() {
   let lv, seed, q;
   const want = S.tram || (DSA.card && byId[DSA.card]);
   const de = DSA.one && DSA.level === 90 ? DSA.forced : S.tram && S.n === 2 ? chot(S.tram) : 0;
+  const kho = de ? 0 : DSA.one && DSA.level === 80 ? DSA.forced : S.tram ? S.n === 1 && quy(S.tram) : S.boss && Math.random() < 0.6 && quy(); // trạm: câu 1 dễ, câu 2 quỷ, câu 3 đề thật
   if (de) { lv = 90; seed = de; q = DT.cau(THAT.find(x => x.id === de)); }
+  else if (kho) { lv = 80; seed = kho; q = KHO.gen(kho); }
   else if (want) [lv, seed, q] = pickCard(want, DSA.card ? +PQ.get('s') : Math.random() * 2147483645);
   else { lv = S.boss ? [4, 5, 6, 7][Math.floor(Math.random() * 4)] : S.lv; seed = DSA.seed(); E.setSeed(seed); q = E.gen(lv); }
-  if (!de && TUDIEN && dienDuoc(q)) dienHoa(q);
+  if (kho ? q.tu || TUDIEN && q.ghi : !de && TUDIEN && dienDuoc(q)) dienHoa(q);
   document.body.classList.toggle('tudien', !!q.dien);
   Object.assign(S, { qlv: lv, seed, q, go: '', conf: null, help: false, done: false, used: 0, t0: performance.now(), card: cardOf(TOPIC.id, q.type) });
-  S.limit = DSA.limit(de ? q.tl ? 1800 : q.dien ? 300 : 180 : Math.round(LEVELS[lv][1] * S.tmul * (q.dien ? 1.6 : 1)));
+  S.limit = DSA.limit(de ? q.tl ? 1800 : q.dien ? 300 : 180 : Math.round((kho ? q.giay : LEVELS[lv][1]) * S.tmul * (q.dien ? kho ? 1.2 : 1.6 : 1)));
   const c = S.card, mock = DSA.mode === 'mock';
   app.innerHTML = `
   <div class="bar"><div class="top"><button class="back" id="bk">← Thoát</button>
@@ -3453,7 +3669,7 @@ function ask() {
     <span class="prog">${S.boss ? 'Câu ' + (S.n + 1) : `Câu ${S.n + 1}/${S.per}`}</span>
     <span class="tleft" id="tl">${S.limit}s</span></div>
   <div class="timer" id="tm"><i id="tb"></i></div></div>
-  <div class="q"><div class="qh"><span class="tag">${q.that ? `Đề thật ${tenDe(q.that)} · ` : ''}${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
+  <div class="q"><div class="qh"><span class="tag">${q.that ? `Đề thật ${tenDe(q.that)} · ` : q.bay ? '😈 Câu quỷ · ' : ''}${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
     <div class="stem">${q.stem}</div>
     ${mock ? '' : wordsHTML(q)}
     ${q.fig ? `<div class="fig">${drawFig(q.fig)}</div>` : ''}
@@ -3525,7 +3741,7 @@ function help() {
   if (h.innerHTML) { h.innerHTML = ''; S.t0 = performance.now(); $('#sos').textContent = '🆘 Chưa biết làm'; return; }
   S.used += performance.now() - S.t0; S.t0 = 0; S.help = true; $('#sos').textContent = '✕ Đóng, làm tiếp';
   h.innerHTML = `<div class="hp"><p class="pau">⏸ Đồng hồ đang dừng. Đọc xong thì làm.</p>${cardHTML(c)}
-    ${S.q.codeVi && !S.q.tl ? `<h3>Code này nói gì</h3>${viHTML(S.q, true)}` : ''}${vidHTML(clipsOf(c, S.q), 'Clip dạng này')}
+    ${S.q.codeVi && !S.q.tl && !S.q.bay ? `<h3>Code này nói gì</h3>${viHTML(S.q, true)}` : ''}${vidHTML(clipsOf(c, S.q), 'Clip dạng này')}
     <button class="big" id="try">Hiểu rồi, làm tiếp</button></div>`;
   $('#try').onclick = () => { help(); $('.opts,.dien,.tl').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   h.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3554,17 +3770,18 @@ function answer(j) {
   head();
   const last = S.boss ? S.hearts === 0 : S.n + 1 >= S.per || S.hearts === 0, R = q.dien ? esc(q.dien) : 'ABCDE'[q.ans];
   const say = q.tl ? good ? 'Tốt. Mai viết lại một lần nữa cho chắc tay.' : 'Không sao. Chép lại bài mẫu một lần, mai tự viết lại.' : j === -1 ? `Hết giờ. Đáp án là <b>${R}</b>.` : good ? CHEER[(S.combo + S.n) % CHEER.length] : `Sai. ${q.dien && S.go && tach(q.dien, q).length === 1 ? `Mày ghi <b>${esc(S.go.trim())}</b>. ` : ''}Đáp án là <b>${R}</b>. ${esc(q.opts[j][1])}`;
-  const count = q.raw && q.raw.op === 'count';
+  const count = q.raw && /^(count|chu)$/.test(q.raw.op), kb = q.bay && KIEUBAY[q.quy];
   document.body.classList.add('ans');
   $('#sol').innerHTML = `<div class="sol">
     <div class="verdict ${good ? 'good' : 'bad'}"><span>${good ? '✔' : '✘'}</span><p>${say}</p><span class="gain">${good && !q.tl ? '+' + gain + ' XP · ' + Math.round(sec) + 's' : ''}</span></div>
     ${q.dien && !good ? soi(q) : ''}
+    ${kb ? `<div class="box bayq"><h3>😈 Bẫy: ${kb[0]}</h3><p>${q.bay}</p><p><b>Né</b>${kb[2]}</p></div>` : ''}
     ${count ? `<div class="box"><h3>Từng câu một</h3>${q.pro}</div>` : ''}
     ${q.codeVi ? `<div class="box"><h3>Code này nói gì</h3>${viHTML(q)}</div>` : ''}
     ${q.frames.length ? `<div class="box film"><h3>${q.frames[0].run ? 'Xem code chạy từng dòng' : 'Làm từng bước'}</h3>${q.note ? `<p class="pro" style="margin:0 0 10px">${esc(q.note)}</p>` : ''}<div class="stage" id="stg"></div><div class="cap" id="cap"></div>
       <div class="ctl"><button id="pv" aria-label="Bước trước">◀</button>${q.frames.length > (innerWidth < 600 ? 5 : 14) ? `<input type="range" id="sl" min="0" max="${q.frames.length - 1}" value="0" aria-label="Kéo tới bước">` : '<span class="dots" id="dt"></span>'}<button id="nx" aria-label="Bước sau">▶</button><button id="pl">Chạy lại</button></div></div>` : ''}
     <div class="box"><h3>${q.draft.length ? 'Ra giấy chỉ cần ghi thế này' : 'Làm thế này'}</h3>${q.draft.length ? `<div class="draft">${q.draft.map(l => `<div>${esc(l)}</div>`).join('')}</div>` : ''}${count ? '' : `<p class="pro">${q.pro}</p>`}</div>
-    <div class="nho1"><p><b>Nhớ</b>${c.nho}</p>${q.tip ? `<p><b>Mẹo</b>${q.tip}</p>` : ''}<p><b>Bẫy</b>${c.bay}</p></div>
+    <div class="nho1"><p><b>Nhớ</b>${c.nho}</p>${q.tip ? `<p><b>Mẹo</b>${q.tip}</p>` : ''}${kb ? '' : `<p><b>Bẫy</b>${c.bay}</p>`}</div>
     ${vidHTML(clipsOf(c, q), 'Clip: ' + c.ten)}
     <details class="dg"><summary><b>Xem lại cách làm dạng này</b></summary>${cardHTML(c)}</details>
     ${good || SHOW ? '' : DSA.causeHTML()}

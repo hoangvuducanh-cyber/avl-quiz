@@ -432,6 +432,9 @@ code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
 .tl .big{margin:0}
 #mau2{grid-column:1/-1;justify-content:center;font:700 16px "Be Vietnam Pro",system-ui,sans-serif}
 .xoa-gach{position:absolute;z-index:2;min-height:44px;width:146px;padding:0 10px;border:1.5px solid var(--brick-ink);border-radius:10px;background:var(--card);color:var(--brick-ink);font-family:inherit;font-weight:700;font-size:14px;white-space:nowrap}
+/* câu quỷ: hộp vạch bẫy ngay dưới kết quả */
+.bayq{border-color:var(--brick)}.bayq h3{color:var(--brick)}.bayq p{margin:0 0 8px;font-size:17px;line-height:1.5}.bayq p:last-child{margin:0;font-weight:700}
+.bayq p:last-child b{display:inline-block;margin-right:8px;font-size:13.5px;font-weight:800;padding:1px 9px;border-radius:var(--r-pill);background:var(--moss);color:var(--on-moss)}
 
 #hoi{border:1.5px solid var(--edge);border-radius:var(--r-doc);background:var(--card);color:var(--ink);padding:24px;max-width:min(420px,88vw);text-align:center}#hoi::backdrop{background:rgba(20,35,28,.5)}#hoi p{margin:0 0 18px;font-size:18px;font-weight:700;line-height:1.45}
 .wrap{max-width:900px}
@@ -468,6 +471,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.12;letter-spacing:-.025em;margin
 .act{display:grid;gap:4px;text-align:left;padding:16px 18px;border-radius:var(--r-card);border:1.5px solid var(--edge-soft);background:var(--card);align-content:start;text-decoration:none;color:inherit}
 .act b{font-size:18px}.act span{font-size:15px;color:var(--mute);line-height:1.45}
 .act.main{border:2.5px solid var(--moss)}
+.kb{gap:8px}.kb .rprog{border-radius:9px;overflow:hidden}.kb .ne{color:var(--ink);font-weight:600}.kb .ne b{font-size:13px;margin-right:7px;padding:1px 9px;border-radius:var(--r-pill);background:var(--moss);color:var(--on-moss)}
 .bars{display:grid;gap:8px}
 .barr{display:grid;grid-template-columns:minmax(120px,240px) minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:15.5px}
 .barr u{display:block;height:14px;border-radius:var(--r-pill);background:var(--surface);overflow:hidden;text-decoration:none}
@@ -518,6 +522,7 @@ textarea{width:100%;min-height:90px;padding:10px;font:13px "JetBrains Mono",mono
 <main class="wrap">
 <div class="tab" id="t-dem"></div>
 <div class="tab" id="t-de"></div>
+<div class="tab" id="t-bay"></div>
 <div class="tab" id="t-chuong"></div>
 <div class="tab" id="t-phao"></div>
 <div class="tab" id="t-so"></div>
@@ -769,7 +774,7 @@ const CARDS = [
     b: ['Mỗi khóa ghi dãy ô đã ghé.', 'Ô có người: gạch ✗ rồi ghé ô tiếp.', 'Đếm hết dấu ✗.'], bay: 'Đếm số LẦN đụng, không phải số khóa bị đụng.', nho: 'Mỗi ✗ là một lần đụng.' },
   { id: 'bam-la', t: 'hash', re: /Công thức dò lạ/, ten: 'Công thức dò lạ', w: 3, p: 4, clip: ['v11c', 'v20d'],
     hoi: 'Đề cho công thức như (h + 2i + 1) mod m, chèn rồi hỏi kết quả.', nhin: 'Thay i = 0, 1, 2 vào để ra dãy bước nhảy trước khi làm.',
-    b: ['Tính bước nhảy cho i = 0, 1, 2, 3.', 'Lấy ô gốc cộng bước nhảy.', 'Lần nào cũng cộng vào ô GỐC, không cộng dồn.'], vd: '2i + 1: nhảy 1, 3, 5, 7. Lần đầu đã lệch 1 ô.', bay: 'Tưởng lần thử đầu luôn đứng ở ô gốc.', nho: 'Thay i vào, đừng tin tên gọi.' },
+    b: ['Tính bước nhảy cho i = 0, 1, 2, 3.', 'Lấy ô gốc cộng bước nhảy.', 'Lần nào cũng cộng vào ô GỐC, không cộng dồn.'], vd: 'Đụng thì dò 2i + 1: gốc, rồi +1, +3, +5.', bay: 'Ô gốc còn trống mà đã nhảy +1 theo công thức.', nho: 'Thay i vào, đừng tin tên gọi.' },
   { id: 'bam-tt', t: 'hash', re: /^Dò tuyến tính/, ten: 'Dò tuyến tính', w: 8, p: 5, clip: ['v11b'],
     hoi: 'Ô đã có người thì sang ô kế bên, tới khi có chỗ.', nhin: 'Kẻ hàng ô 0 tới m − 1 ra nháp.',
     b: ['Khóa mod m ra ô gốc.', 'Có người: sang phải 1 ô. Hết bảng: vòng về ô 0.', 'Trống thì ngồi.'], vd: 'm = 7, ô 5 và 6 có người, khóa gốc 5 → 5 ✗, 6 ✗, 0 ✓.', bay: 'Quên vòng về ô 0.', nho: 'Gốc, +1, +2, +3.' },
@@ -1071,7 +1076,18 @@ const clipsOf = (c, q) => [...new Set([...(q && q.raw && QCLIP[q.raw.op === 'tra
 // bỏ A, B, C, D đi mà vẫn hỏi được: đáp án là một số hoặc một dãy số, và đề không bắt chọn trong các dãy cho sẵn
 const KHONGDIEN = /Đếm phát biểu|Đọc code|dist|Đường đi ngắn|Đếm đụng độ|Khóa gây|Trong stack|Trong queue|Suy ngược|Topo hợp lệ|Topo nào|topo nào|BST sai|BST hợp lệ|Kiểm tra|3 lần|Dịch đồng loạt|Kích thước|TPLT/;
 const dienDuoc = q => /^\[?(-?\d+|_)((, | | → )(-?\d+|_))*\]?$/.test(q.opts[q.ans][0]) && !KHONGDIEN.test(q.type) && !/(dãy|mảng|nhóm|bộ|cây) (khóa |số )?nào|dưới đây (là|có)|phát biểu/i.test(q.stem);
-if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP, dienDuoc };
+// 8 kiểu bẫy của đề trường: [tên, cách gài, cách né, mã câu đề thật dính kiểu này]
+const KIEUBAY = {
+  quy: ['Đổi quy ước', 'Đếm từ 0 hay từ 1, cây một nút cao 0 hay 1, lấy số thay bên trái hay bên phải.', 'Khoanh tròn quy ước trong đề trước khi làm.', [20114, 22149, 23141, 21123]],
+  lech: ['Hỏi lệch', 'Bắt trace cả cây rồi hỏi một con số khác: số lá, tổng mức 2, đỉnh thứ 4.', 'Trace xong đọc lại câu hỏi một lần nữa.', [21120, 22144, 22101, 21122, 21110]],
+  ct: ['Công thức bị sửa', 'Nhìn quen nhưng bị đổi một chỗ: 2i², (3k + 2) mod m, heap 3 con, cây khung lớn nhất.', 'Thay i = 0, 1, 2 vào trước. Đừng làm theo thói quen.', [22102, 20111, 20117, 21107]],
+  nguoc: ['Hỏi ngược', 'Cho kết quả, hỏi đầu vào: chèn số nào, bộ nào, dãy nào.', 'Tìm điều kiện trước, rồi mới soi đáp án. Đừng thử cả bốn.', [20108, 22104, 23103, 23114, 22118]],
+  dai: ['Chuỗi dài', 'Xóa, chèn, xóa liền tay. Sai một bước là hỏng hết.', 'Vẽ lại sau từng lệnh.', [22121, 21119, 21104, 22147, 20116]],
+  code: ['Code gài lỗi', 'Thiếu một dòng, lật một dấu. Hỏi nó chạy ra gì, không hỏi nó định làm gì.', 'Chạy đúng từng dòng, đừng tin tên hàm.', [23147, 23105, 23158, 23148]],
+  sai: ['Tất cả đều sai', 'Bốn phương án giống nhau gần hết, có khi không cái nào đúng.', 'Tự ra đáp số trước rồi mới nhìn phương án.', [23136, 23147, 23158, 23145, 23115]],
+  chu: ['Một chữ lật nghĩa', 'Luôn, chắc chắn, nhiều nhất. Đổi một chữ là câu đúng thành sai.', 'Gạch chân các chữ tuyệt đối, thử tìm một ví dụ ngược.', [22125, 22108, 21109, 22128, 23124]],
+};
+if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP, dienDuoc, KIEUBAY };
 </script>
 <script>// Tờ A4 chép tay đem vào phòng thi. Đúng tỉ lệ giấy thật: hiện vừa một mặt thì chép cũng vừa một mặt.
 const A4 = (() => {
@@ -1193,6 +1209,8 @@ const CT = TOPICS.filter(t => t.id !== 'base'), CW = CT.reduce((a, t) => a + t.w
 // đề thật: t chủ đề, c thẻ, k kiểu câu (tn trắc nghiệm, dien tự điền, tl viết code)
 const DETHAT = [{"id": 20101, "t": "graph", "c": "g-toposoi", "k": "tn"}, {"id": 20102, "t": "btree", "c": "sp-lt", "k": "tn"}, {"id": 20103, "t": "hash", "c": "bam-dem", "k": "tn"}, {"id": 20104, "t": "graph", "c": "g-krus", "k": "tn"}, {"id": 20105, "t": "heap", "c": "heap-lt", "k": "tn"}, {"id": 20107, "t": "heap", "c": "heap-chen", "k": "tn"}, {"id": 20108, "t": "heap", "c": "heap-chen", "k": "tn"}, {"id": 20109, "t": "heap", "c": "heap-xoa", "k": "tn"}, {"id": 20110, "t": "btree", "c": "sp-chen", "k": "tn"}, {"id": 20111, "t": "hash", "c": "bam-la", "k": "tn"}, {"id": 20113, "t": "avl", "c": "avl-chen", "k": "dien"}, {"id": 20114, "t": "avl", "c": "avl-xoa", "k": "dien"}, {"id": 20115, "t": "btree", "c": "bt-chen", "k": "dien"}, {"id": 20116, "t": "heap", "c": "heap-xoa", "k": "dien"}, {"id": 20117, "t": "hash", "c": "bam-tt", "k": "dien"}, {"id": 20118, "t": "bst", "c": "bst-code", "k": "tl"}, {"id": 20119, "t": "heap", "c": "heap-code", "k": "tl"}, {"id": 20120, "t": "avl", "c": "avl-lt", "k": "tl"}, {"id": 21101, "t": "graph", "c": "g-toposoi", "k": "tn"}, {"id": 21102, "t": "heap", "c": "heap-check", "k": "tn"}, {"id": 21103, "t": "graph", "c": "g-bfs", "k": "dien"}, {"id": 21104, "t": "avl", "c": "avl-ngoac", "k": "dien"}, {"id": 21105, "t": "bst", "c": "bst-code-dem", "k": "tl"}, {"id": 21106, "t": "avl", "c": "avl-ca", "k": "tn"}, {"id": 21107, "t": "hash", "c": "bam-b2", "k": "dien"}, {"id": 21109, "t": "bst", "c": "bst-lt", "k": "tn"}, {"id": 21110, "t": "hash", "c": "bam-kep", "k": "dien"}, {"id": 21111, "t": "hash", "c": "bam-noi", "k": "dien"}, {"id": 21113, "t": "bst", "c": "bst-chen", "k": "tn"}, {"id": 21114, "t": "graph", "c": "g-bac", "k": "dien"}, {"id": 21115, "t": "btree", "c": "bt-chen", "k": "tn"}, {"id": 21116, "t": "bst", "c": "bst-dung", "k": "dien"}, {"id": 21117, "t": "btree", "c": "bt-xoa", "k": "dien"}, {"id": 21119, "t": "avl", "c": "avl-ngoac", "k": "dien"}, {"id": 21120, "t": "bst", "c": "bst-dungpost", "k": "dien"}, {"id": 21121, "t": "hash", "c": "bam-tt", "k": "dien"}, {"id": 21122, "t": "graph", "c": "g-krus", "k": "dien"}, {"id": 21123, "t": "bst", "c": "bst-ct", "k": "dien"}, {"id": 21124, "t": "heap", "c": "heap-chen", "k": "tn"}, {"id": 21125, "t": "btree", "c": "sp-chen", "k": "dien"}, {"id": 21126, "t": "bst", "c": "bst-code", "k": "tl"}, {"id": 22101, "t": "bst", "c": "bst-dung", "k": "tn"}, {"id": 22102, "t": "hash", "c": "bam-la", "k": "tn"}, {"id": 22103, "t": "avl", "c": "avl-ca", "k": "tn"}, {"id": 22104, "t": "btree", "c": "bt-tach", "k": "tn"}, {"id": 22106, "t": "heap", "c": "heap-check", "k": "tn"}, {"id": 22107, "t": "btree", "c": "bt-lt", "k": "tn"}, {"id": 22108, "t": "hash", "c": "bam-lt", "k": "tn"}, {"id": 22110, "t": "heap", "c": "heap-idx", "k": "tn"}, {"id": 22111, "t": "avl", "c": "avl-chen", "k": "tn"}, {"id": 22114, "t": "bst", "c": "bst-dung", "k": "tn"}, {"id": 22115, "t": "avl", "c": "avl-chen", "k": "tn"}, {"id": 22118, "t": "heap", "c": "heap-xoa", "k": "tn"}, {"id": 22121, "t": "avl", "c": "avl-xoa", "k": "tn"}, {"id": 22124, "t": "btree", "c": "bt-ct", "k": "tn"}, {"id": 22125, "t": "avl", "c": "avl-lt", "k": "tn"}, {"id": 22128, "t": "btree", "c": "bt-lt", "k": "tn"}, {"id": 22129, "t": "heap", "c": "heap-lt", "k": "tn"}, {"id": 22130, "t": "bst", "c": "bst-duyet", "k": "tn"}, {"id": 22131, "t": "avl", "c": "avl-bf", "k": "tn"}, {"id": 22133, "t": "graph", "c": "g-dfs", "k": "tn"}, {"id": 22134, "t": "heap", "c": "heap-sort", "k": "tn"}, {"id": 22136, "t": "hash", "c": "bam-lt", "k": "tn"}, {"id": 22137, "t": "graph", "c": "g-dfs", "k": "tn"}, {"id": 22142, "t": "bst", "c": "bst-code-dem", "k": "tl"}, {"id": 22143, "t": "bst", "c": "bst-code-day", "k": "tl"}, {"id": 22144, "t": "btree", "c": "bt-chen", "k": "dien"}, {"id": 22145, "t": "heap", "c": "heap-xoa", "k": "dien"}, {"id": 22146, "t": "avl", "c": "avl-xoa", "k": "dien"}, {"id": 22147, "t": "btree", "c": "bt-chen", "k": "dien"}, {"id": 22148, "t": "avl", "c": "avl-chen", "k": "dien"}, {"id": 22149, "t": "avl", "c": "avl-xoa", "k": "dien"}, {"id": 22151, "t": "bst", "c": "bst-code", "k": "tn"}, {"id": 22153, "t": "bst", "c": "bst-code", "k": "tn"}, {"id": 23101, "t": "graph", "c": "g-tplt", "k": "tn"}, {"id": 23102, "t": "avl", "c": "avl-code", "k": "tn"}, {"id": 23103, "t": "heap", "c": "heap-nguoc", "k": "tn"}, {"id": 23104, "t": "bst", "c": "bst-code-day", "k": "tn"}, {"id": 23105, "t": "bst", "c": "bst-code-day", "k": "tn"}, {"id": 23106, "t": "avl", "c": "avl-chen", "k": "tn"}, {"id": 23107, "t": "avl", "c": "avl-lt", "k": "tn"}, {"id": 23108, "t": "bst", "c": "bst-chen", "k": "tn"}, {"id": 23109, "t": "bst", "c": "bst-ct", "k": "tn"}, {"id": 23110, "t": "bst", "c": "bst-lt", "k": "tn"}, {"id": 23112, "t": "heap", "c": "heap-xoa", "k": "tn"}, {"id": 23114, "t": "hash", "c": "bam-dem", "k": "tn"}, {"id": 23115, "t": "heap", "c": "heap-dung", "k": "tn"}, {"id": 23116, "t": "heap", "c": "heap-check", "k": "tn"}, {"id": 23118, "t": "graph", "c": "g-bfs", "k": "tn"}, {"id": 23119, "t": "hash", "c": "bam-lt", "k": "tn"}, {"id": 23120, "t": "btree", "c": "bt-lt", "k": "tn"}, {"id": 23121, "t": "heap", "c": "heap-chen", "k": "tn"}, {"id": 23122, "t": "btree", "c": "sp-lt", "k": "tn"}, {"id": 23123, "t": "heap", "c": "heap-chen", "k": "tn"}, {"id": 23124, "t": "heap", "c": "heap-lt", "k": "tn"}, {"id": 23126, "t": "bst", "c": "bst-code-duyet", "k": "tn"}, {"id": 23127, "t": "btree", "c": "sp-xoa", "k": "tn"}, {"id": 23128, "t": "bst", "c": "bst-duyet", "k": "tn"}, {"id": 23129, "t": "hash", "c": "bam-quay", "k": "tn"}, {"id": 23130, "t": "avl", "c": "avl-lt", "k": "tn"}, {"id": 23131, "t": "hash", "c": "bam-lt", "k": "tn"}, {"id": 23132, "t": "bst", "c": "bst-code", "k": "tn"}, {"id": 23133, "t": "graph", "c": "g-lt", "k": "tn"}, {"id": 23134, "t": "bst", "c": "bst-lt", "k": "tn"}, {"id": 23135, "t": "graph", "c": "g-lt", "k": "tn"}, {"id": 23136, "t": "bst", "c": "bst-xoa", "k": "tn"}, {"id": 23137, "t": "avl", "c": "avl-chen", "k": "tn"}, {"id": 23138, "t": "bst", "c": "bst-lca", "k": "tn"}, {"id": 23140, "t": "btree", "c": "bt-chen", "k": "tn"}, {"id": 23141, "t": "bst", "c": "bst-chen", "k": "tn"}, {"id": 23142, "t": "btree", "c": "bt-lt", "k": "tn"}, {"id": 23144, "t": "graph", "c": "g-dfs", "k": "tn"}, {"id": 23145, "t": "avl", "c": "avl-xoa", "k": "tn"}, {"id": 23146, "t": "heap", "c": "heap-lt", "k": "tn"}, {"id": 23147, "t": "bst", "c": "bst-code-dem", "k": "tn"}, {"id": 23148, "t": "heap", "c": "heap-code", "k": "tn"}, {"id": 23149, "t": "heap", "c": "heap-code", "k": "tn"}, {"id": 23150, "t": "bst", "c": "bst-duyet", "k": "tn"}, {"id": 23151, "t": "avl", "c": "avl-code", "k": "tn"}, {"id": 23152, "t": "graph", "c": "g-code", "k": "tn"}, {"id": 23153, "t": "graph", "c": "g-code", "k": "tn"}, {"id": 23154, "t": "graph", "c": "g-code", "k": "tn"}, {"id": 23155, "t": "graph", "c": "g-code", "k": "tn"}, {"id": 23156, "t": "graph", "c": "g-code", "k": "tn"}, {"id": 23157, "t": "bst", "c": "bst-ct", "k": "tn"}, {"id": 23158, "t": "hash", "c": "bam-code", "k": "tn"}, {"id": 23160, "t": "avl", "c": "avl-lt", "k": "tn"}], DIENC = new Set(["avl-bf", "avl-it", "avl-lech", "avl-tv", "avl-chen", "avl-xoa", "bst-duyet", "bst-ct", "bst-dem", "bst-dung", "bst-dungpost", "bst-chen", "bst-ke", "bst-tim", "bst-xoa", "bst-tay", "bst-lca", "heap-idx", "heap-chen", "heap-xoa", "heap-dung", "heap-sort", "heap-3", "g-bac", "g-queue", "g-bfs", "g-dfs", "g-stack", "g-nguoc", "g-kahn", "g-topodfs", "g-dij", "g-prim", "g-krus", "g-chu", "bam-gap", "bam-giua", "bam-mod", "bam-quay", "bam-noi", "bam-tt", "bam-b2", "bam-kep", "bam-tim", "bam-xoa", "bam-la", "bam-dem", "bam-nhan", "bt-ct", "bt-chen", "bt-xoa", "bt-bplus", "sp-tim", "sp-splay", "sp-chen", "sp-xoa"]);
 const NAM = [[201, 'HK201', 'Năm này cũng cho đem tờ A4: 3 điểm trắc nghiệm, 3 điểm tự điền, 4 điểm viết code.'], [231, 'HK231', 'Đề gần nhất tao có. Trắc nghiệm hết, hay gài câu “tất cả đều sai”.'], [221, 'HK221', 'Trắc nghiệm và 3 điểm tự điền, thêm 1 điểm hỏi bài tập lớn.'], [211, 'HK211', 'Thi trên máy, nhiều câu bắt ghi số.']];
+// câu quỷ: chủ đề, số thứ tự mẫu trong chủ đề, thẻ, kiểu bẫy, tên. Hạt = mẫu * 1e6 + số ngẫu nhiên, trang luyện dựng lại đúng câu đó
+const KHO = [["bst", 0, "bst-xoa", "dai", "Xóa, chèn, xóa liền tay"], ["bst", 1, "bst-chen", "quy", "Cao và sâu: đếm từ 0 hay từ 1"], ["bst", 2, "bst-dungpost", "lech", "BST từ một dãy, hỏi thứ khác"], ["bst", 3, "bst-dung", "lech", "Dựng cây từ hai dãy chữ, hỏi thứ khác"], ["bst", 4, "bst-ct", "quy", "Công thức đổi quy ước, đổi loại cây"], ["bst", 5, "bst-code-dem", "code", "Hàm viết sai, chạy ra mấy"], ["bst", 6, "bst-chen", "nguoc", "Chèn số nào thì cây cao thêm"], ["bst", 7, "bst-chen", "nguoc", "Dãy chèn nào ra cây này"], ["bst", 8, "bst-xoa", "sai", "Xóa rồi chèn, có gài “tất cả đều sai”"], ["bst", 9, "bst-code-day", "code", "Hàm kiểm tra BST bị thiếu"], ["bst", 10, "bst-lt", "chu", "Cây: một chữ lật nghĩa"], ["avl", 0, "avl-chen", "lech", "Chèn cả dãy rồi hỏi thứ khác"], ["avl", 1, "avl-ca", "nguoc", "Chèn số nào thì phải quay kép"], ["avl", 2, "avl-xoa", "quy", "Xóa AVL: lấy bên trái hay bên phải"], ["avl", 3, "avl-ngoac", "dai", "Cây dạng ngoặc, chèn rồi xóa"], ["avl", 4, "avl-it", "quy", "AVL gầy nhất, đổi quy ước"], ["avl", 5, "avl-xoa", "sai", "Xóa AVL, có gài “tất cả đều sai”"], ["avl", 6, "avl-code", "code", "Quên một dòng quay"], ["avl", 7, "avl-lt", "chu", "AVL: một chữ lật nghĩa"], ["heap", 0, "heap-xoa", "ct", "Lấy đỉnh liên tục, điều kiện dừng sát nút"], ["heap", 1, "heap-dung", "quy", "Dựng từ dưới lên hay chèn lần lượt"], ["heap", 2, "heap-dung", "lech", "Dựng heap rồi hỏi thứ khác"], ["heap", 3, "heap-chen", "nguoc", "Chèn số nào thì leo đúng mấy lần"], ["heap", 4, "heap-idx", "quy", "Mảng đếm từ 0 hay từ 1"], ["heap", 5, "heap-xoa", "dai", "Xóa ở giữa: số thay vào phải đi LÊN"], ["heap", 6, "heap-nguoc", "nguoc", "Số lớn thứ k nằm được ở đâu"], ["heap", 7, "heap-check", "sai", "Mảng nào là heap, lỗi giấu ở lá"], ["heap", 8, "heap-code", "code", "Kéo xuống viết sai một chỗ"], ["heap", 9, "heap-3", "ct", "Heap 3 con, 4 con"], ["heap", 10, "heap-sort", "dai", "HeapSort dừng giữa chừng"], ["heap", 11, "heap-lt", "chu", "Heap: một chữ lật nghĩa"], ["hash", 0, "bam-la", "ct", "Công thức dò bị sửa"], ["hash", 1, "bam-dem", "nguoc", "Bộ khóa nào đụng ít nhất"], ["hash", 2, "bam-xoa", "dai", "Xóa ✕, rồi tìm, rồi chèn"], ["hash", 3, "bam-mod", "ct", "Hàm băm (a·k + b) mod m, hỏi cả bảng"], ["hash", 4, "bam-kep", "quy", "Băm kép, h2 viết hai kiểu"], ["hash", 5, "bam-quay", "quy", "Quay trái hay quay phải, số 0 đứng đầu"], ["hash", 6, "bam-gap", "quy", "Gấp dịch hay gấp biên"], ["hash", 7, "bam-b2", "nguoc", "Dò bậc hai: còn chỗ mà không vào được"], ["hash", 8, "bam-noi", "quy", "Nối chuỗi: thêm đầu hay thêm đuôi"], ["hash", 9, "bam-alpha", "quy", "Vượt ngưỡng hay chạm ngưỡng"], ["hash", 10, "bam-code", "code", "Định viết bậc hai, chạy ra thứ khác"], ["hash", 11, "bam-code", "code", "Băm chuỗi chữ"], ["hash", 12, "bam-tt", "sai", "Bảng cuối, có gài “tất cả đều sai”"], ["hash", 13, "bam-lt", "chu", "Bảng băm: một chữ lật nghĩa"], ["graph", 0, "g-bfs", "lech", "BFS hay DFS, đỉnh đó được thăm thứ mấy"], ["graph", 1, "g-dfs", "quy", "Ưu tiên chữ lớn trước"], ["graph", 2, "g-dfs", "quy", "Ma trận kề có hướng, có đỉnh không tới được"], ["graph", 3, "g-toposoi", "sai", "Topo giống nhau gần hết"], ["graph", 4, "g-kahn", "nguoc", "Có tất cả mấy thứ tự topo"], ["graph", 5, "g-dij", "lech", "Dijkstra: hỏi thứ khác"], ["graph", 6, "g-krus", "ct", "Cây khung LỚN nhất"], ["graph", 7, "g-krus", "lech", "Kruskal: cạnh nào bị loại"], ["graph", 8, "g-prim", "lech", "Prim và Kruskal, cạnh thứ k"], ["graph", 9, "g-mst", "nguoc", "Giảm trọng số tới mức nào thì được chọn"], ["graph", 10, "g-luu", "quy", "Công thức đếm cạnh, đổi một chữ"], ["graph", 11, "g-bac", "nguoc", "Dãy bậc nào không thể có"], ["graph", 12, "g-tplt", "nguoc", "Bỏ cái nào thì đồ thị vỡ ra"], ["graph", 13, "g-code-duyet", "code", "Đánh dấu trễ, hoặc đổi queue thành stack"], ["graph", 14, "g-bell", "quy", "Bellman-Ford: sau đúng một vòng"], ["graph", 15, "g-lt", "chu", "Đồ thị: một chữ lật nghĩa"], ["btree", 0, "bt-chen", "lech", "Chèn cả dãy rồi hỏi thứ khác"], ["btree", 1, "bt-tach", "nguoc", "Chèn số nào thì cây cao thêm"], ["btree", 2, "bt-xoa", "dai", "Xóa hai khóa liền nhau"], ["btree", 3, "bt-ct", "quy", "Ít nhất, nhiều nhất của B-Tree"], ["btree", 4, "sp-chen", "dai", "Splay: chèn, tìm hụt, chèn tiếp"], ["btree", 5, "sp-tim", "quy", "Splay: ai lên gốc"], ["btree", 6, "sp-splay", "sai", "Splay một nút, có gài “tất cả đều sai”"], ["btree", 7, "bt-lt", "chu", "B-Tree, Splay: một chữ lật nghĩa"]].map(([t, i, c, k, ten]) => ({ t, i, c, k, ten })), MAU = Object.fromEntries(KHO.map(x => [x.t + x.i, x])), COQUY = new Set(KHO.map(x => x.c));
 const cauDe = m => DETHAT.filter(x => Math.floor(x.id / 100) === m).map(x => ({ topic: x.t, level: 90, seed: x.id, card: x.c, k: x.k }));
 const phutDe = xs => Math.round(xs.reduce((a, x) => a + (x.k === 'dien' ? 3 : 1.5), 0) / 5) * 5;
 const NK = 'dsa-night-v1';
@@ -1227,14 +1245,18 @@ const queue = from => { const rt = route(), ids = [...VAO].filter(i => rt.has(i)
 
 // ---------- làm đề ----------
 const card = (id, s) => ({ topic: C[id].t, card: id, s: s || newS() });
+const quy = m => ({ topic: m.t, card: m.c, level: 80, seed: m.i * 1e6 + 1 + rnd(999998) });
+const quyThe = id => { const xs = KHO.filter(x => x.c === id); return quy(xs[rnd(xs.length)]); };
+// lấy n mẫu khác nhau, mẫu nào thẻ hay ra thì dễ trúng hơn; hết mẫu mới lặp lại
+function mauQuy(xs, n) { return byWeight(xs.map(x => ({ ...x, w: C[x.c].w + 2 })), n).map(quy); }
 function byWeight(cs, n) { const out = [], pool = [...cs]; while (out.length < n) { const p = pool.length ? pool : pool.push(...cs) && pool; let r = Math.random() * p.reduce((a, c) => a + c.w, 0), i = 0; while ((r -= p[i].w) > 0 && i < p.length - 1) i++; out.push(p.splice(i, 1)[0]); } return out; }
 function exam(n) { // chia theo tỉ lệ chủ đề của đề thật, trong mỗi chủ đề ưu tiên dạng hay ra
   const tot = CW, al = CT.map(t => ({ t, k: Math.max(1, Math.floor(n * t.w / tot)), r: (n * t.w / tot) % 1 }));
   al.sort((a, b) => b.r - a.r); let s = al.reduce((a, x) => a + x.k, 0);
   for (let i = 0; s < n; i = (i + 1) % al.length, s++) al[i].k++;
   while (s-- > n) al.reduce((a, b) => b.k > a.k ? b : a).k--;
-  const xs = shuffle(al.flatMap(({ t, k }) => byWeight(CARDS.filter(c => c.t === t.id), k).map(c => card(c.id))));
-  let d = Math.round(n * 0.3); for (const x of xs) if (d && DIENC.has(x.card)) { x.dien = 1; d--; } // hai đề cũ có 3 điểm tự điền
+  const xs = shuffle(al.flatMap(({ t, k }) => { const kq = Math.round(k * 0.55); return [...mauQuy(KHO.filter(x => x.t === t.id), kq), ...byWeight(CARDS.filter(c => c.t === t.id), k - kq).map(c => card(c.id))]; })); // hơn nửa là câu quỷ
+  let d = Math.round(n * 0.3); for (const x of xs) if (d && (x.level === 80 ? !['sai', 'chu'].includes(MAU[x.topic + Math.floor(x.seed / 1e6)].k) && DIENC.has(x.card) : DIENC.has(x.card))) { x.dien = 1; d--; } // hai đề cũ có 3 điểm tự điền
   return shuffle(xs);
 }
 const statOf = () => { const m = {}; for (const e of L.data().log) { const c = cardOf(e.topic, e.type); if (c) (m[c.id] = m[c.id] || []).push(e.ok); } return m; };
@@ -1243,7 +1265,7 @@ function today() {
   const m = statOf(), weak = Object.entries(m).map(([id, x]) => { x = x.slice(-4); return [id, x.filter(Boolean).length / x.length]; }).filter(x => x[1] < 0.75 && VAO.has(x[0])).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   for (const id of weak) if (out.length < 8) out.push(card(id));
   const rest = CARDS.filter(c => VAO.has(c.id) && !weak.includes(c.id) && (m[c.id] || c.biet)); // dạng đã học
-  for (const c of byWeight(rest.length ? rest : CARDS.filter(c => VAO.has(c.id) && c.w >= 6), 10)) if (out.length < 10) out.push(card(c.id));
+  for (const c of byWeight(rest.length ? rest : CARDS.filter(c => VAO.has(c.id) && c.w >= 6), 10)) if (out.length < 10) out.push(COQUY.has(c.id) && rnd(2) ? quyThe(c.id) : card(c.id));
   return shuffle(out);
 }
 function misses() {
@@ -1255,8 +1277,8 @@ function rDe() {
   const lam = new Map(L.data().log.filter(e => e.level === 90).map(e => [e.seed, e.ok]));
   const s = L.data(), due = L.due().length, ms = s.mocks.slice(-6);
   $('#t-de').innerHTML = `<h1>Làm đề</h1>
-  <div class="duo"><button class="act main" data-mock="40"><b>Thi thử 40 câu</b><span>75 phút, có 12 câu tự điền. Nộp rồi mới biết đúng sai.</span></button>
-  <button class="act" data-mock="20"><b>Nửa đề 20 câu</b><span>40 phút, có 6 câu tự điền.</span></button>
+  <div class="duo"><button class="act main" data-mock="40"><b>Thi thử 40 câu</b><span>75 phút, hơn nửa là câu gài bẫy, chừng một phần ba tự điền. Nộp rồi mới biết đúng sai.</span></button>
+  <button class="act" data-mock="20"><b>Nửa đề 20 câu</b><span>40 phút, cũng khó y vậy.</span></button>
   <button class="act" id="bToday"><b>Ôn 10 câu trộn</b><span>${due ? `Có ${due} câu từng sai tới lúc làm lại.` : 'Trộn các dạng đã học, ưu tiên chỗ yếu.'}</span></button>
   <button class="act" id="bMiss"><b>Làm lại câu sai</b><span>Đúng những câu mày đã sai gần đây.</span></button>
   <button class="act" id="bDien"><b>Tự điền 10 câu</b><span>Không có A, B, C, D để đoán. Hai đề cũ có tới 3 điểm kiểu này.</span></button></div>
@@ -1266,6 +1288,29 @@ function rDe() {
   ${ms.length ? `<h2 class="sec">Điểm thi thử</h2><div class="bars">${ms.map(m => `<div class="barr"><span>${m.d.split('-').reverse().slice(0, 2).join('/')} · ${m.ten ? 'đề ' + m.ten : m.n + ' câu'}</span><u><i style="width:${m.score * 10}%"></i></u><b>${m.score}</b></div>`).join('')}</div>` : ''}
   <h2 class="sec">Vào phòng thi thì nhớ</h2>
   <div class="the"><ol><li>Thi thử thì để tờ A4 bên cạnh, tra như thi thật.</li><li>Lướt cả đề, câu dễ làm trước.</li><li>Quá 90 giây chưa ra thì khoanh đại, đánh dấu, đi tiếp.</li><li>Đề hỏi SAI hay KHÔNG thì gạch chân chữ đó.</li></ol></div>`;
+}
+// ---------- luyện né bẫy ----------
+function neDuoc() { // mỗi kiểu bẫy: 8 câu gần nhất né được mấy
+  const m = Object.fromEntries(Object.keys(KIEUBAY).map(k => [k, []]));
+  for (const e of L.data().log) { const x = e.level === 80 && MAU[e.topic + Math.floor(e.seed / 1e6)]; if (x) m[x.k].push(e.ok); }
+  return m;
+}
+const trongPhamVi = KHO.filter(x => VAO.has(x.c));
+function tronBay(n) { // kiểu nào hay sập thì ra nhiều hơn
+  const m = neDuoc(), ks = Object.keys(KIEUBAY).map(k => { const x = m[k].slice(-8); return { k, w: x.length ? 1 + 4 * (1 - x.filter(Boolean).length / x.length) : 3 }; });
+  const dem = {}; for (const { k } of byWeight(ks, n)) dem[k] = (dem[k] || 0) + 1;
+  return shuffle(Object.entries(dem).flatMap(([k, c]) => mauQuy(trongPhamVi.filter(x => x.k === k), c)));
+}
+function rBay() {
+  const m = neDuoc();
+  $('#t-bay').innerHTML = `<h1>Bẫy của đề trường</h1>
+  <p class="lead">Tao soi lại đề thật các năm. Câu nhìn dễ mà mất điểm thường dính 1 trong 8 kiểu gài này. Làm xong mỗi câu tao chỉ ra bẫy nằm ở đâu.</p>
+  <div class="duo"><button class="act main" id="bBay"><b>Luyện 10 câu quỷ</b><span>Trộn 8 kiểu, chỗ nào hay sập thì gặp nhiều hơn.</span></button>
+  <button class="act" id="bQuy"><b>Đề quỷ 20 câu</b><span>45 phút, toàn câu gài. Khó hơn đề thật.</span></button></div>
+  <h2 class="sec">Luyện từng kiểu</h2>
+  <div class="duo">${Object.entries(KIEUBAY).map(([k, [ten, gai, ne, that]]) => { const x = m[k].slice(-8), ok = x.filter(Boolean).length; return `<div class="act kb"><b>${ten}</b><span>${gai}</span><span class="ne"><b>Né</b>${ne}</span><u class="rprog"><i style="width:${x.length ? 100 * ok / x.length : 0}%"></i></u><span>${x.length ? `${x.length} câu gần nhất né được ${ok}.` : 'Chưa thử câu nào.'}</span><div class="seg3"><button class="on" data-bay="${k}">Luyện 8 câu</button><button data-bt="${k}">${that.length} câu đề thật</button></div></div>`; }).join('')}</div>
+  <h2 class="sec">Gặp “Tất cả đều sai” thì sao</h2>
+  <div class="the"><p>Đề HK231 có 17 câu trắc nghiệm gài phương án này, đáp án đúng rơi vào nó <b>3 lần</b>. Vậy nên đừng khoanh vì thấy lạ, cũng đừng bỏ qua. Tự ra đáp số trước. Không khớp phương án nào thì soát lại một lượt, vẫn không khớp thì khoanh nó.</p></div>`;
 }
 function rChuong() {
   const m = statOf(), ok = id => { const x = (m[id] || []).slice(-4); return x.length >= 3 && x.filter(Boolean).length / x.length >= 0.75; };
@@ -1301,14 +1346,15 @@ function rSo() {
 }
 function dl() { const ex = L.data().exam; if (!ex) return 'Chưa đặt.'; const [y, m, d] = ex.split('-').map(Number), n = Math.round((new Date(y, m - 1, d) - new Date(new Date().toDateString())) / 864e5); return n < 0 ? 'Đã thi xong.' : n ? `Còn ${n} ngày.` : 'Hôm nay thi!'; }
 
-const TABS = [['dem', 'Một đêm', rDem], ['de', 'Làm đề', rDe], ['chuong', 'Theo chương', rChuong], ['phao', 'Tờ A4', rPhao], ['so', 'Sổ lỗi', rSo]];
+const TABS = [['dem', 'Một đêm', rDem], ['de', 'Làm đề', rDe], ['bay', 'Bẫy', rBay], ['chuong', 'Theo chương', rChuong], ['phao', 'Tờ A4', rPhao], ['so', 'Sổ lỗi', rSo]];
 let tab = TABS.some(t => '#' + t[0] === location.hash) ? location.hash.slice(1) : 'dem';
 function render() {
   $('#nav').innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('');
+  $('#nav').scrollLeft = $('#nav .on').offsetLeft - 60; // iPhone: 6 tab không vừa màn
   for (const [k, , f] of TABS) { $('#t-' + k).classList.toggle('hide', k !== tab); if (k === tab) f(); }
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-tab],[data-h],[data-go],[data-tick],[data-mock],[data-de],[data-gio],#bToday,#bMiss,#bDien'); if (!b) return; const d = b.dataset;
+  const b = e.target.closest('[data-tab],[data-h],[data-go],[data-tick],[data-mock],[data-de],[data-gio],[data-bay],[data-bt],#bBay,#bQuy,#bToday,#bMiss,#bDien'); if (!b) return; const d = b.dataset;
   if (d.tab) { tab = d.tab; history.replaceState(null, '', '#' + tab); render(); scrollTo(0, 0); }
   else if (d.h) { night.h = +d.h; keep(); render(); }
   else if (d.tick) { night.done[d.tick] = isDone(C[d.tick]) ? null : true; keep(); render(); }
@@ -1316,6 +1362,10 @@ document.addEventListener('click', e => {
   else if (d.mock) { const n = +d.mock, xs = exam(n), p = n === 40 ? 75 : 40; hoi(`Thi thử ${n} câu trong ${p} phút.`, 'Bắt đầu', () => run('mock', xs, p)); }
   else if (d.de) { const cs = cauDe(+d.de), da = new Set(L.data().log.filter(e => e.level === 90).map(e => e.seed)), con = cs.filter(x => !da.has(x.seed)); run('that', con.length ? con : cs); }
   else if (d.gio) { const cs = cauDe(+d.gio), xs = cs.filter(x => x.k !== 'tl'), p = phutDe(xs), ten = NAM.find(x => x[0] === +d.gio)[1]; hoi(`Đề ${ten}: ${xs.length} câu trong ${p} phút.${xs.length < cs.length ? ` Còn ${cs.length - xs.length} câu viết code thì làm ở nút bên cạnh.` : ''}`, 'Bắt đầu', () => run('mock', xs, p, ten)); }
+  else if (d.bay) run('bay', mauQuy(trongPhamVi.filter(x => x.k === d.bay), 8));
+  else if (d.bt) run('that', KIEUBAY[d.bt][3].map(i => DETHAT.find(x => x.id === i)).map(x => ({ topic: x.t, level: 90, seed: x.id, card: x.c, k: x.k })));
+  else if (b.id === 'bBay') run('bay', tronBay(10));
+  else if (b.id === 'bQuy') hoi('Đề quỷ: 20 câu gài trong 45 phút.', 'Bắt đầu', () => run('mock', tronBay(20), 45, 'quỷ'));
   else if (b.id === 'bDien') run('dien', byWeight(CARDS.filter(c => VAO.has(c.id) && DIENC.has(c.id)), 10).map(c => ({ ...card(c.id), dien: 1 })));
   else if (b.id === 'bToday') run('today', today()); else if (b.id === 'bMiss') run('miss', misses());
 });
@@ -1327,7 +1377,7 @@ function hoi(chu, nut, lam, ko, lamKo) {
   const b = $('#hoi'); b.querySelector('p').textContent = chu; $('#hoiCo').textContent = nut; $('#hoiKo').hidden = !lam; $('#hoiKo').textContent = ko || 'Thôi';
   $('#hoiCo').onclick = () => { b.close(); if (lam) lam(); }; $('#hoiKo').onclick = () => { b.close(); if (lamKo) lamKo(); }; b.showModal();
 }
-const MODES = { dem: ['Trạm'], today: ['Ôn trộn', 1], miss: ['Làm lại câu sai', 1], dien: ['Tự điền', 1], that: ['Đề thật'], mock: ['Thi thử'], review: ['Xem lời giải'] };
+const MODES = { dem: ['Trạm'], today: ['Ôn trộn', 1], miss: ['Làm lại câu sai', 1], dien: ['Tự điền', 1], that: ['Đề thật'], bay: ['Câu quỷ', 1], mock: ['Thi thử'], review: ['Xem lời giải'] };
 function run(mode, items, mins, ten) {
   if (!items.length) { hoi('Chưa có câu nào. Học vài trạm trước đã.', 'Ừ'); return; }
   R = { mode, items, i: 0, res: items.map(() => null), again: new Set(), t0: Date.now(), mins: mins || 0, ten };
