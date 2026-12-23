@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trạm ôn thi DSA</title>
-<meta name="claude:search" content="Trạm ôn thi môn Cấu trúc dữ liệu và giải thuật (DSA): lộ trình học trong một đêm chia thành trạm nhỏ, mỗi trạm có clip ngắn, thẻ cách làm và 3 câu luyện. Có thi thử bấm giờ, ôn trộn, làm lại câu sai, tờ phao công thức, sổ lỗi và 12 bài học hình động. Còn gọi là web luyện trắc nghiệm, quiz DSA.">
+<meta name="claude:search" content="Trạm ôn thi môn Cấu trúc dữ liệu và giải thuật (DSA): lộ trình học trong một đêm chia thành trạm nhỏ, mỗi trạm có clip ngắn, thẻ cách làm và 3 câu luyện. Có thi thử bấm giờ, ôn trộn, làm lại câu sai, tờ A4 công thức chép tay đem vào phòng thi, sổ lỗi và 12 bài học hình động. Còn gọi là web luyện trắc nghiệm, quiz DSA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Patrick+Hand&display=swap">
 <style>
@@ -628,7 +628,7 @@ const CARDS = [
     b: ['Đọc từng câu, đánh ✓ hoặc ✗.', 'Nghi ngờ thì vẽ cây 3 nút thử.', 'Đếm số ✓.'], bay: 'Lẫn AVL với B-Tree (mọi lá cùng tầng) và với cây hoàn chỉnh.', nho: 'Chèn quay 1 chỗ. Xóa có thể quay nhiều chỗ.' },
 
   // ---------- cây nhị phân & BST ----------
-  { id: 'bst-duyet', t: 'bst', re: /^Duyệt cây/, ten: 'Đọc cây theo thứ tự', w: 4, p: 4, clip: ['v04a', 'v04b'],
+  { id: 'bst-duyet', t: 'bst', re: /^Duyệt cây/, ten: 'Đọc cây theo thứ tự', w: 4, p: 4, clip: ['v29a', 'v29b', 'v29c', 'v29g'],
     hoi: 'Đi qua mọi nút theo một luật, ghi các số ra.', nhin: 'Xem chữ N đứng ở đâu. N là gốc, L là trái, R là phải.',
     b: ['NLR (trước): gốc, trái, phải.', 'LNR (giữa): trái, gốc, phải.', 'LRN (sau): trái, phải, gốc.'], vd: 'Gốc 5, trái 3, phải 8: trước 5 3 8, giữa 3 5 8, sau 3 8 5.', bay: 'Phải đọc XONG cả nhánh trái rồi mới sang nhánh phải.', nho: 'Trái luôn trước phải. Chỉ gốc đổi chỗ.' },
   { id: 'bst-ct', t: 'bst', re: /Công thức/, ten: 'Công thức số nút, chiều cao', w: 6, p: 4, clip: ['v04f'],
@@ -664,7 +664,7 @@ const CARDS = [
   { id: 'bst-code-dem', t: 'bst', re: /^Đọc code · (chiều cao|đếm|tổng nút)/, ten: 'Đọc code đếm trên cây', w: 7, p: 5, clip: ['v23b', 'v23c', 'v23d'],
     hoi: 'Hàm gọi lại chính nó để đếm. Đề khoét một chỗ.', nhin: 'Nhìn dòng <code>return</code> cuối cùng.',
     b: ['f(trái) + f(phải): cộng dồn hai bên.', 'Có + 1: tính cả mình. Không có: chỉ cộng.', '1 + max(…): chiều cao.'], vd: 'Đếm lá: lá trả 1, còn lại trả f(trái) + f(phải), KHÔNG + 1.', bay: '&& là cả hai, || là một trong hai.', nho: '+ là đếm, max là cao.' },
-  { id: 'bst-code-duyet', t: 'bst', re: /^Đọc code · duyệt/, ten: 'Đọc code duyệt cây', w: 4, p: 4, clip: ['v23b', 'v04b'],
+  { id: 'bst-code-duyet', t: 'bst', re: /^Đọc code · duyệt/, ten: 'Đọc code duyệt cây', w: 4, p: 4, clip: ['v23b', 'v31b', 'v04b'],
     hoi: 'Hàm in cây ra, xem thứ tự ba dòng để biết là kiểu đọc nào.', nhin: 'Dòng in (<code>cout</code>) nằm trước, giữa hay sau hai lời gọi.',
     b: ['cout trước: preorder.', 'cout giữa: inorder.', 'cout sau: postorder. Dùng hàng đợi: đọc từng tầng.'], bay: 'Hàng đợi: phải lấy ra (pop) rồi mới cho con vào.', nho: 'Dòng cout đứng đâu, gốc được đọc lúc đó.' },
   { id: 'bst-code-lca', t: 'bst', re: /^Đọc code · tổ tiên/, ten: 'Đọc code tổ tiên chung', w: 3, p: 4, clip: ['v23e'],
@@ -710,7 +710,7 @@ const CARDS = [
   { id: 'bam-tt', t: 'hash', re: /^Dò tuyến tính/, ten: 'Dò tuyến tính', w: 8, p: 5, clip: ['v11b'],
     hoi: 'Ô đã có người thì sang ô kế bên, tới khi có chỗ.', nhin: 'Kẻ hàng ô 0 tới m − 1 ra nháp.',
     b: ['Khóa mod m ra ô gốc.', 'Có người: sang phải 1 ô. Hết bảng: vòng về ô 0.', 'Trống thì ngồi.'], vd: 'm = 7, ô 5 và 6 có người, khóa gốc 5 → 5 ✗, 6 ✗, 0 ✓.', bay: 'Quên vòng về ô 0.', nho: 'Gốc, +1, +2, +3.' },
-  { id: 'bam-b2', t: 'hash', re: /^Dò bậc hai|chuỗi dài/, ten: 'Dò bậc hai', w: 5, p: 5, clip: ['v11c'],
+  { id: 'bam-b2', t: 'hash', re: /^Dò bậc hai|chuỗi dài/, ten: 'Dò bậc hai', w: 5, p: 5, clip: ['v11c', 'v32b'],
     hoi: 'Đụng thì nhảy 1, 4, 9 ô, tính từ ô gốc.', nhin: 'Có hệ số trước i² không (ví dụ 2i²).',
     b: ['Khóa mod m ra ô gốc.', 'Đụng: gốc + 1, gốc + 4, gốc + 9.', 'Quá m thì trừ m.'], vd: 'm = 7, gốc 5: 5, 6, (5 + 4) mod 7 = 2.', bay: 'Cộng dồn vào ô vừa đụng. Phải cộng vào ô GỐC.', nho: 'Luôn từ gốc: +1, +4, +9.' },
   { id: 'bam-kep', t: 'hash', re: /^Băm kép/, ten: 'Băm kép', w: 5, p: 5, clip: ['v11d'],
@@ -719,22 +719,22 @@ const CARDS = [
   { id: 'bam-noi', t: 'hash', re: /[Nn]ối chuỗi|Danh sách tại khe|^Đếm đụng độ/, not: /code/, ten: 'Nối chuỗi', w: 7, p: 4, clip: ['v11g'],
     hoi: 'Mỗi ô là một danh sách, đụng thì nối thêm vào đuôi.', nhin: 'Chỉ cần số dư của từng khóa.',
     b: ['Ghi số dư dưới mỗi khóa.', 'Cùng số dư thì vào chung một ô.', 'Đếm theo câu hỏi.'], bay: 'Nối chuỗi không bao giờ sang ô bên cạnh.', nho: 'Gom theo số dư là xong.' },
-  { id: 'bam-tim', t: 'hash', re: /^Tìm kiếm/, ten: 'Tìm trong bảng mất mấy lần dò', w: 3, p: 3, clip: ['v11b'],
+  { id: 'bam-tim', t: 'hash', re: /^Tìm kiếm/, ten: 'Tìm trong bảng mất mấy lần dò', w: 3, p: 3, clip: ['v32c', 'v11b'],
     hoi: 'Đi lại đúng đường lúc chèn, mấy bước thì biết kết quả?', nhin: 'Bắt đầu từ ô gốc của khóa.',
     b: ['Ghé ô gốc.', 'Không phải nó: đi tiếp theo luật dò.', 'Gặp nó là thấy. Gặp ô TRỐNG là không có.'], bay: 'Lần ghé ô trống cuối cùng cũng tính một lần.', nho: 'Ô trống là biển báo hết đường.' },
-  { id: 'bam-xoa', t: 'hash', re: /Xóa \(✕\)/, ten: 'Xóa rồi tìm, rồi chèn', w: 3, p: 4, clip: ['v11f'],
+  { id: 'bam-xoa', t: 'hash', re: /Xóa \(✕\)/, ten: 'Xóa rồi tìm, rồi chèn', w: 3, p: 4, clip: ['v32d', 'v11f'],
     hoi: 'Ô vừa bị xóa thì khi tìm và khi chèn xử lý khác nhau.', nhin: 'Dấu ✕ là ô đã từng có người.',
     b: ['Tìm: gặp ✕ thì đi TIẾP.', 'Chèn: gặp ✕ thì được dùng lại ô đó.', 'Chỉ ô trống thật mới làm dừng việc tìm.'], bay: 'Coi ✕ là trống nên dừng tìm quá sớm.', nho: 'Tìm thì bước qua mộ, chèn thì ở luôn.' },
   { id: 'bam-nhan', t: 'hash', re: /Phương pháp nhân/, ten: 'Phương pháp nhân', w: 1, p: 2, clip: ['v20b'],
     hoi: 'Nhân khóa với 0,618033 rồi lấy phần sau dấu phẩy.', nhin: 'm là 100 thì chỉ cần 2 chữ số sau dấu phẩy.',
     b: ['Bấm khóa × 0,618033.', 'Bỏ phần nguyên.', 'm = 100: lấy 2 số đầu sau dấu phẩy.'], vd: '123456 × 0,618033 = 76299,882… → 88.', bay: 'Làm tròn lên. Phải cắt bỏ.', nho: 'Chỉ nhìn sau dấu phẩy.' },
-  { id: 'bam-xs', t: 'hash', re: /Xác suất/, ten: 'Xác suất ô còn trống', w: 1, p: 2, clip: ['v11g'],
+  { id: 'bam-xs', t: 'hash', re: /Xác suất/, ten: 'Xác suất ô còn trống', w: 1, p: 2, clip: ['v32e'],
     hoi: 'Ném mấy khóa vào bảng, khả năng vài ô vẫn trống là bao nhiêu?', nhin: 'Số ô phải tránh và số khóa.',
     b: ['Một khóa tránh được: (m − số ô tránh) / m.', 'Nhiều khóa: nhân với nhau.'], vd: '100 ô, tránh 3 ô, 3 khóa: (97/100)³.', bay: 'Lấy ngược thành (3/100)³.', nho: 'Tránh rồi nhân.' },
   { id: 'bam-lt', t: 'hash', re: /Lý thuyết|Đếm phát biểu/, ten: 'Lý thuyết băm', w: 4, p: 4, clip: ['v11e', 'v11f'],
     hoi: 'Câu nào đúng về gom cụm, xóa, số ô?', nhin: 'Câu đang nói kiểu nào: nối chuỗi hay dò ô khác.',
     b: ['Tuyến tính: gom cụm sơ cấp (cụm dài liền nhau).', 'Bậc hai: gom cụm thứ cấp (cùng gốc đi cùng đường).', 'Băm kép: đỡ nhất.'], bay: 'Bảng còn chỗ mà dò bậc hai vẫn có thể không tìm ra.', nho: 'Trung bình O(1), xấu nhất O(n).' },
-  { id: 'bam-code', t: 'hash', re: /^Đọc code/, ten: 'Đọc code bảng băm', w: 4, p: 5, clip: ['v18a', 'v11b'],
+  { id: 'bam-code', t: 'hash', re: /^Đọc code/, ten: 'Đọc code bảng băm', w: 4, p: 5, clip: ['v32a', 'v32b', 'v32c', 'v32d'],
     hoi: 'Hàm chèn hoặc tìm trong bảng bị khoét một chỗ.', nhin: 'Tìm chỗ có <code>% m</code> và điều kiện dừng của vòng lặp.',
     b: ['Bước nhảy: + i là tuyến tính, + i * i là bậc hai, + i * h2 là băm kép.', 'Vượt bảng thì % m để vòng lại.', 'Tìm: dừng ở ô EMPTY, đi qua ô DELETED.'], bay: 'Thiếu % m là chạy ra ngoài bảng.', nho: 'Cộng xong rồi mới % m.' },
 
@@ -918,11 +918,11 @@ const CARDS = [
   { id: 'sx-bang', t: 'base', re: /F8|Đếm phát biểu/, ten: 'Bảng tốc độ các kiểu sắp xếp', w: 5, p: 5, clip: ['v17a', 'v17d', 'v03e'],
     hoi: 'Kiểu nào nhanh, kiểu nào giữ thứ tự số bằng nhau (ổn định)?', nhin: 'Đề hỏi tốt nhất, trung bình hay xấu nhất.',
     b: ['Ổn định: Bubble, Insertion, Merge.', 'Luôn n log n: Merge, Heap. Quick xấu nhất n².', 'Insertion gặp mảng sắp sẵn: O(n).'], bay: 'Selection lúc nào cũng n², kể cả mảng đã sắp.', nho: 'BIM ổn định: Bubble, Insertion, Merge.' },
-  { id: 'nen-cp', t: 'base', re: /^Đọc code · cú pháp/, ten: 'C++ vỡ lòng: &, i++, con trỏ', w: 4, p: 5, clip: ['v23a'],
+  { id: 'nen-cp', t: 'base', re: /^Đọc code · cú pháp/, ten: 'C++ vỡ lòng: &, i++, con trỏ', w: 4, p: 5, clip: ['v30a', 'v30b', 'v30e', 'v30d', 'v30c'],
     hoi: 'Đoạn code 3 dòng, hỏi biến cuối cùng bằng mấy.', nhin: 'Nhìn cạnh tên tham số xem có dấu <code>&</code> không.',
     b: ['Kẻ mỗi biến một cột, mỗi dòng code một hàng.', 'Có <code>&</code>: sửa bên trong là bên ngoài đổi theo. Không có: chỉ sửa bản sao.', '<code>x = a[i++]</code> dùng i rồi mới tăng. <code>a[++i]</code> tăng rồi mới dùng.'],
     vd: 'i = 0: a[i++] lấy ô 0, sau đó i = 1.', bay: '<code>continue</code> bỏ một vòng, <code>break</code> bỏ cả vòng lặp, <code>return</code> bỏ cả hàm.', nho: 'Dấu ++ đứng sau thì tăng sau.' },
-  { id: 'nen-dq', t: 'base', re: /^Đọc code · hàm tự gọi/, ten: 'Chạy tay hàm tự gọi, vòng lặp', w: 5, p: 6, clip: ['v23b', 'v01c'],
+  { id: 'nen-dq', t: 'base', re: /^Đọc code · hàm tự gọi/, ten: 'Chạy tay hàm tự gọi, vòng lặp', w: 5, p: 6, clip: ['v31a', 'v31b', 'v31c', 'v31d'],
     hoi: 'Cho hàm tự gọi lại chính nó hoặc vòng lặp lạ, hỏi trả về mấy, chạy mấy lần.', nhin: 'Nhìn dòng dừng trước: gặp số nào thì hết gọi.',
     b: ['Viết f(n) = … theo f(nhỏ hơn).', 'Tính từ số nhỏ nhất đi lên, đừng đi từ trên xuống.', 'Vòng lặp thì kẻ bảng: mỗi vòng một hàng.'],
     vd: 'fib: số lần gọi 1, 1, 3, 5, 9, 15.', bay: 'Lần gọi cuối cùng (lúc dừng) vẫn tính là một lần.', nho: 'Tính từ dưới lên.' },
@@ -996,13 +996,14 @@ const cardOf = (topic, type) => CARDS.find(c => c.t === topic && c.re.test(type)
 // câu đọc code: có clip riêng cho đúng đoạn code thì đưa lên trước
 const QCLIP = {
   ca1: ['v23c'], ca2: ['v23c'], ca3: ['v23b'], ca8: ['v23d'], ca9: ['v23e'], ca7: ['v23f'], ca4: ['v04h'], ca6: ['v23g'], ca12: ['v26a'], ca13: ['v26b'], ca10: ['v24d'], ca11: ['v24a'],
-  hs1: ['v25c'], hs2: ['v25e'], hs3: ['v25d'], hs4: ['v09e'], hs6: ['v03b'], hs7: ['v17e'], hs8: ['v03d'], bd3: ['v11c'], bd4: ['v11f'], bd1: ['v11i'], bd7: ['v14d'], bd8: ['v13e'],
-  tk1: ['v10b'], tk2: ['v10c'], tk4: ['v10d'], tk5: ['v10g'], tk6: ['v10e', 'v10f'], ds1: ['v18f'], ds5: ['v02b'], ds6: ['v02f'], ds7: ['v02e'], dq4: ['v01d'],
-  'bst-complete': ['v23f'], 'bst-isbst': ['v04h'], 'bst-lca': ['v23e'], 'bst-even': ['v23d'], 'bst-ins': ['v18b'], 'bst-ins-loop': ['v23g'],
+  hs1: ['v25c'], hs2: ['v25e'], hs3: ['v25d'], hs4: ['v09e'], hs6: ['v03b'], hs7: ['v17e'], hs8: ['v03d'], bd3: ['v32b', 'v11c'], bd4: ['v32d', 'v11f'], bd1: ['v11i'], bd7: ['v14d'], bd8: ['v13e'],
+  tk1: ['v10b'], tk2: ['v10c'], tk4: ['v10d'], tk5: ['v10g'], tk6: ['v10e', 'v10f'], ds1: ['v18f'], ds5: ['v02b'], ds6: ['v02f'], ds7: ['v02e'], dq4: ['v01d'], dq1: ['v01c'], dq2: ['v30c', 'v31a'], dq3: ['v31d'], dq5: ['v01d'], dq6: ['v31b'], cp1: ['v30a'], cp2: ['v30b'], cp3: ['v30e'], cp4: ['v30d'],
+  pre: ['v29c'], ino: ['v29d'], post: ['v29e'], level: ['v29f'],
+  'bst-bfs': ['v29f', 'v27c'], 'bst-in': ['v31b'], 'bst-pre': ['v31b'], 'bst-post': ['v31b'], 'bst-complete': ['v23f'], 'bst-isbst': ['v04h'], 'bst-lca': ['v23e'], 'bst-even': ['v23d'], 'bst-ins': ['v18b'], 'bst-ins-loop': ['v23g'],
   'heap-ismin': ['v25c'], 'heap-up': ['v25e'], 'g-kahn': ['v13e'], 'g-topo-dfs': ['v13f'], 'g-dijkstra': ['v14d'], 'g-bellman': ['v14e'], 'g-floyd': ['v14f'], 'g-kruskal': ['v15b'],
-  's-shell': ['v03d'], 's-bin': ['v10b'], 'q-circle': ['v02e'], 'st-bracket': ['v02b'], 'h-quad': ['v11c'], 'h-double': ['v11d'], 'h-search': ['v11f'], 'h-chain': ['v11g'],
+  's-shell': ['v03d'], 's-bin': ['v10b'], 'q-circle': ['v02e'], 'st-bracket': ['v02b'], 'h-linear': ['v32a'], 'h-quad': ['v32b'], 'h-double': ['v11d'], 'h-search': ['v32c', 'v32d'], 'h-chain': ['v11g'],
 };
-const clipsOf = (c, q) => [...new Set([...(q && q.raw && QCLIP[q.raw.id] || []), ...c.clip])];
+const clipsOf = (c, q) => [...new Set([...(q && q.raw && QCLIP[q.raw.op === 'trav' ? q.raw.kind : q.raw.id] || []), ...c.clip])];
 if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP };
 </script>
 <script>// Tờ A4 chép tay đem vào phòng thi. Đúng tỉ lệ giấy thật: hiện vừa một mặt thì chép cũng vừa một mặt.
