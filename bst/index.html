@@ -450,6 +450,17 @@ code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
  .sheet #pPen .tools{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0}.sheet #pPen .tools>*{flex:none;white-space:nowrap}
  .sheet .sh-top button{white-space:nowrap;padding-inline:8px;font-size:12.5px}
 }
+/* đề in sẵn trên giấy nháp */
+#giay{position:relative;flex:1 1 0;min-height:180px;overflow:hidden;border-radius:var(--r-doc);border:1.5px solid var(--edge-soft);background-color:var(--card);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+.sheet:not(.full) #pPen:not([hidden]){flex:1 1 auto;display:flex;flex-direction:column}.sheet #pPen>*{flex:none}.sheet #pPen>#giay{flex:1 1 0;min-height:220px}
+.sheet #pPen #giay #cv,.sheet.full #pPen #giay #cv{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;background:none}
+.inde{position:absolute;left:8px;top:6px;transform-origin:0 0;pointer-events:none}.inde[hidden]{display:none}
+.inde .fig{margin:0;padding:0;border:0;background:none;overflow:visible;text-align:left}.inde .fig svg{display:block;width:100%;height:auto}
+.sheet .inde pre{font:600 14px/1.6 "JetBrains Mono",monospace;font-variant-ligatures:none;white-space:pre;margin:0 0 8px;padding:8px 14px 8px 10px;overflow:visible;background:var(--card);border-right:1.5px dashed var(--edge-soft)}
+.sheet .sh-stem pre{font:600 13.5px/1.5 "JetBrains Mono",monospace;font-variant-ligatures:none;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sheet .sh-stem{max-height:30dvh}
+@media(min-width:700px){.sheet.full .sh-stem{max-height:40dvh}.inma .sheet:has(#pPen:not([hidden])) .sh-stem pre{visibility:hidden;height:0;margin:0;padding:0;overflow:hidden}}
+@media(max-width:699px){.inde .ma{display:none}}
 </style>
 </head>
 <body>
@@ -2576,9 +2587,32 @@ function ask() {
   $('#bk').onclick = () => S.tram && inHub ? parent.postMessage({ dsa: 'exit' }, '*') : home();
   if ($('#sos')) $('#sos').onclick = help;
   Draft.reset(q, answer);
+  inDe(q);
   $$('.opt').forEach(b => b.onclick = () => S.done ? b.classList.toggle('open') : answer(+b.dataset.j));
   if (SHOW) return answer(+SHOW); // xem lại bài thi thử: mở thẳng lời giải, không ghi sổ lần nữa
   tick = setInterval(beat, 100); scrollTo(0, 0);
+}
+// in sẵn hình và code của đề lên giấy nháp, nằm dưới nét bút: viết đè lên được, tẩy nét không mất hình
+let anDe = false, giay = null;
+function inDe(q) {
+  const cv = $('#cv');
+  if (!giay) {
+    giay = document.createElement('div'); giay.id = 'giay'; cv.before(giay); giay.innerHTML = '<div class="inde"></div>'; giay.append(cv);
+    $('#pOnly').insertAdjacentHTML('beforebegin', '<button id="pDe"></button>'); $('#pDe').onclick = () => { anDe = !anDe; vuaDe(); };
+    new ResizeObserver(vuaDe).observe(giay);
+  }
+  const t = document.createElement('div'); t.innerHTML = q.stem;
+  const ma = [...t.querySelectorAll('pre')].map(x => x.outerHTML).join('');
+  giay.firstChild.innerHTML = (ma && `<div class="ma">${ma}</div>`) + (q.fig ? `<div class="fig">${drawFig(q.fig)}</div>` : '');
+  vuaDe();
+}
+function vuaDe() {
+  const d = giay.firstChild, co = !!d.innerHTML, ma = !!d.querySelector('.ma'), W = giay.clientWidth, H = giay.clientHeight, rong = innerWidth >= 700;
+  $('#pDe').hidden = !co || !rong && ma && !d.querySelector('.fig'); $('#pDe').textContent = anDe ? 'Hiện đề' : 'Ẩn đề';
+  d.hidden = anDe; document.body.classList.toggle('inma', ma && !anDe);
+  if (anDe || !W || !H) return;
+  d.style.transform = 'none'; d.style.width = d.querySelector('.fig svg') ? Math.min(W - 16, 480) + 'px' : ma ? 'max-content' : Math.min(W - 16, 700) + 'px';
+  d.style.transform = `scale(${Math.min(1, (W - 16) * (rong && ma ? 0.72 : 1) / d.offsetWidth, (H - 12) * (ma || !rong ? 1 : 0.7) / d.offsetHeight)})`; // chừa chỗ trống để nháp
 }
 const spent = () => (S.used + (S.t0 ? performance.now() - S.t0 : 0)) / 1000;
 function beat() {
