@@ -201,6 +201,7 @@ header h1{font-size:clamp(19px,2.6vw,24px)}
 .hole{background:var(--brick);color:var(--on-brick);border-radius:5px}
 .opt{font-size:16px;min-height:60px;align-items:flex-start}
 .opt>span:last-child{align-self:center;overflow-wrap:anywhere;white-space:pre-wrap;flex:1}
+.opt:not(.open){align-items:center}
 .opt.dim{opacity:.62}.opt.dim.open{opacity:1}
 .opt .w{display:none;font-size:14.5px;color:inherit;white-space:normal;line-height:1.45}
 .opt.open .w{display:block}
@@ -251,6 +252,7 @@ header h1{font-size:clamp(19px,2.6vw,24px)}
 .verdict{align-items:flex-start;font-size:18px;line-height:1.45}
 .verdict p{margin:0;font-weight:600}
 .verdict .gain{white-space:nowrap}
+.stem,.sh-stem{overflow-wrap:anywhere}
 .box{border-color:var(--edge-soft);box-shadow:none}
 .box h3,.vid h3{font:800 16px "Be Vietnam Pro",system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink);border:0;padding:0;margin:0 0 10px}
 .cap{font-size:17px;font-weight:600;min-height:3em;display:grid;place-items:center;line-height:1.4}
@@ -292,6 +294,7 @@ header h1{font-size:clamp(19px,2.6vw,24px)}
 .row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .big.alt{background:var(--card);color:var(--ink)}
 .fab{min-height:52px;font-size:16px;bottom:max(18px,env(safe-area-inset-bottom))}
+.fab.fab2{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 62px)} /* trang băm: hai nút xếp chồng, không đè nhau */
 
 /* trong trạm: bỏ đầu trang; một câu: trạm lo nút tiếp */
 body.dsa-in header{display:none}
@@ -392,6 +395,42 @@ code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
 @media(max-width:699px){.sheet #pPen .sw{width:36px!important}.sheet #pPen>#giay{min-height:62dvh}.sheet #pPen>.mcalc.min{position:static}.sheet #pPen>.mcalc:not(.min){top:50px}}
 .sheet #pPen .tools{padding:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sheet #pPen .tools>*{flex:none;white-space:nowrap}
 @media(min-width:700px) and (max-width:999px){.sheet #pPen:has(>.mcalc) .tools{margin-right:52px}.sheet #pPen>.mcalc{top:4px}.sheet #pPen>.mcalc.min .mc-t{width:44px;height:44px;padding:0 12px;overflow:hidden;white-space:nowrap;font-size:17px}.sheet #pPen>.mcalc:not(.min){top:54px}}
+/* câu có 5 phương án */
+.opts>.opt:nth-child(5):last-child{grid-column:1/-1}
+@media(min-width:700px){.sheet.full .sh-ans:has(>button:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}}
+.sheet:not(.full) .sh-ans>button:nth-child(5){grid-column:1/-1}
+/* tự điền đáp số */
+.dien{display:grid;gap:10px;margin-top:14px}
+.dien .do{display:flex;gap:8px}
+.ghi{flex:1;min-width:0;min-height:56px;padding:0 16px;border:2px solid var(--edge);border-radius:var(--r-doc);background:var(--card);color:var(--ink);font:700 20px "JetBrains Mono",monospace;-webkit-user-select:text;user-select:text}
+.ghi::placeholder{font:600 15px "Be Vietnam Pro",system-ui,sans-serif;color:var(--mute)}
+.ghi:focus{outline:3px solid var(--amber-edge);outline-offset:1px}
+.dien button{touch-action:manipulation;min-height:54px;min-width:54px;padding:0 12px;border-radius:var(--r-doc);border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font:700 19px "JetBrains Mono",monospace;display:grid;place-items:center}
+.dien button:active{background:var(--sage)}
+.dien .dai{font:700 15px "Be Vietnam Pro",system-ui,sans-serif}
+.dien .cham{background:var(--moss);color:var(--on-moss);font:800 17px "Be Vietnam Pro",system-ui,sans-serif;padding:0 22px}
+.dien .cham:disabled{opacity:.4}
+.phim{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+.phim .da{opacity:.38}
+.tudien .hit,.tudien .miss{display:none!important}
+.soi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:center;font-size:15px;background:var(--card);border:1.5px solid var(--edge-soft);border-radius:var(--r-doc);padding:12px 16px}
+.soi p{margin:0;display:flex;flex-wrap:wrap;gap:4px}
+.soi b{font:700 16px "JetBrains Mono",monospace;min-width:34px;text-align:center;padding:4px 7px;border-radius:7px;background:var(--surface)}
+.soi .n{background:var(--brick-bg);color:var(--brick-ink)}
+.soi p:last-child .n{background:var(--ok-bg);color:var(--ink);outline:1.5px solid var(--ok)}
+.sheet .sh-ans:has(>.dien){grid-template-columns:minmax(0,1fr)!important}
+.sheet .sh-ans .dien{margin:0;gap:6px}
+.sheet .sh-ans .dien button{min-height:44px;min-width:40px;padding:0 8px;display:grid;font-size:17px;justify-items:center}
+.sheet .sh-ans .dien .dai{font:700 14px "Be Vietnam Pro",system-ui,sans-serif}
+.sheet .sh-ans .dien .cham{font:800 15px "Be Vietnam Pro",system-ui,sans-serif;padding:0 16px;background:var(--moss)}
+.sheet .sh-ans .ghi{min-height:44px;font-size:17px}
+.sheet .sh-ans .phim{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}
+@media(min-width:1000px){.sheet .sh-ans .dien:not(.dn){grid-template-columns:minmax(260px,2fr) 3fr}}
+@media(max-width:620px){.phim,.sheet .sh-ans .phim{grid-template-columns:repeat(6,minmax(0,1fr))}.dien:not(.dn) .phim:not(:has([data-g=" "])),.sheet .sh-ans .dien:not(.dn) .phim:not(:has([data-g=" "])){grid-template-columns:repeat(5,minmax(0,1fr))}.dien button{min-width:0;padding:0 4px}.dien .do button{min-width:50px}.dien .cham{padding:0 14px}}
+/* tự viết code */
+.tl{display:grid;gap:12px;justify-items:start;margin-top:14px}.tl p,.tl h3{margin:0}.tl h3{font-size:17px}.tl .vi,.tl .opts{width:100%}.tl .opts{margin:0}
+.tl .big{margin:0}
+#mau2{grid-column:1/-1;justify-content:center;font:700 16px "Be Vietnam Pro",system-ui,sans-serif}
 
 #hoi{border:1.5px solid var(--edge);border-radius:var(--r-doc);background:var(--card);color:var(--ink);padding:24px;max-width:min(420px,88vw);text-align:center}#hoi::backdrop{background:rgba(20,35,28,.5)}#hoi p{margin:0 0 18px;font-size:18px;font-weight:700;line-height:1.45}
 .wrap{max-width:900px}
@@ -570,7 +609,7 @@ textarea{width:100%;min-height:90px;padding:10px;font:13px "JetBrains Mono",mono
       if (box) box.remove();
       const d = root.document.createElement('div');
       d.id = 'dsaConf'; d.className = 'dsa-conf';
-      d.innerHTML = `<b>Mày chọn ${'ABCD'[j]}. Chắc cỡ nào?</b><div>${CONF.map(([k, t]) => `<button data-c="${k}">${t}</button>`).join('')}</div>`;
+      d.innerHTML = `<b>Mày chọn ${'ABCDE'[j]}. Chắc cỡ nào?</b><div>${CONF.map(([k, t]) => `<button data-c="${k}">${t}</button>`).join('')}</div>`;
       d.onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; S.conf = b.dataset.c; d.remove(); again(j); };
       root.document.body.append(d);
       return true;
@@ -578,7 +617,7 @@ textarea{width:100%;min-height:90px;padding:10px;font:13px "JetBrains Mono",mono
     // gọi ngay sau khi chấm; trả true nếu trang không được hiện lời giải (thi thử)
     after(topic, S, q, j, ok, sec, appEl) {
       this.lastId = DSALog.rec({ topic, level: S.qlv, seed: S.seed, type: q.type, ok, ms: sec * 1000, conf: S.conf || null, mode: this.mode });
-      if (this.one && root.parent !== root) root.parent.postMessage({ dsa: 'done', topic, level: S.qlv, seed: S.seed, j, ok, ms: Math.round(sec * 1000), conf: S.conf || null, id: this.lastId, type: q.type }, '*');
+      if (this.one && root.parent !== root) root.parent.postMessage({ dsa: 'done', topic, level: S.qlv, seed: S.seed, j, ok, go: S.go, ms: Math.round(sec * 1000), conf: S.conf || null, id: this.lastId, type: q.type }, '*');
       if (this.one && !this.fb) { appEl.innerHTML = '<div class="dsa-sent">✓ Đã ghi đáp án. Bấm “Câu tiếp” ở trên.</div>'; return true; }
       return false;
     },
@@ -882,7 +921,7 @@ const CARDS = [
     b: ['Khóa ở trong: thay bằng số lớn nhất bên trái, rồi xóa ở lá.', 'Lá thiếu: mượn anh em bên trái, rồi bên phải (qua cha).', 'Không ai cho mượn: gộp với anh em, kéo khóa cha xuống.'], bay: 'Mượn thì đi vòng QUA CHA: cha xuống, anh em lên.', nho: 'Đủ thì thôi, thiếu thì mượn, hết thì gộp.' },
   { id: 'sp-xoa', t: 'btree', re: /Xóa Splay/, ten: 'Xóa khỏi Splay', w: 1, p: 4, clip: ['v07e'],
     hoi: 'Đưa nút cần xóa lên gốc, bỏ nó, rồi nối hai nửa lại.', nhin: 'Sau khi đưa lên gốc, cây chia hai nửa trái và phải.',
-    b: ['Splay nút cần xóa lên gốc, bỏ nó.', 'Splay số lớn nhất của nửa trái lên gốc nửa đó.', 'Nối nửa phải vào bên phải nó.'], bay: 'Quên đưa số lớn nhất bên trái lên trước khi nối.', nho: 'Lên gốc, bỏ, lớn nhất bên trái thay.' },
+    b: ['Splay nút cần xóa lên gốc, bỏ nó.', 'Splay số lớn nhất của nửa trái lên gốc nửa đó.', 'Nối nửa phải vào bên phải nó.', 'Không thấy đáp án thì làm kiểu hai: xóa như BST thường, rồi splay <b>cha</b> của nút vừa bỏ lên gốc.'], bay: 'Quên đưa số lớn nhất bên trái lên trước khi nối. Đề HK231 lại dùng kiểu hai (splay cha).', nho: 'Lên gốc, bỏ, lớn nhất bên trái thay.' },
   { id: 'sp-tim', t: 'btree', re: /Tìm/, ten: 'Tìm trong Splay', w: 2, p: 4, clip: ['v07c', 'v07b'],
     hoi: 'Tìm xong thì nút nào lên gốc?', nhin: 'Tìm thấy hay tìm hụt.',
     b: ['Thấy: chính nó lên gốc.', 'Hụt: nút cuối cùng ghé qua lên gốc.', 'Quay từng cặp hai bước tới gốc.'], bay: 'Tìm hụt vẫn làm cây thay đổi.', nho: 'Đụng vào ai thì người đó lên gốc.' },
@@ -1015,7 +1054,8 @@ const TU = [
   [/zig-?zag/i, 'Zig-Zag', 'Nút, cha, ông gãy khúc: quay nút hai lần.'],
 ];
 
-const cardOf = (topic, type) => CARDS.find(c => c.t === topic && c.re.test(type) && !(c.not && c.not.test(type)));
+// câu đề thật ghi thẳng mã thẻ: '@heap-xoa'
+const cardOf = (topic, type) => type && type[0] === '@' ? CARDS.find(c => c.id === type.slice(1)) : CARDS.find(c => c.t === topic && c.re.test(type) && !(c.not && c.not.test(type)));
 // câu đọc code: có clip riêng cho đúng đoạn code thì đưa lên trước
 const QCLIP = {
   ca1: ['v23c'], ca2: ['v23c'], ca3: ['v23b'], ca8: ['v23d'], ca9: ['v23e'], ca7: ['v23f'], ca4: ['v04h'], ca6: ['v23g'], ca12: ['v26a'], ca13: ['v26b'], ca10: ['v24d'], ca11: ['v24a'],
@@ -1027,7 +1067,10 @@ const QCLIP = {
   's-shell': ['v03d'], 's-bin': ['v10b'], 'q-circle': ['v02e'], 'st-bracket': ['v02b'], 'h-linear': ['v32a'], 'h-quad': ['v32b'], 'h-double': ['v11d'], 'h-search': ['v32c', 'v32d'], 'h-chain': ['v11g'],
 };
 const clipsOf = (c, q) => [...new Set([...(q && q.raw && QCLIP[q.raw.op === 'trav' ? q.raw.kind : q.raw.id] || []), ...c.clip])];
-if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP };
+// bỏ A, B, C, D đi mà vẫn hỏi được: đáp án là một số hoặc một dãy số, và đề không bắt chọn trong các dãy cho sẵn
+const KHONGDIEN = /Đếm phát biểu|Đọc code|dist|Đường đi ngắn|Đếm đụng độ|Khóa gây|Trong stack|Trong queue|Suy ngược|Topo hợp lệ|Topo nào|topo nào|BST sai|BST hợp lệ|Kiểm tra|3 lần|Dịch đồng loạt|Kích thước|TPLT/;
+const dienDuoc = q => /^\[?(-?\d+|_)((, | | → )(-?\d+|_))*\]?$/.test(q.opts[q.ans][0]) && !KHONGDIEN.test(q.type) && !/(dãy|mảng|nhóm|bộ|cây) (khóa |số )?nào|dưới đây (là|có)|phát biểu/i.test(q.stem);
+if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP, dienDuoc };
 </script>
 <script>// Tờ A4 chép tay đem vào phòng thi. Đúng tỉ lệ giấy thật: hiện vừa một mặt thì chép cũng vừa một mặt.
 const A4 = (() => {
@@ -1045,6 +1088,26 @@ Node* insert(Node* p, int k) {
   if (k < p->key) p->left = insert(p->left, k);
   else p->right = insert(p->right, k);
   return p; }`,
+    bst: `
+bool bst(Node* p, Node* lo, Node* hi) {
+  if (!p) return true;
+  if (lo && p->key <= lo->key) return false;
+  if (hi && p->key >= hi->key) return false;
+  return bst(p->left, lo, p)
+      && bst(p->right, p, hi); }`,
+    gom: `
+void get(Node* p, int a, int b, vector<int>& v) {
+  if (!p) return;
+  if (p->key > a) get(p->left, a, b, v);
+  if (p->key >= a && p->key <= b)
+    v.push_back(p->key);
+  if (p->key < b) get(p->right, a, b, v); }`,
+    giong: `
+bool same(Node* a, Node* b) {
+  if (!a || !b) return !a && !b;
+  return a->key == b->key
+      && same(a->left, b->left)
+      && same(a->right, b->right); }`,
     quay: `
 Node* rotateRight(Node* y) {
   Node* x = y->left; Node* T2 = x->right;
@@ -1093,12 +1156,13 @@ void dfs(int u) { vis[u] = 1;
     + p('LL: quay phải. RR: quay trái', 'LR: con quay trái, rồi gốc quay phải. RL: ngược lại', 'Chèn: sửa 1 chỗ là xong. <em>Xóa: sửa xong vẫn soi tiếp tới gốc</em>', 'Xóa mà con bên nặng có BF = 0: quay 1 lần như LL, RR', 'Cao h có ít nhất: <b>1 2 4 7 12 20 33 54</b> (trước + trước nữa + 1)'))
   + o('3. B-Tree bậc m', `<table><tr><th>m</th><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><th>khóa nhiều nhất (m − 1)</th><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><th>khóa ít nhất (⌈m/2⌉ − 1)</th><td>1</td><td>1</td><td>2</td><td>2</td><td>3</td></tr><tr><th>tràn: đẩy lên số thứ</th><td>2</td><td>2</td><td>3</td><td>3</td><td>4</td></tr></table>`
     + p('Con = khóa + 1. Gốc chỉ cần 1 khóa. Mọi lá cùng tầng', 'Cao h chứa nhiều nhất m<sup>h</sup> − 1 khóa', 'Xóa ở trong: lớn nhất bên trái lên thế, rồi xóa ở lá', 'Lá thiếu: mượn anh em (đi vòng qua cha). Hết thì gộp, kéo khóa cha xuống', 'B+: lá <b>chép</b> khóa lên, nút trong <b>đẩy</b> lên. Lá nối nhau. B*: đầy ≥ 2/3'))
-  + o('4. Splay: đụng ai, người đó lên gốc', p('Chỉ có cha: quay 1 lần', 'Thẳng hàng: <b>cha với ông trước</b>, rồi x với cha. Gãy khúc: quay x 2 lần', 'Tìm hụt: nút cuối ghé qua lên gốc', 'Xóa: đưa lên gốc, bỏ. Lớn nhất bên trái lên gốc, nối nửa phải vào'))
+  + o('4. Splay: đụng ai, người đó lên gốc', p('Chỉ có cha: quay 1 lần', 'Thẳng hàng: <b>cha với ông trước</b>, rồi x với cha. Gãy khúc: quay x 2 lần', 'Tìm hụt: nút cuối ghé qua lên gốc', 'Xóa: đưa lên gốc, bỏ. Lớn nhất bên trái lên gốc, nối nửa phải vào. <em>Không có đáp án</em>: xóa như BST, rồi đưa CHA nó lên gốc'))
   + '</div><div>' + o('5. Heap (ô từ 0)', p('Con <b>2i + 1, 2i + 2</b>. Cha <b>(i − 1) / 2</b>, bỏ lẻ', 'Heap 3 con: con 3i + 1, 3i + 2, 3i + 3. Cha (i − 1) / 3', 'Mảng đếm từ 1: con 2i, 2i + 1. Cha i / 2', 'Chèn: để cuối, leo LÊN, chỉ so với cha', 'Xóa: số cuối thế chỗ, tụt XUỐNG, đổi với con lớn hơn (Max). Xóa ở giữa mà lớn hơn cha thì leo lên', 'Dựng: từ ô n/2 − 1 lùi về 0, mỗi ô tụt xuống', 'HeapSort tăng dần: Max-Heap, đổi gốc với ô cuối, tụt gốc', 'Max-Heap: số nhỏ nhất nằm ở một lá nào đó'))
   + o('6. Bảng băm (m ô, từ 0)', p('Casio k mod m: k ÷ m, lấy phần nguyên q, rồi k − qm', 'Tuyến tính: gốc + 0, 1, 2, 3. <br>Bậc hai: <b>gốc</b> + 0, 1, 4, 9, 16', 'Băm kép: h₁ + i × h₂. Cộng xong mới mod m', 'Tìm: gặp ô trống là không có, ô trống tính 1 lần dò', 'Ô đã xóa ✕: tìm thì đi tiếp, chèn thì dùng lại', 'α = số khóa / số ô. Nối chuỗi: gom theo số dư', 'Gấp: Shift cộng thẳng. Boundary <b>lật khúc đầu và cuối</b>. Bỏ phần tràn', 'Phương pháp nhân: k × 0,618033, lấy phần sau dấu phẩy × m, cắt lẻ', 'Tuyến tính gom cụm sơ cấp, bậc hai gom cụm thứ cấp, kép đỡ nhất'))
-  + o('7. Đồ thị (n đỉnh, m cạnh)', p('Tổng bậc = 2m. Đủ cạnh: n(n − 1) / 2. Ma trận n², danh sách kề 2m (có hướng: m)', 'Ma trận: hàng là đi ra, cột là đi vào. Trải phẳng: <span>hàng × n + cột</span>', '<b>BFS</b> queue, đánh dấu lúc cho VÀO. <b>DFS</b> đi sâu, cụt lùi 1 bước', 'DFS stack: đẩy tăng dần nên số lớn ra trước, đánh dấu lúc lấy RA', 'Topo: chỉ khi không có vòng. Kahn: ai 0 mũi tên vào thì đi trước. DFS: xong sau đứng trước', 'Không trọng số: BFS. Dương: Dijkstra. Có âm: Bellman-Ford. Mọi cặp: Floyd', 'Bellman-Ford: n − 1 lượt, theo thứ tự cạnh đề cho. Lượt n còn sửa: vòng âm', '<b>Dijkstra</b>: chốt số nhỏ nhất chưa chốt, sửa hàng xóm = min(cũ, nó + cạnh)', '<b>Kruskal</b>: cạnh nhẹ trước, tạo vòng thì bỏ. <b>Prim</b>: lấy cạnh nhẹ nhất nối từ cây đang có ra ngoài', 'Cây khung: n − 1 cạnh. Cộng c mọi cạnh: tổng tăng <span>(n − 1) × c</span>', '<em>Dijkstra cộng dồn cả đường. Prim chỉ nhìn 1 cạnh</em>'));
+  + o('7. Đồ thị (n đỉnh, m cạnh)', p('Tổng bậc = 2m. Đủ cạnh: n(n − 1) / 2. Ma trận n², danh sách kề 2m (có hướng: m)', 'Ma trận: hàng là đi ra, cột là đi vào. Trải phẳng: <span>hàng × n + cột</span>', '<b>BFS</b> queue, đánh dấu lúc cho VÀO. <b>DFS</b> đi sâu, cụt lùi 1 bước', 'DFS stack: đẩy tăng dần nên số lớn ra trước, đánh dấu lúc lấy RA', 'Topo: chỉ khi không có vòng. Kahn: ai 0 mũi tên vào thì đi trước. DFS: xong sau đứng trước', 'Không trọng số: BFS. Dương: Dijkstra. Có âm: Bellman-Ford. Mọi cặp: Floyd', 'Bellman-Ford: n − 1 lượt, theo thứ tự cạnh đề cho. Lượt n còn sửa: vòng âm', '<b>Dijkstra</b>: chốt số nhỏ nhất chưa chốt, sửa hàng xóm = min(cũ, nó + cạnh)', '<b>Kruskal</b>: cạnh nhẹ trước, tạo vòng thì bỏ. <b>Prim</b>: lấy cạnh nhẹ nhất nối từ cây đang có ra ngoài', 'Cây khung: n − 1 cạnh. Cộng c mọi cạnh: tổng tăng <span>(n − 1) × c</span>', '<em>Dijkstra cộng dồn cả đường. Prim chỉ nhìn 1 cạnh</em>'))
+  + o('8. Bẫy trong đề cũ', p('AVL: hai <b>nhánh</b> lệch ≤ 1, còn hai <b>lá</b> có thể lệch cỡ log n', 'Complete là luật của heap, AVL không bắt', 'Có C đảo, xóa 1 đỉnh: còn từ C − 1 tới V − 1 đảo', 'Đáp án lệch 1 so với mình: đề tính gốc cao 0', 'Max-Heap: chèn số lớn nhất thì leo nhiều nhất', 'Topo: có mũi tên nào đi lùi là loại dãy đó'));
   const sau = o('A. Dịch code', p('<code>p->left</code> con trái của p. <code>!p</code> p rỗng. <code>&&</code> cả hai. <code>||</code> một trong hai', '<code>Node*& p</code>: sửa p là sửa cây thật. Không có <code>&</code> thì phải gán lại', '<code>7/2</code> là 3, <code>7%2</code> là 1. <code>i++</code> dùng xong mới tăng, <code>++i</code> tăng rồi mới dùng'))
-  + o('B. Đệ quy trên cây', c(CODE.dem) + p('Có + 1: đếm nút. Thay + bằng <code>max</code>: chiều cao', 'Đếm lá: <code>if (!p->left && !p->right) return 1;</code> và BỎ + 1', '<code>cout</code> trước 2 lời gọi là Pre, ở giữa là In, cuối là Post') + c(CODE.chen))
+  + o('B. Đệ quy trên cây', c(CODE.dem) + p('Có + 1: đếm nút. Thay + bằng <code>max</code>: chiều cao', 'Đếm lá: <code>if (!p->left && !p->right) return 1;</code> và BỎ + 1', '<code>cout</code> trước 2 lời gọi là Pre, ở giữa là In, cuối là Post', 'Đếm nút đủ 2 con: chỉ + 1 khi <code>p->left && p->right</code>') + c(CODE.chen) + p('Có phải BST không (gọi <code>bst(root, 0, 0)</code>):') + c(CODE.bst) + p('Gom các số trong [a, b]:') + c(CODE.gom))
   + o('C. AVL', c(CODE.quay) + p('<code>rotateLeft</code>: đổi hết left ↔ right', '<code>balance > 1</code> và k < con trái: LL. k > con trái: LR', 'LR: <code>p->left = rotateLeft(p->left); return rotateRight(p);</code>'))
   + o('D. Max-Heap', c(CODE.len) + c(CODE.xuong) + c(CODE.dung) + p('Min-Heap: đổi chiều dấu so sánh', 'Xóa 9 ở [9 7 8 3 5 6]: 6 lên, đổi với 8 → <b>[8 7 6 3 5]</b>', 'Chèn 10 vào [9 7 8 3 5]: vượt 8, 9 → <b>[10 7 9 3 5 8]</b>'))
   + '</div><div>' + o('E. Bảng băm', c(CODE.bam) + p('Bậc hai: <code>+ i*i</code>. Băm kép: <code>+ i*h2(k)</code>', 'm = 7, chèn 10, 17, 24 (đều dư 3).<br>Tuyến tính vào ô <b>3, 4, 5</b>. Bậc hai vào ô <b>3, 4, 0</b>'))
@@ -1106,7 +1170,8 @@ void dfs(int u) { vis[u] = 1;
   + o('G. Bài mẫu', p('Cạnh AB, AC, BD, CD, DE, bắt đầu A:<br>BFS <b>A B C D E</b>, DFS <b>A B D C E</b><br>DFS stack <b>A C D E B</b>', 'Queue: [A] → [B C] → [C D] → [D] → [E]')
     + `<p>Dijkstra từ A: AB 4, AC 1, BC 2, BD 5, CD 8</p><table><tr><th>chốt</th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>A</th><td>0</td><td>4</td><td>1</td><td>∞</td></tr><tr><th>C</th><td></td><td>3</td><td>1</td><td>9</td></tr><tr><th>B</th><td></td><td>3</td><td></td><td>8</td></tr></table>`
     + p('Kruskal: AC 1, BC 2, <s>AB 4</s> (vòng), BD 5. Tổng <b>8</b>', 'Prim từ A: AC, CB, BD. Tổng cũng 8', 'B-Tree m = 3: [5 7] thêm 9 → 7 lên cha, còn [5] và [9]'))
-  + o('H. Độ phức tạp', `<table class="o"><tr><th></th><th>trung bình</th><th>xấu nhất</th></tr><tr><th>BST</th><td>log n</td><td>n</td></tr><tr><th>AVL, B-Tree</th><td>log n</td><td>log n</td></tr><tr><th>Splay</th><td>log n</td><td>n</td></tr><tr><th>Bảng băm</th><td>1</td><td>n</td></tr><tr><th>Heap chèn, xóa gốc</th><td colspan="2">log n (xem gốc: 1)</td></tr><tr><th>Dựng heap / HeapSort</th><td colspan="2">n / n log n</td></tr><tr><th>BFS, DFS, topo</th><td colspan="2">V + E (ma trận V²)</td></tr><tr><th>Dijkstra, Prim</th><td colspan="2">V² (có heap: E log V)</td></tr><tr><th>Bellman-Ford / Floyd</th><td colspan="2">V × E / V³</td></tr><tr><th>Kruskal</th><td colspan="2">E log E</td></tr></table>`);
+  + o('H. Độ phức tạp', `<table class="o"><tr><th></th><th>trung bình</th><th>xấu nhất</th></tr><tr><th>BST</th><td>log n</td><td>n</td></tr><tr><th>AVL, B-Tree</th><td>log n</td><td>log n</td></tr><tr><th>Splay</th><td>log n</td><td>n</td></tr><tr><th>Bảng băm</th><td>1</td><td>n</td></tr><tr><th>Heap chèn, xóa gốc</th><td colspan="2">log n (xem gốc: 1)</td></tr><tr><th>Dựng heap / HeapSort</th><td colspan="2">n / n log n</td></tr><tr><th>BFS, DFS, topo</th><td colspan="2">V + E (ma trận V²)</td></tr><tr><th>Dijkstra, Prim</th><td colspan="2">V² (có heap: E log V)</td></tr><tr><th>Bellman-Ford / Floyd</th><td colspan="2">V × E / V³</td></tr><tr><th>Kruskal</th><td colspan="2">E log E</td></tr></table>`)
+  + o('I. Hai cây giống hệt nhau', c(CODE.giong));
   return { CODE, html: `<div class="a4w"><article class="a4" aria-label="Mặt 1"><div>${truoc}</div></article></div><div class="a4w"><article class="a4" aria-label="Mặt 2"><div>${sau}</div></article></div>` };
 })();
 if (typeof module !== 'undefined') module.exports = { A4 };
@@ -1124,6 +1189,11 @@ const hm = m => m < 60 ? `${m} phút` : `${Math.floor(m / 60)} giờ${m % 60 ? '
 // ---------- lộ trình một đêm ----------
 const CHANG = [{"ten": "Cây: học trước, chỗ nào cũng cần", "ids": ["bst-duyet", "bst-chen", "bst-dung", "bst-dungpost", "bst-ct", "bst-dem", "bst-tim", "bst-xoa", "bst-lca", "bst-ke", "bst-prehl", "bst-duongsai", "bst-lt"]}, {"ten": "Đọc code: từ số 0", "ids": ["nen-cp", "nen-dq", "bst-code-dem", "bst-tay", "bst-code-duyet", "bst-code", "bst-code-day", "bst-code-lca"]}, {"ten": "AVL", "ids": ["avl-bf", "avl-lech", "avl-ca", "avl-tv", "avl-chen", "avl-xoa", "avl-ngoac", "avl-code-quay", "avl-code", "avl-it", "avl-lt"]}, {"ten": "Heap", "ids": ["heap-idx", "heap-check", "heap-chen", "heap-xoa", "heap-dung", "heap-code", "heap-sort", "heap-3", "heap-nguoc", "heap-lt"]}, {"ten": "Đồ thị", "ids": ["g-bac", "g-luu", "g-bfs", "g-queue", "g-dfs", "g-stack", "g-chu", "g-toposoi", "g-kahn", "g-topodfs", "g-dij", "g-floyd", "g-bell", "g-krus", "g-prim", "g-mst", "g-code-duyet", "g-code", "g-code-topo", "g-tplt", "g-nguoc", "g-lt"]}, {"ten": "Bảng băm", "ids": ["bam-mod", "bam-tt", "bam-b2", "bam-kep", "bam-noi", "bam-dem", "bam-la", "bam-tim", "bam-xoa", "bam-gap", "bam-lt", "bam-code", "bam-alpha", "bam-giua", "bam-quay", "bam-nhan", "bam-xs"]}, {"ten": "B-Tree, Splay", "ids": ["bt-ct", "bt-chen", "bt-tach", "bt-lt", "bt-bplus", "bt-xoa", "sp-splay", "sp-tim", "sp-chen", "sp-lt", "sp-xoa"]}, {"ten": "Tìm, sắp xếp, danh sách", "ids": ["o-lap", "o-dequy", "o-xep", "tim-nhi", "tim-bug", "tim-jump", "tim-noisuy", "sx-quick", "sx-bang", "sx-shell", "ds-dll", "nen-ds", "st-hauto", "st-queue", "st-ngoac", "nen-code", "o-12d"], "ko": true}], THI = CHANG.filter(x => !x.ko), VAO = new Set(THI.flatMap(x => x.ids)); // thầy báo 23/12: chỉ thi cây, heap, băm, đồ thị
 const CT = TOPICS.filter(t => t.id !== 'base'), CW = CT.reduce((a, t) => a + t.w, 0);
+// đề thật: t chủ đề, c thẻ, k kiểu câu (tn trắc nghiệm, dien tự điền, tl viết code)
+const DETHAT = [{"id": 20101, "t": "graph", "c": "g-toposoi", "k": "tn"}, {"id": 20102, "t": "btree", "c": "sp-lt", "k": "tn"}, {"id": 20103, "t": "hash", "c": "bam-dem", "k": "tn"}, {"id": 20104, "t": "graph", "c": "g-krus", "k": "tn"}, {"id": 20105, "t": "heap", "c": "heap-lt", "k": "tn"}, {"id": 20107, "t": "heap", "c": "heap-chen", "k": "tn"}, {"id": 20108, "t": "heap", "c": "heap-chen", "k": "tn"}, {"id": 20109, "t": "heap", "c": "heap-xoa", "k": "tn"}, {"id": 20110, "t": "btree", "c": "sp-chen", "k": "tn"}, {"id": 20111, "t": "hash", "c": "bam-la", "k": "tn"}, {"id": 20113, "t": "avl", "c": "avl-chen", "k": "dien"}, {"id": 20114, "t": "avl", "c": "avl-xoa", "k": "dien"}, {"id": 20115, "t": "btree", "c": "bt-chen", "k": "dien"}, {"id": 20116, "t": "heap", "c": "heap-xoa", "k": "dien"}, {"id": 20117, "t": "hash", "c": "bam-tt", "k": "dien"}, {"id": 20118, "t": "bst", "c": "bst-code", "k": "tl"}, {"id": 20119, "t": "heap", "c": "heap-code", "k": "tl"}, {"id": 20120, "t": "avl", "c": "avl-lt", "k": "tl"}, {"id": 21101, "t": "graph", "c": "g-toposoi", "k": "tn"}, {"id": 21102, "t": "heap", "c": "heap-check", "k": "tn"}, {"id": 21103, "t": "graph", "c": "g-bfs", "k": "dien"}, {"id": 21104, "t": "avl", "c": "avl-ngoac", "k": "dien"}, {"id": 21105, "t": "bst", "c": "bst-code-dem", "k": "tl"}, {"id": 21106, "t": "avl", "c": "avl-ca", "k": "tn"}, {"id": 21107, "t": "hash", "c": "bam-b2", "k": "dien"}, {"id": 21109, "t": "bst", "c": "bst-lt", "k": "tn"}, {"id": 21110, "t": "hash", "c": "bam-kep", "k": "dien"}, {"id": 21111, "t": "hash", "c": "bam-noi", "k": "dien"}, {"id": 21113, "t": "bst", "c": "bst-chen", "k": "tn"}, {"id": 21114, "t": "graph", "c": "g-bac", "k": "dien"}, {"id": 21115, "t": "btree", "c": "bt-chen", "k": "tn"}, {"id": 21116, "t": "bst", "c": "bst-dung", "k": "dien"}, {"id": 21117, "t": "btree", "c": "bt-xoa", "k": "dien"}, {"id": 21119, "t": "avl", "c": "avl-ngoac", "k": "dien"}, {"id": 21120, "t": "bst", "c": "bst-dungpost", "k": "dien"}, {"id": 21121, "t": "hash", "c": "bam-tt", "k": "dien"}, {"id": 21122, "t": "graph", "c": "g-krus", "k": "dien"}, {"id": 21123, "t": "bst", "c": "bst-ct", "k": "dien"}, {"id": 21124, "t": "heap", "c": "heap-chen", "k": "tn"}, {"id": 21125, "t": "btree", "c": "sp-chen", "k": "dien"}, {"id": 21126, "t": "bst", "c": "bst-code", "k": "tl"}, {"id": 22101, "t": "bst", "c": "bst-dung", "k": "tn"}, {"id": 22102, "t": "hash", "c": "bam-la", "k": "tn"}, {"id": 22103, "t": "avl", "c": "avl-ca", "k": "tn"}, {"id": 22104, "t": "btree", "c": "bt-tach", "k": "tn"}, {"id": 22106, "t": "heap", "c": "heap-check", "k": "tn"}, {"id": 22107, "t": "btree", "c": "bt-lt", "k": "tn"}, {"id": 22108, "t": "hash", "c": "bam-lt", "k": "tn"}, {"id": 22110, "t": "heap", "c": "heap-idx", "k": "tn"}, {"id": 22111, "t": "avl", "c": "avl-chen", "k": "tn"}, {"id": 22114, "t": "bst", "c": "bst-dung", "k": "tn"}, {"id": 22115, "t": "avl", "c": "avl-chen", "k": "tn"}, {"id": 22118, "t": "heap", "c": "heap-xoa", "k": "tn"}, {"id": 22121, "t": "avl", "c": "avl-xoa", "k": "tn"}, {"id": 22124, "t": "btree", "c": "bt-ct", "k": "tn"}, {"id": 22125, "t": "avl", "c": "avl-lt", "k": "tn"}, {"id": 22128, "t": "btree", "c": "bt-lt", "k": "tn"}, {"id": 22129, "t": "heap", "c": "heap-lt", "k": "tn"}, {"id": 22130, "t": "bst", "c": "bst-duyet", "k": "tn"}, {"id": 22131, "t": "avl", "c": "avl-bf", "k": "tn"}, {"id": 22133, "t": "graph", "c": "g-dfs", "k": "tn"}, {"id": 22134, "t": "heap", "c": "heap-sort", "k": "tn"}, {"id": 22136, "t": "hash", "c": "bam-lt", "k": "tn"}, {"id": 22137, "t": "graph", "c": "g-dfs", "k": "tn"}, {"id": 22142, "t": "bst", "c": "bst-code-dem", "k": "tl"}, {"id": 22143, "t": "bst", "c": "bst-code-day", "k": "tl"}, {"id": 22144, "t": "btree", "c": "bt-chen", "k": "dien"}, {"id": 22145, "t": "heap", "c": "heap-xoa", "k": "dien"}, {"id": 22146, "t": "avl", "c": "avl-xoa", "k": "dien"}, {"id": 22147, "t": "btree", "c": "bt-chen", "k": "dien"}, {"id": 22148, "t": "avl", "c": "avl-chen", "k": "dien"}, {"id": 22149, "t": "avl", "c": "avl-xoa", "k": "dien"}, {"id": 22151, "t": "bst", "c": "bst-code", "k": "tn"}, {"id": 22153, "t": "bst", "c": "bst-code", "k": "tn"}, {"id": 23101, "t": "graph", "c": "g-tplt", "k": "tn"}, {"id": 23102, "t": "avl", "c": "avl-code", "k": "tn"}, {"id": 23103, "t": "heap", "c": "heap-nguoc", "k": "tn"}, {"id": 23104, "t": "bst", "c": "bst-code-day", "k": "tn"}, {"id": 23105, "t": "bst", "c": "bst-code-day", "k": "tn"}, {"id": 23106, "t": "avl", "c": "avl-chen", "k": "tn"}, {"id": 23107, "t": "avl", "c": "avl-lt", "k": "tn"}, {"id": 23108, "t": "bst", "c": "bst-chen", "k": "tn"}, {"id": 23109, "t": "bst", "c": "bst-ct", "k": "tn"}, {"id": 23110, "t": "bst", "c": "bst-lt", "k": "tn"}, {"id": 23112, "t": "heap", "c": "heap-xoa", "k": "tn"}, {"id": 23114, "t": "hash", "c": "bam-dem", "k": "tn"}, {"id": 23115, "t": "heap", "c": "heap-dung", "k": "tn"}, {"id": 23116, "t": "heap", "c": "heap-check", "k": "tn"}, {"id": 23118, "t": "graph", "c": "g-bfs", "k": "tn"}, {"id": 23119, "t": "hash", "c": "bam-lt", "k": "tn"}, {"id": 23120, "t": "btree", "c": "bt-lt", "k": "tn"}, {"id": 23121, "t": "heap", "c": "heap-chen", "k": "tn"}, {"id": 23122, "t": "btree", "c": "sp-lt", "k": "tn"}, {"id": 23123, "t": "heap", "c": "heap-chen", "k": "tn"}, {"id": 23124, "t": "heap", "c": "heap-lt", "k": "tn"}, {"id": 23126, "t": "bst", "c": "bst-code-duyet", "k": "tn"}, {"id": 23127, "t": "btree", "c": "sp-xoa", "k": "tn"}, {"id": 23128, "t": "bst", "c": "bst-duyet", "k": "tn"}, {"id": 23129, "t": "hash", "c": "bam-quay", "k": "tn"}, {"id": 23130, "t": "avl", "c": "avl-lt", "k": "tn"}, {"id": 23131, "t": "hash", "c": "bam-lt", "k": "tn"}, {"id": 23132, "t": "bst", "c": "bst-code", "k": "tn"}, {"id": 23133, "t": "graph", "c": "g-lt", "k": "tn"}, {"id": 23134, "t": "bst", "c": "bst-lt", "k": "tn"}, {"id": 23135, "t": "graph", "c": "g-lt", "k": "tn"}, {"id": 23136, "t": "bst", "c": "bst-xoa", "k": "tn"}, {"id": 23137, "t": "avl", "c": "avl-chen", "k": "tn"}, {"id": 23138, "t": "bst", "c": "bst-lca", "k": "tn"}, {"id": 23140, "t": "btree", "c": "bt-chen", "k": "tn"}, {"id": 23141, "t": "bst", "c": "bst-chen", "k": "tn"}, {"id": 23142, "t": "btree", "c": "bt-lt", "k": "tn"}, {"id": 23144, "t": "graph", "c": "g-dfs", "k": "tn"}, {"id": 23145, "t": "avl", "c": "avl-xoa", "k": "tn"}, {"id": 23146, "t": "heap", "c": "heap-lt", "k": "tn"}, {"id": 23147, "t": "bst", "c": "bst-code-dem", "k": "tn"}, {"id": 23148, "t": "heap", "c": "heap-code", "k": "tn"}, {"id": 23149, "t": "heap", "c": "heap-code", "k": "tn"}, {"id": 23150, "t": "bst", "c": "bst-duyet", "k": "tn"}, {"id": 23151, "t": "avl", "c": "avl-code", "k": "tn"}, {"id": 23152, "t": "graph", "c": "g-code", "k": "tn"}, {"id": 23153, "t": "graph", "c": "g-code", "k": "tn"}, {"id": 23154, "t": "graph", "c": "g-code", "k": "tn"}, {"id": 23155, "t": "graph", "c": "g-code", "k": "tn"}, {"id": 23156, "t": "graph", "c": "g-code", "k": "tn"}, {"id": 23157, "t": "bst", "c": "bst-ct", "k": "tn"}, {"id": 23158, "t": "hash", "c": "bam-code", "k": "tn"}, {"id": 23160, "t": "avl", "c": "avl-lt", "k": "tn"}], DIENC = new Set(["avl-bf", "avl-it", "avl-lech", "avl-tv", "avl-chen", "avl-xoa", "bst-duyet", "bst-ct", "bst-dem", "bst-dung", "bst-dungpost", "bst-chen", "bst-ke", "bst-tim", "bst-xoa", "bst-tay", "bst-lca", "heap-idx", "heap-chen", "heap-xoa", "heap-dung", "heap-sort", "heap-3", "g-bac", "g-queue", "g-bfs", "g-dfs", "g-stack", "g-nguoc", "g-kahn", "g-topodfs", "g-dij", "g-prim", "g-krus", "g-chu", "bam-gap", "bam-giua", "bam-mod", "bam-quay", "bam-noi", "bam-tt", "bam-b2", "bam-kep", "bam-tim", "bam-xoa", "bam-la", "bam-dem", "bam-nhan", "bt-ct", "bt-chen", "bt-xoa", "bt-bplus", "sp-tim", "sp-splay", "sp-chen", "sp-xoa"]);
+const NAM = [[201, 'HK201', 'Năm này cũng cho đem tờ A4: 3 điểm trắc nghiệm, 3 điểm tự điền, 4 điểm viết code.'], [231, 'HK231', 'Đề gần nhất tao có. Trắc nghiệm hết, hay gài câu “tất cả đều sai”.'], [221, 'HK221', 'Trắc nghiệm và 3 điểm tự điền, thêm 1 điểm hỏi bài tập lớn.'], [211, 'HK211', 'Thi trên máy, nhiều câu bắt ghi số.']];
+const cauDe = m => DETHAT.filter(x => Math.floor(x.id / 100) === m).map(x => ({ topic: x.t, level: 90, seed: x.id, card: x.c, k: x.k }));
+const phutDe = xs => Math.round(xs.reduce((a, x) => a + (x.k === 'dien' ? 3 : 1.5), 0) / 5) * 5;
 const NK = 'dsa-night-v1';
 let night = { h: 240, done: {} };
 try { night = { ...night, ...JSON.parse(localStorage.getItem(NK) || '{}') }; } catch (e) {}
@@ -1162,7 +1232,9 @@ function exam(n) { // chia theo tỉ lệ chủ đề của đề thật, trong 
   al.sort((a, b) => b.r - a.r); let s = al.reduce((a, x) => a + x.k, 0);
   for (let i = 0; s < n; i = (i + 1) % al.length, s++) al[i].k++;
   while (s-- > n) al.reduce((a, b) => b.k > a.k ? b : a).k--;
-  return shuffle(al.flatMap(({ t, k }) => byWeight(CARDS.filter(c => c.t === t.id), k).map(c => card(c.id))));
+  const xs = shuffle(al.flatMap(({ t, k }) => byWeight(CARDS.filter(c => c.t === t.id), k).map(c => card(c.id))));
+  let d = Math.round(n * 0.3); for (const x of xs) if (d && DIENC.has(x.card)) { x.dien = 1; d--; } // hai đề cũ có 3 điểm tự điền
+  return shuffle(xs);
 }
 const statOf = () => { const m = {}; for (const e of L.data().log) { const c = cardOf(e.topic, e.type); if (c) (m[c.id] = m[c.id] || []).push(e.ok); } return m; };
 function today() {
@@ -1179,13 +1251,18 @@ function misses() {
   return out;
 }
 function rDe() {
+  const lam = new Map(L.data().log.filter(e => e.level === 90).map(e => [e.seed, e.ok]));
   const s = L.data(), due = L.due().length, ms = s.mocks.slice(-6);
   $('#t-de').innerHTML = `<h1>Làm đề</h1>
-  <div class="duo"><button class="act main" data-mock="40"><b>Thi thử 40 câu</b><span>60 phút, như đề thật. Nộp rồi mới biết đúng sai.</span></button>
-  <button class="act" data-mock="20"><b>Nửa đề 20 câu</b><span>30 phút. Dùng khi ít giờ.</span></button>
+  <div class="duo"><button class="act main" data-mock="40"><b>Thi thử 40 câu</b><span>75 phút, có 12 câu tự điền. Nộp rồi mới biết đúng sai.</span></button>
+  <button class="act" data-mock="20"><b>Nửa đề 20 câu</b><span>40 phút, có 6 câu tự điền.</span></button>
   <button class="act" id="bToday"><b>Ôn 10 câu trộn</b><span>${due ? `Có ${due} câu từng sai tới lúc làm lại.` : 'Trộn các dạng đã học, ưu tiên chỗ yếu.'}</span></button>
-  <button class="act" id="bMiss"><b>Làm lại câu sai</b><span>Đúng những câu mày đã sai gần đây.</span></button></div>
-  ${ms.length ? `<h2 class="sec">Điểm thi thử</h2><div class="bars">${ms.map(m => `<div class="barr"><span>${m.d.split('-').reverse().slice(0, 2).join('/')} · ${m.n} câu</span><u><i style="width:${m.score * 10}%"></i></u><b>${m.score}</b></div>`).join('')}</div>` : ''}
+  <button class="act" id="bMiss"><b>Làm lại câu sai</b><span>Đúng những câu mày đã sai gần đây.</span></button>
+  <button class="act" id="bDien"><b>Tự điền 10 câu</b><span>Không có A, B, C, D để đoán. Hai đề cũ có tới 3 điểm kiểu này.</span></button></div>
+  <h2 class="sec">Đề thật các năm <small>Chỉ giữ câu trong phạm vi thầy báo. Đổi lời, giữ nguyên số, đáp án đã giải lại.</small></h2>
+  <div class="duo">${NAM.map(([m, ten, chu]) => { const cs = cauDe(m), da = cs.filter(x => lam.has(x.seed)), ok = da.filter(x => lam.get(x.seed)).length, gio = cs.filter(x => x.k !== 'tl');
+    return `<div class="act"><b>${ten}</b><span>${chu}</span><u class="rprog" style="border-radius:9px;overflow:hidden"><i style="width:${100 * da.length / cs.length}%"></i></u><span>${da.length ? `Đã làm ${da.length}/${cs.length} câu, đúng ${ok}.` : `${cs.length} câu.`}</span><div class="seg3"><button class="on" data-de="${m}">${!da.length ? 'Làm từng câu' : da.length < cs.length ? 'Làm tiếp' : 'Làm lại'}</button><button data-gio="${m}">Bấm giờ ${phutDe(gio)} phút</button></div></div>`; }).join('')}</div>
+  ${ms.length ? `<h2 class="sec">Điểm thi thử</h2><div class="bars">${ms.map(m => `<div class="barr"><span>${m.d.split('-').reverse().slice(0, 2).join('/')} · ${m.ten ? 'đề ' + m.ten : m.n + ' câu'}</span><u><i style="width:${m.score * 10}%"></i></u><b>${m.score}</b></div>`).join('')}</div>` : ''}
   <h2 class="sec">Vào phòng thi thì nhớ</h2>
   <div class="the"><ol><li>Thi thử thì để tờ A4 bên cạnh, tra như thi thật.</li><li>Lướt cả đề, câu dễ làm trước.</li><li>Quá 90 giây chưa ra thì khoanh đại, đánh dấu, đi tiếp.</li><li>Đề hỏi SAI hay KHÔNG thì gạch chân chữ đó.</li></ol></div>`;
 }
@@ -1230,26 +1307,29 @@ function render() {
   for (const [k, , f] of TABS) { $('#t-' + k).classList.toggle('hide', k !== tab); if (k === tab) f(); }
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-tab],[data-h],[data-go],[data-tick],[data-mock],#bToday,#bMiss'); if (!b) return; const d = b.dataset;
+  const b = e.target.closest('[data-tab],[data-h],[data-go],[data-tick],[data-mock],[data-de],[data-gio],#bToday,#bMiss,#bDien'); if (!b) return; const d = b.dataset;
   if (d.tab) { tab = d.tab; history.replaceState(null, '', '#' + tab); render(); scrollTo(0, 0); }
   else if (d.h) { night.h = +d.h; keep(); render(); }
   else if (d.tick) { night.done[d.tick] = isDone(C[d.tick]) ? null : true; keep(); render(); }
   else if (d.go) run('dem', queue(d.go).map(id => ({ topic: C[id].t, card: id })));
-  else if (d.mock) { hoi(`Thi thử ${d.mock} câu trong ${d.mock * 1.5} phút.`, 'Bắt đầu', () => run('mock', exam(+d.mock))); }
+  else if (d.mock) { const n = +d.mock, xs = exam(n), p = n === 40 ? 75 : 40; hoi(`Thi thử ${n} câu trong ${p} phút.`, 'Bắt đầu', () => run('mock', xs, p)); }
+  else if (d.de) { const cs = cauDe(+d.de), da = new Set(L.data().log.filter(e => e.level === 90).map(e => e.seed)), con = cs.filter(x => !da.has(x.seed)); run('that', con.length ? con : cs); }
+  else if (d.gio) { const cs = cauDe(+d.gio), xs = cs.filter(x => x.k !== 'tl'), p = phutDe(xs), ten = NAM.find(x => x[0] === +d.gio)[1]; hoi(`Đề ${ten}: ${xs.length} câu trong ${p} phút.${xs.length < cs.length ? ` Còn ${cs.length - xs.length} câu viết code thì làm ở nút bên cạnh.` : ''}`, 'Bắt đầu', () => run('mock', xs, p, ten)); }
+  else if (b.id === 'bDien') run('dien', byWeight(CARDS.filter(c => VAO.has(c.id) && DIENC.has(c.id)), 10).map(c => ({ ...card(c.id), dien: 1 })));
   else if (b.id === 'bToday') run('today', today()); else if (b.id === 'bMiss') run('miss', misses());
 });
 
 // ---------- phiên làm bài ----------
 let R = null, clk = null;
 // hộp hỏi vẽ trong trang: khung artifact chặn confirm() và alert()
-function hoi(chu, nut, lam) {
-  const b = $('#hoi'); b.querySelector('p').textContent = chu; $('#hoiCo').textContent = nut; $('#hoiKo').hidden = !lam;
-  $('#hoiCo').onclick = () => { b.close(); if (lam) lam(); }; $('#hoiKo').onclick = () => b.close(); b.showModal();
+function hoi(chu, nut, lam, ko, lamKo) {
+  const b = $('#hoi'); b.querySelector('p').textContent = chu; $('#hoiCo').textContent = nut; $('#hoiKo').hidden = !lam; $('#hoiKo').textContent = ko || 'Thôi';
+  $('#hoiCo').onclick = () => { b.close(); if (lam) lam(); }; $('#hoiKo').onclick = () => { b.close(); if (lamKo) lamKo(); }; b.showModal();
 }
-const MODES = { dem: ['Trạm'], today: ['Ôn trộn', 1], miss: ['Làm lại câu sai', 1], mock: ['Thi thử'], review: ['Xem lời giải'] };
-function run(mode, items) {
+const MODES = { dem: ['Trạm'], today: ['Ôn trộn', 1], miss: ['Làm lại câu sai', 1], dien: ['Tự điền', 1], that: ['Đề thật'], mock: ['Thi thử'], review: ['Xem lời giải'] };
+function run(mode, items, mins, ten) {
   if (!items.length) { hoi('Chưa có câu nào. Học vài trạm trước đã.', 'Ừ'); return; }
-  R = { mode, items, i: 0, res: items.map(() => null), again: new Set(), t0: Date.now(), mins: mode === 'mock' ? items.length * 1.5 : 0 };
+  R = { mode, items, i: 0, res: items.map(() => null), again: new Set(), t0: Date.now(), mins: mins || 0, ten };
   $('#run').classList.add('on'); document.body.style.overflow = 'hidden'; $('#rEnd').classList.add('hide'); $('#frame').classList.remove('hide'); $('#rNext').classList.remove('hide');
   for (const x of ['#rSubmit', '#rPrev', '#rClock']) $(x).classList.toggle('hide', mode !== 'mock');
   $('#rBar').className = 'rprog' + (R.mins ? ' gio' : ''); clearInterval(clk);
@@ -1260,15 +1340,15 @@ function load() {
   const it = R.items[R.i], t = T[it.topic], c = C[it.card], last = R.i === R.items.length - 1, mock = R.mode === 'mock';
   $('#rTitle').innerHTML = R.mode === 'dem' ? `${c.ten}<small>${t.ten}</small>` : `Câu ${R.i + 1}/${R.items.length}<small>${mock ? `đã làm ${R.res.filter(Boolean).length}` : t.ten}</small>`;
   if (!mock) $('#rProg').style.width = 100 * R.i / R.items.length + '%';
-  $('#rNext').disabled = !['mock', 'dem', 'review'].includes(R.mode) && !R.res[R.i];
+  $('#rNext').disabled = !['mock', 'dem', 'review', 'that'].includes(R.mode) && !R.res[R.i];
   $('#rNext').textContent = R.mode === 'dem' ? (last ? 'Xong' : 'Trạm sau →') : R.mode === 'review' ? 'Đóng' : mock ? (last ? 'Hết' : '▶') : last ? 'Xong' : 'Câu tiếp →';
   $('#rPrev').disabled = R.i === 0;
   const q = R.mode === 'dem' ? `tram=${c.id}` : it.seed != null ? `one=${it.level}.${it.seed}` : `card=${it.card}&s=${it.s}`;
-  $('#frame').contentWindow.location.replace(new URL(`${t.path}?${q}&fb=${mock ? 0 : 1}&conf=0&m=${R.mode}${it.show != null ? '&show=' + it.show : ''}`, location.href.split('#')[0]).href);
+  $('#frame').contentWindow.location.replace(new URL(`${t.path}?${q}&fb=${mock ? 0 : 1}&conf=0&m=${R.mode}${it.dien ? '&dien=1' : ''}${it.show != null ? '&show=' + it.show + (it.go ? '&go=' + encodeURIComponent(it.go) : '') : ''}`, location.href.split('#')[0]).href);
 }
 window.addEventListener('message', e => {
   const m = e.data; if (!R || !m || !m.dsa || e.source !== $('#frame').contentWindow) return;
-  if (m.dsa === 'exit') return close(); if (m.dsa === 'next') return next();
+  if (m.dsa === 'exit') return close(); if (m.dsa === 'next') return $('#rNext').disabled ? undefined : next();
   if (m.dsa === 'tram') { if (C[m.card]) { night.done[m.card] = m.ok >= 2; keep(); } return; }
   if (m.dsa !== 'done' || R.mode === 'dem') return;
   const it = R.items[R.i]; Object.assign(it, { level: m.level, seed: m.seed }); R.res[R.i] = m; $('#rNext').disabled = false;
@@ -1277,7 +1357,7 @@ window.addEventListener('message', e => {
 });
 function next() { if (R.i < R.items.length - 1) { R.i++; load(); } else if (R.mode === 'mock') $('#rSubmit').click(); else if (R.mode === 'dem' || R.mode === 'review') close(); else end(); }
 $('#rNext').onclick = next; $('#rPrev').onclick = () => { if (R.i) { R.i--; load(); } };
-$('#rSubmit').onclick = () => { const k = R.res.filter(x => !x).length; k ? hoi(`Còn ${k} câu chưa làm. Nộp luôn?`, 'Nộp luôn', submit) : submit(); };
+$('#rSubmit').onclick = () => { const k = R.res.filter(x => !x).length; k ? hoi(`Còn ${k} câu chưa làm. Nộp luôn?`, 'Nộp luôn', submit, 'Tới câu trống', () => { R.i = R.res.findIndex(x => !x); load(); }) : submit(); };
 $('#rExit').onclick = () => { if (R && R.mode === 'mock' && !R.xong) hoi('Thoát là bỏ bài thi thử này.', 'Thoát', close); else close(); };
 let ve = null; // xem một lời giải xong thì về lại bảng kết quả, khỏi mất danh sách câu sai
 function close() { clearInterval(clk); if (R && R.mode === 'review' && ve) { const f = ve; ve = null; return f(); } ve = null; R = null; $('#run').classList.remove('on'); document.body.style.overflow = ''; $('#frame').contentWindow.location.replace('about:blank'); render(); }
@@ -1289,14 +1369,14 @@ function finish(html) {
   $('#rTitle').textContent = 'Kết quả'; $('#rProg').style.width = '100%';
   const items = R.items, res = R.res, bad = items.map((it, k) => ({ it, r: res[k], k })).filter(x => !x.r || !x.r.ok);
   $('#rEnd').innerHTML = `<div class="cheat end">${html}${bad.length ? `<h3>Câu sai</h3><div class="saiw">${bad.map(({ it, r, k }) => `<div><b>${C[it.card] ? C[it.card].ten : T[it.topic].ten}<small>câu ${k + 1}${r ? '' : ', bỏ trống'}</small></b><button class="plain" data-rv="${k}">Lời giải</button>${C[it.card] ? `<button class="plain" data-go="${it.card}">Học lại</button>` : ''}</div>`).join('')}</div>` : ''}<button class="big" id="eb">Về trạm</button></div>`;
-  $$('[data-rv]').forEach(b => b.onclick = () => { const k = +b.dataset.rv, cu = R, y = $('#rEnd').scrollTop; ve = null; run('review', [{ ...items[k], show: res[k] ? res[k].j : -1 }]); ve = () => { R = cu; finish(html); $('#rEnd').scrollTop = y; }; });
+  $$('[data-rv]').forEach(b => b.onclick = () => { const k = +b.dataset.rv, cu = R, y = $('#rEnd').scrollTop; ve = null; run('review', [{ ...items[k], show: res[k] ? res[k].j : -1, go: res[k] && res[k].go }]); ve = () => { R = cu; finish(html); $('#rEnd').scrollTop = y; }; });
   $('#eb').onclick = close;
 }
 function end() { const d = R.res.filter(Boolean), ok = d.filter(x => x.ok).length; finish(`<h2>${MODES[R.mode][0]}</h2><div class="diem${ok * 2 < d.length ? ' kem' : ''}">${ok}/${d.length}</div>${topicBars()}`); }
 function submit() {
   const n = R.items.length, ok = R.res.filter(x => x && x.ok).length, score = Math.round(100 * ok / n) / 10;
-  L.addMock({ d: L.today(), score, ok, n, mins: Math.round((Date.now() - R.t0) / 60000) });
-  finish(`<h2>Thi thử</h2><div class="diem${score < 5 ? ' kem' : ''}">${score}</div><p>Đúng ${ok}/${n} câu, ${Math.round((Date.now() - R.t0) / 60000)} phút.</p>${topicBars()}`);
+  L.addMock({ d: L.today(), score, ok, n, ten: R.ten, mins: Math.round((Date.now() - R.t0) / 60000) });
+  finish(`<h2>${R.ten ? 'Đề ' + R.ten : 'Thi thử'}</h2><div class="diem${score < 5 ? ' kem' : ''}">${score}</div><p>Đúng ${ok}/${n} câu, ${Math.round((Date.now() - R.t0) / 60000)} phút.</p>${topicBars()}`);
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && R && R.mode !== 'mock') close(); });
 window.addEventListener('storage', () => { if (!R) render(); });

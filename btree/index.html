@@ -282,6 +282,7 @@ header h1{font-size:clamp(19px,2.6vw,24px)}
 .hole{background:var(--brick);color:var(--on-brick);border-radius:5px}
 .opt{font-size:16px;min-height:60px;align-items:flex-start}
 .opt>span:last-child{align-self:center;overflow-wrap:anywhere;white-space:pre-wrap;flex:1}
+.opt:not(.open){align-items:center}
 .opt.dim{opacity:.62}.opt.dim.open{opacity:1}
 .opt .w{display:none;font-size:14.5px;color:inherit;white-space:normal;line-height:1.45}
 .opt.open .w{display:block}
@@ -332,6 +333,7 @@ header h1{font-size:clamp(19px,2.6vw,24px)}
 .verdict{align-items:flex-start;font-size:18px;line-height:1.45}
 .verdict p{margin:0;font-weight:600}
 .verdict .gain{white-space:nowrap}
+.stem,.sh-stem{overflow-wrap:anywhere}
 .box{border-color:var(--edge-soft);box-shadow:none}
 .box h3,.vid h3{font:800 16px "Be Vietnam Pro",system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink);border:0;padding:0;margin:0 0 10px}
 .cap{font-size:17px;font-weight:600;min-height:3em;display:grid;place-items:center;line-height:1.4}
@@ -373,6 +375,7 @@ header h1{font-size:clamp(19px,2.6vw,24px)}
 .row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .big.alt{background:var(--card);color:var(--ink)}
 .fab{min-height:52px;font-size:16px;bottom:max(18px,env(safe-area-inset-bottom))}
+.fab.fab2{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 62px)} /* trang băm: hai nút xếp chồng, không đè nhau */
 
 /* trong trạm: bỏ đầu trang; một câu: trạm lo nút tiếp */
 body.dsa-in header{display:none}
@@ -473,6 +476,42 @@ code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
 @media(max-width:699px){.sheet #pPen .sw{width:36px!important}.sheet #pPen>#giay{min-height:62dvh}.sheet #pPen>.mcalc.min{position:static}.sheet #pPen>.mcalc:not(.min){top:50px}}
 .sheet #pPen .tools{padding:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sheet #pPen .tools>*{flex:none;white-space:nowrap}
 @media(min-width:700px) and (max-width:999px){.sheet #pPen:has(>.mcalc) .tools{margin-right:52px}.sheet #pPen>.mcalc{top:4px}.sheet #pPen>.mcalc.min .mc-t{width:44px;height:44px;padding:0 12px;overflow:hidden;white-space:nowrap;font-size:17px}.sheet #pPen>.mcalc:not(.min){top:54px}}
+/* câu có 5 phương án */
+.opts>.opt:nth-child(5):last-child{grid-column:1/-1}
+@media(min-width:700px){.sheet.full .sh-ans:has(>button:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}}
+.sheet:not(.full) .sh-ans>button:nth-child(5){grid-column:1/-1}
+/* tự điền đáp số */
+.dien{display:grid;gap:10px;margin-top:14px}
+.dien .do{display:flex;gap:8px}
+.ghi{flex:1;min-width:0;min-height:56px;padding:0 16px;border:2px solid var(--edge);border-radius:var(--r-doc);background:var(--card);color:var(--ink);font:700 20px "JetBrains Mono",monospace;-webkit-user-select:text;user-select:text}
+.ghi::placeholder{font:600 15px "Be Vietnam Pro",system-ui,sans-serif;color:var(--mute)}
+.ghi:focus{outline:3px solid var(--amber-edge);outline-offset:1px}
+.dien button{touch-action:manipulation;min-height:54px;min-width:54px;padding:0 12px;border-radius:var(--r-doc);border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font:700 19px "JetBrains Mono",monospace;display:grid;place-items:center}
+.dien button:active{background:var(--sage)}
+.dien .dai{font:700 15px "Be Vietnam Pro",system-ui,sans-serif}
+.dien .cham{background:var(--moss);color:var(--on-moss);font:800 17px "Be Vietnam Pro",system-ui,sans-serif;padding:0 22px}
+.dien .cham:disabled{opacity:.4}
+.phim{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+.phim .da{opacity:.38}
+.tudien .hit,.tudien .miss{display:none!important}
+.soi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-items:center;font-size:15px;background:var(--card);border:1.5px solid var(--edge-soft);border-radius:var(--r-doc);padding:12px 16px}
+.soi p{margin:0;display:flex;flex-wrap:wrap;gap:4px}
+.soi b{font:700 16px "JetBrains Mono",monospace;min-width:34px;text-align:center;padding:4px 7px;border-radius:7px;background:var(--surface)}
+.soi .n{background:var(--brick-bg);color:var(--brick-ink)}
+.soi p:last-child .n{background:var(--ok-bg);color:var(--ink);outline:1.5px solid var(--ok)}
+.sheet .sh-ans:has(>.dien){grid-template-columns:minmax(0,1fr)!important}
+.sheet .sh-ans .dien{margin:0;gap:6px}
+.sheet .sh-ans .dien button{min-height:44px;min-width:40px;padding:0 8px;display:grid;font-size:17px;justify-items:center}
+.sheet .sh-ans .dien .dai{font:700 14px "Be Vietnam Pro",system-ui,sans-serif}
+.sheet .sh-ans .dien .cham{font:800 15px "Be Vietnam Pro",system-ui,sans-serif;padding:0 16px;background:var(--moss)}
+.sheet .sh-ans .ghi{min-height:44px;font-size:17px}
+.sheet .sh-ans .phim{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}
+@media(min-width:1000px){.sheet .sh-ans .dien:not(.dn){grid-template-columns:minmax(260px,2fr) 3fr}}
+@media(max-width:620px){.phim,.sheet .sh-ans .phim{grid-template-columns:repeat(6,minmax(0,1fr))}.dien:not(.dn) .phim:not(:has([data-g=" "])),.sheet .sh-ans .dien:not(.dn) .phim:not(:has([data-g=" "])){grid-template-columns:repeat(5,minmax(0,1fr))}.dien button{min-width:0;padding:0 4px}.dien .do button{min-width:50px}.dien .cham{padding:0 14px}}
+/* tự viết code */
+.tl{display:grid;gap:12px;justify-items:start;margin-top:14px}.tl p,.tl h3{margin:0}.tl h3{font-size:17px}.tl .vi,.tl .opts{width:100%}.tl .opts{margin:0}
+.tl .big{margin:0}
+#mau2{grid-column:1/-1;justify-content:center;font:700 16px "Be Vietnam Pro",system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -556,7 +595,7 @@ code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
       if (box) box.remove();
       const d = root.document.createElement('div');
       d.id = 'dsaConf'; d.className = 'dsa-conf';
-      d.innerHTML = `<b>Mày chọn ${'ABCD'[j]}. Chắc cỡ nào?</b><div>${CONF.map(([k, t]) => `<button data-c="${k}">${t}</button>`).join('')}</div>`;
+      d.innerHTML = `<b>Mày chọn ${'ABCDE'[j]}. Chắc cỡ nào?</b><div>${CONF.map(([k, t]) => `<button data-c="${k}">${t}</button>`).join('')}</div>`;
       d.onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; S.conf = b.dataset.c; d.remove(); again(j); };
       root.document.body.append(d);
       return true;
@@ -564,7 +603,7 @@ code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
     // gọi ngay sau khi chấm; trả true nếu trang không được hiện lời giải (thi thử)
     after(topic, S, q, j, ok, sec, appEl) {
       this.lastId = DSALog.rec({ topic, level: S.qlv, seed: S.seed, type: q.type, ok, ms: sec * 1000, conf: S.conf || null, mode: this.mode });
-      if (this.one && root.parent !== root) root.parent.postMessage({ dsa: 'done', topic, level: S.qlv, seed: S.seed, j, ok, ms: Math.round(sec * 1000), conf: S.conf || null, id: this.lastId, type: q.type }, '*');
+      if (this.one && root.parent !== root) root.parent.postMessage({ dsa: 'done', topic, level: S.qlv, seed: S.seed, j, ok, go: S.go, ms: Math.round(sec * 1000), conf: S.conf || null, id: this.lastId, type: q.type }, '*');
       if (this.one && !this.fb) { appEl.innerHTML = '<div class="dsa-sent">✓ Đã ghi đáp án. Bấm “Câu tiếp” ở trên.</div>'; return true; }
       return false;
     },
@@ -868,7 +907,7 @@ const CARDS = [
     b: ['Khóa ở trong: thay bằng số lớn nhất bên trái, rồi xóa ở lá.', 'Lá thiếu: mượn anh em bên trái, rồi bên phải (qua cha).', 'Không ai cho mượn: gộp với anh em, kéo khóa cha xuống.'], bay: 'Mượn thì đi vòng QUA CHA: cha xuống, anh em lên.', nho: 'Đủ thì thôi, thiếu thì mượn, hết thì gộp.' },
   { id: 'sp-xoa', t: 'btree', re: /Xóa Splay/, ten: 'Xóa khỏi Splay', w: 1, p: 4, clip: ['v07e'],
     hoi: 'Đưa nút cần xóa lên gốc, bỏ nó, rồi nối hai nửa lại.', nhin: 'Sau khi đưa lên gốc, cây chia hai nửa trái và phải.',
-    b: ['Splay nút cần xóa lên gốc, bỏ nó.', 'Splay số lớn nhất của nửa trái lên gốc nửa đó.', 'Nối nửa phải vào bên phải nó.'], bay: 'Quên đưa số lớn nhất bên trái lên trước khi nối.', nho: 'Lên gốc, bỏ, lớn nhất bên trái thay.' },
+    b: ['Splay nút cần xóa lên gốc, bỏ nó.', 'Splay số lớn nhất của nửa trái lên gốc nửa đó.', 'Nối nửa phải vào bên phải nó.', 'Không thấy đáp án thì làm kiểu hai: xóa như BST thường, rồi splay <b>cha</b> của nút vừa bỏ lên gốc.'], bay: 'Quên đưa số lớn nhất bên trái lên trước khi nối. Đề HK231 lại dùng kiểu hai (splay cha).', nho: 'Lên gốc, bỏ, lớn nhất bên trái thay.' },
   { id: 'sp-tim', t: 'btree', re: /Tìm/, ten: 'Tìm trong Splay', w: 2, p: 4, clip: ['v07c', 'v07b'],
     hoi: 'Tìm xong thì nút nào lên gốc?', nhin: 'Tìm thấy hay tìm hụt.',
     b: ['Thấy: chính nó lên gốc.', 'Hụt: nút cuối cùng ghé qua lên gốc.', 'Quay từng cặp hai bước tới gốc.'], bay: 'Tìm hụt vẫn làm cây thay đổi.', nho: 'Đụng vào ai thì người đó lên gốc.' },
@@ -1001,7 +1040,8 @@ const TU = [
   [/zig-?zag/i, 'Zig-Zag', 'Nút, cha, ông gãy khúc: quay nút hai lần.'],
 ];
 
-const cardOf = (topic, type) => CARDS.find(c => c.t === topic && c.re.test(type) && !(c.not && c.not.test(type)));
+// câu đề thật ghi thẳng mã thẻ: '@heap-xoa'
+const cardOf = (topic, type) => type && type[0] === '@' ? CARDS.find(c => c.id === type.slice(1)) : CARDS.find(c => c.t === topic && c.re.test(type) && !(c.not && c.not.test(type)));
 // câu đọc code: có clip riêng cho đúng đoạn code thì đưa lên trước
 const QCLIP = {
   ca1: ['v23c'], ca2: ['v23c'], ca3: ['v23b'], ca8: ['v23d'], ca9: ['v23e'], ca7: ['v23f'], ca4: ['v04h'], ca6: ['v23g'], ca12: ['v26a'], ca13: ['v26b'], ca10: ['v24d'], ca11: ['v24a'],
@@ -1013,7 +1053,10 @@ const QCLIP = {
   's-shell': ['v03d'], 's-bin': ['v10b'], 'q-circle': ['v02e'], 'st-bracket': ['v02b'], 'h-linear': ['v32a'], 'h-quad': ['v32b'], 'h-double': ['v11d'], 'h-search': ['v32c', 'v32d'], 'h-chain': ['v11g'],
 };
 const clipsOf = (c, q) => [...new Set([...(q && q.raw && QCLIP[q.raw.op === 'trav' ? q.raw.kind : q.raw.id] || []), ...c.clip])];
-if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP };
+// bỏ A, B, C, D đi mà vẫn hỏi được: đáp án là một số hoặc một dãy số, và đề không bắt chọn trong các dãy cho sẵn
+const KHONGDIEN = /Đếm phát biểu|Đọc code|dist|Đường đi ngắn|Đếm đụng độ|Khóa gây|Trong stack|Trong queue|Suy ngược|Topo hợp lệ|Topo nào|topo nào|BST sai|BST hợp lệ|Kiểm tra|3 lần|Dịch đồng loạt|Kích thước|TPLT/;
+const dienDuoc = q => /^\[?(-?\d+|_)((, | | → )(-?\d+|_))*\]?$/.test(q.opts[q.ans][0]) && !KHONGDIEN.test(q.type) && !/(dãy|mảng|nhóm|bộ|cây) (khóa |số )?nào|dưới đây (là|có)|phát biểu/i.test(q.stem);
+if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP, dienDuoc };
 </script>
 <script>// Lõi B-Tree, B+Tree, Splay Tree + bộ sinh câu hỏi. Dùng chung cho trang luyện (inline), bài học và test node.
 // Quy ước đề BK (Advanced_Trees.pdf, CK-HK211/221/231, DSA_Quiz40):
@@ -3265,6 +3308,72 @@ const RUN = (() => {
   MORE.attach(BT, [X => MORE.countQ(X, FACT, 'B-Tree, B+Tree và Splay')]);
   BT.FACT = FACT;
 })();
+
+// Đề thật các năm: đổi lời, giữ nguyên số. Đáp án giải lại bằng code độc lập (kiem.py), đề nào có đáp án chính thức thì so thêm.
+// id = mã đề * 100 + số câu. c: thẻ dạng · o/a: phương án và đáp án · dien: tự điền · tl: tự viết code rồi so bài mẫu · w: vì sao sai · F: khung hình
+const DT = (() => {
+  const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const ma = s => `<pre class="cq">${e(s.replace(/^\n|\s+$/g, '')).replace(/«(.*?)»/g, (_, x) => `<b class="hole">&nbsp;${x || '?'}&nbsp;</b>`)}</pre>`;
+  // cây viết dạng ngoặc: 30(28(27,29),35), N là trống
+  function cay(s) {
+    const tk = s.match(/\w+|[(),]/g); let p = 0;
+    const f = () => {
+      const x = tk[p++]; if (x === 'N') return null;
+      const n = { k: /^\d+$/.test(x) ? +x : x, l: null, r: null };
+      if (tk[p] === '(') { p++; n.l = f(); p++; n.r = f(); p++; }
+      return n;
+    };
+    return f();
+  }
+  const bang = (V, M) => ma('    ' + V.join(' ') + '\n' + M.map((r, i) => V[i] + '   ' + r.join(' ')).join('\n'));
+  const canh = M => M.flatMap((r, i) => r.flatMap((x, j) => x ? [[i, j]] : []));
+  // V: nhãn, xy: tọa độ từng đỉnh, E: 'AB4 BC' hoặc mảng chỉ số
+  const dt = (V, xy, E, o = {}) => ({
+    n: V.length, labels: V, coords: xy.map(([x, y]) => ({ x, y })), directed: !!o.huong, weighted: !!o.ts, start: o.tu || 0,
+    edges: Array.isArray(E) ? E : E.split(' ').map(s => { const m = s.match(/^([A-Za-z])([A-Za-z])(\d*)$/); return [V.indexOf(m[1]), V.indexOf(m[2]), ...(m[3] ? [+m[3]] : [])]; }), hlNodes: {}, hlEdges: {}, dist: null, inDeg: null,
+  });
+  const phim = (fig, steps) => steps.map(s => ({ ...fig, hlNodes: s.hlNodes || {}, hlEdges: s.hlEdges || {}, dist: s.dist || null, inDeg: s.inDeg || null, cap: s.cap }));
+  const so = s => s.match(/\d+/g).map(Number);
+  function cau(x) {
+    const f = x.F ? x.F() : [], opts = x.tl ? [['Viết được rồi', ''], ['Chưa viết được', '']] : x.dien ? [[x.dien, 'Đúng.']] : x.o.map((t, i) => [t, i === x.a ? 'Đúng.' : (x.w && x.w[i]) || '']);
+    return {
+      that: x.id, type: '@' + x.c, stem: x.q, fig: x.fig || null, keys: x.keys || null, opts, ans: x.a || 0, dien: x.dien, phim: x.phim, tl: x.tl, frames: f, pro: x.pro, draft: x.d || [], tip: x.tip, raw: { op: 'that', ...x.r },
+      ...(x.tl ? { codeVi: x.tl.trim().split('\n').map(l => { const i = l.indexOf(' ##'); return { c: i < 0 ? l : l.slice(0, i), vi: i < 0 ? '' : l.slice(i + 3).trim(), on: false }; }) } : {}),
+    };
+  }
+  return { ma, cay, bang, canh, dt, phim, so, cau };
+})();
+const THAT = (() => {
+  const { so } = DT, nut = (keys, ...children) => ({ leaf: !children.length, keys, children }), chen = (m, s) => BT.btInsertSeq(m, so(s));
+  const cayB = (m, tree, o = {}) => ({ kind: 'btree', m, tree, ...o }), sp = (t, hl) => ({ kind: 'splay', t, hl: hl || {} });
+  const { cay } = DT, s27 = cay('11(4(2(1,3),6(5,9(7,10))),12(N,13(N,14)))');
+  const b47 = nut([60], nut([29], nut([8, 22]), nut([37])), nut([77, 91], nut([62]), nut([79, 83]), nut([97])));
+  const f47 = () => { let t = b47; const F = []; for (const k of [72, 41, 39]) { const r = BT.btInsertOne(t, 3, k); F.push(...r.frames); t = r.tree; } return F; };
+  const b17 = nut([54], nut([13, 28, 41], nut([1, 4, 6, 7]), nut([16, 22]), nut([29, 31, 33]), nut([46, 49])), nut([60, 70, 76, 98], nut([56, 57]), nut([64, 68]), nut([74, 75]), nut([83, 84, 89]), nut([99, 100])));
+  const k44 = '3 7 9 23 45 1 5 14 25 24 13 11 8 19 4 31 35 56';
+  const s25 = () => { let t = cay('30(29,31(N,32(N,35)))'); const F = []; for (const k of [37, 33]) { const r = BT.spInsertSteps(t, k); F.push(...r.frames); t = r.t; } return F; };
+  return [
+    { id: 23120, c: 'bt-lt', q: 'Cơ sở dữ liệu có <b>rất nhiều bản ghi</b>, mỗi bản ghi lại có nhiều khóa khác nhau. Cách nào hợp để tìm nhanh, thời gian thực?', o: ['Nhiều cây AVL hoặc Red-Black', 'Nhiều cây B-Tree hoặc biến thể của nó', 'Băm với khóa là tổ hợp các khóa', 'Cây k-D', 'Tất cả đều sai'], a: 1, w: ['Cây hai nhánh quá cao, đọc đĩa nhiều lần.', '', 'Trộn hết khóa vào một thì không tìm riêng theo từng khóa được.', 'k-D hợp cho điểm trong không gian, ví dụ tìm điểm gần nhất.', ''], pro: 'Dữ liệu lớn nằm trên đĩa thì nghĩ tới B-Tree: cây rất thấp, mỗi lần đọc được cả nút to. Mỗi khóa làm một cây (gọi là index). Đề chưa thấy đáp án chính thức, đây là lựa chọn hợp lý nhất.', d: ['dữ liệu to, trên đĩa → B-Tree', 'mỗi khóa một cây'] },
+    { id: 23122, c: 'sp-lt', q: 'Điểm yếu của cây <b>Splay</b> là gì?', o: ['Thao tác splay khó cài', 'Không có điểm yếu đáng kể', 'Splay thừa khi chỉ đọc một nút', 'Cây có thể cao tới n khi truy xuất các số theo thứ tự tăng dần'], a: 3, w: ['', '', 'Đọc mà cũng splay là cách làm cố ý, để lần sau gặp nhanh.', ''], pro: 'Truy xuất 1, 2, 3, 4… lần lượt thì cây thành một đường thẳng dài n. Một lần truy cập xấu nhất vẫn là O(n).', d: ['đọc tăng dần → cây thẳng một hàng'] },
+    { id: 23127, r: { op: 'splay_delete' }, c: 'sp-xoa', q: 'Cây <b>Splay</b> trong hình, xóa <b>3</b> theo kiểu <b>bottom-up</b>. Preorder của cây sau khi xóa? (Đề gốc vẽ bốn cây.)', fig: sp(s27, { 3: 'bad' }), o: ['2, 1, 4, 11, 6, 5, 9, 7, 10, 12, 13, 14', '2, 1, 4, 10, 6, 5, 9, 7, 12, 11, 13, 14', '2, 1, 6, 5, 4, 10, 9, 7, 12, 11, 13, 14', '2, 1, 6, 5, 4, 12, 9, 7, 10, 11, 13, 14'], a: 0,
+      F: () => { const t = cay('11(4(2(1,N),6(5,9(7,10))),12(N,13(N,14)))'); const F = [{ kind: 'splay', t: s27, hl: { 3: 'bad', 2: 'path' }, cap: 'Xóa 3 như BST thường: 3 là lá, bỏ luôn. Cha của nó là 2' }, ...BT.spSplaySteps(t, 2).frames]; return F; },
+      pro: 'Đề này dùng kiểu: <b>xóa như BST, rồi đưa CHA của nút vừa xóa lên gốc</b>. Cha là 2, đường 11, 4, 2 thẳng hàng nên quay 4 với 11 trước, rồi 2 với 4. Trạm vẫn dạy kiểu kia (đưa số cần xóa lên gốc, bỏ, nối hai nửa): làm kiểu đó ra 2, 1, 11, 4… không có trong đáp án.', d: ['bỏ 3 (lá), cha = 2', 'splay 2: 11, 4, 2 thẳng hàng', '4 lên trước, rồi 2 lên', '2(1, 4(_, 11(6…, 12…)))'], tip: 'Xóa Splay có hai kiểu. Làm kiểu này không thấy đáp án thì thử kiểu kia.' },
+    { id: 23140, r: { op: 'bt_insert', m: 3 }, c: 'bt-chen', q: 'Chèn lần lượt <b>50, 40, 70, 55, 45, 43, 56, 58</b> vào B-Tree bậc 3 rỗng. Có mấy nút chứa <b>nhiều hơn 1 khóa</b>?', keys: so('50 40 70 55 45 43 56 58'), o: ['0', '1', '2', '3'], a: 1, F: () => chen(3, '50 40 70 55 45 43 56 58').frames, pro: 'Bậc 3: nút chứa tối đa 2 khóa, đủ 3 thì tách, số giữa lên. Cây cuối: 50 trên cùng, dưới là 43 và 56, lá: 40, 45, 55, và (58 70). Chỉ một nút có 2 khóa.', d: ['50', '43 | 56', '40 | 45 | 55 | 58 70 ← nút duy nhất có 2 khóa'] },
+    { id: 23142, c: 'bt-lt', q: 'Có rất nhiều điểm trong không gian 3 chiều (x, y, z). Dùng gì là hợp nhất?', o: ['BST cân bằng, khóa là x*y*z', 'B-Tree, khóa là x*y*z', 'Bảng băm chia theo ô', 'Cây k-D với k = 3'], a: 3, w: ['Nhân lại thì mất vị trí: (1,2,3) và (3,2,1) ra cùng một số.', 'Nhân lại thì mất vị trí: (1,2,3) và (3,2,1) ra cùng một số.', '', ''], pro: 'Thấy tọa độ nhiều chiều thì nghĩ tới k-D. k là số chiều, ở đây là 3.', d: ['điểm nhiều chiều → k-D'] },
+    { id: 22104, r: { op: 'bt_insert', m: 3 }, c: 'bt-tach', q: 'Dựng B-Tree bậc 3 từ <b>18, 4, 2, 46, 48, 29, 30</b>. Chèn thêm các khóa nào vào cây đó thì có <b>tách nút</b>?', keys: so('18 4 2 46 48 29 30'), o: ['1, 32, 53', '1, 19, 20', '1, 19, 32', '1, 19, 32, 53'], a: 1, F: () => chen(3, '18 4 2 46 48 29 30 1 19 20').frames.slice(-8), pro: 'Cây dựng xong có bốn lá: 2, 18, 30, 48, mỗi lá một khóa, còn chứa thêm được một. Hai khóa mới cùng rơi vào một lá thì lá đó đầy và tách. 19 và 20 đều vào lá 18. Các dãy kia mỗi số một lá.', d: ['lá: 2 | 18 | 30 | 48', '19, 20 cùng vào lá 18 → tách', '1 → lá 2, 32 → lá 30, 53 → lá 48'] },
+    { id: 22107, c: 'bt-lt', q: 'Câu nào <b>KHÔNG</b> đúng về B-Tree bậc m?', o: ['Gốc có nhiều nhất m cây con', 'Mọi lá nằm cùng một mức', 'Khóa trong nút gốc xếp theo thứ tự', 'Nút trong có ít nhất m/2 + 1 con (m chẵn) hoặc m/2 − 1 con (m lẻ)'], a: 3, pro: 'Nút trong có ít nhất <b>m/2 làm tròn lên</b> cây con. Câu D vẽ ra công thức chia chẵn lẻ cho rối.', d: ['ít nhất ⌈m/2⌉ con', 'nhiều nhất m con'] },
+    { id: 22124, c: 'bt-ct', q: 'B-Tree bậc <b>4</b>, cao <b>4</b> (cây 1 nút cao 1), chứa tối đa bao nhiêu khóa?', o: ['255', '160', '127', '64'], a: 0, w: ['', '', 'Đó là cây nhị phân cao 7.', '64 là số nút ở tầng cuối, mỗi nút 3 khóa.'], pro: 'Tối đa m^h − 1 = 4^4 − 1 = 255.', d: ['nút: 1 + 4 + 16 + 64 = 85', '× 3 khóa = 255', '= 4^4 − 1'] },
+    { id: 22128, c: 'bt-lt', q: 'Câu nào đúng về B-Tree bậc m?<br>i) Nút nào cũng có ít nhất 2 cây con khác rỗng.<br>ii) Mỗi nút có nhiều nhất m − 1 khóa.<br>iii) Mọi lá nằm cùng một mức.', o: ['Chỉ i và iii', 'Chỉ i và ii', 'Chỉ ii và iii', 'Cả ba'], a: 2, pro: 'Câu i có chữ “nút nào cũng”: lá thì làm gì có con. Loại i là chỉ còn C.', d: ['i ✗: lá không có con', 'ii ✓', 'iii ✓'] },
+    { id: 22144, r: { op: 'bt_insert', m: 5 }, c: 'bt-chen', q: `Chèn lần lượt <b>${k44.split(' ').join(', ')}</b> vào B-Tree bậc <b>5</b> rỗng. Có mấy nút có <b>tổng khóa</b> trong khoảng [10, 30]?`, keys: so(k44), dien: '4', F: () => chen(5, k44).frames, pro: 'Bậc 5: tối đa 4 khóa, đủ 5 thì số thứ ba lên. Cây cuối: 14 trên cùng, dưới là (5 9) và (24 35), lá: (1 3 4) (7 8) (11 13) (19 23) (25 31) (45 56). Bốn nút: 14, (5 9) = 14, (7 8) = 15, (11 13) = 24. Đề HK201 cũng ra đúng dãy này.', d: ['14', '5 9 | 24 35', '1 3 4 | 7 8 | 11 13 | 19 23 | 25 31 | 45 56', 'tổng 14, 14, 15, 24 → 4 nút'] },
+    { id: 22147, r: { op: 'bt_insert', m: 3 }, c: 'bt-chen', q: 'B-Tree bậc 3 trong hình. Chèn lần lượt <b>72, 41, 39</b>. <b>Con trái của gốc</b> lúc này chứa những khóa nào?', fig: cayB(3, b47), keys: [72, 41, 39], dien: '29 39', F: f47, pro: '72 vào lá 62, vừa đủ. 41 vào lá 37, vừa đủ. 39 cũng vào lá đó: (37 39 41) đầy, 39 lên ở với 29. (Đề gốc bắt vẽ cả cây: nhánh phải giữ nguyên 77 91, lá có thêm 72.)', d: ['62 72', '37 41', '+39: 37 39 41 → 39 lên', '29 39'] },
+    { id: 20102, c: 'sp-lt', q: 'Thao tác <b>splay</b> là gì?', o: ['Đưa một nút lên làm gốc', 'Đưa một nút cha xuống làm con', 'Đưa gốc xuống làm lá', 'Xóa một lá khỏi cây'], a: 0, pro: 'Đụng vào ai thì người đó lên gốc.', d: ['splay = lên gốc'] },
+    { id: 20110, r: { op: 'splay_insert' }, c: 'sp-chen', q: 'Chèn lần lượt <b>7, 15, 6, 16, 9, 11, 4</b> vào cây <b>Splay</b> rỗng. Cây cao bao nhiêu (cây 1 nút cao 1)?', keys: so('7 15 6 16 9 11 4'), o: ['4', '5', '3', '6'], a: 1, F: () => BT.spInsertSeq(so('7 15 6 16 9 11 4')).frames, pro: 'Chèn số nào thì số đó lên gốc ngay, rồi mới chèn số tiếp theo. Cuối cùng 4 là gốc. Đường dài nhất: 4, 11, 6, 9, 7.', d: ['gốc cuối = 4', '4 → 11 → 6 → 9 → 7: 5 nút'] },
+    { id: 20115, r: { op: 'bt_insert', m: 5 }, c: 'bt-chen', q: `Chèn lần lượt <b>${k44.split(' ').join(', ')}</b> vào B-Tree bậc <b>5</b> rỗng. Có mấy nút có <b>tổng khóa</b> trong khoảng [40, 60]?`, keys: so(k44), dien: '3', F: () => chen(5, k44).frames, pro: 'Cùng cây với câu của đề HK221, chỉ đổi khoảng. (19 23) = 42, (25 31) = 56, (24 35) = 59. Còn (45 56) = 101, quá.', d: ['19 23 → 42', '25 31 → 56', '24 35 → 59', '→ 3 nút'] },
+    { id: 21115, r: { op: 'bt_insert', m: 3 }, c: 'bt-chen', q: 'Chèn lần lượt <b>46, 99, 25, 60, 48, 15, 92, 57, 93, 45</b> vào B-Tree bậc 3 rỗng. Cây cao bao nhiêu?', keys: so('46 99 25 60 48 15 92 57 93 45'), o: ['4', '3', '5', '2'], a: 1, F: () => chen(3, '46 99 25 60 48 15 92 57 93 45').frames, pro: 'Chặn hai đầu là ra, khỏi chèn: cao 2 thì chứa nhiều nhất 3² − 1 = 8 khóa, thiếu chỗ cho 10 số. Cao 4 thì phải có ít nhất 2⁴ − 1 = 15 khóa. Vậy cao 3.', d: ['cao 2: tối đa 8 khóa < 10', 'cao 4: tối thiểu 15 khóa > 10', '→ cao 3'] },
+    { id: 21117, r: { op: 'bt_delete', m: 5 }, c: 'bt-xoa', q: 'B-Tree bậc <b>5</b> trong hình. Xóa <b>57</b>. Nút <b>cha</b> của nút chứa 84 có những khóa nào?', fig: cayB(5, b17, { keyHl: { 57: 'bad' } }), dien: '70 76 98', F: () => BT.btDeleteSteps(b17, 5, 57).frames, pro: 'Bậc 5: mỗi nút ít nhất 2 khóa. Xóa 57 thì lá chỉ còn 56, thiếu. Anh em (64 68) cũng vừa đủ 2, không cho mượn được, nên nhập lại: 56, kéo 60 từ cha xuống, 64, 68. Cha mất 60, còn 70 76 98.', d: ['56 thiếu khóa', 'anh em 64 68: vừa đủ → nhập', '60 xuống: 56 60 64 68', 'cha còn 70 76 98'] },
+    { id: 21125, r: { op: 'splay_insert' }, c: 'sp-chen', q: 'Cây Splay <b>30(29,31(N,32(N,35)))</b>. Chèn <b>37</b> rồi <b>33</b>. Ở <b>mức 2</b> (gốc là mức 0) có mấy nút?', fig: sp(cay('30(29,31(N,32(N,35)))')), keys: [37, 33], dien: '3', F: s25, pro: 'Sau khi chèn 33: gốc 33, mức 1 là 31 và 37, mức 2 là 30, 32, 35.', d: ['chèn 37 → 37 lên gốc', 'chèn 33 → 33 lên gốc', 'mức 2: 30, 32, 35 → 3 nút'] },
+  ];
+})();
 </script>
 <script>
 {
@@ -3385,13 +3494,66 @@ function start(i) {
   ask();
 }
 // tìm một câu đúng dạng; cùng s thì luôn ra cùng câu
+// ---------- đề thật ----------
+const tenDe = id => `HK${Math.floor(id / 100)} câu ${{ 20119: '19a', 20120: '19b' }[id] || id % 100}`;
+// câu đề thật đúng dạng này để chốt trạm, ưu tiên câu chưa làm
+function chot(c) {
+  const xs = THAT.filter(x => x.c === c.id && !x.tl), da = new Set(DSALog.data().log.filter(e => e.level === 90).map(e => e.seed));
+  return (xs.find(x => !da.has(x.id)) || xs[Math.floor(Math.random() * xs.length)] || {}).id;
+}
+
+// ---------- tự điền đáp số ----------
+const TUDIEN = PQ.get('dien') === '1';
+function dienHoa(q) { q.cu = q.opts; q.dien = q.opts[q.ans][0]; q.opts = [q.opts[q.ans]]; q.ans = 0; }
+const tach = (s, q) => { s = String(s).toUpperCase(); if (q.dien.includes('_')) s = s.replace(/[-–—]/g, '_'); return (s.match(/-\d/.test(q.dien) ? /-?\d+|[A-Z]|_/g : /\d+|[A-Z]|_/g) || []).map(x => /\d/.test(x) ? String(+x) : x); };
+// đáp án là một dãy các số có sẵn trong đề thì cho bấm nguyên con số, khỏi gõ từng chữ số
+function phimCua(q) {
+  if (q.phim !== undefined) return q.phim || null;
+  const f = q.fig || {}, A = tach(q.dien, q), co = new Set(q.keys || []), nut = t => { if (t) { co.add(t.k); nut(t.l); nut(t.r); } }, bt = n => { n.keys.forEach(k => co.add(k)); n.children.forEach(bt); };
+  nut(f.t); (f.arr || []).forEach(x => co.add(x)); (f.cells || []).forEach(x => typeof x === 'number' && co.add(x)); if (f.tree) bt(f.tree);
+  if (f.edges) for (let i = 0; i < f.n; i++) co.add(f.labels ? f.labels[i] : i);
+  const L = [...co].map(String).sort((a, b) => a - b || a.localeCompare(b));
+  return A.length < 3 || L.length > 18 || A.some(x => x !== '_' && !L.includes(x)) ? null : q.dien.includes('_') ? [...L, '_'] : L;
+}
+function dienHTML(q) {
+  const P = phimCua(q), am = q.type === 'Hệ số cân bằng' || /-\d/.test(q.dien), nhieu = tach(q.dien, q).length > 1, tr = q.dien.includes('_');
+  const K = P ? P.map(x => [x + ' ', x === '_' ? 'trống' : x]) : [...'1234567890'].map(x => [x, x]).concat(am ? [['-', '−']] : [], nhieu ? [[' ', 'cách']] : [], tr ? [['_ ', 'trống']] : []);
+  return `<div class="dien${P ? ' dn' : ''}"><div class="do"><input class="ghi" inputmode="none" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Đáp án của mày" placeholder="${tr ? 'Ghi đủ các ô, từ ô 0' : nhieu ? 'Bấm số, giữa hai số để cách' : 'Bấm số ở dưới'}"><button data-p="xoa" aria-label="Xóa">⌫</button><button class="cham" data-p="cham" disabled>Chấm</button></div><div class="phim">${K.map(([v, t]) => `<button data-p="k" data-g="${v}"${t.length > 2 ? ' class="dai"' : ''}>${t}</button>`).join('')}</div></div>`;
+}
+function ghi(v) {
+  S.go = v; const T = tach(v, S.q);
+  $$('.ghi').forEach(i => { if (i.value !== v) i.value = v; i.scrollLeft = 1e5; }); $$('.cham').forEach(b => b.disabled = !T.length);
+  $$('.dien.dn [data-g]').forEach(b => b.classList.toggle('da', b.dataset.g !== '_ ' && T.includes(b.dataset.g.trim())));
+}
+const bot = v => S.q.phim || $('.dien.dn') ? v.replace(/\S+\s*$/, '') : v.trimEnd().slice(0, -1);
+function cham() {
+  const q = S.q, A = tach(q.dien, q).join(), g = tach(S.go, q).join(); if (!g) return;
+  const cu = (q.cu || []).find(o => o[0] !== q.dien && tach(o[0], q).join() === g); // gõ trúng một phương án gài thì biết sai vì sao
+  q.opts[1] = [S.go.trim(), cu ? cu[1] : '']; answer(g === A ? 0 : 1);
+}
+const soi = q => { const A = tach(q.dien, q), T = tach(S.go || '', q), h = (X, Y) => `<p>${X.map((x, i) => `<b${x === Y[i] ? '' : ' class="n"'}>${x}</b>`).join('')}</p>`; return A.length > 1 && T.length ? `<div class="soi"><span>Mày ghi</span>${h(T, A)}<span>Đáp án</span>${h(A, T)}</div>` : ''; };
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-p]'); if (!b || !S || S.done) return; const p = b.dataset.p;
+  p === 'cham' ? cham() : ghi(p === 'xoa' ? bot(S.go) : S.go + (/\d$/.test(S.go) && $('.dien.dn') ? ' ' : '') + b.dataset.g);
+});
+document.addEventListener('input', e => { if (e.target.classList.contains('ghi') && S && !S.done) ghi(e.target.value); });
+document.addEventListener('keydown', e => { if (e.target.classList?.contains('ghi') && e.key === 'Enter') { e.preventDefault(); if (!S.done) cham(); } });
+
+// ---------- tự viết code ----------
+const tlHTML = `<div class="tl"><p>Viết hẳn ra giấy như thi thật. Xong mới mở bài mẫu.</p><button class="big" id="mau">Viết xong, xem bài mẫu</button></div>`;
+function mau() { // mở bài mẫu: dừng giờ, tự so rồi tự chấm
+  if (S.t0) { S.used += performance.now() - S.t0; S.t0 = 0; }
+  $('.tl').innerHTML = `<h3>Bài mẫu</h3>${viHTML(S.q)}<h3>So với bài mẫu thì sao?</h3><div class="opts">${S.q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span>${o[0]}</span></button>`).join('')}</div>`;
+  $$('.opt').forEach(b => b.onclick = () => answer(+b.dataset.j));
+}
+
 const DAGAP = new Set();
 function pickCard(c, s) {
   const lvs = LVC.map((l, i) => l.includes(c.id) ? i : -1).filter(i => i >= 0);
   let x = Math.abs(Math.floor(s)) % 2147483646 + 1; const rnd = () => (x = x * 48271 % 2147483647) / 2147483647; rnd();
   for (let i = 0; i < 4000; i++) {
     const lv = lvs[Math.floor(rnd() * lvs.length)], seed = 1 + Math.floor(rnd() * 2147483645);
-    E.setSeed(seed); const q = E.gen(lv); if (cardOf(TOPIC.id, q.type) !== c) continue;
+    E.setSeed(seed); const q = E.gen(lv); if (cardOf(TOPIC.id, q.type) !== c || TUDIEN && !dienDuoc(q)) continue;
     const k = q.raw && q.raw.id && q.raw.id + (q.raw.blank || ''); // đoạn code cố định: đừng hỏi lại đoạn vừa làm
     if (!DSA.card && k) { if (DAGAP.has(k) && i < 600) continue; if (i >= 600) DAGAP.clear(); DAGAP.add(k); }
     return [lv, seed, q];
@@ -3403,10 +3565,14 @@ function ask() {
   document.body.classList.remove('ans');
   let lv, seed, q;
   const want = S.tram || (DSA.card && byId[DSA.card]);
-  if (want) [lv, seed, q] = pickCard(want, DSA.card ? +PQ.get('s') : Math.random() * 2147483645);
+  const de = DSA.one && DSA.level === 90 ? DSA.forced : S.tram && S.n === 2 ? chot(S.tram) : 0;
+  if (de) { lv = 90; seed = de; q = DT.cau(THAT.find(x => x.id === de)); }
+  else if (want) [lv, seed, q] = pickCard(want, DSA.card ? +PQ.get('s') : Math.random() * 2147483645);
   else { lv = S.boss ? [4, 5, 6, 7][Math.floor(Math.random() * 4)] : S.lv; seed = DSA.seed(); E.setSeed(seed); q = E.gen(lv); }
-  Object.assign(S, { qlv: lv, seed, q, conf: null, help: false, done: false, used: 0, t0: performance.now(), card: cardOf(TOPIC.id, q.type) });
-  S.limit = DSA.limit(Math.round(LEVELS[lv][1] * S.tmul));
+  if (!de && TUDIEN && dienDuoc(q)) dienHoa(q);
+  document.body.classList.toggle('tudien', !!q.dien);
+  Object.assign(S, { qlv: lv, seed, q, go: '', conf: null, help: false, done: false, used: 0, t0: performance.now(), card: cardOf(TOPIC.id, q.type) });
+  S.limit = DSA.limit(de ? q.tl ? 1800 : q.dien ? 300 : 180 : Math.round(LEVELS[lv][1] * S.tmul * (q.dien ? 1.6 : 1)));
   const c = S.card, mock = DSA.mode === 'mock';
   app.innerHTML = `
   <div class="bar"><div class="top"><button class="back" id="bk">← Thoát</button>
@@ -3415,18 +3581,22 @@ function ask() {
     <span class="prog">${S.boss ? 'Câu ' + (S.n + 1) : `Câu ${S.n + 1}/${S.per}`}</span>
     <span class="tleft" id="tl">${S.limit}s</span></div>
   <div class="timer" id="tm"><i id="tb"></i></div></div>
-  <div class="q"><div class="qh"><span class="tag">${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
+  <div class="q"><div class="qh"><span class="tag">${q.that ? `Đề thật ${tenDe(q.that)} · ` : ''}${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
     <div class="stem">${q.stem}</div>
     ${mock ? '' : wordsHTML(q)}
     ${q.fig ? `<div class="fig">${drawFig(q.fig)}</div>` : ''}
     <div id="help"></div>
-    <div class="opts">${q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="L">${'ABCD'[j]}</span><span>${esc(o[0])}</span></button>`).join('')}</div>
+    ${q.tl ? tlHTML : q.dien ? dienHTML(q) : `<div class="opts">${q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="L">${'ABCDE'[j]}</span><span>${esc(o[0])}</span></button>`).join('')}</div>`}
   </div><div id="sol"></div>`;
   $('#bk').onclick = () => S.tram && inHub ? parent.postMessage({ dsa: 'exit' }, '*') : home();
   if ($('#sos')) $('#sos').onclick = help;
   Draft.reset(q, answer);
+  if (q.dien) $('#shAns').innerHTML = dienHTML(q);
+  if (q.tl) { $('#shAns').innerHTML = '<button id="mau2">Viết xong, xem bài mẫu</button>'; $('#mau').onclick = mau; $('#mau2').onclick = () => { $('#shMin').click(); mau(); }; }
   inDe(q);
   $$('.opt').forEach(b => b.onclick = () => S.done ? b.classList.toggle('open') : answer(+b.dataset.j));
+  if (SHOW && q.tl) mau();
+  if (SHOW && q.dien) { ghi(PQ.get('go') || ''); if (S.go) return cham(); }
   if (SHOW) return answer(+SHOW); // xem lại bài thi thử: mở thẳng lời giải, không ghi sổ lần nữa
   tick = setInterval(beat, 100); scrollTo(0, 0);
 }
@@ -3483,9 +3653,9 @@ function help() {
   if (h.innerHTML) { h.innerHTML = ''; S.t0 = performance.now(); $('#sos').textContent = '🆘 Chưa biết làm'; return; }
   S.used += performance.now() - S.t0; S.t0 = 0; S.help = true; $('#sos').textContent = '✕ Đóng, làm tiếp';
   h.innerHTML = `<div class="hp"><p class="pau">⏸ Đồng hồ đang dừng. Đọc xong thì làm.</p>${cardHTML(c)}
-    ${S.q.codeVi ? `<h3>Code này nói gì</h3>${viHTML(S.q, true)}` : ''}${vidHTML(clipsOf(c, S.q), 'Clip dạng này')}
+    ${S.q.codeVi && !S.q.tl ? `<h3>Code này nói gì</h3>${viHTML(S.q, true)}` : ''}${vidHTML(clipsOf(c, S.q), 'Clip dạng này')}
     <button class="big" id="try">Hiểu rồi, làm tiếp</button></div>`;
-  $('#try').onclick = () => { help(); $('.opts').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  $('#try').onclick = () => { help(); $('.opts,.dien,.tl').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   h.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -3495,7 +3665,7 @@ function answer(j) {
   const sec = spent(), q = S.q, good = j === q.ans, c = S.card;
   S.done = true; stop(); Draft.done(); $('#help').innerHTML = ''; if ($('#sos')) $('#sos').remove();
   if (S.help) S.conf = S.conf || 'guess';
-  S.times.push(sec);
+  S.times.push(sec); $$('.dien .phim,.dien button').forEach(x => x.remove()); $$('.ghi').forEach(x => x.readOnly = true);
   if (!SHOW && DSA.after(TOPIC.id, S, q, j, good, sec, $('#sol'))) return;
   let gain = 0;
   if (good) {
@@ -3503,18 +3673,20 @@ function answer(j) {
     gain = Math.round((100 + 100 * Math.max(0, 1 - sec / S.limit)) * (1 + 0.25 * Math.min(S.combo - 1, 8)) * (S.help ? 0.5 : 1));
     S.xp += gain; save.xp += gain; store(); if (S.boss) S.tmul *= 0.94;
   } else { S.hearts--; S.combo = 0; }
+  if (q.tl) $('.tl').remove();
   $$('.opt').forEach((b, k) => {
     b.classList.add(k === q.ans ? 'ok' : k === j ? 'no' : 'dim');
     if (k !== q.ans) b.lastElementChild.insertAdjacentHTML('beforeend', `<span class="w">${esc(q.opts[k][1])}</span>`);
     if (k === j) b.classList.add('open');
   });
   head();
-  const last = S.boss ? S.hearts === 0 : S.n + 1 >= S.per || S.hearts === 0, R = 'ABCD'[q.ans];
-  const say = j === -1 ? `Hết giờ. Đáp án là <b>${R}</b>.` : good ? CHEER[(S.combo + S.n) % CHEER.length] : `Sai. Đáp án là <b>${R}</b>. ${esc(q.opts[j][1])}`;
+  const last = S.boss ? S.hearts === 0 : S.n + 1 >= S.per || S.hearts === 0, R = q.dien ? esc(q.dien) : 'ABCDE'[q.ans];
+  const say = q.tl ? good ? 'Tốt. Mai viết lại một lần nữa cho chắc tay.' : 'Không sao. Chép lại bài mẫu một lần, mai tự viết lại.' : j === -1 ? `Hết giờ. Đáp án là <b>${R}</b>.` : good ? CHEER[(S.combo + S.n) % CHEER.length] : `Sai. ${q.dien && S.go && tach(q.dien, q).length === 1 ? `Mày ghi <b>${esc(S.go.trim())}</b>. ` : ''}Đáp án là <b>${R}</b>. ${esc(q.opts[j][1])}`;
   const count = q.raw && q.raw.op === 'count';
   document.body.classList.add('ans');
   $('#sol').innerHTML = `<div class="sol">
-    <div class="verdict ${good ? 'good' : 'bad'}"><span>${good ? '✔' : '✘'}</span><p>${say}</p><span class="gain">${good ? '+' + gain + ' XP · ' + Math.round(sec) + 's' : ''}</span></div>
+    <div class="verdict ${good ? 'good' : 'bad'}"><span>${good ? '✔' : '✘'}</span><p>${say}</p><span class="gain">${good && !q.tl ? '+' + gain + ' XP · ' + Math.round(sec) + 's' : ''}</span></div>
+    ${q.dien && !good ? soi(q) : ''}
     ${count ? `<div class="box"><h3>Từng câu một</h3>${q.pro}</div>` : ''}
     ${q.codeVi ? `<div class="box"><h3>Code này nói gì</h3>${viHTML(q)}</div>` : ''}
     ${q.frames.length ? `<div class="box film"><h3>${q.frames[0].run ? 'Xem code chạy từng dòng' : 'Làm từng bước'}</h3>${q.note ? `<p class="pro" style="margin:0 0 10px">${esc(q.note)}</p>` : ''}<div class="stage" id="stg"></div><div class="cap" id="cap"></div>
@@ -3579,10 +3751,15 @@ function finish() {
 document.addEventListener('keydown', e => {
   if (!S || e.target.tagName === 'INPUT' || e.target.closest?.('.sheet')) return;
   const k = e.key.toUpperCase();
-  if (!S.done && k.length === 1 && 'ABCD1234'.includes(k)) answer('ABCD'.includes(k) ? 'ABCD'.indexOf(k) : +k - 1);
-  else if (S.done && e.key === 'Enter' && $('#nq')) { e.preventDefault(); $('#nq').click(); }
+  const j = k.length === 1 ? Math.max('ABCDE'.indexOf(k), '12345'.indexOf(k)) : -1;
+  if (!S.done && S.q.dien) { if (e.key === 'Enter') cham(); else if (e.key === 'Backspace') ghi(bot(S.go)); else if (/^[\w ,-]$/.test(e.key)) { e.preventDefault(); ghi(S.go + e.key); } }
+  else if (!S.done && j >= 0 && j < S.q.opts.length && !S.q.tl) answer(j);
+  else if (S.done && e.key === 'Enter' && $('#nq')) { e.preventDefault(); DSA.one ? inHub && parent.postMessage({ dsa: 'next' }, '*') : $('#nq').click(); }
   else if (S.done && film && $('#stg')) { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }
 });
+// rời câu là trả bộ nhớ của giấy nháp ngay: Safari giữ canvas cũ khá lâu, dồn vài chục câu là iPad tự tải lại trang
+addEventListener('pagehide', () => { const c = document.getElementById('cv'); if (c) c.width = c.height = 0; });
+addEventListener('pageshow', e => { const c = document.getElementById('cv'); if (e.persisted && c) { c.style.display = 'none'; setTimeout(() => c.style.display = '', 60); } }); // ẩn rồi hiện cho giấy tự vẽ lại
 function boot() {
   if (inHub) document.body.classList.add('dsa-in');
   const t = PQ.get('tram');
@@ -4067,7 +4244,7 @@ const Draft = (() => {
     }
     const canMatch = isBtOp && ['tree', 'root', 'height', 'nodes', 'gt1', 'leaves', 'sum_range', 'parent_of'].includes(ask);
     const hit = (canMatch && D.q) ? D.q.opts.findIndex(o => o[0] === val) : -1;
-    const badge = !canMatch ? '' : hit >= 0 ? `<span class="hit">trùng phương án ${'ABCD'[hit]}</span>` : `<span class="miss">không trùng phương án nào</span>`;
+    const badge = !canMatch ? '' : hit >= 0 ? `<span class="hit">trùng phương án ${'ABCDE'[hit]}</span>` : `<span class="miss">không trùng phương án nào</span>`;
     const fullStr = label !== 'Cây theo mức' ? ` · <span class="miss">${esc(BT.btFormat(D.btTree))}</span>` : '';
     g('btOut').innerHTML = `<b>${label}:</b> <code>${esc(val)}</code> ${badge}${fullStr}`;
   };
@@ -4324,7 +4501,7 @@ const Draft = (() => {
     }
     const canMatch = isSplayOp && matchKey && ask === matchKey;
     const hit = (canMatch && D.q) ? D.q.opts.findIndex(o => o[0] === val) : -1;
-    const badge = !canMatch ? '' : hit >= 0 ? `<span class="hit">trùng phương án ${'ABCD'[hit]}</span>` : '<span class="miss">không trùng phương án nào</span>';
+    const badge = !canMatch ? '' : hit >= 0 ? `<span class="hit">trùng phương án ${'ABCDE'[hit]}</span>` : '<span class="miss">không trùng phương án nào</span>';
     g('spOut').innerHTML = `<b>${label}:</b> <code>${esc(val)}</code> ${badge}`;
   }
 
@@ -4465,7 +4642,7 @@ const Draft = (() => {
     reset(q, onAnswer) {
       D.q = q;
       D.pick = null;
-      g('shAns').innerHTML = q.opts.map((o, j) => `<button data-j="${j}"><b>${'ABCD'[j]}</b><span>${esc(o[0])}</span></button>`).join('');
+      g('shAns').innerHTML = q.opts.map((o, j) => `<button data-j="${j}"><b>${'ABCDE'[j]}</b><span>${esc(o[0])}</span></button>`).join('');
       g('shAns').onclick = e => { const b = e.target.closest('[data-j]'); if (b) onAnswer(+b.dataset.j); };
       g('shStem').innerHTML = q.stem;
 
