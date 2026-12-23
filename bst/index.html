@@ -436,6 +436,20 @@ code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
   body.ans .fab{width:52px;padding:0;overflow:hidden;white-space:nowrap;text-indent:16px;letter-spacing:40px} /* trả lời xong thì nút nháp thu lại, khỏi đè nút chạy từng bước */
   .ctl{flex-wrap:nowrap}.ctl #pv,.ctl #nx{min-width:48px;padding:0 8px}.ctl #pl{padding:0 10px;white-space:nowrap}.ctl #sl{min-width:60px}
 }
+/* bảng nháp: đáp án nằm trên, dưới tờ giấy không có nút nào để cạnh bàn tay khỏi bấm trúng */
+.sheet>*{order:2}.sheet>.sh-top,.sheet>.sh-stem{order:0}.sheet>.sh-ans{order:1;padding:0 4px 8px;margin-bottom:8px;border-top:0;border-bottom:1.5px solid var(--edge)}
+.sheet,.sheet *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pOnly,.pen-hint .but{display:none}.co-but #pOnly{display:inline-block}.chi-but .pen-hint .but{display:inline}.chi-but .pen-hint .tay{display:none}
+#pOnly.on{background:var(--sage);border-color:var(--moss)}#pOnly.on::before{content:'✓ '}
+/* điện thoại: tab Vẽ tay nhường chỗ cho tờ giấy */
+@media(max-width:699px){
+ .sheet{height:94dvh}.sheet.full{height:100dvh}
+ .sheet #pPen:not([hidden]){flex:1 1 auto;display:flex;flex-direction:column}
+ .sheet #pPen #cv,.sheet.full #pPen #cv{flex:1 1 0;height:auto;min-height:200px}
+ .sheet #pPen .pen-hint{display:none}
+ .sheet #pPen .tools{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0}.sheet #pPen .tools>*{flex:none;white-space:nowrap}
+ .sheet .sh-top button{white-space:nowrap;padding-inline:8px;font-size:12.5px}
+}
 </style>
 </head>
 <body>
@@ -2712,6 +2726,37 @@ function tree(t, o = {}) {
 
 const drawFig = f => tree(f.t, { hl: f.hl }), drawFrame = f => f.run ? RUN.draw(f) : tree(f.t, f);
 
+// Chống tì tay. Nhớ là máy này có bút (qua mọi câu, mọi trang), và lúc bút đang viết thì mọi chạm bằng da tay ở đâu cũng bị bỏ.
+const PALM = (() => {
+  const KEY = 'dsa-pen', ls = { get() { try { return localStorage.getItem(KEY); } catch (_) { return null; } }, set(v) { try { localStorage.setItem(KEY, v); } catch (_) {} } };
+  let mode = ls.get(), down = false, last = -1e9, lift = []; // mode: null = chưa thấy bút, '1' = giấy chỉ nhận bút, '0' = người dùng cho vẽ bằng tay
+  const hand = new Map(), now = () => performance.now(), busy = () => now() - last < (down ? 4000 : 700), subs = [];
+  const set = v => { mode = v; ls.set(v); paint(); }, paint = () => { document.body.classList.toggle('co-but', mode !== null); document.body.classList.toggle('chi-but', mode === '1'); subs.forEach(f => f()); };
+  const drop = e => { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); };
+  addEventListener('pointerdown', e => {
+    if (e.pointerType === 'pen') {
+      down = true; last = now(); if (mode === null) set('1');
+      for (const [id, h] of hand) if (!h.palm) { h.palm = true; h.el.dispatchEvent(new PointerEvent('pointercancel', { pointerId: id, pointerType: 'touch', bubbles: true })); } // tay đặt xuống trước bút: hủy thứ nó vừa bấm hoặc kéo
+    } else if (e.pointerType === 'touch') {
+      const palm = busy(); hand.set(e.pointerId, { palm, el: e.target, x: e.clientX, y: e.clientY }); if (palm) drop(e);
+    }
+  }, true);
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'pen') { if (down) last = now(); } else if (hand.get(e.pointerId)?.palm) drop(e);
+  }, true);
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => {
+    if (e.pointerType === 'pen') { down = false; last = now(); return; }
+    const h = hand.get(e.pointerId); if (!h || !e.isTrusted && t === 'pointercancel' && h.palm) return;
+    hand.delete(e.pointerId);
+    if (h.palm) { lift = lift.filter(p => now() - p.t < 500); lift.push({ x: e.clientX, y: e.clientY, t: now() }, { x: h.x, y: h.y, t: now() }); drop(e); }
+  }, true);
+  // Safari bắn thêm touchstart và click sau pointer: chặn nốt để tay không bấm trúng nút
+  addEventListener('touchstart', e => { if (busy() && [...e.changedTouches].every(q => q.touchType !== 'stylus') && [...hand.values()].some(h => h.palm)) drop(e); }, { capture: true, passive: false });
+  addEventListener('click', e => { if (lift.some(p => now() - p.t < 500 && Math.hypot(p.x - e.clientX, p.y - e.clientY) < 45)) drop(e); }, true);
+  addEventListener('DOMContentLoaded', paint); if (document.body) paint();
+  return { only: () => mode === '1', toggle: () => set(mode === '1' ? '0' : '1'), on: f => { subs.push(f); f(); } };
+})();
+
 // ---------- bảng nháp BST: dựng cây bằng kéo thả, xóa BST, soi đường tìm + vẽ tay ----------
 const Draft = (() => {
   const D = {
@@ -2764,9 +2809,9 @@ const Draft = (() => {
        <button class="sw on" data-c="ink" aria-label="Bút màu chữ" style="--c:var(--ink)"></button>
        <button class="sw" data-c="#d1493b" aria-label="Bút đỏ" style="--c:#d1493b"></button>
        <button class="sw" data-c="#3a8458" aria-label="Bút xanh" style="--c:#3a8458"></button>
-       <button id="ers">⌫ Tẩy nét</button><button id="pUnd">↶ Hoàn tác</button><button id="pClr">Xóa hết</button>
+       <button id="ers">⌫ Tẩy nét</button><button id="pUnd">↶ Hoàn tác</button><button id="pClr">Xóa hết</button><button id="pOnly">Chỉ nhận bút</button>
      </div>
-     <div class="pen-hint">Xóa nhanh: <b>gạch zíc-zắc</b> đè lên chỗ cần xóa · chạm <b>2 ngón</b> để hoàn tác · đã dùng bút thì tì tay thoải mái.</div>
+     <div class="pen-hint">Xóa nhanh: <b>gạch zíc-zắc</b> đè lên chỗ cần xóa<span class="tay"> · chạm <b>2 ngón</b> để hoàn tác</span><span class="but"> · tì tay lên giấy thoải mái, không ra nét</span>.</div>
      <canvas id="cv" aria-label="Giấy nháp vẽ tay"></canvas>
    </div>
    <div class="sh-ans" id="shAns"></div>`;
@@ -2976,8 +3021,8 @@ const Draft = (() => {
   sheet.querySelector('.reads').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) readOut(b.dataset.r); });
 
   // ----- vẽ tay -----
-  const cv = g('cv'), cx = cv.getContext('2d');
-  let cur = null, penSeen = false, two = null;
+  const cv = g('cv'), cx = cv.getContext('2d'), NET = 1.6; // NET: độ dày nét bút
+  let cur = null, two = null;
   const fingers = new Map(), past = [];
   const snap = () => { past.push(D.strokes.slice()); if (past.length > 80) past.shift(); };
   const undo = () => { if (past.length) { D.strokes = past.pop(); cur = null; redraw(); } };
@@ -2990,10 +3035,12 @@ const Draft = (() => {
     cx.clearRect(0, 0, cv.width, cv.height);
     const ink = getComputedStyle(document.body).color;
     for (const s of D.strokes) {
-      cx.strokeStyle = s.c === 'ink' ? ink : s.c; cx.lineWidth = 3; cx.lineCap = cx.lineJoin = 'round';
-      cx.beginPath(); s.p.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y));
-      if (s.p.length === 1) cx.lineTo(s.p[0][0] + 0.1, s.p[0][1]);
-      cx.stroke();
+      const p = s.p, n = p.length;
+      cx.strokeStyle = cx.fillStyle = s.c === 'ink' ? ink : s.c; cx.lineWidth = NET; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath();
+      if (n < 3) { cx.arc(p[0][0], p[0][1], NET * 0.8, 0, 7); cx.fill(); cx.beginPath(); }
+      cx.moveTo(p[0][0], p[0][1]);
+      for (let i = 1; i < n - 1; i++) cx.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); // nối cong qua điểm giữa, nét mảnh không bị gãy khúc
+      cx.lineTo(p[n - 1][0], p[n - 1][1]); cx.stroke();
     }
   }
   function segDist([x, y], [ax, ay], [bx, by]) {
@@ -3026,13 +3073,14 @@ const Draft = (() => {
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('pointerdown', e => {
     e.preventDefault();
-    if (e.pointerType === 'pen') penSeen = true;
+    if (e.pointerType === 'pen') { fingers.clear(); two = null; if (cur?.finger) { D.strokes = past.pop() || []; cur = null; redraw(); } } // tay chạm trước bút: bỏ vệt của tay
+    else if (e.pointerType === 'touch' && PALM.only()) return; // giấy chỉ nhận bút: tì tay không vẽ, không hoàn tác
     const box = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
     if (cv.width !== Math.round(box.width * dpr) || cv.height !== Math.round(box.height * dpr)) fit();
     if (e.pointerType === 'touch') {
       fingers.set(e.pointerId, pt(e));
       if (fingers.size === 2) { two = { t: performance.now(), moved: false }; if (cur?.finger) { D.strokes = past.pop() || []; cur = null; redraw(); } }
-      if (fingers.size > 1 || penSeen) return;
+      if (fingers.size > 1) return;
     }
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     cur = { id: e.pointerId, finger: e.pointerType === 'touch', erase: D.erase || (e.buttons & 32) > 0 || (e.buttons & 2) > 0, p: [pt(e)] };
@@ -3042,7 +3090,9 @@ const Draft = (() => {
   cv.addEventListener('pointermove', e => {
     if (fingers.has(e.pointerId)) { const [x, y] = fingers.get(e.pointerId), [a, b] = pt(e); if (two && Math.hypot(a - x, b - y) > 20) two.moved = true; }
     if (!cur || cur.id !== e.pointerId) return;
-    const prev = cur.p.at(-1), now = pt(e); cur.p.push(now);
+    const prev = cur.p.at(-1), ev = e.getCoalescedEvents?.() || [];
+    for (const q of ev.length ? ev : [e]) { const a = pt(q), b = cur.p.at(-1); if (Math.hypot(a[0] - b[0], a[1] - b[1]) >= 0.8) cur.p.push(a); }
+    const now = cur.p.at(-1);
     cur.erase ? eraseAt(dense(prev, now)) : redraw();
   });
   const end = e => {
@@ -3051,6 +3101,7 @@ const Draft = (() => {
       two = null;
     }
     if (!cur || cur.id !== e.pointerId) return;
+    if (e.type === 'pointercancel' && cur.finger && !cur.erase) { D.strokes = past.pop() || []; cur = null; redraw(); return; } // vệt của tay tì, không phải nét viết
     if (!cur.erase && isScratch(cur.p)) {
       const pts = cur.p.slice(1).flatMap((q, i) => dense(cur.p[i], q));
       const left = D.strokes.filter(s => s !== cur.stroke && !touches(pts, s, 9));
@@ -3063,6 +3114,7 @@ const Draft = (() => {
   sheet.querySelectorAll('.sw').forEach(b => b.onclick = () => { D.pen = b.dataset.c; D.erase = false; sheet.querySelectorAll('.sw,#ers').forEach(x => x.classList.toggle('on', x === b)); });
   g('ers').onclick = () => { D.erase = !D.erase; g('ers').classList.toggle('on', D.erase); sheet.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', !D.erase && x.dataset.c === D.pen)); };
   g('pUnd').onclick = undo;
+  g('pOnly').onclick = PALM.toggle; PALM.on(() => { g('pOnly').classList.toggle('on', PALM.only()); g('pOnly').setAttribute('aria-pressed', PALM.only()); });
   g('pClr').onclick = () => { if (D.strokes.length) { snap(); D.strokes = []; redraw(); } };
   new ResizeObserver(fit).observe(cv);
 
