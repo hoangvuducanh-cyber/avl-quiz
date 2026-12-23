@@ -4,165 +4,450 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trạm ôn thi DSA</title>
+<meta name="claude:search" content="Trạm ôn thi môn Cấu trúc dữ liệu và giải thuật (DSA): lộ trình học trong một đêm chia thành trạm nhỏ, mỗi trạm có clip ngắn, thẻ cách làm và 3 câu luyện. Có thi thử bấm giờ, ôn trộn, làm lại câu sai, tờ phao công thức, sổ lỗi và 12 bài học hình động. Còn gọi là web luyện trắc nghiệm, quiz DSA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Patrick+Hand&display=swap">
 <style>
-:root{--sbg:#ffeedd;--spanel:#ffffff;--sink:#2b2233;--smut:#6d6478;--sline:#f1d9c4;--acc:#3d6bff;--onacc:#fff;--hl:#fff1b8;--cellbg:#fff8f1;--c1:#3d6bff;--c2:#f2622e;--c3:#e0397f;--c4:#139e6f;
- --ok:#139e6f;--mid:#f2b134;--bad:#e5484d;--none:#e9e1d8;--shadow:0 10px 28px rgba(60,40,90,.10);--cf:"JetBrains Mono",monospace}
-[data-skin=sheet]{--sbg:#f2f5ff;--spanel:#ffffff;--sink:#0b0d12;--smut:#4a5170;--sline:#d3dbf7;--acc:#1240e0;--onacc:#fff;--hl:#dbe3ff;--cellbg:#fff}
-[data-skin=arcade]{--sbg:#ffd23f;--spanel:#fff;--sink:#111;--smut:#3d3d3d;--sline:#e3b92c;--acc:#ff4d00;--onacc:#fff;--hl:#ffe98f;--cellbg:#fff8dc}
+:root{
+  color-scheme:light dark;
+  /* Bề mặt (Ridgeline ngà + Approva giấy kem; tối xanh rêu đậm) */
+  --bg:light-dark(#f4f1e8,#0e1a13);
+  --card:light-dark(#fbfaf5,#16261d);
+  --surface:light-dark(#ebe7da,#1d3226);
+  --sage:light-dark(#cfe3c8,#243e2e);
+  --sage-soft:light-dark(#e3efe0,#1b3024);
+
+  /* Mực & Viền */
+  --ink:light-dark(#17241c,#f3efe3);
+  --mute:light-dark(#4e5e53,#a8b9ac);
+  --line:light-dark(#d6d1c2,#2b4435);
+  --edge:light-dark(#1b2a20,#7fa089);
+  --edge-soft:light-dark(#b5bfb0,#355240);
+
+  /* Xanh rêu chủ đạo */
+  --moss:light-dark(#1f3d2b,#cfe3c8);
+  --moss-hi:light-dark(#2a5039,#e1f0dc);
+  --moss-deep:light-dark(#1f3d2b,#1e3a29);
+  --on-moss:light-dark(#fbfaf5,#0e1a13);
+
+  /* Điểm nhấn */
+  --brick:light-dark(#b83a2d,#f07b6d);
+  --on-brick:light-dark(#fbfaf5,#1a0c0a);
+  --brick-bg:light-dark(#fae8e5,#3a1c19);
+  --brick-ink:light-dark(#8f261b,#ffd2cc);
+  --amber-bg:light-dark(#f9ecc4,#332a12);
+  --amber-edge:light-dark(#d8bc6e,#6e5b27);
+  --amber-ink:light-dark(#4c3906,#f7e4a8);
+  --ok:light-dark(#1f5c3a,#7dd39e);
+  --on-ok:light-dark(#fbfaf5,#0e1a13);
+  --ok-bg:light-dark(#e2f1e5,#163322);
+  --ye:light-dark(#8c5d00,#f0c24b);
+  --focus:light-dark(#1d4ed8,#7cb3ff);
+
+  --r-stamp:6px;--r-doc:10px;--r-card:20px;--r-pill:999px;
+  --sh-paper:0 2px 0;--sh-card:0 2px 10px rgba(23,36,28,.07);
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --t-fast:140ms;--t-mid:220ms;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:#fbf3ea;color:var(--sink);font:16px/1.55 Nunito,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-@media (prefers-color-scheme:dark){body{background:#1d1822}}
-.wrap{max-width:1080px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 40px max(12px,env(safe-area-inset-left))}
-.big{background:var(--sbg);border-radius:28px;padding:clamp(14px,2.4vw,26px);box-shadow:var(--shadow);margin-bottom:16px}
-.panel{background:var(--spanel);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
-h1{font:900 clamp(28px,4.4vw,42px)/1.05 Nunito,sans-serif;margin:0}
-h2{font:900 clamp(21px,2.8vw,27px)/1.15 Nunito,sans-serif;margin:0 0 4px}
-h3{font:800 17px/1.3 Nunito,sans-serif;margin:0 0 6px}
-.sub{color:var(--smut);margin:4px 0 12px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.grid{display:grid;gap:12px}
-.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-button,.btn{font:800 15.5px Nunito,sans-serif;min-height:46px;padding:0 18px;border-radius:999px;border:0;background:var(--spanel);color:var(--sink);cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.06);text-decoration:none;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}
-button.pri,.btn.pri{background:var(--acc);color:var(--onacc)}
-button.ghost{background:transparent;box-shadow:inset 0 0 0 2px var(--sline)}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
-input[type=date],textarea{font:700 16px Nunito,sans-serif;min-height:46px;padding:0 14px;border-radius:999px;border:2px solid var(--sline);background:var(--cellbg);color:var(--sink)}
-textarea{border-radius:16px;padding:10px;width:100%;min-height:90px;font:13px var(--cf)}
-.pill{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--hl);font-weight:800;font-size:14px}
-.kpi{display:flex;gap:10px;flex-wrap:wrap}
-.kpi div{background:var(--spanel);border-radius:18px;padding:10px 14px;min-width:120px;box-shadow:var(--shadow)}
-.kpi b{display:block;font:900 26px Nunito,sans-serif}
-.kpi span{color:var(--smut);font-size:14px}
-/* bản đồ chủ đề */
-.map{display:grid;gap:10px}
-.trow{background:var(--spanel);border-radius:22px;padding:12px 14px;box-shadow:var(--shadow);display:grid;grid-template-columns:minmax(150px,210px) 1fr auto;gap:10px;align-items:center}
-@media(max-width:700px){.trow{grid-template-columns:1fr}}
-.tname b{display:block;font:900 17px Nunito,sans-serif}
-.tname span{font-size:13.5px;color:var(--smut)}
-.cells{display:flex;flex-wrap:wrap;gap:6px}
-.cell{width:auto;min-width:44px;min-height:44px;padding:4px 8px;border-radius:14px;background:var(--none);display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;line-height:1.15;font-weight:800;color:#2b2233;border:0;box-shadow:none;text-align:center;max-width:120px}
-.cell small{font-weight:700;opacity:.8;font-size:11px}
-.cell.s-ok{background:#bfeedb}.cell.s-mid{background:#ffe3a3}.cell.s-bad{background:#ffc9c9}
-.cell.s-ok::before{content:"✓ "}.cell.s-mid::before{content:"~ "}.cell.s-bad::before{content:"✗ "}
-.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:13.5px;margin:6px 0 10px}
-.legend i{display:inline-block;width:14px;height:14px;border-radius:5px;vertical-align:-2px;margin-right:4px}
-.tact{display:flex;gap:6px;flex-wrap:wrap}
-.tact .btn{min-height:44px;padding:0 14px;font-size:14.5px}
-/* thanh */
-.bars{display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:minmax(110px,190px) 1fr 34px;gap:8px;align-items:center;font-size:14.5px}
-.bar i{display:block;height:16px;border-radius:999px;background:var(--c2)}
-.bar u{display:block;height:16px;border-radius:999px;background:var(--cellbg);text-decoration:none;overflow:hidden}
-/* phiên làm bài */
-#run{position:fixed;inset:0;z-index:50;background:var(--sbg);display:none;flex-direction:column}
-#run.on{display:flex}
-.rbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:max(8px,env(safe-area-inset-top)) 12px 8px;background:var(--sbg);box-shadow:0 4px 14px rgba(0,0,0,.08)}
-.rbar .t{font:900 16px Nunito,sans-serif;flex:1;min-width:160px}
-.rbar .t small{display:block;font-weight:700;color:var(--smut);font-size:13px}
-.rclock{font:800 18px var(--cf);padding:4px 12px;border-radius:999px;background:var(--spanel)}
-.rclock.hot{background:var(--bad);color:#fff}
-.rprog{height:6px;background:var(--cellbg)}
-.rprog i{display:block;height:100%;background:var(--acc);transition:width .3s}
-#frame{flex:1;width:100%;border:0;background:#fff}
-.lesson{display:flex;flex-direction:column;gap:2px;background:var(--spanel);border-radius:18px;padding:12px 14px;text-decoration:none;color:var(--sink);box-shadow:var(--shadow);min-height:64px}
-.lesson b{font-size:15.5px}.lesson span{font-size:13px;color:var(--smut)}
-.hide{display:none!important}
-.res-wrong{display:grid;gap:8px;margin-top:10px}
-.res-wrong .it{background:var(--spanel);border-radius:18px;padding:10px 12px;display:grid;gap:6px}
-.res-wrong select{font:700 15px Nunito,sans-serif;min-height:44px;border-radius:999px;border:2px solid var(--sline);padding:0 10px;background:var(--cellbg);color:var(--sink)}
-.advice li{margin:4px 0}
-/* tờ tóm tắt */
-#sheet .sec{break-inside:avoid;margin-bottom:10px}
-#sheet ul{margin:4px 0 0 18px;padding:0}
-#sheet li{margin:2px 0}
-#sheet code,code{font:13.5px var(--cf);background:var(--cellbg);padding:0 4px;border-radius:6px}
-@media print{
- body{background:#fff}.noprint,#run{display:none!important}
- .big{box-shadow:none;padding:0;background:#fff}#sheetBox{display:block!important}
- #sheet{columns:2;column-gap:18px;font-size:11.5px;line-height:1.35}
- #sheet h3{font-size:13px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code{font-family:"JetBrains Mono",monospace;background:var(--sage-soft);color:var(--ink);border:1px solid var(--edge-soft);padding:1px 6px;border-radius:var(--r-stamp);font-size:.9em;overflow-wrap:anywhere}
+pre{font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.5;font-variant-ligatures:none}
+.wrap{max-width:980px;margin:auto;padding:18px max(16px,4vw) 48px}
+.hand{font-family:"Patrick Hand",cursive}
+
+header{background:var(--card);color:var(--ink);padding:12px max(16px,4vw);display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1.5px solid var(--edge)}
+header h1{font-size:clamp(22px,3.6vw,28px);margin:0;line-height:1.1;font-weight:800;letter-spacing:-0.02em}
+header .sub{font-size:13px;font-weight:600;color:var(--mute);margin-top:2px}
+.stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);border-radius:var(--r-pill);padding:7px 14px;min-height:44px;display:inline-flex;align-items:center;font-weight:700;font-size:13.5px;white-space:nowrap;text-decoration:none;transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out)}
+span.pill{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+#sxp{background:var(--moss);color:var(--on-moss)}
+a.pill{background:var(--bg);border-color:var(--edge-soft)}
+@media(hover:hover) and (pointer:fine){a.pill:hover{background:var(--sage-soft);border-color:var(--edge);transform:translateY(-1px)}}
+a.pill:active{transform:translateY(1px)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin:10px 0 22px}
+.say{display:flex;gap:12px;align-items:flex-end}
+.bub{background:var(--amber-bg);color:var(--amber-ink);border:1.5px solid var(--amber-edge);border-radius:var(--r-card) var(--r-card) var(--r-card) 8px;padding:13px 18px;font-family:"Patrick Hand",cursive;font-size:20px;line-height:1.3;box-shadow:var(--sh-card)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.lv{background:var(--card);border:1.5px solid var(--edge-soft);border-radius:var(--r-card);padding:18px 20px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:164px;position:relative;box-shadow:var(--sh-card);transition:transform var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out),box-shadow var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.lv:not([disabled]):hover{transform:translateY(-2px);border-color:var(--edge);box-shadow:0 6px 16px rgba(23,36,28,.11)}}
+.lv:not([disabled]):active{transform:translateY(1px)}
+.lv[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.lv .no{width:38px;height:38px;border-radius:var(--r-stamp);background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);display:grid;place-items:center;font-weight:800;font-size:16px;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.lv b{font-size:17.5px;letter-spacing:-0.015em;line-height:1.25}
+.lv span{font-size:14px;color:var(--mute);line-height:1.42}
+.stars{color:var(--ye);font-size:19px;letter-spacing:2px;margin-top:auto}
+.lv.cur{background:var(--moss-deep);color:#fbfaf5;border:1.5px solid var(--edge);box-shadow:0 6px 18px rgba(23,36,28,.16)}
+.lv.cur b{font-size:20px;color:#fbfaf5}
+.lv.cur span{color:#d7e6d2}
+.lv.cur .no{width:auto;min-width:48px;height:42px;padding:0 12px;font-size:24px;background:rgba(255,255,255,.12);color:#fbfaf5;border-color:rgba(255,255,255,.32);align-self:flex-start}
+.lv.cur .stars{color:#f0c24b}
+@media(min-width:640px){.lv.cur{grid-column:span 2}}
+.lv.boss:not(.cur){border-color:var(--brick);background:var(--brick-bg)}
+.lv.boss:not(.cur) .no{background:var(--brick);color:var(--on-brick);border-color:var(--brick)}
+
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.back{padding:9px 15px;min-height:44px;border-radius:var(--r-doc);background:var(--card);border:1.5px solid var(--edge);font-weight:700;box-shadow:var(--sh-paper) var(--line);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.back:hover{background:var(--sage-soft);transform:translateY(-1px)}}
+.back:active{transform:translateY(1px);box-shadow:none}
+.hearts{font-size:20px;letter-spacing:2px}
+.combo{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13.5px;color:var(--brick)}
+.prog{margin-left:auto;font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--mute);font-size:13.5px;text-transform:uppercase;letter-spacing:0.04em}
+.timer{height:8px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--edge-soft);overflow:hidden;margin-bottom:14px}
+.timer i{display:block;height:100%;width:100%;background:var(--moss);border-radius:var(--r-pill)}
+.timer.hot{border-color:var(--brick)}
+.timer.hot i{background:var(--brick)}
+.tleft{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;font-weight:700;font-size:24px;min-width:3.2em;text-align:right;color:var(--ink)}
+.q{background:var(--card);border-radius:var(--r-doc);padding:20px 22px;border:1.5px solid var(--edge);box-shadow:var(--sh-paper) var(--line)}
+.tag{display:inline-block;background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);font-family:"JetBrains Mono",monospace;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;border-radius:var(--r-stamp);padding:3px 9px;margin-bottom:10px}
+.stem{font-size:17.5px;margin:4px 0 14px;line-height:1.55}
+.fig{overflow-x:auto;text-align:center;margin:10px 0;padding:12px;border-radius:var(--r-doc);background:var(--bg);border:1.5px solid var(--line)}
+.fig svg,.stage svg,.gboard svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 15px;min-height:58px;border-radius:var(--r-doc);border:1.5px solid var(--edge);background:var(--card);font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:600;box-shadow:0 2px 0 var(--line);transition:transform var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.opt:not([disabled]):hover{background:var(--sage-soft);transform:translateY(-1px);box-shadow:0 3px 0 var(--edge)}}
+.opt:not([disabled]):active{transform:translateY(1px);box-shadow:none}
+.opt .L{flex:none;width:32px;height:32px;border-radius:var(--r-stamp);border:1.5px solid var(--edge);background:var(--moss);color:var(--on-moss);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:14px}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok);box-shadow:0 2px 0 var(--ok)}
+.opt.ok .L{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
+.opt.no{background:var(--brick-bg);border-color:var(--brick);box-shadow:0 2px 0 var(--brick)}
+.opt.no .L{background:var(--brick);border-color:var(--brick);color:var(--on-brick)}
+.opt .w{display:block;font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:13px;font-weight:600;color:var(--mute);margin-top:3px}
+@media(max-width:620px){.opts{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}}
+
+.sol{margin-top:16px;display:grid;gap:12px}
+.verdict{display:flex;align-items:center;gap:12px;border-radius:var(--r-doc);padding:13px 16px;font-weight:800;font-size:17px;border:1.5px solid currentColor}
+.verdict.good{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}.verdict.bad{background:var(--brick-bg);color:var(--brick-ink);border-color:var(--brick)}
+.verdict .gain{margin-left:auto;font-size:15px;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.box{background:var(--card);border-radius:var(--r-doc);padding:16px 18px;border:1.5px solid var(--edge);box-shadow:var(--sh-paper) var(--line)}
+.box h3{margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--mute)}
+.eye{display:flex;gap:12px;align-items:flex-start}
+.draft{background:var(--surface);border:1.5px dashed var(--edge-soft);border-radius:var(--r-doc);padding:12px 15px;font-family:"Patrick Hand",cursive;font-size:19px;line-height:1.4;color:var(--ink)}
+.draft div::before{content:"✎ ";opacity:.65}
+.film{display:grid;gap:9px}
+.stage{background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px;border:1.5px solid var(--edge-soft);border-radius:var(--r-doc);padding:12px;text-align:center;overflow-x:auto;min-height:140px}
+.cap{font-weight:800;text-align:center;font-size:15px}
+.ctl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.ctl button{min-width:44px;min-height:44px;border-radius:var(--r-stamp);background:var(--sage-soft);color:var(--ink);border:1.5px solid var(--edge);font-weight:700;padding:0 14px;box-shadow:0 2px 0 var(--line);transition:transform var(--t-fast) var(--ease-out)}
+.ctl button:active{transform:translateY(1px);box-shadow:none}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--moss);border:1.5px solid var(--edge)}
+.tip{background:var(--amber-bg);color:var(--amber-ink);border:1.5px solid var(--amber-edge);border-radius:var(--r-card);padding:13px 16px;font-size:15px}
+.next{justify-self:end;background:var(--moss);color:var(--on-moss);border:1.5px solid var(--edge);font-weight:800;padding:13px 22px;border-radius:var(--r-doc);font-size:16.5px;min-height:50px;box-shadow:0 2px 0 var(--edge);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.next:hover,.big:hover{background:var(--moss-hi);transform:translateY(-1px)}}
+.next:active{transform:translateY(1px);box-shadow:none}
+.cheat{background:var(--card);border:1.5px solid var(--edge);border-radius:var(--r-card);padding:22px;box-shadow:var(--sh-card)}
+.cheat h2{margin:0 0 10px;font-size:clamp(22px,3.5vw,28px);line-height:1.15;letter-spacing:-0.02em}
+.cheat li{margin:7px 0}
+.big{background:var(--moss);color:var(--on-moss);border:1.5px solid var(--edge);font-weight:800;padding:13px 24px;border-radius:var(--r-doc);font-size:16.5px;min-height:50px;margin-top:12px;box-shadow:0 2px 0 var(--edge);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+.big:active{transform:translateY(1px);box-shadow:none}
+.end{text-align:center}
+.end .stars{font-size:44px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpis div{background:var(--bg);border:1.5px solid var(--edge-soft);border-radius:var(--r-card);padding:14px 12px}
+.kpis b{display:block;font-size:28px;color:var(--ink);font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-top:10px}
+.legend span{border:1.5px solid var(--edge);border-radius:var(--r-stamp);padding:3px 10px;font-weight:700;font-family:"JetBrains Mono",monospace}
+.pop{animation:pop var(--t-mid) var(--ease-out)}
+@keyframes pop{0%{transform:scale(.95);opacity:.6}100%{transform:scale(1);opacity:1}}
+.shake{animation:shake .32s var(--ease-out)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ---------- vỏ mới (ghi đè phần cũ ở trên) ---------- */
+header{padding:10px max(16px,4vw);padding-top:max(10px,env(safe-area-inset-top));gap:12px}
+header h1{font-size:clamp(19px,2.6vw,24px)}
+.wrap{max-width:900px;padding-bottom:140px}
+.sec{font-size:22px;line-height:1.25;margin:26px 0 12px;letter-spacing:-.015em}
+.sec:first-child{margin-top:6px}
+.sec small{display:block;font-size:14.5px;font-weight:600;color:var(--mute);letter-spacing:0;margin-top:2px}
+.dang{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.dang button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;min-height:56px;padding:9px 14px;border-radius:var(--r-doc);background:var(--card);border:1.5px solid var(--edge-soft)}
+.dang b{font-size:15.5px;line-height:1.3}
+.dang span,.muc{font-size:12.5px;font-weight:700;color:var(--mute)}
+.dang .hot,.muc.hot{color:var(--brick)}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--edge-soft)}
+.ok>.dot{background:var(--ok);border-color:var(--ok)}.mid>.dot{background:var(--ye);border-color:var(--ye)}.bad>.dot{background:var(--brick);border-color:var(--brick)}
+.map{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.lv{min-height:0;padding:14px 16px;gap:6px}
+.lv b{font-size:16.5px}
+.stars{font-size:17px}
+
+/* thanh giờ luôn thấy khi cuộn */
+.bar{position:sticky;top:0;z-index:30;background:var(--bg);margin:-18px calc(-1*max(16px,4vw)) 12px;padding:max(8px,env(safe-area-inset-top)) max(16px,4vw) 10px}
+.bar .top{margin-bottom:8px;flex-wrap:nowrap}
+.hearts{font-size:17px;letter-spacing:0;white-space:nowrap}
+.combo{white-space:nowrap}
+.prog{text-transform:none;letter-spacing:0;font-family:inherit;font-size:15px;white-space:nowrap}
+.tleft{min-width:2.6em}
+.timer{height:14px;margin:0;border-width:1.5px;border-color:var(--edge)}
+.timer i{border-radius:0;transition:width .1s linear}
+.timer.hot{animation:hot .7s ease-in-out infinite alternate}
+@keyframes hot{to{box-shadow:0 0 0 4px color-mix(in srgb,var(--brick) 35%,transparent)}}
+
+.q{padding:16px 20px 20px}
+.qh{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tag{font:700 14px "Be Vietnam Pro",system-ui,sans-serif;text-transform:none;letter-spacing:0;margin:0;padding:5px 12px;border-radius:var(--r-pill);border-color:var(--edge-soft)}
+#sos{min-height:44px;padding:0 16px;border-radius:var(--r-pill);background:var(--amber-bg);color:var(--amber-ink);border:1.5px solid var(--amber-edge);font-weight:700;font-size:15px}
+.stem{font-size:18.5px;line-height:1.6;margin:12px 0}
+.stem pre,.cq{font:600 14.5px/1.65 "JetBrains Mono",monospace;background:var(--surface);border-radius:var(--r-doc);padding:12px 14px;margin:10px 0;overflow-x:auto;white-space:pre;font-variant-ligatures:none}
+.hole{background:var(--brick);color:var(--on-brick);border-radius:5px}
+.opt{font-size:16px;min-height:60px;align-items:flex-start}
+.opt>span:last-child{align-self:center;overflow-wrap:anywhere;white-space:pre-wrap;flex:1}
+.opt.dim{opacity:.62}.opt.dim.open{opacity:1}
+.opt .w{display:none;font-size:14.5px;color:inherit;white-space:normal;line-height:1.45}
+.opt.open .w{display:block}
+.st4{margin:12px 0 4px;padding-left:26px}.st4 li{margin:10px 0}
+.st4.done{list-style:none;padding:0}
+.st4.done li{padding:9px 12px;border-radius:var(--r-doc);border-left:5px solid var(--ok);background:var(--ok-bg)}
+.st4.done li.n{border-color:var(--brick);background:var(--brick-bg)}
+.st4 small{font-size:14.5px}
+
+/* từ lạ */
+.tu{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;font-size:14px;color:var(--mute)}
+.tu button{min-height:38px;padding:0 12px;border-radius:var(--r-pill);border:1.5px dashed var(--edge-soft);font-weight:600;color:var(--ink);font-size:14px}
+.tu button.on{background:var(--moss);color:var(--on-moss);border-style:solid}
+.tu p{flex-basis:100%;margin:2px 0 0;padding:9px 13px;border-radius:var(--r-doc);background:var(--sage-soft);color:var(--ink);font-size:16px}
+
+/* thẻ cách làm */
+.the{display:grid;gap:10px;font-size:16.5px;line-height:1.5}
+.the p,.the ol{margin:0}
+.the .hoi{font-size:18px;font-weight:700;line-height:1.4}
+.the ol{counter-reset:b;list-style:none;padding:0;display:grid;gap:8px}
+.the li{counter-increment:b;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;padding:3px 0}
+.the li::before{content:counter(b);width:32px;height:32px;border-radius:50%;background:var(--moss);color:var(--on-moss);display:grid;place-items:center;font-weight:800;font-size:16px;margin-top:-3px}
+.nhin b,.vd b,.bay b,.nho b,.nho1 b:first-child{display:inline-block;margin-right:8px;font-size:13.5px;font-weight:800;padding:1px 9px;border-radius:var(--r-pill)}
+.nhin b{background:var(--sage)}.vd b{background:var(--surface)}
+.bay b{background:var(--brick-bg);color:var(--brick-ink)}
+.nho b,.nho1 b:first-child{background:var(--amber-bg);color:var(--amber-ink)}
+.the .nho{font-weight:700}
+.nho1{display:grid;gap:8px;background:var(--card);border:1.5px solid var(--amber-edge);border-radius:var(--r-doc);padding:14px 18px;font-size:16.5px}
+.nho1 p{margin:0}.nho1 p:first-child{font-weight:700;font-size:18px}
+.nho1 p b b{padding:0;margin:0;background:none}
+#help .hp{display:grid;gap:14px;border:2px solid var(--amber-edge);border-radius:var(--r-card);padding:16px 18px;margin:12px 0;background:var(--bg);scroll-margin-top:96px}
+.pau{margin:0;font-weight:700;color:var(--amber-ink)}
+#help h3{margin:4px 0 -6px;font-size:16px}
+#help .big{justify-self:start;margin:0}
+
+/* dịch code */
+.vi{display:grid;gap:3px}
+.vi div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4px 14px;padding:6px 10px;border-radius:8px;align-items:center}
+.vi div:nth-child(even){background:var(--surface)}
+.vi code{background:none;border:0;padding:0;white-space:pre-wrap;font-size:14px;font-weight:600;line-height:1.5;font-variant-ligatures:none}
+.vi span{font-size:15px;line-height:1.4}
+.vi .on{background:var(--ok-bg)!important;outline:2px solid var(--ok)}
+.vi .on span{font-weight:700}
+
+/* lời giải */
+.sol{gap:14px;scroll-margin-top:96px}
+#sol{scroll-margin-top:96px}
+.verdict{align-items:flex-start;font-size:18px;line-height:1.45}
+.verdict p{margin:0;font-weight:600}
+.verdict .gain{white-space:nowrap}
+.box{border-color:var(--edge-soft);box-shadow:none}
+.box h3,.vid h3{font:800 16px "Be Vietnam Pro",system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink);border:0;padding:0;margin:0 0 10px}
+.cap{font-size:17px;font-weight:600;min-height:3em;display:grid;place-items:center;line-height:1.4}
+.draft{font-size:21px}
+.draft div::before{content:""}
+.pro{margin:12px 0 0;font-size:16.5px}
+.ctl #pv,.ctl #nx{min-width:64px;font-size:18px}
+
+/* clip */
+.vid{margin:0;display:grid;gap:8px}
+.vid video{width:100%;aspect-ratio:16/9;background:#0e1a13;border-radius:var(--r-doc);display:block;object-fit:contain}
+.vid figcaption{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.vch{display:flex;flex-wrap:wrap;gap:6px}
+.vch button,.vsp{min-height:42px;padding:0 13px;border-radius:var(--r-pill);border:1.5px solid var(--edge-soft);background:var(--card);font-size:14px;font-weight:600;text-align:left}
+.vch small{color:var(--mute);font-weight:600}
+.vch .on{border-color:var(--moss);background:var(--sage)}
+.vch .on small{color:inherit}
+.vch .hint{outline:3px solid var(--amber-edge)}
+.vsp{flex:none;font-family:"JetBrains Mono",monospace;min-width:62px;text-align:center}
+
+.dg{border:1.5px solid var(--edge-soft);border-radius:var(--r-doc);background:var(--card);padding:0 16px}
+.dg summary{cursor:pointer;min-height:54px;display:grid;gap:1px;align-content:center;padding:8px 0;list-style:none;font-size:16px}
+.dg summary::-webkit-details-marker{display:none}
+.dg summary span{font-size:14.5px;color:var(--mute)}
+.dg[open]{padding-bottom:16px}.dg .vid{margin-top:14px}
+.cheat{display:grid;gap:10px;margin-top:12px;background:none;border:0;padding:0;box-shadow:none}
+.cheat h2,.hoc h2{margin:0;font-size:clamp(24px,4vw,32px);line-height:1.2;letter-spacing:-.02em}
+.cheat h3{margin:14px 0 2px;font-size:17px}
+.cheat .big{justify-self:start}
+.hoc{display:grid;gap:14px;margin-top:8px}
+.muc{margin-top:-10px;font-size:14px}
+.foot{position:sticky;bottom:0;z-index:20;display:flex;justify-content:flex-start;padding:12px 0 max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+.foot .big,.foot .next{margin:0;min-height:56px;font-size:18px;padding:0 28px}
+.end{text-align:center;justify-items:center;padding-top:5vh}
+.end p{font-size:18px;margin:0;max-width:34em}
+.end .the{text-align:left}.end .vid{width:100%;text-align:left}
+.end .kpis{width:100%;max-width:560px}
+.diem{font-size:72px;font-weight:800;line-height:1.1;color:var(--ok)}
+.row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.big.alt{background:var(--card);color:var(--ink)}
+.fab{min-height:52px;font-size:16px;bottom:max(18px,env(safe-area-inset-bottom))}
+
+/* trong trạm: bỏ đầu trang; một câu: trạm lo nút tiếp */
+body.dsa-in header{display:none}
+body.dsa-one .foot{display:none}
+body.dsa-one .prog,body.dsa-one .top .hearts{display:none!important}
+body.dsa-one .bar .top{justify-content:flex-end}
+.dsa-cause{margin:0}
+@media(max-width:620px){
+  .wrap{padding-left:14px;padding-right:14px}
+  .bar{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}
+  .q{padding:14px 14px 16px}.stem{font-size:17.5px}.box{padding:14px}
+  .vi div{grid-template-columns:minmax(0,1fr)}
+  .vi code{font-size:13px}
+  .dang{grid-template-columns:minmax(0,1fr)}
+  .map{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lv{padding:12px}
+  #sbest{display:none}
+  .fab{padding:0 18px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
+
+/* code chạy từng dòng */
+.cq.num{padding:10px 0}
+.cq.num span{display:block;padding:0 14px 0 0;min-width:max-content;border-radius:0}
+.cq.num span::before{content:attr(data-d);display:inline-block;width:2.5em;padding-right:.9em;text-align:right;color:var(--mute);font-weight:500}
+.cq.num u{text-decoration:none}.cq .kw{color:var(--brick-ink)}.cq .ty{color:var(--ok-ink,#1f5f3f)}.cq i{color:var(--mute);font-style:normal}
+.cq.num .on{background:#f0c24b;color:#17241c}.cq.num .on *,.cq.num .on::before{color:inherit}
+.run{display:grid;gap:12px;width:100%;text-align:left;align-content:start}
+.run>.cq{margin:0;background:var(--card);border:1.5px solid var(--edge-soft)}
+.run .st{display:grid;gap:10px;align-content:start;justify-items:start}
+.run p{margin:0;font-size:15px}
+.run svg{display:block;width:100%;height:auto;margin:0 auto}
+.run .e{fill:none;stroke:var(--mute);stroke-width:1.8}.run .m{fill:var(--mute)}
+.run .v{fill:var(--card);stroke:var(--edge);stroke-width:1.8}.run .v.hot{fill:#f0c24b}.run .v.seen{fill:var(--sage)}.run .v.new{stroke:var(--brick);stroke-width:3.5}
+.run svg text{font:700 15px "JetBrains Mono",monospace;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.run .v.hot+text{fill:#17241c}
+.run svg .tag{font-size:13px;fill:var(--brick-ink)}.run svg .nil{font-size:12px;fill:var(--mute)}.run svg .w8{font-size:14px;paint-order:stroke;stroke:var(--card);stroke-width:5px}
+.vars{display:flex;flex-wrap:wrap;gap:6px}
+.vars span{padding:4px 11px;border-radius:8px;border:1.5px solid var(--edge-soft);background:var(--card);font:500 15px/1.5 "JetBrains Mono",monospace}
+.vars .new{border-color:var(--brick);background:var(--brick-bg);color:var(--brick-ink)}
+.stk i{font-style:normal;font-family:"JetBrains Mono",monospace;font-weight:600;font-size:14px}.stk i:last-child{background:#f0c24b;color:#17241c;border-radius:6px;padding:1px 7px}
+.arr{display:grid;gap:4px;width:100%}.arr>b{font-size:14px}
+.arr>div{display:flex;flex-wrap:wrap;gap:3px}.arr span{display:grid;gap:2px;text-align:center;align-content:start;min-width:34px}
+.arr small{font:500 12.5px "JetBrains Mono",monospace;color:var(--mute)}
+.arr em{font:700 15px/1 "JetBrains Mono",monospace;font-style:normal;background:var(--card);border:1.5px solid var(--edge-soft);border-radius:7px;min-height:34px;padding:0 6px;display:grid;place-items:center}
+.arr em.new{border-color:var(--brick);background:var(--brick-bg)}
+.arr q{quotes:none;font:700 13px/1.1 "JetBrains Mono",monospace;color:var(--brick-ink)}
+.film .stage:has(.run){background-image:none;display:block;padding:12px}
+#sl{flex:1;min-width:90px;max-width:340px;height:44px;accent-color:var(--moss)}
+.pro .lam{margin:0;padding-left:1.4em;display:grid;gap:6px}
+@media(min-width:720px){.stage .run{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+@media(max-width:620px){.cq.num{font-size:12.5px}}
+
+.run>.cq{font-size:12.8px}
+.run>.cq.num span{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(min-width:720px){.stage .run{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
+@media(max-width:620px){.cq,.stem pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.cq.num span{min-width:0;white-space:pre-wrap}}
+@media(min-width:1000px){body.dfull main.wrap{margin-right:auto}}
+.diem.kem{color:var(--brick-ink)}
+@media(max-width:620px){
+  body.ans .fab{width:52px;padding:0;overflow:hidden;white-space:nowrap;text-indent:16px;letter-spacing:40px} /* trả lời xong thì nút nháp thu lại, khỏi đè nút chạy từng bước */
+  .ctl{flex-wrap:nowrap}.ctl #pv,.ctl #nx{min-width:48px;padding:0 8px}.ctl #pl{padding:0 10px;white-space:nowrap}.ctl #sl{min-width:60px}
+}
+
+#hoi{border:1.5px solid var(--edge);border-radius:var(--r-doc);background:var(--card);color:var(--ink);padding:24px;max-width:min(420px,88vw);text-align:center}#hoi::backdrop{background:rgba(20,35,28,.5)}#hoi p{margin:0 0 18px;font-size:18px;font-weight:700;line-height:1.45}
+.wrap{max-width:900px}
+nav{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1.5px solid var(--edge);padding:max(6px,env(safe-area-inset-top)) max(10px,3vw) 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;min-height:50px;padding:0 15px;font-weight:700;font-size:16px;color:var(--mute);border-bottom:4px solid transparent;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--moss)}
+.tab{display:grid;gap:14px;padding-top:6px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.12;letter-spacing:-.025em;margin:10px 0 0;font-weight:800;text-wrap:balance}
+.lead{margin:0;font-size:17px;color:var(--mute);max-width:36em}
+.seg3{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700}
+.seg3 button{min-height:46px;padding:0 18px;border-radius:var(--r-pill);border:1.5px solid var(--edge-soft);background:var(--card);font-weight:700}
+.seg3 button.on{background:var(--moss);color:var(--on-moss);border-color:var(--moss)}
+.nextup{background:var(--moss-deep);color:#fbfaf5;border-radius:var(--r-card);padding:20px 22px;display:grid;gap:12px}
+.nextup small{font-size:15px;font-weight:600;color:#cfe3c8}
+.nextup h2{margin:0;font-size:clamp(23px,4vw,30px);line-height:1.2;letter-spacing:-.02em}
+.nextup .big{margin:0;background:#f0c24b;color:#17241c;border-color:#f0c24b;box-shadow:none;justify-self:start;font-size:18px;min-height:56px;padding:0 28px}
+.prg{height:14px;border-radius:var(--r-pill);background:rgba(255,255,255,.16);overflow:hidden}
+.prg i{display:block;height:100%;background:#f0c24b}
+.chang{margin:10px 0 0;font-size:19px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.chang small{font-size:14px;color:var(--mute);font-weight:600;white-space:nowrap}
+.ga{display:grid;gap:6px}
+.ga div{display:grid;grid-template-columns:52px minmax(0,1fr);border-radius:var(--r-doc);background:var(--card);border:1.5px solid var(--edge-soft)}
+.ga .tick{display:grid;place-items:center;min-height:54px}
+.ga .tick i{width:26px;height:26px;border-radius:50%;border:2px solid var(--edge-soft);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px;color:transparent}
+.ga .go{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;padding:8px 14px 8px 0}
+.ga b{font-size:16px;line-height:1.3}
+.ga .go span{font-size:13.5px;color:var(--mute);font-weight:600;white-space:nowrap}
+.ga .hot{color:var(--brick)!important}
+.ga .xong{background:none}.ga .xong b{color:var(--mute);font-weight:600}
+.ga .xong .tick i{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
+.ga .yeu .tick i{border-color:var(--brick);background:var(--brick-bg)}
+.ga .nay{border:2.5px solid var(--moss)}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.act{display:grid;gap:4px;text-align:left;padding:16px 18px;border-radius:var(--r-card);border:1.5px solid var(--edge-soft);background:var(--card);align-content:start;text-decoration:none;color:inherit}
+.act b{font-size:18px}.act span{font-size:15px;color:var(--mute);line-height:1.45}
+.act.main{border:2.5px solid var(--moss)}
+.bars{display:grid;gap:8px}
+.barr{display:grid;grid-template-columns:minmax(120px,240px) minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:15.5px}
+.barr u{display:block;height:14px;border-radius:var(--r-pill);background:var(--surface);overflow:hidden;text-decoration:none}
+.barr i{display:block;height:100%;background:var(--moss)}
+.nums{display:flex;gap:26px;flex-wrap:wrap}.nums div{display:grid}.nums b{font-size:32px;line-height:1.1}.nums span{color:var(--mute);font-size:15px}
+.phao{columns:2 340px;column-gap:28px}
+.phao section{break-inside:avoid-column;margin-bottom:18px}
+.phao h3{margin:0 0 6px;font-size:18px}
+.phao dl{margin:0;display:grid;gap:7px}.phao dl div{break-inside:avoid}
+.phao dt{font-size:14px;color:var(--mute);line-height:1.3}.phao dd{margin:0;font-weight:600;font-size:16px;line-height:1.4}
+input[type=date],textarea{font:600 16px "Be Vietnam Pro",sans-serif;min-height:46px;padding:0 14px;border-radius:var(--r-doc);border:1.5px solid var(--edge-soft);background:var(--card);color:var(--ink)}
+textarea{width:100%;min-height:90px;padding:10px;font:13px "JetBrains Mono",monospace;user-select:text;-webkit-user-select:text}
+.plain{min-height:46px;padding:0 18px;border-radius:var(--r-doc);border:1.5px solid var(--edge);background:var(--card);font-weight:700}
+.hide{display:none!important}
+#run{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+#run.on{display:flex}
+.rbar{display:flex;gap:10px;align-items:center;padding:max(8px,env(safe-area-inset-top)) 12px 8px;border-bottom:1.5px solid var(--edge);background:var(--card)}
+.rbar .t{flex:1;font-weight:800;font-size:16px;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.rbar .t small{display:block;color:var(--mute);font-weight:600;font-size:13.5px}
+.rbar button{min-height:46px;padding:0 16px;border-radius:var(--r-doc);border:1.5px solid var(--edge);font-weight:700;background:var(--card);white-space:nowrap}
+.rbar .pri{background:var(--moss);color:var(--on-moss)}
+.rbar button:disabled{opacity:.4}
+.rclock{font:800 22px "JetBrains Mono",monospace}
+.rprog{height:6px;background:var(--surface);flex:none}.rprog i{display:block;height:100%;background:var(--moss)}
+.rprog.gio{height:14px;border-bottom:1.5px solid var(--edge)}.rprog.hot i{background:var(--brick)}
+#frame{flex:1;width:100%;border:0}
+#rEnd{overflow:auto;flex:1;width:100%;max-width:900px}
+.saiw{display:grid;gap:8px;width:100%;text-align:left}
+.saiw>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border:1.5px solid var(--edge-soft);border-radius:var(--r-doc);padding:8px 8px 8px 16px;background:var(--card)}
+.saiw small{display:block;color:var(--mute)}
+@media(max-width:620px){nav button{padding:0 11px;font-size:15px}.saiw>div{grid-template-columns:1fr 1fr}.saiw>div>b{grid-column:1/-1}.barr{grid-template-columns:120px minmax(0,1fr) 40px}.rbar{gap:6px}.rbar button{padding:0 11px}.nextup{padding:18px 16px}}
+@media print{nav,#run,.noprint,.tab:not(#t-phao){display:none!important}#t-phao{display:block!important}.phao{columns:3;font-size:10px}.phao dd{font-size:10px}.phao dt{font-size:8.5px}body{background:#fff}}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-<section class="big" data-skin="card">
-  <div class="row" style="justify-content:space-between;align-items:flex-start">
-    <div><h1>Trạm ôn thi DSA</h1>
-      <p class="sub" style="max-width:60ch">Làm đề trước, sai đâu học đó. Trạm nhớ câu mày sai và cho làm lại cách quãng cho tới khi đúng ở 3 ngày khác nhau.</p></div>
-    <div class="panel" style="padding:12px 14px">
-      <label for="exam"><b>Ngày thi</b></label>
-      <div class="row" style="margin-top:6px"><input type="date" id="exam"><span id="left" class="pill"></span></div>
-    </div>
-  </div>
-  <div class="panel" style="margin-top:12px"><b id="adviceHead"></b><div id="advice" class="sub" style="margin:4px 0 0"></div></div>
-  <div class="row noprint" style="margin-top:14px">
-    <button class="pri" id="bToday">▶ Ôn hôm nay <span id="dueN" class="pill" style="background:rgba(255,255,255,.25)"></span></button>
-    <button id="bPre">🧭 Kiểm tra đầu vào (12 câu)</button>
-    <button id="bMock">⏱ Thi thử 40 câu · 60 phút</button>
-    <button id="bMiss">📕 Ôn lỗi</button>
-  </div>
-  <div class="kpi" id="kpi" style="margin-top:14px"></div>
-</section>
-
-<section class="big noprint" data-skin="card">
-  <h2>Bản đồ chủ đề</h2>
-  <p class="sub">Mỗi ô là một ải của trang luyện, màu theo 5 lần làm gần nhất. Chạm ô để làm 5 câu của ải đó.</p>
-  <div class="legend"><span><i style="background:#bfeedb"></i>vững</span><span><i style="background:#ffe3a3"></i>lung lay</span><span><i style="background:#ffc9c9"></i>chưa biết</span><span><i style="background:var(--none)"></i>chưa làm</span></div>
-  <div class="map" id="map"></div>
-</section>
-
-<section class="big noprint" data-skin="card">
-  <h2>Học trước khi luyện</h2>
-  <p class="sub">Mỗi bài một ý: xem cơ chế chạy từng bước, đoán trước, thấy cái sai, rồi tự làm.</p>
-  <div class="grid g3" id="lessons"></div>
-</section>
-
-<section class="big noprint" data-skin="card">
-  <h2>Sổ lỗi</h2>
-  <p class="sub">Sai câu nào, chạm "Sai vì…" ngay dưới lời giải. Nguyên nhân hay gặp nhất là chỗ cần sửa trước.</p>
-  <div class="grid g2">
-    <div class="panel"><h3>Theo nguyên nhân</h3><div class="bars" id="byCause"></div></div>
-    <div class="panel"><h3>Theo chủ đề</h3><div class="bars" id="byTopic"></div></div>
-  </div>
-  <div class="panel" style="margin-top:12px"><h3>Chắc chắn mà vẫn sai</h3><div id="calib" class="sub" style="margin:0"></div></div>
-</section>
-
-<section class="big" data-skin="card" id="sheetBox">
-  <div class="row noprint" style="justify-content:space-between"><h2>Tờ tóm tắt</h2><button id="bPrint">🖨 In 1 trang</button></div>
-  <div id="sheet"></div>
-</section>
-
-<section class="big noprint" data-skin="card">
-  <h2>Sao lưu tiến độ</h2>
-  <p class="sub">Tiến độ lưu trong trình duyệt này. Muốn chuyển sang máy khác thì chép mã rồi dán ở máy kia.</p>
-  <div class="row"><button id="bExport">📋 Chép mã sao lưu</button><button id="bImport" class="ghost">Dán mã để khôi phục</button></div>
-  <textarea id="code" class="hide" style="margin-top:10px" aria-label="Mã sao lưu"></textarea>
-  <div class="row hide" id="impRow" style="margin-top:8px"><button class="pri" id="bDoImp">Khôi phục</button><span id="impMsg"></span></div>
-</section>
-</div>
-
+<nav id="nav"></nav>
+<main class="wrap">
+<div class="tab" id="t-dem"></div>
+<div class="tab" id="t-de"></div>
+<div class="tab" id="t-chuong"></div>
+<div class="tab" id="t-phao"></div>
+<div class="tab" id="t-so"></div>
+</main>
 <div id="run" role="dialog" aria-modal="true" aria-label="Làm bài">
   <div class="rbar">
-    <button id="rExit" class="ghost">✕ Thoát</button>
+    <button id="rExit">✕<span class="noprint"> Thoát</span></button>
     <div class="t" id="rTitle"></div>
     <span class="rclock hide" id="rClock"></span>
-    <button id="rPrev" class="ghost hide">◀</button>
-    <button id="rNext" class="pri">Câu tiếp →</button>
-    <button id="rSubmit" class="hide" style="background:var(--c2);color:#fff">Nộp bài</button>
+    <button id="rPrev" class="hide" aria-label="Câu trước">◀</button>
+    <button id="rNext" class="pri">Tiếp →</button>
+    <button id="rSubmit" class="hide">Nộp</button>
   </div>
-  <div class="rprog"><i id="rProg"></i></div>
-  <iframe id="frame" title="Câu hỏi"></iframe>
-  <div id="rEnd" class="wrap hide" style="overflow:auto;flex:1;width:100%"></div>
+  <div class="rprog" id="rBar"><i id="rProg"></i></div>
+  <iframe id="frame" title="Câu hỏi" allow="fullscreen; autoplay" allowfullscreen></iframe>
+  <div id="rEnd" class="wrap hide"></div>
 </div>
-
+<dialog id="hoi"><p></p><div class="row2"><button class="big" id="hoiCo"></button><button class="big alt" id="hoiKo">Thôi</button></div></dialog>
 <script>// ---------- DSALog: tiến độ chung cho mọi trang ôn DSA (cùng origin => chung localStorage) ----------
 // Ghi từng lần trả lời, nguyên nhân sai, hàng đợi ôn lại cách quãng (đúng ở 3 ngày khác nhau mới thuộc).
 // DSA: móc vào trang luyện (seed tái tạo câu, chế độ 1 câu cho Trạm ôn, chip "Sai vì…", hỏi độ chắc).
@@ -218,14 +503,15 @@ textarea{border-radius:16px;padding:10px;width:100%;min-height:90px;font:13px va
 
   // ---------- móc trang luyện ----------
   const P = (() => { try { return new URLSearchParams(root.location ? root.location.search : ''); } catch (e) { return new URLSearchParams(''); } })();
-  const one = P.get('one');
+  const one = P.get('one'), card = P.get('card'); // one=ải.hạt hoặc card=mã dạng&s=số: đúng một câu
   const DSA = {
-    one: !!one,
-    level: one ? +one.split('.')[0] : null,
+    one: !!(one || card),
+    card,
+    level: one ? +one.split('.')[0] : 0,
     forced: one ? +one.split('.')[1] : null,
     fb: P.get('fb') !== '0',
     conf: P.get('conf') === '1',
-    mode: P.get('m') || (one ? (P.get('fb') === '0' ? 'mock' : 'hub') : 'quiz'),
+    mode: P.get('m') || (one || card ? (P.get('fb') === '0' ? 'mock' : 'hub') : 'quiz'),
     lastId: null,
     seed() { if (this.forced != null && !this._used) { this._used = true; return this.forced; } return 1 + Math.floor(Math.random() * 2147483646); },
     limit(x) { return this.mode === 'mock' ? 1e7 : x; }, // thi thử: đã có đồng hồ chung 60 phút
@@ -277,183 +563,607 @@ body.dsa-one .top{min-height:0;margin:0}`;
   if (typeof module !== 'undefined') module.exports = { DSALog, DSA };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<script>// Thẻ cho từng dạng câu: đọc 20 giây là biết đường làm. Khớp theo chữ trong q.type (thẻ đứng trước được ưu tiên).
+// hoi: đề hỏi gì · nhin: nhìn đâu, bỏ qua gì · b: các bước · vd: ví dụ tí hon · bay: bẫy · nho: câu phải nhớ
+// clip: đoạn video · w: số lần ra trong đề đã đọc · p: số phút để học xong · biet: người học nói đã xong
+const CARDS = [
+  // ---------- AVL ----------
+  { id: 'avl-it', t: 'avl', re: /^Công thức$/, ten: 'AVL cao h có ít nhất mấy nút', w: 3, p: 3, clip: ['v05g'],
+    hoi: 'Cho chiều cao, hỏi cây AVL gầy nhất có bao nhiêu nút (hoặc hỏi ngược).', nhin: 'Chỉ cần con số chiều cao. Xem đề quy ước cây 1 nút cao 1 hay cao 0.',
+    b: ['Viết dãy 1, 2, 4, 7, 12, 20, 33…', 'Số sau = hai số trước cộng lại, cộng thêm 1.', 'Cao 1 là số đầu tiên, đếm tới h.'], vd: 'Cao 4: 1, 2, 4, 7 → 7 nút.', bay: 'Quên cộng 1, hoặc đếm lệch một bậc.', nho: 'N = trước + trước nữa + 1' },
+  { id: 'avl-bf', t: 'avl', re: /Hệ số cân bằng/, ten: 'Tính độ lệch của một nút (BF)', w: 3, p: 3, clip: ['v05a'], biet: 1,
+    hoi: 'Bên trái nút đó cao hơn bên phải bao nhiêu tầng?', nhin: 'Chỉ nhìn hai nhánh ngay dưới nút được hỏi. Phần cây còn lại bỏ qua.',
+    b: ['Đếm số tầng nhánh trái.', 'Đếm số tầng nhánh phải.', 'Lấy trái trừ phải.'], vd: 'Trái 2 tầng, phải trống: 2 − 0 = +2.', bay: 'Đếm số nút thay vì đếm số tầng.', nho: 'BF = trái − phải. Trống là 0 tầng.' },
+  { id: 'avl-lech', t: 'avl', re: /Tìm nút lệch/, ten: 'Nút nào bị lệch đầu tiên', w: 3, p: 3, clip: ['v05b'], biet: 1,
+    hoi: 'Chèn xong, đi từ nút mới lên trên, ai lệch trước?', nhin: 'Chỉ nhìn đường từ nút mới lên gốc. Nút ngoài đường đó không đổi gì.',
+    b: ['Đặt nút mới vào đúng chỗ.', 'Đi ngược lên, tính trái trừ phải.', 'Gặp +2 hoặc −2 đầu tiên thì dừng.'], bay: 'Cha của nút mới không bao giờ lệch. Bắt đầu soi từ ông.', nho: 'Đi từ dưới lên, dừng ở ±2 đầu tiên.' },
+  { id: 'avl-ca', t: 'avl', re: /Gọi tên ca/, ten: 'Ca LL, RR, LR, RL', w: 3, p: 3, clip: ['v05b', 'v05c'], biet: 1,
+    hoi: 'Từ nút lệch đi xuống nút mới, hai bước đầu rẽ hướng nào?', nhin: 'Nhìn đúng hai bước đầu tiên tính từ nút lệch.',
+    b: ['Tìm nút lệch.', 'Ghi hai chữ cái: L là trái, R là phải.', 'Hai chữ giống nhau: quay 1 lần. Khác nhau: quay 2 lần.'], vd: 'Rẽ trái rồi phải → LR: quay trái ở con, rồi quay phải ở nút lệch.', bay: 'LL thì quay PHẢI, không phải quay trái.', nho: 'Lệch bên nào, quay về bên kia.' },
+  { id: 'avl-tv', t: 'avl', re: /Trung vị/, ten: 'Mẹo số giữa lên làm cha', w: 3, p: 3, clip: ['v05d'], biet: 1,
+    hoi: 'Quay xong thì ai đứng vào chỗ của nút lệch?', nhin: 'Chỉ ba nút: nút lệch, con, cháu trên đường đi xuống nút mới.',
+    b: ['Viết ba số đó ra.', 'Xếp nhỏ tới lớn.', 'Số giữa lên làm cha.'], vd: '50, 30, 40 → 30 < 40 < 50 → 40 lên.', bay: 'Chỉ lấy cháu trên đường tới nút mới, đừng lấy cháu bên kia.', nho: 'Khỏi nhớ quay trái quay phải: số giữa lên.' },
+  { id: 'avl-chen', t: 'avl', re: /Chèn 1 phát|Chuỗi chèn|Trùm cuối/, ten: 'Chèn vào AVL rồi đọc kết quả', w: 13, p: 6, clip: ['v05e', 'v05d', 'v05f'], biet: 1,
+    hoi: 'Chèn từng số, lệch thì sửa, cuối cùng đọc cây theo thứ tự đề hỏi.', nhin: 'Vẽ cây ra nháp, mỗi số một lần. Lệch thì dùng mẹo số giữa.',
+    b: ['Chèn như cây tìm kiếm: nhỏ sang trái, lớn sang phải.', 'Đi ngược lên, gặp ±2 thì số giữa lên.', 'Cây con thừa ra treo vào chỗ trống đúng thứ tự.'], bay: 'Quên treo lại cây con ở giữa. Quên soi lại sau mỗi lần chèn.', nho: 'Chèn: sửa đúng một chỗ là xong.' },
+  { id: 'avl-code-quay', t: 'avl', re: /^Đọc code · quay/, ten: 'Đọc code hàm quay', w: 5, p: 5, clip: ['v24a', 'v06e'],
+    hoi: 'Hàm quay có vài dòng đổi chỗ con trỏ, đề khoét một dòng.', nhin: 'Xem tên hàm quay phải hay quay trái. Dòng đầu và dòng <code>return</code> là hay bị khoét.',
+    b: ['Quay phải: con TRÁI đi lên. Quay trái: con PHẢI đi lên.', 'Cây con ở giữa (T2) được cất lại, rồi nối cho thằng vừa tụt xuống.', 'Trả về thằng vừa đi lên.'], vd: 'Quay phải ở y: x = y->left, trả về x.', bay: 'Tính lại chiều cao: thằng tụt xuống trước, thằng đi lên sau.', nho: 'Tên hàm ngược với đứa con đi lên.' },
+  { id: 'avl-code', t: 'avl', re: /^Đọc code/, ten: 'Đọc code chèn AVL', w: 6, p: 6, clip: ['v24c', 'v24d', 'v24b', 'v24e'],
+    hoi: 'Hàm chèn AVL bị khoét một dòng, chọn dòng điền vào.', nhin: 'Nhìn điều kiện <code>if</code> ngay phía trên chỗ khoét. Nó nói đang ở ca nào.',
+    b: ['balance > 1 là nặng trái, < −1 là nặng phải.', 'So key với khóa của con để biết thẳng hàng hay gãy khúc.', 'Thẳng: quay 1 lần. Gãy: quay con trước, rồi quay nút lệch.'], vd: 'Nặng trái và key > con trái → LR → <code>root->left = rotateLeft(root->left)</code>.', bay: 'Quên gán kết quả lại: gọi <code>insert(root->left, key);</code> suông là cây không đổi.', nho: 'Nặng trái thì kết bằng quay phải.' },
+  { id: 'avl-ngoac', t: 'avl', re: /cây dạng ngoặc/, ten: 'Cây viết dạng ngoặc', w: 4, p: 4, clip: ['v06d', 'v06a'],
+    hoi: 'Đề không vẽ cây mà viết 50(30,70). Phải tự vẽ lại rồi làm.', nhin: 'Số đứng ngay trước dấu ngoặc là cha.',
+    b: ['Trong ngoặc: trước dấu phẩy là con trái, sau là con phải.', 'Chữ N là không có con.', 'Vẽ ra rồi làm như bình thường.'], vd: '5(3,8(N,9)): 5 là gốc, con 3 và 8, 8 chỉ có con phải 9.', bay: 'Bỏ sót chữ N nên đặt nhầm bên.', nho: 'cha(trái,phải)' },
+  { id: 'avl-xoa', t: 'avl', re: /^Xóa AVL/, ten: 'Xóa khỏi cây AVL', w: 9, p: 7, clip: ['v06a', 'v06b', 'v06f'],
+    hoi: 'Bỏ một số, sửa cây cho cân, rồi đọc kết quả.', nhin: 'Xem nút bị xóa có mấy con. Sau đó chỉ soi đường từ chỗ mất nút lên gốc.',
+    b: ['Có 2 con: lấy số lớn nhất bên trái lên thế. Có 1 con: kéo con lên. Lá: bỏ.', 'Soi ngược từ chỗ vừa trống lên, gặp ±2 thì sửa.', 'Sửa xong vẫn soi tiếp lên tới gốc.'], bay: 'Dừng sau lần quay đầu tiên. Xóa có thể phải quay nhiều chỗ.', nho: 'Thế chỗ: trái một bước, phải hết cỡ. Soi tới gốc mới thôi.' },
+  { id: 'avl-lt', t: 'avl', re: /Đếm phát biểu/, ten: 'Lý thuyết AVL đúng sai', w: 4, p: 4, clip: ['v05h', 'v05g'],
+    hoi: 'Trong mấy câu về AVL, bao nhiêu câu đúng?', nhin: 'Nhìn chữ “luôn”, “mọi”, “chỉ một”. Bẫy hay nằm ở đó.',
+    b: ['Đọc từng câu, đánh ✓ hoặc ✗.', 'Nghi ngờ thì vẽ cây 3 nút thử.', 'Đếm số ✓.'], bay: 'Lẫn AVL với B-Tree (mọi lá cùng tầng) và với cây hoàn chỉnh.', nho: 'Chèn quay 1 chỗ. Xóa có thể quay nhiều chỗ.' },
+
+  // ---------- cây nhị phân & BST ----------
+  { id: 'bst-duyet', t: 'bst', re: /^Duyệt cây/, ten: 'Đọc cây theo thứ tự', w: 4, p: 4, clip: ['v04a', 'v04b'],
+    hoi: 'Đi qua mọi nút theo một luật, ghi các số ra.', nhin: 'Xem chữ N đứng ở đâu. N là gốc, L là trái, R là phải.',
+    b: ['NLR (trước): gốc, trái, phải.', 'LNR (giữa): trái, gốc, phải.', 'LRN (sau): trái, phải, gốc.'], vd: 'Gốc 5, trái 3, phải 8: trước 5 3 8, giữa 3 5 8, sau 3 8 5.', bay: 'Phải đọc XONG cả nhánh trái rồi mới sang nhánh phải.', nho: 'Trái luôn trước phải. Chỉ gốc đổi chỗ.' },
+  { id: 'bst-ct', t: 'bst', re: /Công thức/, ten: 'Công thức số nút, chiều cao', w: 6, p: 4, clip: ['v04f'],
+    hoi: 'Cho chiều cao hỏi số nút, hoặc ngược lại.', nhin: 'Tìm chữ “nhiều nhất” hay “ít nhất”, và quy ước cây 1 nút cao mấy.',
+    b: ['Cao h chứa nhiều nhất 2^h − 1 nút.', 'n nút cao nhiều nhất là n (đường thẳng).', 'n nút cao ít nhất: tìm h nhỏ nhất để 2^h − 1 ≥ n.'], vd: '100 nút: 63 < 100 ≤ 127 → cao ít nhất 7.', bay: 'Tầng k (gốc là 0) có nhiều nhất 2^k nút. Đừng lẫn với cả cây.', nho: '1, 3, 7, 15, 31, 63, 127: thuộc dãy này là khỏi bấm log.' },
+  { id: 'bst-dem', t: 'bst', re: /Full vs|Đếm đặc trưng/, ten: 'Đếm lá, đếm tầng, full, complete', w: 4, p: 3, clip: ['v04f'],
+    hoi: 'Nhìn hình rồi đếm.', nhin: 'Lá là nút không có con nào. Đánh dấu từng nút khi đếm.',
+    b: ['Full: nút nào cũng có 0 hoặc 2 con.', 'Complete: các tầng đầy, tầng cuối dồn sang trái.', 'Chiều cao: đếm số tầng.'], bay: 'Một cây có thể full mà không complete, và ngược lại.', nho: 'Số lá = số nút đủ 2 con + 1.' },
+  { id: 'bst-dungpost', t: 'bst', re: /Dựng BST từ Post/, ten: 'BST chỉ cho Postorder', w: 5, p: 5, clip: ['v04d', 'v04e'],
+    hoi: 'Cho một dãy đọc sau của BST, vẽ lại cây rồi đọc kiểu khác.', nhin: 'Số CUỐI là gốc. Các số nhỏ hơn gốc đứng liền một cụm phía trước.',
+    b: ['Số cuối là gốc.', 'Cụm nhỏ hơn gốc là nhánh trái, cụm lớn hơn là nhánh phải.', 'Làm lại y vậy với từng cụm.'], vd: '3 8 5: gốc 5, trái 3, phải 8.', bay: 'Trong mỗi cụm, gốc vẫn là số cuối của cụm đó.', nho: 'Đọc ngược từ phải sang trái rồi chèn như BST là ra cây.' },
+  { id: 'bst-dung', t: 'bst', re: /Đọc cấu trúc/, ten: 'Dựng cây từ hai dãy', w: 7, p: 6, clip: ['v04b', 'v04c'],
+    hoi: 'Cho hai cách đọc của cùng một cây, tìm lại cây.', nhin: 'Dãy Pre (hoặc Post) để tìm gốc. Dãy In để chia trái phải.',
+    b: ['Gốc: số ĐẦU của Preorder, hoặc số CUỐI của Postorder.', 'Tìm gốc đó trong Inorder: bên trái nó là nhánh trái, bên phải là nhánh phải.', 'Làm lại với từng nhánh.'], vd: 'Pre A B C, In B A C: gốc A, trái B, phải C.', bay: 'Đếm số nút nhánh trái trong Inorder rồi mới cắt dãy kia.', nho: 'Pre tìm gốc ở đầu, Post tìm gốc ở cuối, In để chia.' },
+  { id: 'bst-prehl', t: 'bst', re: /Preorder BST hợp lệ/, ten: 'Dãy nào là Preorder của BST', w: 3, p: 4, clip: ['v26c', 'v04d'],
+    hoi: 'Trong bốn dãy, dãy nào có thể là cách đọc trước của một BST?', nhin: 'Lấy số đầu làm gốc. Sau nó phải là cụm nhỏ hơn, rồi tới cụm lớn hơn.',
+    b: ['Số đầu là gốc.', 'Đi tiếp: khi đã gặp số LỚN hơn gốc thì từ đó không được có số nhỏ hơn gốc nữa.', 'Kiểm tiếp trong từng cụm.'], vd: '5 3 8 4: sai, vì sau 8 lại có 4 nhỏ hơn 5.', bay: 'Dãy đúng ở gốc nhưng sai ở cụm con.', nho: 'Đã sang phải thì không quay lại trái.' },
+  { id: 'bst-duongsai', t: 'bst', re: /đường tìm BST sai/, ten: 'Dãy nào không thể là đường tìm', w: 2, p: 3, clip: ['v26b'],
+    hoi: 'Khi tìm một số trong BST ta đi qua vài nút. Dãy nào vô lý?', nhin: 'Giữ một cái khoảng (nhỏ nhất, lớn nhất). Mỗi bước khoảng hẹp lại.',
+    b: ['So số cần tìm với nút đang đứng.', 'Nhỏ hơn: nút đó thành chặn trên. Lớn hơn: thành chặn dưới.', 'Nút tiếp theo mà lọt ra ngoài khoảng là dãy sai.'], vd: 'Tìm 44: qua 50 (chặn trên 50) thì không thể gặp 60.', bay: 'So với nút ngay trước thôi là chưa đủ, phải so với cả khoảng.', nho: 'Khoảng chỉ hẹp lại, không bao giờ nở ra.' },
+  { id: 'bst-chen', t: 'bst', re: /^Chèn BST/, ten: 'Chèn dãy số vào BST', w: 9, p: 5, clip: ['v04g'],
+    hoi: 'Chèn từng số vào cây tìm kiếm, rồi đọc kết quả.', nhin: 'Số đầu tiên là gốc, không bao giờ đổi.',
+    b: ['Đứng ở gốc: nhỏ hơn sang trái, lớn hơn sang phải.', 'Tới chỗ trống thì đặt vào.', 'Đọc cây theo thứ tự đề hỏi.'], vd: '5, 3, 8, 4: 4 < 5 sang trái, 4 > 3 sang phải của 3.', bay: 'Đây là BST thường, không quay cân bằng.', nho: 'Nhỏ trái, lớn phải, số mới luôn thành lá.' },
+  { id: 'bst-ke', t: 'bst', re: /Successor|Predecessor/, ten: 'Số đứng ngay sau, ngay trước', w: 2, p: 3, clip: ['v26d'],
+    hoi: 'Xếp hết các số tăng dần, số nào đứng liền sau (hoặc liền trước)?', nhin: 'Đọc in-order ra một hàng là thấy ngay.',
+    b: ['Viết các số tăng dần.', 'Successor: số bên phải nó.', 'Predecessor: số bên trái nó.'], bay: 'Không phải lúc nào cũng là con của nó. Có khi là tổ tiên.', nho: 'Kế tiếp = phải một bước, trái hết cỡ (nếu có nhánh phải).' },
+  { id: 'bst-tim', t: 'bst', re: /so sánh tìm kiếm|Đường tìm kiếm/, ten: 'Đường đi khi tìm một số', w: 3, p: 3, clip: ['v26b', 'v04a'],
+    hoi: 'Đi từ gốc xuống tới số cần tìm, qua những nút nào?', nhin: 'Chỉ nhìn đường đi xuống, bỏ hết phần còn lại.',
+    b: ['Đứng ở gốc, so.', 'Nhỏ hơn sang trái, lớn hơn sang phải.', 'Mỗi nút ghé là một lần so.'], bay: 'Tính cả gốc và cả nút trúng.', nho: 'Số lần so = tầng của nút (gốc là tầng 1).' },
+  { id: 'bst-xoa', t: 'bst', re: /Xóa BST|Chèn & Xóa/, ten: 'Xóa khỏi BST', w: 4, p: 5, clip: ['v26a'],
+    hoi: 'Bỏ một số mà cây vẫn đúng luật nhỏ trái lớn phải.', nhin: 'Đếm số con của nút bị xóa.',
+    b: ['Lá: bỏ luôn.', 'Một con: kéo con lên thế chỗ.', 'Hai con: lấy số lớn nhất bên trái lên thế, rồi xóa nó ở chỗ cũ.'], vd: '5(3(2,4),8), xóa 5: 4 lên làm gốc.', bay: 'Đề BK lấy lớn nhất bên TRÁI. Đề ghi khác thì theo đề.', nho: 'Trái một bước, phải hết cỡ.' },
+  { id: 'bst-code-dem', t: 'bst', re: /^Đọc code · (chiều cao|đếm|tổng nút)/, ten: 'Đọc code đếm trên cây', w: 7, p: 5, clip: ['v23b', 'v23c', 'v23d'],
+    hoi: 'Hàm gọi lại chính nó để đếm. Đề khoét một chỗ.', nhin: 'Nhìn dòng <code>return</code> cuối cùng.',
+    b: ['f(trái) + f(phải): cộng dồn hai bên.', 'Có + 1: tính cả mình. Không có: chỉ cộng.', '1 + max(…): chiều cao.'], vd: 'Đếm lá: lá trả 1, còn lại trả f(trái) + f(phải), KHÔNG + 1.', bay: '&& là cả hai, || là một trong hai.', nho: '+ là đếm, max là cao.' },
+  { id: 'bst-code-duyet', t: 'bst', re: /^Đọc code · duyệt/, ten: 'Đọc code duyệt cây', w: 4, p: 4, clip: ['v23b', 'v04b'],
+    hoi: 'Hàm in cây ra, xem thứ tự ba dòng để biết là kiểu đọc nào.', nhin: 'Dòng in (<code>cout</code>) nằm trước, giữa hay sau hai lời gọi.',
+    b: ['cout trước: preorder.', 'cout giữa: inorder.', 'cout sau: postorder. Dùng hàng đợi: đọc từng tầng.'], bay: 'Hàng đợi: phải lấy ra (pop) rồi mới cho con vào.', nho: 'Dòng cout đứng đâu, gốc được đọc lúc đó.' },
+  { id: 'bst-code-lca', t: 'bst', re: /^Đọc code · tổ tiên/, ten: 'Đọc code tổ tiên chung', w: 3, p: 4, clip: ['v23e'],
+    hoi: 'Hàm tìm nút thấp nhất nằm trên cả p và q.', nhin: 'Cây BST thì so số. Cây thường thì hỏi hai bên trái phải.',
+    b: ['BST: cả hai nhỏ hơn thì sang trái, cả hai lớn hơn thì sang phải.', 'Hai số tách ra hai phía: dừng, chính là nút này.', 'Cây thường: trái và phải đều tìm thấy thì là nút này.'], bay: 'Dùng || thay cho && là đi lạc.', nho: 'Chỗ hai đứa chia tay là tổ tiên chung.' },
+  { id: 'bst-code-day', t: 'bst', re: /^Đọc code · (cây hoàn chỉnh|kiểm tra)/, ten: 'Đọc code kiểm tra cây', w: 4, p: 5, clip: ['v23f', 'v04h'],
+    hoi: 'Hàm trả lời có hoặc không: cây có đúng luật không?', nhin: 'Chỗ nào <code>return false</code> thì đó là lúc bắt lỗi.',
+    b: ['BST: mỗi nút phải nằm trong khoảng (lo, hi).', 'Sang trái thì hi hẹp lại, sang phải thì lo tăng lên.', 'Complete: đã gặp chỗ trống mà sau đó còn nút là sai.'], bay: 'Chỉ so nút với cha của nó là chưa đủ để kiểm BST.', nho: 'Kiểm tra: tìm lý do để trả false.' },
+  { id: 'bst-code', t: 'bst', re: /^Đọc code/, ten: 'Đọc code chèn, tìm, xóa', w: 5, p: 5, clip: ['v23g', 'v26a', 'v18b'],
+    hoi: 'Hàm quen thuộc của BST bị khoét một chỗ.', nhin: 'Nhìn điều kiện if phía trên chỗ khoét: đang nhỏ hơn hay lớn hơn.',
+    b: ['Nhỏ hơn thì phải thấy left, lớn hơn thì phải thấy right.', 'Hàm trả về nút thì phải gán lại: <code>root->left = insert(root->left, x)</code>.', 'Chỗ trống (nullptr) là lúc tạo nút mới hoặc báo không thấy.'], bay: 'Quên gán lại là cây không đổi gì.', nho: 'p->left đọc là “con trái của p”.' },
+  { id: 'bst-tay', t: 'bst', re: /Chạy code bằng tay/, ten: 'Hàm này trả về mấy', w: 6, p: 4, clip: ['v23b', 'v23c', 'v23d'],
+    hoi: 'Cho một hàm và một cây, chạy ra số mấy?', nhin: 'Đừng chạy từng dòng. Tìm xem hàm đang đếm cái gì.',
+    b: ['Chỗ trống trả mấy? Lá trả mấy?', 'Dòng return cuối: cộng hai bên, có + 1 không?', 'Dịch ra tiếng Việt rồi đếm thẳng trên hình.'], vd: 'Lá trả 1 và cuối có + 1 → đếm MỌI nút, không phải đếm lá.', bay: 'Đề hay thêm + 1 vào hàm đếm lá để lừa.', nho: 'Dịch hàm thành một câu, rồi đếm.' },
+  { id: 'bst-lca', t: 'bst', re: /Tổ tiên chung thấp nhất/, ten: 'Tổ tiên chung thấp nhất', w: 2, p: 3, clip: ['v23e', 'v18d'],
+    hoi: 'Nút thấp nhất nằm phía trên cả hai số là nút nào?', nhin: 'Đi từ gốc xuống, xem hai số còn đi chung đường không.',
+    b: ['Cả hai nhỏ hơn: sang trái.', 'Cả hai lớn hơn: sang phải.', 'Tách ra hai phía, hoặc trúng một trong hai: dừng.'], bay: 'Một nút được tính là tổ tiên của chính nó.', nho: 'Nút đầu tiên nằm giữa hai số.' },
+  { id: 'bst-lt', t: 'bst', re: /Đếm phát biểu/, ten: 'Lý thuyết cây đúng sai', w: 4, p: 4, clip: ['v04f', 'v04d'],
+    hoi: 'Trong mấy câu về cây, bao nhiêu câu đúng?', nhin: 'Chữ “luôn” và “mọi cây” hay là bẫy.',
+    b: ['Đánh ✓ hoặc ✗ từng câu.', 'Nghi thì vẽ cây 2, 3 nút để thử.', 'Đếm ✓.'], bay: 'BST thường có thể thành đường thẳng nên tìm chậm O(n).', nho: 'Cần Inorder mới dựng lại được cây. Riêng BST thì có sẵn Inorder.' },
+
+  // ---------- băm ----------
+  { id: 'bam-mod', t: 'hash', re: /chia dư/, ten: 'Hàm băm chia lấy dư', w: 3, p: 2, clip: ['v11a'],
+    hoi: 'Khóa này rơi vào ô số mấy?', nhin: 'Số khóa và số ô m.',
+    b: ['Tính trong ngoặc trước (nếu có).', 'Chia cho m, lấy phần DƯ.'], vd: '23 mod 7: 7 × 3 = 21, dư 2 → ô 2.', bay: 'Ô đánh số từ 0 tới m − 1.', nho: 'Casio: khóa chia m, lấy phần nguyên, rồi khóa − phần nguyên × m.' },
+  { id: 'bam-gap', t: 'hash', re: /Gấp số/, ten: 'Gấp số', w: 3, p: 4, clip: ['v11h'],
+    hoi: 'Cắt khóa thành khúc 3 chữ số rồi cộng.', nhin: 'Xem tên: Shift (cộng thẳng) hay Boundary (lật hai khúc biên).',
+    b: ['Cắt từ trái sang, mỗi khúc 3 số.', 'Boundary: viết ngược khúc ĐẦU và khúc CUỐI.', 'Cộng lại, bỏ phần tràn quá 3 chữ số.'], vd: '123|456|789 Boundary: 321 + 456 + 987 = 1764 → 764.', bay: 'Khúc giữa không lật.', nho: 'Shift: cộng thẳng. Boundary: lật hai đầu.' },
+  { id: 'bam-quay', t: 'hash', re: /Quay chữ số/, ten: 'Quay chữ số', w: 1, p: 2, clip: ['v11i'],
+    hoi: 'Chuyển vài chữ số từ đầu này sang đầu kia rồi chia dư.', nhin: 'Quay trái hay phải, mấy chữ số.',
+    b: ['Cắt đúng số chữ số ở đầu được bảo.', 'Dán sang đầu kia.', 'Chia lấy dư.'], vd: '12345 quay trái 2 → 34512.', bay: 'Quay trái: bê khúc ĐẦU ra cuối.', nho: 'Đọc ví dụ trong đề để chắc chiều quay.' },
+  { id: 'bam-giua', t: 'hash', re: /Bình phương|Trích/, ten: 'Lấy chữ số giữa, trích chữ số', w: 1, p: 3, clip: ['v20b'],
+    hoi: 'Bình phương khóa rồi lấy mấy số ở giữa, hoặc nhặt vài chữ số theo vị trí.', nhin: 'Đề nói lấy mấy chữ số, đếm vị trí từ đâu.',
+    b: ['Bấm máy bình phương.', 'Thiếu chữ số thì thêm 0 ở trước.', 'Lấy đúng mấy số ở giữa.'], vd: '92² = 8464 → giữa là 46.', bay: 'Quên số 0 ở trước nên lấy lệch.', nho: 'Đủ chữ số rồi mới lấy giữa.' },
+  { id: 'bam-alpha', t: 'hash', re: /Hệ số tải/, ten: 'Hệ số tải', w: 2, p: 2, clip: ['v11a'],
+    hoi: 'Bảng đầy tới đâu?', nhin: 'Số phần tử n và số ô m.', b: ['Lấy n chia m.'], vd: '16 khóa, 40 ô: 0,4.', bay: 'Chia ngược m cho n.', nho: 'α = số khóa / số ô' },
+  { id: 'bam-dem', t: 'hash', re: /Tổng số lần đụng/, ten: 'Đếm tổng số lần đụng', w: 4, p: 5, clip: ['v11b', 'v11c'],
+    hoi: 'Chèn hết các khóa, tổng cộng ghé nhầm ô đã có người mấy lần?', nhin: 'Công thức dò có i, i² hay 2i + 1.',
+    b: ['Mỗi khóa ghi dãy ô đã ghé.', 'Ô có người: gạch ✗ rồi ghé ô tiếp.', 'Đếm hết dấu ✗.'], bay: 'Đếm số LẦN đụng, không phải số khóa bị đụng.', nho: 'Mỗi ✗ là một lần đụng.' },
+  { id: 'bam-la', t: 'hash', re: /Công thức dò lạ/, ten: 'Công thức dò lạ', w: 3, p: 4, clip: ['v11c', 'v20d'],
+    hoi: 'Đề cho công thức như (h + 2i + 1) mod m, chèn rồi hỏi kết quả.', nhin: 'Thay i = 0, 1, 2 vào để ra dãy bước nhảy trước khi làm.',
+    b: ['Tính bước nhảy cho i = 0, 1, 2, 3.', 'Lấy ô gốc cộng bước nhảy.', 'Lần nào cũng cộng vào ô GỐC, không cộng dồn.'], vd: '2i + 1: nhảy 1, 3, 5, 7. Lần đầu đã lệch 1 ô.', bay: 'Tưởng lần thử đầu luôn đứng ở ô gốc.', nho: 'Thay i vào, đừng tin tên gọi.' },
+  { id: 'bam-tt', t: 'hash', re: /^Dò tuyến tính/, ten: 'Dò tuyến tính', w: 8, p: 5, clip: ['v11b'],
+    hoi: 'Ô đã có người thì sang ô kế bên, tới khi có chỗ.', nhin: 'Kẻ hàng ô 0 tới m − 1 ra nháp.',
+    b: ['Khóa mod m ra ô gốc.', 'Có người: sang phải 1 ô. Hết bảng: vòng về ô 0.', 'Trống thì ngồi.'], vd: 'm = 7, ô 5 và 6 có người, khóa gốc 5 → 5 ✗, 6 ✗, 0 ✓.', bay: 'Quên vòng về ô 0.', nho: 'Gốc, +1, +2, +3.' },
+  { id: 'bam-b2', t: 'hash', re: /^Dò bậc hai|chuỗi dài/, ten: 'Dò bậc hai', w: 5, p: 5, clip: ['v11c'],
+    hoi: 'Đụng thì nhảy 1, 4, 9 ô, tính từ ô gốc.', nhin: 'Có hệ số trước i² không (ví dụ 2i²).',
+    b: ['Khóa mod m ra ô gốc.', 'Đụng: gốc + 1, gốc + 4, gốc + 9.', 'Quá m thì trừ m.'], vd: 'm = 7, gốc 5: 5, 6, (5 + 4) mod 7 = 2.', bay: 'Cộng dồn vào ô vừa đụng. Phải cộng vào ô GỐC.', nho: 'Luôn từ gốc: +1, +4, +9.' },
+  { id: 'bam-kep', t: 'hash', re: /^Băm kép/, ten: 'Băm kép', w: 5, p: 5, clip: ['v11d'],
+    hoi: 'Đụng thì nhảy một bước riêng của khóa đó.', nhin: 'h₂ là độ dài bước nhảy.',
+    b: ['Tính ô gốc bằng h₁.', 'Đụng mới cần tính bước nhảy h₂.', 'Nhảy đều: gốc + h₂, gốc + 2h₂.'], vd: 'Gốc 3, bước 2, m = 7: 3, 5, 0.', bay: 'Tính h₂ cho mọi khóa là phí giờ. Chỉ tính khi đụng.', nho: 'h₁ là chỗ đứng, h₂ là bước chân.' },
+  { id: 'bam-noi', t: 'hash', re: /[Nn]ối chuỗi|Danh sách tại khe|^Đếm đụng độ/, not: /code/, ten: 'Nối chuỗi', w: 7, p: 4, clip: ['v11g'],
+    hoi: 'Mỗi ô là một danh sách, đụng thì nối thêm vào đuôi.', nhin: 'Chỉ cần số dư của từng khóa.',
+    b: ['Ghi số dư dưới mỗi khóa.', 'Cùng số dư thì vào chung một ô.', 'Đếm theo câu hỏi.'], bay: 'Nối chuỗi không bao giờ sang ô bên cạnh.', nho: 'Gom theo số dư là xong.' },
+  { id: 'bam-tim', t: 'hash', re: /^Tìm kiếm/, ten: 'Tìm trong bảng mất mấy lần dò', w: 3, p: 3, clip: ['v11b'],
+    hoi: 'Đi lại đúng đường lúc chèn, mấy bước thì biết kết quả?', nhin: 'Bắt đầu từ ô gốc của khóa.',
+    b: ['Ghé ô gốc.', 'Không phải nó: đi tiếp theo luật dò.', 'Gặp nó là thấy. Gặp ô TRỐNG là không có.'], bay: 'Lần ghé ô trống cuối cùng cũng tính một lần.', nho: 'Ô trống là biển báo hết đường.' },
+  { id: 'bam-xoa', t: 'hash', re: /Xóa \(✕\)/, ten: 'Xóa rồi tìm, rồi chèn', w: 3, p: 4, clip: ['v11f'],
+    hoi: 'Ô vừa bị xóa thì khi tìm và khi chèn xử lý khác nhau.', nhin: 'Dấu ✕ là ô đã từng có người.',
+    b: ['Tìm: gặp ✕ thì đi TIẾP.', 'Chèn: gặp ✕ thì được dùng lại ô đó.', 'Chỉ ô trống thật mới làm dừng việc tìm.'], bay: 'Coi ✕ là trống nên dừng tìm quá sớm.', nho: 'Tìm thì bước qua mộ, chèn thì ở luôn.' },
+  { id: 'bam-nhan', t: 'hash', re: /Phương pháp nhân/, ten: 'Phương pháp nhân', w: 1, p: 2, clip: ['v20b'],
+    hoi: 'Nhân khóa với 0,618033 rồi lấy phần sau dấu phẩy.', nhin: 'm là 100 thì chỉ cần 2 chữ số sau dấu phẩy.',
+    b: ['Bấm khóa × 0,618033.', 'Bỏ phần nguyên.', 'm = 100: lấy 2 số đầu sau dấu phẩy.'], vd: '123456 × 0,618033 = 76299,882… → 88.', bay: 'Làm tròn lên. Phải cắt bỏ.', nho: 'Chỉ nhìn sau dấu phẩy.' },
+  { id: 'bam-xs', t: 'hash', re: /Xác suất/, ten: 'Xác suất ô còn trống', w: 1, p: 2, clip: ['v11g'],
+    hoi: 'Ném mấy khóa vào bảng, khả năng vài ô vẫn trống là bao nhiêu?', nhin: 'Số ô phải tránh và số khóa.',
+    b: ['Một khóa tránh được: (m − số ô tránh) / m.', 'Nhiều khóa: nhân với nhau.'], vd: '100 ô, tránh 3 ô, 3 khóa: (97/100)³.', bay: 'Lấy ngược thành (3/100)³.', nho: 'Tránh rồi nhân.' },
+  { id: 'bam-lt', t: 'hash', re: /Lý thuyết|Đếm phát biểu/, ten: 'Lý thuyết băm', w: 4, p: 4, clip: ['v11e', 'v11f'],
+    hoi: 'Câu nào đúng về gom cụm, xóa, số ô?', nhin: 'Câu đang nói kiểu nào: nối chuỗi hay dò ô khác.',
+    b: ['Tuyến tính: gom cụm sơ cấp (cụm dài liền nhau).', 'Bậc hai: gom cụm thứ cấp (cùng gốc đi cùng đường).', 'Băm kép: đỡ nhất.'], bay: 'Bảng còn chỗ mà dò bậc hai vẫn có thể không tìm ra.', nho: 'Trung bình O(1), xấu nhất O(n).' },
+  { id: 'bam-code', t: 'hash', re: /^Đọc code/, ten: 'Đọc code bảng băm', w: 4, p: 5, clip: ['v18a', 'v11b'],
+    hoi: 'Hàm chèn hoặc tìm trong bảng bị khoét một chỗ.', nhin: 'Tìm chỗ có <code>% m</code> và điều kiện dừng của vòng lặp.',
+    b: ['Bước nhảy: + i là tuyến tính, + i * i là bậc hai, + i * h2 là băm kép.', 'Vượt bảng thì % m để vòng lại.', 'Tìm: dừng ở ô EMPTY, đi qua ô DELETED.'], bay: 'Thiếu % m là chạy ra ngoài bảng.', nho: 'Cộng xong rồi mới % m.' },
+
+  // ---------- heap ----------
+  { id: 'heap-3', t: 'heap', re: /Heap 3 con|nhiều con/, ten: 'Heap 3 con', w: 3, p: 4, clip: ['v25g'],
+    hoi: 'Như heap thường nhưng mỗi nút có tối đa ba con.', nhin: 'Chỉ đổi số 2 thành số 3 trong công thức.',
+    b: ['Cha của i: (i − 1) / 3, bỏ phần lẻ.', 'Con của i: 3i + 1, 3i + 2, 3i + 3.', 'Đẩy lên, đẩy xuống y như cũ.'], vd: 'Ô 5: cha là (5 − 1) / 3 = 1.', bay: 'Đẩy xuống phải so cả BA con.', nho: 'Khoanh từng cụm ba số sau gốc.' },
+  { id: 'heap-idx', t: 'heap', re: /H1 · (Chỉ|Chiều)/, ten: 'Chỉ số cha con trong heap', w: 5, p: 3, clip: ['v25a', 'v09a'], biet: 1,
+    hoi: 'Heap nằm trong mảng. Cha, con của ô i ở ô nào?', nhin: 'Mảng đếm từ 0.',
+    b: ['Con trái 2i + 1, con phải 2i + 2.', 'Cha: (i − 1) / 2, bỏ phần lẻ.', 'Lá bắt đầu từ ô n / 2.'], vd: 'Ô 4: con 9 và 10, cha 1.', bay: 'Mảng đếm từ 1 thì công thức khác.', nho: 'Thử với gốc: ô 0 có con là 1 và 2.' },
+  { id: 'heap-check', t: 'heap', re: /H1 · Kiểm/, ten: 'Mảng nào là heap', w: 5, p: 3, clip: ['v09b'], biet: 1,
+    hoi: 'Max-Heap: cha lớn hơn mọi con. Mảng nào đúng luật?', nhin: 'Ô 0 phải là số lớn nhất (Max) hoặc nhỏ nhất (Min). Loại liền dãy sai.',
+    b: ['Loại dãy có ô 0 sai.', 'So ô 1 với ô 3, 4. So ô 2 với ô 5, 6.', 'Sai một cặp là loại.'], bay: 'Hai con không cần thứ tự với nhau.', nho: 'Chỉ so cha với con.' },
+  { id: 'heap-chen', t: 'heap', re: /H2/, ten: 'Chèn vào heap', w: 9, p: 5, clip: ['v09c'], biet: 1,
+    hoi: 'Đặt vào cuối rồi leo lên tới khi đúng luật.', nhin: 'Chỉ đường từ ô cuối lên gốc.',
+    b: ['Đặt số mới vào ô cuối.', 'So với cha, sai luật thì đổi chỗ.', 'Hết sai hoặc tới gốc thì dừng.'], bay: 'Leo lên chỉ so với cha, không so với anh em.', nho: 'Chèn thì leo LÊN.' },
+  { id: 'heap-xoa', t: 'heap', re: /H3/, ten: 'Xóa khỏi heap', w: 11, p: 5, clip: ['v09d'], biet: 1,
+    hoi: 'Bỏ gốc, số cuối nhảy lên thế rồi tụt xuống.', nhin: 'Số CUỐI mảng là thằng thế chỗ.',
+    b: ['Số cuối lên thay chỗ vừa xóa, mảng ngắn đi 1.', 'So hai con, chọn con lớn hơn (Max).', 'Con đó lớn hơn mình thì đổi, làm tiếp.'], bay: 'Max-Heap phải đổi với con LỚN hơn trong hai con.', nho: 'Xóa thì tụt XUỐNG.' },
+  { id: 'heap-dung', t: 'heap', re: /H4 · Build|Trùm cuối/, ten: 'Dựng heap từ mảng', w: 5, p: 5, clip: ['v09e'], biet: 1,
+    hoi: 'Có sẵn mảng lộn xộn, sửa thành heap từ dưới lên.', nhin: 'Bắt đầu từ ô n / 2 − 1, lùi về ô 0.',
+    b: ['Ô n / 2 − 1 là cha cuối cùng.', 'Đẩy nó xuống cho đúng luật.', 'Lùi từng ô về 0.'], bay: 'Khác với chèn lần lượt, ra mảng khác.', nho: 'Dựng từ dưới lên: O(n).' },
+  { id: 'heap-sort', t: 'heap', re: /HeapSort sau|selectK/, ten: 'HeapSort, lấy số lớn thứ k', w: 4, p: 4, clip: ['v09e'],
+    hoi: 'Lấy gốc ra từng lần. Sau k lần thì mảng ra sao?', nhin: 'Mỗi lượt: gốc đổi chỗ với ô cuối của phần còn là heap.',
+    b: ['Đổi gốc với ô cuối phần heap.', 'Phần heap ngắn đi 1, đẩy gốc mới xuống.', 'Lặp k lần.'], bay: 'Phần đuôi đã xếp xong, đừng đẩy vào đó nữa.', nho: 'Sắp tăng dần thì dùng Max-Heap.' },
+  { id: 'heap-nguoc', t: 'heap', re: /H5 · Suy/, ten: 'Suy ngược vị trí trong heap', w: 4, p: 4, clip: ['v09g'],
+    hoi: 'Số nhỏ nhì, số lớn nhất… có thể nằm ở ô nào?', nhin: 'Đếm xem có bao nhiêu số BẮT BUỘC phải đứng trên nó.',
+    b: ['Max-Heap: số lớn nhất ở ô 0, lớn nhì ở ô 1 hoặc 2.', 'Số nhỏ nhất phải là lá.', 'Muốn xuống tầng d thì phải có d số đứng trên.'], bay: 'Số nhỏ nhất không nhất thiết ở ô cuối.', nho: 'Tổ tiên của nó phải lớn hơn nó (Max).' },
+  { id: 'heap-lt', t: 'heap', re: /Lý thuyết|Đếm phát biểu/, ten: 'Lý thuyết heap', w: 4, p: 4, clip: ['v09e', 'v17a'],
+    hoi: 'Câu nào đúng về heap và HeapSort?', nhin: 'Đừng lẫn heap với cây tìm kiếm.',
+    b: ['Dựng heap từ mảng: O(n).', 'Chèn, xóa gốc: O(log n).', 'HeapSort: O(n log n), không ổn định.'], bay: 'Tìm một số bất kỳ trong heap vẫn phải dò hết: O(n).', nho: 'Heap chỉ biết ai to nhất, không biết ai ở đâu.' },
+  { id: 'heap-code', t: 'heap', re: /code/, ten: 'Đọc code heap', w: 6, p: 6, clip: ['v25c', 'v25d', 'v25e', 'v25f'],
+    hoi: 'Hàm đẩy lên, đẩy xuống hoặc kiểm tra heap bị khoét một chỗ.', nhin: 'Tìm số 2*i+1, 2*i+2, (i-1)/2 để biết đang nói con hay cha.',
+    b: ['Đẩy lên: so với cha (i − 1) / 2, đổi xong i = cha.', 'Đẩy xuống: chọn con lớn hơn (Max), đổi xong đi tiếp từ chỗ con.', 'Luôn kiểm con còn trong mảng: < n.'], bay: 'Dấu < hay > quyết định Max hay Min.', nho: 'Đổi chỗ xong phải đi theo nó.' },
+
+  // ---------- đồ thị ----------
+  { id: 'g-luu', t: 'graph', re: /Mảng phẳng|Kích thước|Độ phức tạp biểu diễn/, ten: 'Cất đồ thị trong máy', w: 4, p: 4, clip: ['v27a', 'v12b'],
+    hoi: 'Ma trận kề và danh sách kề tốn bao nhiêu chỗ, tìm ô nào?', nhin: 'Số đỉnh n, số cạnh m, có hướng hay không.',
+    b: ['Ma trận: n × n ô.', 'Danh sách kề vô hướng: 2m phần tử. Có hướng: m.', 'Trải phẳng: ô = hàng × n + cột.'], vd: 'n = 8, hàng 2, cột 3: 2 × 8 + 3 = 19.', bay: 'Vô hướng: mỗi cạnh ghi hai lần.', nho: 'Casio: ô chia n, nguyên là hàng, dư là cột.' },
+  { id: 'g-tplt', t: 'graph', re: /TPLT khi/, ten: 'Xóa một đỉnh còn mấy đảo', w: 2, p: 3, clip: ['v12a'],
+    hoi: 'Đang có C đảo rời nhau, bỏ một đỉnh thì còn ít nhất, nhiều nhất mấy đảo?', nhin: 'Hai số V (đỉnh) và C (đảo).',
+    b: ['Ít nhất: bỏ một đảo chỉ có một đỉnh → C − 1.', 'Nhiều nhất: bỏ trung tâm ngôi sao, ai cũng rời ra → V − 1.'], bay: 'Nếu ban đầu chỉ có 1 đảo thì ít nhất vẫn còn 1, không phải 0.', nho: 'Từ C − 1 tới V − 1.' },
+  { id: 'g-bac', t: 'graph', re: /Bậc/, ten: 'Bậc của đỉnh', w: 4, p: 3, clip: ['v27b'],
+    hoi: 'Đỉnh này có mấy cạnh, mấy mũi tên vào, mấy mũi tên ra?', nhin: 'Chỉ nhìn đỉnh được hỏi.',
+    b: ['Ra: đếm mũi tên đi khỏi nó.', 'Vào: đếm mũi tên đâm vào nó.', 'Ma trận: cộng hàng là ra, cộng cột là vào.'], bay: 'Đọc nhầm hàng thành cột.', nho: 'Hàng ngang đi ra, cột dọc rơi vào.' },
+  { id: 'g-queue', t: 'graph', re: /Trạng thái Queue|Trong queue/, ten: 'Trong queue còn ai (BFS)', w: 4, p: 4, clip: ['v27c'],
+    hoi: 'Đang chạy BFS thì dừng lại, hàng đợi còn những ai?', nhin: 'Kẻ bảng: lấy ra | cho vào | còn lại.',
+    b: ['Lấy người đứng ĐẦU hàng.', 'Cho hàng xóm chưa đánh dấu vào CUỐI hàng, đánh dấu ngay.', 'Tới bước đề hỏi thì đọc cột cuối.'], bay: 'Không đánh dấu ngay thì một đỉnh vào hàng hai lần.', nho: 'Vào là đánh dấu.' },
+  { id: 'g-stack', t: 'graph', re: /[Ss]tack/, not: /code/, ten: 'DFS dùng stack', w: 4, p: 5, clip: ['v27d'],
+    hoi: 'Đi sâu bằng chồng đĩa: lấy ra cái vừa đặt lên trên cùng.', nhin: 'Đẩy từ nhỏ tới lớn thì số LỚN nằm trên, được lấy trước.',
+    b: ['Lấy đỉnh trên cùng. Đã thăm rồi thì bỏ.', 'Chưa thăm: ghi ra, đẩy hàng xóm chưa thăm.', 'Lặp tới khi hết chồng.'], bay: 'Kết quả KHÁC với DFS đệ quy.', nho: 'Đẩy tăng dần, lấy ra lớn trước.' },
+  { id: 'g-nguoc', t: 'graph', re: /Cạnh ngược/, ten: 'Đếm cạnh ngược', w: 1, p: 3, clip: ['v27f'],
+    hoi: 'Bao nhiêu cạnh không được dùng khi đi sâu (nối về tổ tiên)?', nhin: 'Đồ thị vô hướng liền một khối thì khỏi chạy.',
+    b: ['Đếm số cạnh m.', 'Cây DFS dùng n − 1 cạnh.', 'Còn lại: m − (n − 1).'], vd: '6 đỉnh, 8 cạnh: 8 − 5 = 3.', bay: 'Đồ thị có hướng thì không dùng công thức này được.', nho: 'Cạnh thừa = m − n + 1 (vô hướng, liền khối).' },
+  { id: 'g-chu', t: 'graph', re: /cạnh bằng chữ/, ten: 'Đề cho cạnh bằng chữ', w: 4, p: 5, clip: ['v27a', 'v27c'],
+    hoi: 'Không có hình, chỉ có danh sách cạnh. Hỏi thứ tự BFS hoặc DFS.', nhin: 'Đừng vẽ hình. Viết danh sách kề.',
+    b: ['Mỗi đỉnh một dòng, ghi hàng xóm tăng dần.', 'Vô hướng: ghi cả hai chiều.', 'Chạy BFS hoặc DFS trên các dòng đó.'], bay: 'Ghi thiếu một chiều là sai hết.', nho: 'Viết danh sách kề trước, tính sau.' },
+  { id: 'g-dfs', t: 'graph', re: /DFS đệ quy/, ten: 'DFS đệ quy', w: 5, p: 5, clip: ['v27e', 'v12e'],
+    hoi: 'Đi một mạch tới ngõ cụt rồi mới quay lại. Thứ tự thăm là gì?', nhin: 'Ở mỗi đỉnh, nhìn hàng xóm NHỎ NHẤT chưa thăm.',
+    b: ['Đứng ở đỉnh đầu, ghi ra.', 'Đi tới hàng xóm nhỏ nhất chưa thăm, ghi ra.', 'Hết đường thì lùi lại một bước, thử hàng xóm kế.'], bay: 'Nhảy sang đỉnh không nối trực tiếp. Phải lùi từng bước.', nho: 'Đi sâu, cụt thì lùi một bước.' },
+  { id: 'g-bfs', t: 'graph', re: /BFS/, not: /[Cc]ode/, ten: 'BFS lan từng vòng', w: 6, p: 5, clip: ['v27c', 'v12d'],
+    hoi: 'Lan ra như vết dầu: thăm hết người gần rồi mới tới người xa.', nhin: 'Hàng đợi: ai vào trước ra trước.',
+    b: ['Cho đỉnh đầu vào hàng.', 'Lấy người đầu hàng, cho hàng xóm chưa đánh dấu vào cuối (nhỏ trước).', 'Lặp tới khi hết hàng.'], vd: 'dist = cách mấy cạnh. parent = ai đã đẩy nó vào hàng.', bay: 'Đánh dấu lúc CHO VÀO, không phải lúc lấy ra.', nho: 'Thứ tự lấy ra khỏi hàng là đáp án.' },
+  { id: 'g-toposoi', t: 'graph', re: /Nhận diện|nào SAI/, ten: 'Soi thứ tự topo đúng sai', w: 4, p: 3, clip: ['v13b', 'v13a'],
+    hoi: 'Mũi tên a → b nghĩa là a phải đứng trước b. Dãy nào đúng?', nhin: 'So bốn đáp án, tìm cặp bị đổi chỗ.',
+    b: ['Lấy từng mũi tên a → b.', 'Trong dãy, a phải đứng trước b.', 'Sai một mũi tên là loại cả dãy.'], bay: 'Đề hỏi dãy KHÔNG hợp lệ thì ba dãy kia đều đúng.', nho: 'Đừng chạy thuật toán. Soi mũi tên.' },
+  { id: 'g-kahn', t: 'graph', re: /Kahn(?!.*code)/, not: /code/, ten: 'Topo kiểu Kahn', w: 3, p: 4, clip: ['v13c', 'v13d'],
+    hoi: 'Lần lượt lấy ra đỉnh không còn ai chặn trước.', nhin: 'Ghi số mũi tên đâm vào từng đỉnh.',
+    b: ['Ghi số mũi tên vào của mỗi đỉnh.', 'Lấy đỉnh số 0 nhỏ nhất, xóa mũi tên đi ra từ nó.', 'Lặp. Hết số 0 mà còn đỉnh là có vòng.'], bay: 'Quên trừ số mũi tên của hàng xóm.', nho: 'Ai số 0 thì đi trước.' },
+  { id: 'g-topodfs', t: 'graph', re: /Topo Sort bằng DFS/, ten: 'Topo bằng DFS', w: 2, p: 4, clip: ['v13f'],
+    hoi: 'Chạy DFS, ghi đỉnh lúc rời đi, rồi đọc ngược.', nhin: 'Ghi lúc XONG một đỉnh, không phải lúc mới tới.',
+    b: ['Chạy DFS từ đỉnh nhỏ nhất chưa thăm.', 'Đỉnh nào hết đường đi thì ghi vào cuối dãy.', 'Đọc dãy từ phải sang trái.'], bay: 'Quên đảo ngược.', nho: 'Xong sau thì đứng trước.' },
+  { id: 'g-dij', t: 'graph', re: /Dijkstra|dist\[\] sau/, not: /[Cc]ode/, ten: 'Dijkstra', w: 9, p: 6, clip: ['v14c', 'v14b', 'v14a'],
+    hoi: 'Đường ngắn nhất từ một đỉnh tới mọi đỉnh.', nhin: 'Kẻ một hàng số cho các đỉnh, sửa dần. Không kẻ cả bảng lớn.',
+    b: ['Đỉnh đầu 0, còn lại vô cực.', 'Chốt đỉnh có số nhỏ nhất chưa chốt.', 'Từ nó: số của nó + cạnh, nhỏ hơn thì sửa. Lặp.'], vd: 'Đang ở A (3), cạnh A–B dài 4: B = min(cũ, 7).', bay: 'Đỉnh đã chốt thì không sửa nữa. Có cạnh âm là không dùng được.', nho: 'Chốt nhỏ nhất, sửa hàng xóm.' },
+  { id: 'g-bell', t: 'graph', re: /Bellman/, not: /code/, ten: 'Bellman-Ford', w: 2, p: 4, clip: ['v14e'],
+    hoi: 'Đường ngắn nhất khi có cạnh âm, xét lần lượt từng cạnh.', nhin: 'Phải theo ĐÚNG thứ tự cạnh đề cho.',
+    b: ['Đi qua danh sách cạnh một lượt.', 'Cạnh u → v: dist[u] + cạnh nhỏ hơn dist[v] thì sửa.', 'Lặp n − 1 lượt.'], bay: 'Trong cùng một lượt, số vừa sửa được dùng ngay.', nho: 'Lượt thứ n còn sửa được là có vòng âm.' },
+  { id: 'g-floyd', t: 'graph', re: /Floyd/, not: /code/, ten: 'Floyd', w: 3, p: 4, clip: ['v14f'],
+    hoi: 'Đường ngắn nhất giữa mọi cặp đỉnh.', nhin: 'Thử đi vòng qua đỉnh trung gian k.',
+    b: ['Cho phép đi qua đỉnh 0, rồi 1, rồi 2.', 'd[i][j] = min(cũ, d[i][k] + d[k][j]).'], vd: '0→1 là 2, 1→2 là 4: 0→2 = 6.', bay: 'Vòng k phải nằm NGOÀI cùng.', nho: 'Đường chéo có số âm là có vòng âm.' },
+  { id: 'g-krus', t: 'graph', re: /Kruskal/, not: /[Cc]ode|Độ phức tạp/, ten: 'Kruskal', w: 5, p: 5, clip: ['v15b', 'v15c'],
+    hoi: 'Nối hết các đỉnh với tổng tiền ít nhất, chọn cạnh rẻ trước.', nhin: 'Xếp cạnh từ nhẹ tới nặng.',
+    b: ['Lấy cạnh nhẹ nhất còn lại.', 'Hai đầu đã liền nhau rồi thì bỏ (thành vòng).', 'Đủ n − 1 cạnh thì dừng.'], bay: 'Bằng trọng số thì theo luật đề: tổng hai đỉnh nhỏ hơn đi trước.', nho: 'Rẻ trước, không tạo vòng.' },
+  { id: 'g-prim', t: 'graph', re: /Prim/, not: /[Cc]ode|Độ phức tạp/, ten: 'Prim', w: 3, p: 5, clip: ['v15d'],
+    hoi: 'Cũng nối hết với tổng ít nhất, nhưng loang ra từ một đỉnh.', nhin: 'Chỉ nhìn cạnh nối từ trong cây ra ngoài.',
+    b: ['Bắt đầu với một đỉnh.', 'Chọn cạnh nhẹ nhất đi từ trong ra ngoài.', 'Đỉnh mới vào cây, lặp lại.'], bay: 'Không cộng dồn quãng đường như Dijkstra.', nho: 'Prim: chỉ tính cạnh. Dijkstra: tính cả đường.' },
+  { id: 'g-mst', t: 'graph', re: /Dịch|Cycle|Độ phức tạp Kruskal/, ten: 'Lý thuyết cây khung', w: 3, p: 3, clip: ['v15f', 'v15a'],
+    hoi: 'Cộng thêm c vào mọi cạnh thì sao? Cạnh nặng nhất trong vòng thì sao?', nhin: 'Cây khung n đỉnh luôn có n − 1 cạnh.',
+    b: ['Cộng c vào mọi cạnh: tổng tăng (n − 1) × c.', 'Cạnh nặng nhất của một vòng (nặng nhất duy nhất) không bao giờ nằm trong cây.'], vd: '5 đỉnh, tổng 20, cộng 3: 20 + 4 × 3 = 32.', bay: 'Nhân với số cạnh của đồ thị. Phải nhân n − 1.', nho: 'n − 1 cạnh, lúc nào cũng vậy.' },
+  { id: 'g-code-duyet', t: 'graph', re: /[Cc]ode.*(BFS|DFS|thành phần|bậc)/, not: /topo/, ten: 'Đọc code BFS, DFS', w: 6, p: 5, clip: ['v12h', 'v18a'],
+    hoi: 'Hàm duyệt đồ thị bị khoét một chỗ.', nhin: 'Thấy queue là BFS, thấy stack hoặc tự gọi lại là DFS.',
+    b: ['Điều kiện đi tiếp: có cạnh VÀ chưa thăm.', 'BFS: đánh dấu ngay khi cho vào hàng.', 'Đếm đảo: gặp đỉnh chưa thăm thì cộng 1 rồi duyệt.'], vd: '<code>if (a[u][v] && !visited[v])</code>', bay: 'Thiếu dấu ! ở visited là không đi đâu cả.', nho: '!visited đọc là “chưa thăm”.' },
+  { id: 'g-code-topo', t: 'graph', re: /code.*topo/, ten: 'Đọc code topo', w: 2, p: 4, clip: ['v13e', 'v13f'],
+    hoi: 'Hàm sắp thứ tự topo bị khoét một chỗ.', nhin: 'Mảng <code>indeg</code> là số mũi tên đâm vào.',
+    b: ['Cho mọi đỉnh indeg = 0 vào hàng.', 'Lấy ra u, trừ 1 cho từng hàng xóm.', 'Hàng xóm về 0 thì cho vào hàng.'], bay: 'Kiểu DFS: đẩy vào stack SAU khi gọi xong mọi hàng xóm.', nho: 'Trừ 1, về 0 thì vào.' },
+  { id: 'g-code', t: 'graph', re: /[Cc]ode/, ten: 'Đọc code đường ngắn, cây khung', w: 6, p: 6, clip: ['v14d', 'v15e'],
+    hoi: 'Hàm Dijkstra, Prim, Floyd… bị khoét một chỗ.', nhin: 'Tìm dòng so sánh rồi sửa số nhỏ lại.',
+    b: ['Dijkstra: dist[u] + cạnh < dist[v].', 'Prim: chỉ cạnh < key[v], không cộng.', 'Floyd: d[i][k] + d[k][j] < d[i][j], k ngoài cùng.'], bay: 'Prim và Dijkstra chỉ khác nhau chỗ có cộng dist[u] hay không.', nho: 'Có cộng là Dijkstra, không cộng là Prim.' },
+  { id: 'g-lt', t: 'graph', re: /Đếm phát biểu/, ten: 'Lý thuyết đồ thị đúng sai', w: 4, p: 4, clip: ['v14a', 'v15f'],
+    hoi: 'Trong mấy câu về đồ thị, bao nhiêu câu đúng?', nhin: 'Chữ “luôn”, “duy nhất”, “kể cả cạnh âm”.',
+    b: ['Đánh ✓ hoặc ✗ từng câu.', 'Nghi thì thử với đồ thị 3 đỉnh.', 'Đếm ✓.'], bay: 'Đường ngắn nhất và cây khung nhỏ nhất là hai chuyện khác nhau.', nho: 'Không trọng số: BFS. Có trọng số dương: Dijkstra. Có âm: Bellman-Ford.' },
+
+  // ---------- B-Tree & Splay ----------
+  { id: 'bt-ct', t: 'btree', re: /B1 · (Min|Số entry|Chiều)/, ten: 'Bốn công thức B-Tree', w: 6, p: 5, clip: ['v08b', 'v08a'],
+    hoi: 'Nút chứa ít nhất, nhiều nhất mấy khóa? Cây cao h chứa được bao nhiêu?', nhin: 'Số m (bậc) là số CON nhiều nhất.',
+    b: ['Nhiều nhất: m con, m − 1 khóa.', 'Ít nhất (không phải gốc): ⌈m/2⌉ con, ⌈m/2⌉ − 1 khóa.', 'Cây cao h chứa nhiều nhất m^h − 1 khóa.'], vd: 'm = 5: mỗi nút 2 tới 4 khóa.', bay: 'Riêng gốc chỉ cần 1 khóa.', nho: 'Con nhiều hơn khóa đúng 1.' },
+  { id: 'bt-bplus', t: 'btree', re: /B\+Tree \(m/, ten: 'Chèn vào B+Tree', w: 2, p: 5, clip: ['v28b', 'v28c'],
+    hoi: 'Như B-Tree nhưng mọi khóa thật đều nằm ở lá.', nhin: 'Lá đầy thì tách, và CHÉP khóa đầu của nửa phải lên trên.',
+    b: ['Chèn vào lá đúng chỗ.', 'Tràn: cắt đôi, chép số đầu nửa phải lên cha.', 'Nút trên tràn thì tách như B-Tree (đẩy lên, không chép).'], bay: 'Ở lá là chép (khóa còn ở lá), ở nút trên là đẩy.', nho: 'Lá chép, trong đẩy.' },
+  { id: 'bt-lt', t: 'btree', re: /Lý thuyết B-Tree|Ứng dụng|Biến thể|Đếm phát biểu/, ten: 'Lý thuyết B-Tree', w: 5, p: 4, clip: ['v08a', 'v08f'],
+    hoi: 'Câu nào đúng về B-Tree, B+Tree, B*Tree?', nhin: 'Đề hỏi câu ĐÚNG hay câu SAI. Gạch chân lại.',
+    b: ['B-Tree: mọi lá cùng tầng, cây mọc từ gốc lên.', 'B+Tree: dữ liệu ở lá, lá nối với nhau, tìm theo khoảng nhanh.', 'B*Tree: nút đầy ít nhất hai phần ba.'], bay: 'B-Tree không phải cây nhị phân.', nho: 'Cơ sở dữ liệu trên đĩa thì chọn B-Tree, B+Tree.' },
+  { id: 'bt-tach', t: 'btree', re: /gây tách/, ten: 'Khóa nào làm tách nút', w: 3, p: 4, clip: ['v08d', 'v08c'],
+    hoi: 'Chèn tới số nào thì có nút bị tràn?', nhin: 'Chỉ cần đếm số khóa trong lá sẽ nhận số mới.',
+    b: ['Tìm lá mà số đó rơi vào.', 'Lá đang có m − 1 khóa thì tách.', 'Chưa đầy thì thôi.'], bay: 'Sau khi tách, các lá đã vơi đi. Đếm lại.', nho: 'Đầy sẵn mới tách.' },
+  { id: 'bt-chen', t: 'btree', re: /B2|Chuỗi B-Tree|Gốc chuỗi/, ten: 'Chèn vào B-Tree', w: 7, p: 6, clip: ['v28a', 'v08c'],
+    hoi: 'Chèn từng số, nút tràn thì tách, số giữa đi lên.', nhin: 'Luôn chèn vào LÁ. Đếm khóa xem quá m − 1 chưa.',
+    b: ['Tìm lá đúng, chèn cho đúng thứ tự.', 'Có m khóa là tràn: số giữa (thứ ⌈m/2⌉) lên cha.', 'Cha tràn thì tách tiếp lên trên.'], vd: 'm = 3, tràn 5 7 9: 7 lên, 5 và 9 thành hai nút.', bay: 'm = 4 tràn 4 số: đẩy số thứ 2 lên.', nho: 'm = 3 đẩy số 2, m = 4 đẩy số 2, m = 5 đẩy số 3.' },
+  { id: 'bt-xoa', t: 'btree', re: /B3/, ten: 'Xóa khỏi B-Tree', w: 3, p: 7, clip: ['v19a', 'v19b', 'v19c', 'v19d', 'v08e'],
+    hoi: 'Xóa xong nút bị thiếu khóa thì mượn hoặc gộp.', nhin: 'Đếm khóa còn lại có dưới mức ít nhất không.',
+    b: ['Khóa ở trong: thay bằng số lớn nhất bên trái, rồi xóa ở lá.', 'Lá thiếu: mượn anh em bên trái, rồi bên phải (qua cha).', 'Không ai cho mượn: gộp với anh em, kéo khóa cha xuống.'], bay: 'Mượn thì đi vòng QUA CHA: cha xuống, anh em lên.', nho: 'Đủ thì thôi, thiếu thì mượn, hết thì gộp.' },
+  { id: 'sp-xoa', t: 'btree', re: /Xóa Splay/, ten: 'Xóa khỏi Splay', w: 1, p: 4, clip: ['v07e'],
+    hoi: 'Đưa nút cần xóa lên gốc, bỏ nó, rồi nối hai nửa lại.', nhin: 'Sau khi đưa lên gốc, cây chia hai nửa trái và phải.',
+    b: ['Splay nút cần xóa lên gốc, bỏ nó.', 'Splay số lớn nhất của nửa trái lên gốc nửa đó.', 'Nối nửa phải vào bên phải nó.'], bay: 'Quên đưa số lớn nhất bên trái lên trước khi nối.', nho: 'Lên gốc, bỏ, lớn nhất bên trái thay.' },
+  { id: 'sp-tim', t: 'btree', re: /Tìm/, ten: 'Tìm trong Splay', w: 2, p: 4, clip: ['v07c', 'v07b'],
+    hoi: 'Tìm xong thì nút nào lên gốc?', nhin: 'Tìm thấy hay tìm hụt.',
+    b: ['Thấy: chính nó lên gốc.', 'Hụt: nút cuối cùng ghé qua lên gốc.', 'Quay từng cặp hai bước tới gốc.'], bay: 'Tìm hụt vẫn làm cây thay đổi.', nho: 'Đụng vào ai thì người đó lên gốc.' },
+  { id: 'sp-chen', t: 'btree', re: /Chèn Splay/, ten: 'Chèn vào Splay', w: 2, p: 5, clip: ['v07d', 'v07b'],
+    hoi: 'Chèn như BST rồi đưa số mới lên gốc.', nhin: 'Vẽ dạng ngoặc thành hình trước.',
+    b: ['Chèn như BST thường.', 'Số mới quay dần lên gốc.', 'Chèn số tiếp theo vào cây MỚI.'], bay: 'Chèn hết rồi mới quay là sai. Quay sau từng số.', nho: 'Số chèn cuối luôn là gốc.' },
+  { id: 'sp-splay', t: 'btree', re: /Splay\(x\)/, ten: 'Đưa một nút lên gốc (Splay)', w: 3, p: 5, clip: ['v07b', 'v07c'],
+    hoi: 'Quay nút x từng bước tới khi nó là gốc.', nhin: 'Nhìn x, cha, ông: thẳng hàng hay gãy khúc.',
+    b: ['Thẳng hàng (Zig-Zig): quay CHA với ông trước, rồi x với cha.', 'Gãy khúc (Zig-Zag): quay x hai lần.', 'Chỉ còn cha: quay một lần (Zig).'], bay: 'Thẳng hàng mà quay x trước là sai.', nho: 'Thẳng thì ông trước, gãy thì x hai lần.' },
+  { id: 'sp-lt', t: 'btree', re: /Splay/, ten: 'Lý thuyết Splay', w: 3, p: 3, clip: ['v07f', 'v07a'],
+    hoi: 'Câu nào đúng về Splay Tree?', nhin: 'Phân biệt “một lần” và “trung bình cả loạt”.',
+    b: ['Một lần xấu nhất: O(n).', 'Trung bình cả loạt: O(log n).', 'Không cần lưu chiều cao hay độ lệch.'], bay: 'Tưởng Splay luôn cân bằng như AVL.', nho: 'Vừa dùng thì ở gần gốc.' },
+
+  // ---------- nền tảng ----------
+  { id: 'o-xep', t: 'base', re: /Xếp hạng/, ten: 'Xếp hạng tốc độ (Big-O)', w: 2, p: 3, clip: ['v01b', 'v01a'],
+    hoi: 'Khi n rất lớn, biểu thức nào to nhất?', nhin: 'Bỏ hết số nhân và phần nhỏ, giữ phần lớn nhất.',
+    b: ['Bỏ hằng số: 8n log n − 5 thành n log n.', 'So theo thang: log n < √n < n < n log n < n² < n³ < 2ⁿ.'], bay: 'Hệ số to không làm nó nhanh lên hạng.', nho: 'log, căn, n, n log, bình, lập, mũ.' },
+  { id: 'o-dequy', t: 'base', re: /Đệ quy đếm if/, ten: 'Đếm số lần so trong đệ quy', w: 3, p: 4, clip: ['v01c'],
+    hoi: 'Hàm tự gọi lại, câu if chạy tổng cộng mấy lần?', nhin: 'Mỗi lần gọi chạy mấy câu if. Lần cuối chạy mấy câu.',
+    b: ['Đếm số lần gọi hàm.', 'Mỗi lần gọi thường: bao nhiêu if.', 'Lần cuối dừng sớm: thường ít if hơn. Cộng lại.'], bay: 'Tính lần cuối giống các lần khác.', nho: 'Thử n = 2, 3 rồi khớp đáp án.' },
+  { id: 'o-12d', t: 'base', re: /1D vs 2D/, ten: 'Mảng 1 chiều và 2 chiều', w: 1, p: 2, clip: ['v01e'],
+    hoi: 'Duyệt hết ma trận bằng hai cách, khác nhau thế nào?', nhin: 'Tổng số phần tử là N.', b: ['Hai vòng lồng nhau vẫn chỉ ghé N ô.', 'Cả hai đều O(N).'], bay: 'Thấy hai vòng là kết luận N².', nho: 'Đếm số ô ghé, không đếm số vòng.' },
+  { id: 'o-lap', t: 'base', re: /vòng lặp|vòng lồng|tam giác/, ten: 'Vòng lặp chạy mấy bước', w: 4, p: 4, clip: ['v01d', 'v01e'],
+    hoi: 'Đoạn code có vòng for này chạy cỡ bao nhiêu bước?', nhin: 'Nhìn biến i thay đổi: cộng hay nhân.',
+    b: ['i cộng đều: n bước.', 'i nhân (hoặc chia) đều: log n bước.', 'Vòng lồng nhau: nhân lại. Nối tiếp nhau: lấy cái lớn.'], bay: 'Vòng trong chạy tới i (tam giác) vẫn là n².', nho: 'Cộng là n, nhân là log.' },
+  { id: 'ds-dll', t: 'base', re: /Doubly|SLL/, ten: 'Danh sách liên kết', w: 4, p: 4, clip: ['v02d'],
+    hoi: 'Thêm đầu, thêm cuối, xóa thì danh sách ra sao, đi mấy bước?', nhin: 'Mỗi nút chỉ biết nút kế nó.',
+    b: ['addHead: thêm vào ĐẦU, dãy bị đảo ngược.', 'addTail: thêm vào cuối, giữ thứ tự.', 'Đơn chỉ đi tới. Kép đi được hai chiều.'], bay: 'Xóa nút duy nhất thì cả head và tail phải thành trống.', nho: 'Thêm đầu là đảo.' },
+  { id: 'st-hauto', t: 'base', re: /Infix/, ten: 'Đổi sang hậu tố', w: 3, p: 5, clip: ['v02c', 'v02f'],
+    hoi: 'Đổi 3 + 4 * 5 thành 3 4 5 * +, chồng cao nhất mấy phần tử?', nhin: 'Số thì viết ra luôn. Chỉ dấu mới vào chồng.',
+    b: ['Gặp số: ghi ra.', 'Gặp dấu: đẩy ra những dấu mạnh bằng hoặc hơn, rồi đặt vào.', 'Gặp ): đẩy ra tới khi gặp (.'], bay: 'Dấu ( nằm trong chồng nên phải đếm.', nho: 'Số ra ngay, dấu xếp chồng.' },
+  { id: 'st-ngoac', t: 'base', re: /ngoặc \(Max/, ten: 'Kiểm tra ngoặc', w: 2, p: 3, clip: ['v02b'],
+    hoi: 'Chồng ngoặc cao nhất là mấy?', nhin: 'Đếm mở trừ đóng khi đi từ trái sang.',
+    b: ['Gặp (: cộng 1.', 'Gặp ): trừ 1.', 'Số lớn nhất từng có là đáp án.'], vd: '(()()) : 1 2 1 2 1 0 → 2.', bay: 'Đếm tổng số ngoặc mở thay vì lúc cao nhất.', nho: 'Độ sâu lồng nhau lớn nhất.' },
+  { id: 'st-queue', t: 'base', re: /^(?!Đọc|Điền).*(Queue|Stack)/, ten: 'Hàng đợi vòng, stack, queue', w: 3, p: 4, clip: ['v02e', 'v02a'],
+    hoi: 'Ô nào đang là đầu, là cuối sau vài lần thêm bớt?', nhin: 'Mảng quay vòng: hết ô cuối thì về ô 0.',
+    b: ['Thêm: rear = (rear + 1) mod cỡ mảng.', 'Bớt: front = (front + 1) mod cỡ mảng.', 'Stack thì vào sau ra trước.'], bay: 'Quên mod nên chạy quá mảng.', nho: 'Vào ở rear, ra ở front.' },
+  { id: 'tim-bug', t: 'base', re: /có bug|fun1/, ten: 'Code tìm nhị phân có lỗi', w: 4, p: 5, clip: ['v10d'],
+    hoi: 'Code gần giống Binary Search nhưng sửa một chỗ, chạy ra gì?', nhin: 'Nhìn điều kiện while và hai dòng đổi low, high.',
+    b: ['Kẻ ba cột: low, high, mid.', 'Chạy từng vòng ĐÚNG theo code, không theo trí nhớ.', 'Xem nó trả về gì khi hết vòng.'], bay: 'Tự sửa lỗi trong đầu rồi chạy bản đúng.', nho: 'Code viết sao chạy vậy.' },
+  { id: 'tim-nhi', t: 'base', re: /Dãy mid|so sánh Binary/, ten: 'Tìm nhị phân', w: 6, p: 5, clip: ['v10b', 'v10c'],
+    hoi: 'Mỗi lần bỏ nửa mảng. Ghé những ô nào, so mấy lần?', nhin: 'Kẻ ba cột: low, high, mid.',
+    b: ['mid = (low + high) / 2, bỏ phần lẻ.', 'Nhỏ hơn: high = mid − 1. Lớn hơn: low = mid + 1.', 'Trượt một vòng là 2 lần so, trúng là 1 lần.'], vd: 'low 0, high 10: mid 5.', bay: 'Đếm phép so theo đúng số câu if trong code.', nho: 'n phần tử: nhiều nhất khoảng log₂ n + 1 vòng.' },
+  { id: 'tim-jump', t: 'base', re: /Jump/, not: /^Đọc/, ten: 'Tìm nhảy cóc (Jump)', w: 5, p: 5, clip: ['v10g'],
+    hoi: 'Nhảy từng khối, quá thì lùi lại đi bộ. So mấy lần?', nhin: 'Cỡ khối thường là √n.',
+    b: ['Nhảy: so số CUỐI mỗi khối với x.', 'Khối đầu tiên có số cuối ≥ x thì vào.', 'Đi từng ô trong khối, cộng thêm lần chốt.'], bay: 'Quên lần so cuối để xác nhận.', nho: 'Nhảy + đi bộ + chốt. O(√n).' },
+  { id: 'tim-noisuy', t: 'base', re: /Interpolation|int\/int/, not: /^Đọc/, ten: 'Tìm nội suy', w: 5, p: 5, clip: ['v10e', 'v10f'],
+    hoi: 'Đoán vị trí theo tỉ lệ, như mở từ điển.', nhin: 'Bốn số: low, high, a[low], a[high].',
+    b: ['Tỉ lệ = (x − a[low]) / (a[high] − a[low]).', 'pos = low + tỉ lệ × (high − low), bỏ phần lẻ.', 'So rồi thu hẹp như tìm nhị phân.'], vd: 'Từ 0 tới 10, giá trị 0 tới 100, x = 30: pos 3.', bay: 'Trong C++, chia hai số nguyên trước là ra 0. Phải nhân trước chia sau.', nho: 'Nhân trước, chia sau. Đều thì nhanh, lệch thì O(n).' },
+  { id: 'sx-quick', t: 'base', re: /QuickSort (Partition|2)|chốt Pivot|Đệ quy QuickSort/, not: /Điền/, ten: 'QuickSort chia một lượt', w: 5, p: 6, clip: ['v03b', 'v03c'],
+    hoi: 'Chọn một số làm mốc, số nhỏ dồn trái, số lớn dồn phải. Mảng thành gì?', nhin: 'Đề chọn mốc ở đâu: đầu, giữa hay cuối.',
+    b: ['Vị trí cuối của mốc = số lượng số nhỏ hơn nó.', 'Loại đáp án để mốc sai chỗ.', 'Còn hai đáp án thì mới chạy hai ngón tay i, j.'], bay: 'Hai nửa chưa được sắp, chỉ là nhỏ hơn và lớn hơn mốc.', nho: 'Đếm số nhỏ hơn mốc là ra chỗ của mốc.' },
+  { id: 'sx-shell', t: 'base', re: /F7/, ten: 'ShellSort một lượt', w: 2, p: 4, clip: ['v03d'],
+    hoi: 'Chỉ sắp những ô cách nhau k. Mảng thành gì?', nhin: 'Bước nhảy k. Tô k màu cho các ô.',
+    b: ['Nhóm: ô 0, k, 2k. Rồi ô 1, k + 1, 2k + 1.', 'Sắp tăng dần từng nhóm.', 'Đặt lại đúng các ô của nhóm.'], vd: 'k = 2, mảng 5 9 1 3: nhóm 5, 1 → 1, 5; nhóm 9, 3 → 3, 9 → 1 3 5 9.', bay: 'Trộn hai nhóm vào nhau.', nho: 'k nhóm, nhóm nào sắp nhóm đó.' },
+  { id: 'sx-bang', t: 'base', re: /F8|Đếm phát biểu/, ten: 'Bảng tốc độ các kiểu sắp xếp', w: 5, p: 5, clip: ['v17a', 'v17d', 'v03e'],
+    hoi: 'Kiểu nào nhanh, kiểu nào giữ thứ tự số bằng nhau (ổn định)?', nhin: 'Đề hỏi tốt nhất, trung bình hay xấu nhất.',
+    b: ['Ổn định: Bubble, Insertion, Merge.', 'Luôn n log n: Merge, Heap. Quick xấu nhất n².', 'Insertion gặp mảng sắp sẵn: O(n).'], bay: 'Selection lúc nào cũng n², kể cả mảng đã sắp.', nho: 'BIM ổn định: Bubble, Insertion, Merge.' },
+  { id: 'nen-cp', t: 'base', re: /^Đọc code · cú pháp/, ten: 'C++ vỡ lòng: &, i++, con trỏ', w: 4, p: 5, clip: ['v23a'],
+    hoi: 'Đoạn code 3 dòng, hỏi biến cuối cùng bằng mấy.', nhin: 'Nhìn cạnh tên tham số xem có dấu <code>&</code> không.',
+    b: ['Kẻ mỗi biến một cột, mỗi dòng code một hàng.', 'Có <code>&</code>: sửa bên trong là bên ngoài đổi theo. Không có: chỉ sửa bản sao.', '<code>x = a[i++]</code> dùng i rồi mới tăng. <code>a[++i]</code> tăng rồi mới dùng.'],
+    vd: 'i = 0: a[i++] lấy ô 0, sau đó i = 1.', bay: '<code>continue</code> bỏ một vòng, <code>break</code> bỏ cả vòng lặp, <code>return</code> bỏ cả hàm.', nho: 'Dấu ++ đứng sau thì tăng sau.' },
+  { id: 'nen-dq', t: 'base', re: /^Đọc code · hàm tự gọi/, ten: 'Chạy tay hàm tự gọi, vòng lặp', w: 5, p: 6, clip: ['v23b', 'v01c'],
+    hoi: 'Cho hàm tự gọi lại chính nó hoặc vòng lặp lạ, hỏi trả về mấy, chạy mấy lần.', nhin: 'Nhìn dòng dừng trước: gặp số nào thì hết gọi.',
+    b: ['Viết f(n) = … theo f(nhỏ hơn).', 'Tính từ số nhỏ nhất đi lên, đừng đi từ trên xuống.', 'Vòng lặp thì kẻ bảng: mỗi vòng một hàng.'],
+    vd: 'fib: số lần gọi 1, 1, 3, 5, 9, 15.', bay: 'Lần gọi cuối cùng (lúc dừng) vẫn tính là một lần.', nho: 'Tính từ dưới lên.' },
+  { id: 'nen-ds', t: 'base', re: /^Đọc code · .*(danh sách|stack|queue|ngoặc|hàng đợi)/, ten: 'Đọc code danh sách, stack, queue', w: 4, p: 5, clip: ['v18f', 'v02d'],
+    hoi: 'Hàm nối, xóa, đảo danh sách bị khoét một dòng.', nhin: 'Thứ tự hai dòng đổi con trỏ.',
+    b: ['Chèn: nút mới nắm tay người sau TRƯỚC, rồi người trước mới nắm nút mới.', 'Xóa: nắm qua đầu nó, rồi mới delete.', 'Đảo: cất người kế trước khi quay tay.'], bay: 'Làm ngược là mất phần đuôi danh sách.', nho: 'Nắm người sau trước, buông người trước sau.' },
+  { id: 'nen-code', t: 'base', re: /^(Đọc|Điền) code/, ten: 'Đọc code sắp xếp, tìm kiếm', w: 5, p: 5, clip: ['v18a', 'v18g'],
+    hoi: 'Hàm quen bị khoét một chỗ.', nhin: 'Đọc tên hàm để biết nó định làm gì, rồi tìm dòng quyết định.',
+    b: ['Dấu < > cho biết tăng hay giảm.', 'Điểm dừng vòng lặp: có chạm ô ngoài mảng không.', 'Thử nhẩm với mảng 2 số.'], bay: 'Lệch 1 ở < và <=.', nho: 'Thử mảng 2 số là lộ đáp án sai.' },
+];
+
+// ---------- từ lạ: thấy chữ này trong đề thì hiện nút giải nghĩa ----------
+const TU = [
+  [/pre-?order|NLR|tiền thứ tự/i, 'Preorder (NLR)', 'Đọc gốc trước, rồi cả nhánh trái, rồi cả nhánh phải.'],
+  [/\bin-?order|LNR|trung thứ tự/i, 'Inorder (LNR)', 'Đọc nhánh trái, rồi gốc, rồi nhánh phải. Với cây tìm kiếm sẽ ra dãy tăng dần.'],
+  [/post-?order|LRN|hậu thứ tự/i, 'Postorder (LRN)', 'Đọc nhánh trái, nhánh phải, gốc sau cùng.'],
+  [/level-?order/i, 'Level-order', 'Đọc từng tầng từ trên xuống, mỗi tầng từ trái sang phải.'],
+  [/\bBST\b|tìm kiếm nhị phân/i, 'BST', 'Cây tìm kiếm: bên trái nhỏ hơn, bên phải lớn hơn, đúng ở mọi nút.'],
+  [/\bAVL\b/, 'AVL', 'Cây tìm kiếm tự giữ cân: hai nhánh của mọi nút cao lệch nhau nhiều nhất 1.'],
+  [/\bBF\b|balance/i, 'BF', 'Độ lệch của nút: số tầng bên trái trừ số tầng bên phải.'],
+  [/nút lá|\blá\b/i, 'Lá', 'Nút không có con nào.'],
+  [/\blevel\b|\bmức\b/i, 'Mức', 'Tầng của nút. Gốc là mức 0, con của gốc là mức 1.'],
+  [/successor/i, 'Successor', 'Số đứng ngay sau nó khi xếp tăng dần.'],
+  [/predecessor/i, 'Predecessor', 'Số đứng ngay trước nó khi xếp tăng dần.'],
+  [/complete/i, 'Complete', 'Cây hoàn chỉnh: các tầng đầy, riêng tầng cuối được thiếu ở bên phải.'],
+  [/\bfull\b/i, 'Full', 'Nút nào cũng có 0 hoặc 2 con.'],
+  [/\bmod\b/i, 'mod', 'Phần dư của phép chia. 23 mod 7 = 2.'],
+  [/đụng độ|collision|\bđụng\b/i, 'Đụng độ', 'Khóa muốn vào ô đã có khóa khác.'],
+  [/max-heap/i, 'Max-Heap', 'Cha luôn lớn hơn con. Số lớn nhất ở gốc.'],
+  [/min-heap/i, 'Min-Heap', 'Cha luôn nhỏ hơn con. Số nhỏ nhất ở gốc.'],
+  [/reheapUp/i, 'reheapUp', 'Đẩy một số leo lên tới khi đúng luật heap.'],
+  [/reheapDown|heapify/i, 'reheapDown', 'Đẩy một số tụt xuống tới khi đúng luật heap.'],
+  [/0-index/i, '0-index', 'Mảng đếm từ ô 0.'],
+  [/\bswap\b|số lần đổi/i, 'swap', 'Một lần đổi chỗ hai số.'],
+  [/bottom-up/i, 'bottom-up', 'Làm từ dưới lên trên.'],
+  [/in-degree|bậc vào|indeg/i, 'Bậc vào', 'Số mũi tên đâm vào đỉnh đó.'],
+  [/out-degree|bậc ra/i, 'Bậc ra', 'Số mũi tên đi ra từ đỉnh đó.'],
+  [/\bDAG\b/, 'DAG', 'Đồ thị có mũi tên, không có vòng nào quay về chỗ cũ.'],
+  [/\btopo/i, 'Thứ tự topo', 'Xếp các đỉnh thành hàng sao cho mũi tên nào cũng đi từ trái sang phải.'],
+  [/relax/i, 'relax', 'Thử đi qua đỉnh này xem có ngắn hơn không, có thì sửa số.'],
+  [/\bMST\b|cây khung/i, 'Cây khung nhỏ nhất', 'Bộ cạnh nối hết các đỉnh, không có vòng, tổng nhỏ nhất.'],
+  [/trọng số/i, 'Trọng số', 'Con số ghi trên cạnh, như độ dài hay giá tiền.'],
+  [/TPLT|liên thông/i, 'Thành phần liên thông', 'Một “đảo”: các đỉnh đi được tới nhau.'],
+  [/vô hướng/i, 'Vô hướng', 'Cạnh đi được cả hai chiều.'],
+  [/có hướng/i, 'Có hướng', 'Cạnh là mũi tên một chiều.'],
+  [/kề/i, 'Kề', 'Hàng xóm: có cạnh nối trực tiếp.'],
+  [/pivot/i, 'Pivot', 'Số được chọn làm mốc để chia mảng.'],
+  [/stable|ổn định/i, 'Ổn định', 'Hai số bằng nhau giữ nguyên thứ tự trước sau.'],
+  [/big-?o|độ phức tạp/i, 'Big-O', 'Cỡ số bước khi dữ liệu rất lớn.'],
+  [/hậu tố|postfix/i, 'Hậu tố', 'Dấu viết sau hai số: 3 + 4 thành 3 4 +.'],
+  [/\bqueue\b|hàng đợi/i, 'Queue', 'Hàng đợi: vào trước ra trước.'],
+  [/\bstack\b|ngăn xếp/i, 'Stack', 'Chồng đĩa: vào sau ra trước.'],
+  [/enqueue/i, 'enqueue', 'Cho vào cuối hàng đợi.'],
+  [/\bpush\b/i, 'push', 'Đặt lên trên cùng của chồng (hoặc vào cuối hàng).'],
+  [/\bpop\b/i, 'pop', 'Lấy ra một phần tử.'],
+  [/-(>|&gt;)(left|right)/, 'p->left', 'Con trái của p. Tương tự p->right là con phải của p.'],
+  [/nullptr|NULL/, 'nullptr', 'Trống, không có nút nào.'],
+  [/&amp;&amp;|&&/, '&&', 'VÀ: cả hai phải đúng.'],
+  [/\|\|/, '||', 'HOẶC: chỉ cần một cái đúng.'],
+  [/![a-z(]/i, '!x', 'KHÔNG: !x đúng khi x sai hoặc trống.'],
+  [/⌈/, '⌈ ⌉', 'Làm tròn lên. ⌈2,5⌉ = 3.'],
+  [/⌊/, '⌊ ⌋', 'Bỏ phần lẻ. ⌊2,9⌋ = 2.'],
+  [/B-Tree bậc|bậc <?b?>?m/i, 'Bậc m', 'Mỗi nút có nhiều nhất m con, tức m − 1 khóa.'],
+  [/B\+Tree/i, 'B+Tree', 'B-Tree mà mọi khóa thật nằm ở lá, các lá nối thành hàng.'],
+  [/splay/i, 'Splay', 'Quay dần một nút lên tới gốc.'],
+  [/zig-?zig/i, 'Zig-Zig', 'Nút, cha, ông thẳng hàng: quay cha với ông trước.'],
+  [/zig-?zag/i, 'Zig-Zag', 'Nút, cha, ông gãy khúc: quay nút hai lần.'],
+];
+
+const cardOf = (topic, type) => CARDS.find(c => c.t === topic && c.re.test(type) && !(c.not && c.not.test(type)));
+// câu đọc code: có clip riêng cho đúng đoạn code thì đưa lên trước
+const QCLIP = {
+  ca1: ['v23c'], ca2: ['v23c'], ca3: ['v23b'], ca8: ['v23d'], ca9: ['v23e'], ca7: ['v23f'], ca4: ['v04h'], ca6: ['v23g'], ca12: ['v26a'], ca13: ['v26b'], ca10: ['v24d'], ca11: ['v24a'],
+  hs1: ['v25c'], hs2: ['v25e'], hs3: ['v25d'], hs4: ['v09e'], hs6: ['v03b'], hs7: ['v17e'], hs8: ['v03d'], bd3: ['v11c'], bd4: ['v11f'], bd1: ['v11i'], bd7: ['v14d'], bd8: ['v13e'],
+  tk1: ['v10b'], tk2: ['v10c'], tk4: ['v10d'], tk5: ['v10g'], tk6: ['v10e', 'v10f'], ds1: ['v18f'], ds5: ['v02b'], ds6: ['v02f'], ds7: ['v02e'], dq4: ['v01d'],
+  'bst-complete': ['v23f'], 'bst-isbst': ['v04h'], 'bst-lca': ['v23e'], 'bst-even': ['v23d'], 'bst-ins': ['v18b'], 'bst-ins-loop': ['v23g'],
+  'heap-ismin': ['v25c'], 'heap-up': ['v25e'], 'g-kahn': ['v13e'], 'g-topo-dfs': ['v13f'], 'g-dijkstra': ['v14d'], 'g-bellman': ['v14e'], 'g-floyd': ['v14f'], 'g-kruskal': ['v15b'],
+  's-shell': ['v03d'], 's-bin': ['v10b'], 'q-circle': ['v02e'], 'st-bracket': ['v02b'], 'h-quad': ['v11c'], 'h-double': ['v11d'], 'h-search': ['v11f'], 'h-chain': ['v11g'],
+};
+const clipsOf = (c, q) => [...new Set([...(q && q.raw && QCLIP[q.raw.id] || []), ...c.clip])];
+if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP };
+</script>
 <script>
 {
-const $ = s => document.querySelector(s);
-const TOPICS = [{"id": "graph", "name": "Đồ thị", "w": 18.9, "path": "graph/", "levels": ["Biểu diễn & TPLT", "BFS (Queue)", "DFS (Đệ quy & Stack)", "Topological Sort", "Dijkstra & Đường ngắn nhất", "MST (Kruskal & Prim)", "Trùm cuối"], "lessons": ["bfs-dfs", "topo", "dijkstra", "mst"]}, {"id": "bst", "name": "Cây nhị phân & BST", "w": 17.2, "path": "bst/", "levels": ["Duyệt cây", "Đếm & Thuộc tính", "Dựng lại cây", "Chèn chuỗi BST", "Tìm kiếm & Kế tiếp", "Xóa BST (0/1/2 con)", "Trùm cuối"], "lessons": ["bst"]}, {"id": "avl", "name": "Cây AVL", "w": 15.0, "path": "avl/", "levels": ["Chiều cao & BF", "Săn nút lệch", "Gọi tên 4 ca", "Trung vị lên ngôi", "Chèn 1 phát", "Chuỗi chèn", "Trùm cuối"], "lessons": ["avl"]}, {"id": "heap", "name": "Heap", "w": 13.3, "path": "heap/", "levels": ["Mảng ↔ Cây", "Chèn (reheapUp)", "Chèn lần lượt", "Xóa gốc & Xóa giữa", "Build bottom-up", "HeapSort & selectK", "Trùm cuối"], "lessons": ["heap"]}, {"id": "base", "name": "Nền tảng: tìm kiếm, sắp xếp, list", "w": 14.4, "path": "base/", "levels": ["Độ phức tạp & Đệ quy", "List / Stack / Queue", "Binary Search", "Jump & Interpolation", "QuickSort Partition", "ShellSort & Bảng Sort", "Trùm cuối"], "lessons": ["search", "sort"]}, {"id": "btree", "name": "B-Tree & Splay", "w": 11.1, "path": "btree/", "levels": ["Tính chất B-Tree", "Chèn B-Tree m=3", "Chèn B-Tree m=4/5", "Xóa B-Tree", "B+Tree & Biến thể", "Splay Tree", "Trùm cuối"], "lessons": ["btree", "splay"]}, {"id": "hash", "name": "Bảng băm", "w": 10.0, "path": "hash/", "levels": ["Hàm băm & α", "Đụng độ & Nối chuỗi", "Dò tuyến tính", "Dò bậc hai", "Băm kép", "Tìm & Xóa (✕)", "Trùm cuối"], "lessons": ["hash"]}];
-const LESSONS = [{"id": "bfs-dfs", "name": "BFS & DFS", "topic": "graph"}, {"id": "topo", "name": "Sắp xếp topo", "topic": "graph"}, {"id": "dijkstra", "name": "Đường đi ngắn nhất", "topic": "graph"}, {"id": "mst", "name": "Cây khung nhỏ nhất", "topic": "graph"}, {"id": "bst", "name": "BST: chèn, xóa, duyệt", "topic": "bst"}, {"id": "avl", "name": "AVL: xoay cây", "topic": "avl"}, {"id": "heap", "name": "Heap: lên, xuống, dựng", "topic": "heap"}, {"id": "search", "name": "Tìm kiếm nhị phân/nhảy/nội suy", "topic": "base"}, {"id": "sort", "name": "QuickSort & ShellSort", "topic": "base"}, {"id": "btree", "name": "B-Tree: tách & gộp", "topic": "btree"}, {"id": "splay", "name": "Splay tree", "topic": "btree"}, {"id": "hash", "name": "Băm & dò địa chỉ", "topic": "hash"}];
-const T = Object.fromEntries(TOPICS.map(t => [t.id, t]));
-const L = DSALog;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const TOPICS = [{"id": "graph", "ten": "Đồ thị", "w": 18.9, "path": "graph/"}, {"id": "bst", "ten": "Cây nhị phân, BST", "w": 17.2, "path": "bst/"}, {"id": "avl", "ten": "Cây AVL", "w": 15.0, "path": "avl/"}, {"id": "base", "ten": "Nền tảng: tìm, sắp xếp, danh sách", "w": 14.4, "path": "base/"}, {"id": "heap", "ten": "Heap", "w": 13.3, "path": "heap/"}, {"id": "btree", "ten": "B-Tree, Splay", "w": 11.1, "path": "btree/"}, {"id": "hash", "ten": "Bảng băm", "w": 10.0, "path": "hash/"}], LESSONS = [{"id": "bfs-dfs", "name": "BFS và DFS"}, {"id": "topo", "name": "Thứ tự topo"}, {"id": "dijkstra", "name": "Đường ngắn nhất"}, {"id": "mst", "name": "Cây khung nhỏ nhất"}, {"id": "bst", "name": "Cây tìm kiếm"}, {"id": "avl", "name": "AVL và 4 ca quay"}, {"id": "search", "name": "Tìm nhị phân"}, {"id": "sort", "name": "Chia mảng trong QuickSort"}, {"id": "heap", "name": "Heap"}, {"id": "btree", "name": "B-Tree"}, {"id": "splay", "name": "Splay"}, {"id": "hash", "name": "Bảng băm"}];
+const T = Object.fromEntries(TOPICS.map(t => [t.id, t])), C = Object.fromEntries(CARDS.map(c => [c.id, c])), L = DSALog;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const rnd = n => Math.floor(Math.random() * n);
-const newSeed = () => 1 + rnd(2147483646);
+const rnd = n => Math.floor(Math.random() * n), newS = () => 1 + rnd(2147483000);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hm = m => m < 60 ? `${m} phút` : `${Math.floor(m / 60)} giờ${m % 60 ? ' ' + m % 60 + ' phút' : ''}`;
 
-// ---------- trạng thái từng ải ----------
-let LOG = [];
-function stat(topic, level) {
-  const xs = LOG.filter(e => e.topic === topic && e.level === level).slice(-5);
-  if (!xs.length) return { s: 'none', n: 0, acc: 0 };
-  const acc = xs.filter(e => e.ok).length / xs.length;
-  return { s: xs.length >= 3 && acc >= 0.8 ? 'ok' : acc < 0.5 ? 'bad' : 'mid', n: xs.length, acc };
+// ---------- lộ trình một đêm ----------
+const CHANG = [{"ten": "Cây: học trước, chỗ nào cũng cần", "ids": ["bst-duyet", "bst-chen", "bst-dung", "bst-dungpost", "bst-ct", "bst-dem", "bst-tim", "bst-xoa", "bst-lca", "bst-ke", "bst-prehl", "bst-duongsai", "bst-lt"]}, {"ten": "Đọc code: từ số 0", "ids": ["nen-cp", "nen-dq", "bst-code-dem", "bst-tay", "bst-code-duyet", "bst-code", "bst-code-day", "bst-code-lca"]}, {"ten": "AVL", "ids": ["avl-bf", "avl-lech", "avl-ca", "avl-tv", "avl-chen", "avl-xoa", "avl-ngoac", "avl-code-quay", "avl-code", "avl-it", "avl-lt"]}, {"ten": "Heap", "ids": ["heap-idx", "heap-check", "heap-chen", "heap-xoa", "heap-dung", "heap-code", "heap-sort", "heap-3", "heap-nguoc", "heap-lt"]}, {"ten": "Đồ thị", "ids": ["g-bac", "g-luu", "g-bfs", "g-queue", "g-dfs", "g-stack", "g-chu", "g-toposoi", "g-kahn", "g-topodfs", "g-dij", "g-floyd", "g-bell", "g-krus", "g-prim", "g-mst", "g-code-duyet", "g-code", "g-code-topo", "g-tplt", "g-nguoc", "g-lt"]}, {"ten": "Bảng băm", "ids": ["bam-mod", "bam-tt", "bam-b2", "bam-kep", "bam-noi", "bam-dem", "bam-la", "bam-tim", "bam-xoa", "bam-gap", "bam-lt", "bam-code", "bam-alpha", "bam-giua", "bam-quay", "bam-nhan", "bam-xs"]}, {"ten": "B-Tree, Splay", "ids": ["bt-ct", "bt-chen", "bt-tach", "bt-lt", "bt-bplus", "bt-xoa", "sp-splay", "sp-tim", "sp-chen", "sp-lt", "sp-xoa"]}, {"ten": "Tìm, sắp xếp, danh sách", "ids": ["o-lap", "o-dequy", "o-xep", "tim-nhi", "tim-bug", "tim-jump", "tim-noisuy", "sx-quick", "sx-bang", "sx-shell", "ds-dll", "nen-ds", "st-hauto", "st-queue", "st-ngoac", "nen-code", "o-12d"]}];
+const NK = 'dsa-night-v1';
+let night = { h: 240, done: {} };
+try { night = { ...night, ...JSON.parse(localStorage.getItem(NK) || '{}') }; } catch (e) {}
+const keep = () => { try { localStorage.setItem(NK, JSON.stringify(night)); } catch (e) {} };
+const isDone = c => night.done[c.id] === undefined ? !!c.biet : night.done[c.id] === true;
+// còn ít giờ: chọn dạng ăn nhiều điểm nhất trên mỗi phút, vẫn giữ thứ tự học
+function route() {
+  const all = CHANG.flatMap(x => x.ids).map(i => C[i]);
+  if (night.h > 900) return new Set(all.map(c => c.id));
+  const pick = new Set(all.filter(isDone).map(c => c.id)); let left = night.h - all.filter(c => night.done[c.id] === true && !c.biet).reduce((a, c) => a + c.p, 0);
+  for (const c of all.filter(c => !isDone(c)).sort((a, b) => b.w / b.p - a.w / a.p)) if (c.p <= left) { pick.add(c.id); left -= c.p; }
+  return pick;
 }
-const weakness = (t, lv) => { const s = stat(t, lv); return s.s === 'none' ? 0.6 : 1 - s.acc + (s.n < 3 ? 0.2 : 0); };
-
-// ---------- trang chủ ----------
-function daysLeft() { const ex = L.data().exam; if (!ex) return null; const [y, m, d] = ex.split('-').map(Number); return Math.round((new Date(y, m - 1, d) - new Date(new Date().toDateString())) / 864e5); }
-function render() {
-  const s = L.data(), dl = daysLeft(); LOG = s.log;
-  $('#exam').value = s.exam || '';
-  $('#left').textContent = dl == null ? 'chưa đặt' : dl < 0 ? 'đã thi xong' : dl === 0 ? 'thi hôm nay!' : `còn ${dl} ngày`;
-  const tips = dl == null ? ['Đặt ngày thi để trạm chia lịch ôn.', 'Chưa biết bắt đầu từ đâu? Làm “Kiểm tra đầu vào” 12 câu, bản đồ chủ đề sẽ chỉ chỗ yếu.']
-    : dl <= 1 ? ['Còn ≤ 1 ngày: chỉ ôn phần dễ ăn điểm.', 'Làm “Ôn lỗi”, đọc tờ tóm tắt, rồi đi ngủ sớm. Không học thêm chủ đề mới.']
-    : dl <= 6 ? [`Còn ${dl} ngày: tập trung chủ đề màu đỏ/vàng.`, 'Mỗi ngày: “Ôn hôm nay” + 1 ải yếu nhất. Làm 1 lần thi thử trước ngày thi 2 hôm.']
-    : [`Còn ${dl} ngày: đủ thời gian học bài bản.`, 'Mỗi ngày: “Ôn hôm nay” trước, rồi 1 bài học + ải tương ứng. Thi thử 2 lần: giữa chặng và trước ngày thi.'];
-  $('#adviceHead').textContent = tips[0]; $('#advice').textContent = tips[1];
-  const due = L.due().length; $('#dueN').textContent = due ? due + ' câu đến hạn' : '';
-  const log = s.log, today = L.today();
-  const done = log.filter(e => e.d === today).length, acc = log.length ? Math.round(100 * log.filter(e => e.ok).length / log.length) : 0;
-  $('#kpi').innerHTML = `<div><b>${log.length}</b><span>câu đã làm</span></div><div><b>${acc}%</b><span>đúng</span></div><div><b>${done}</b><span>câu hôm nay</span></div><div><b>${L.queueSize()}</b><span>câu trong hàng ôn lại</span></div>${s.mocks.length ? `<div><b>${s.mocks.at(-1).score}/10</b><span>thi thử gần nhất</span></div>` : ''}`;
-  // bản đồ
-  $('#map').innerHTML = TOPICS.map(t => `<div class="trow"><div class="tname"><b>${t.name}</b><span>~${t.w}% điểm đề cuối kỳ</span></div>
-    <div class="cells">${t.levels.map((nm, i) => { const st = stat(t.id, i); return `<button class="cell s-${st.s}" data-t="${t.id}" data-l="${i}" title="${esc(nm)}" aria-label="${esc(t.name + ' ải ' + (i + 1) + ': ' + nm + ', ' + ({ ok: 'vững', mid: 'lung lay', bad: 'chưa biết', none: 'chưa làm' })[st.s])}">${i + 1}<small>${esc(nm.length > 14 ? nm.slice(0, 13) + '…' : nm)}</small></button>`; }).join('')}</div>
-    <div class="tact">${t.lessons.length ? `<a class="btn" href="hoc/${t.lessons[0]}/">📖 Học</a>` : ''}<a class="btn" href="${t.path}">Luyện →</a></div></div>`).join('');
-  $('#map').querySelectorAll('.cell').forEach(b => b.onclick = () => runSet('drill', Array.from({ length: 5 }, () => ({ topic: b.dataset.t, level: +b.dataset.l, seed: newSeed() })), `${T[b.dataset.t].name} · ${T[b.dataset.t].levels[+b.dataset.l]}`));
-  // bài học
-  $('#lessons').innerHTML = LESSONS.map(x => `<a class="lesson" href="hoc/${x.id}/"><b>📖 ${esc(x.name)}</b><span>${esc(T[x.topic] ? T[x.topic].name : '')}</span></a>`).join('');
-  // sổ lỗi
-  const wrong = log.filter(e => !e.ok);
-  const bars = (pairs, el, empty) => { const mx = Math.max(1, ...pairs.map(p => p[1])); el.innerHTML = pairs.length ? pairs.map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><u><i style="width:${100 * v / mx}%"></i></u><b>${v}</b></div>`).join('') : `<span class="sub">${empty}</span>`; };
-  const cnt = (arr, f) => { const m = {}; arr.forEach(x => { const k = f(x); if (k) m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
-  bars(cnt(wrong, e => e.cause), $('#byCause'), 'Chưa gắn nguyên nhân nào.');
-  bars(cnt(wrong, e => T[e.topic] && T[e.topic].name), $('#byTopic'), 'Chưa sai câu nào.');
-  const sure = log.filter(e => e.conf === 'sure');
-  $('#calib').innerHTML = sure.length ? `Mày bấm “chắc chắn” ${sure.length} lần, đúng <b>${sure.filter(e => e.ok).length}</b> lần (${Math.round(100 * sure.filter(e => e.ok).length / sure.length)}%). Câu chắc mà sai được ôn lại trước tiên, vì sửa được chỗ đó thì nhớ rất lâu.` : 'Chưa có dữ liệu. Độ chắc được hỏi trong “Kiểm tra đầu vào” và “Ôn hôm nay”.';
-  renderSheet(cnt(wrong, e => e.cause).slice(0, 3));
+const W = CARDS.reduce((a, c) => a + c.w, 0);
+const HOT = w => w >= 7 ? '<span class="hot">rất hay ra</span>' : w >= 4 ? '<span>hay ra</span>' : '<span>thỉnh thoảng ra</span>';
+function rDem() {
+  const rt = route(), list = CHANG.flatMap(x => x.ids).filter(i => rt.has(i)).map(i => C[i]);
+  const todo = list.filter(c => !isDone(c)), nx = todo[0], mins = todo.reduce((a, c) => a + c.p, 0), cover = Math.round(100 * list.reduce((a, c) => a + c.w, 0) / W);
+  $('#t-dem').innerHTML = `<h1>Học một đêm, đủ đi thi</h1>
+  <p class="lead">Mỗi trạm: xem clip chừng một phút, đọc thẻ cách làm, làm 3 câu. Xong thì qua trạm sau.</p>
+  <div class="seg3"><span>Tao còn</span>${[[120, '2 giờ'], [240, '4 giờ'], [999, 'cả đêm']].map(([v, t]) => `<button data-h="${v}" class="${night.h === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+  <div class="nextup">${nx ? `<small>Trạm ${list.indexOf(nx) + 1}/${list.length} · ${T[nx.t].ten}</small><h2>${nx.ten}</h2><button class="big" data-go="${nx.id}">Vào học, khoảng ${nx.p} phút →</button>` : `<h2>Xong hết lộ trình này rồi</h2><button class="big" data-mock="40">Thi thử một đề</button>`}
+    <div class="prg"><i style="width:${100 * (list.length - todo.length) / list.length}%"></i></div>
+    <small>${todo.length ? `Còn ${todo.length} trạm, khoảng ${hm(mins)}.` : 'Đã xong.'} Lộ trình này phủ chừng ${cover}% số câu từng ra trong đề cũ (ước tính).</small></div>
+  ${CHANG.map(x => { const cs = x.ids.filter(i => rt.has(i)).map(i => C[i]); if (!cs.length) return ''; const m = cs.filter(c => !isDone(c)).reduce((a, c) => a + c.p, 0);
+    return `<h2 class="chang">${x.ten}<small>${m ? hm(m) : 'xong'}</small></h2><div class="ga">${cs.map(c => `<div class="${isDone(c) ? 'xong' : night.done[c.id] === false ? 'yeu' : ''} ${c === nx ? 'nay' : ''}"><button class="tick" data-tick="${c.id}" aria-label="${isDone(c) ? 'Bỏ đánh dấu' : 'Đánh dấu đã biết'}: ${esc(c.ten)}"><i>✓</i></button><button class="go" data-go="${c.id}"><b>${c.ten}</b>${isDone(c) ? '<span>xem lại</span>' : HOT(c.w)}</button></div>`).join('')}</div>`; }).join('')}
+  <p class="lead">Biết rồi thì chạm vòng tròn để bỏ qua. AVL và Heap cơ bản đã được đánh dấu sẵn vì mày nói học xong rồi.</p>`;
 }
-$('#exam').onchange = e => { L.setExam(e.target.value); render(); };
+const queue = from => { const rt = route(), ids = CHANG.flatMap(x => x.ids).filter(i => rt.has(i)); const i = ids.indexOf(from); return [from, ...ids.slice(i + 1).filter(k => !isDone(C[k])), ...ids.slice(0, Math.max(i, 0)).filter(k => !isDone(C[k]))]; };
 
-// ---------- chọn câu ----------
-function pickTopic() { const tot = TOPICS.reduce((a, t) => a + t.w, 0); let r = Math.random() * tot; for (const t of TOPICS) { r -= t.w; if (r <= 0) return t; } return TOPICS[0]; }
-function weighted(n) { // phân bổ n câu theo trọng số đề, mỗi chủ đề ít nhất 1
-  const tot = TOPICS.reduce((a, t) => a + t.w, 0);
-  const alloc = TOPICS.map(t => ({ t, k: Math.max(1, Math.floor(n * t.w / tot)), r: (n * t.w / tot) % 1 }));
-  let sum = alloc.reduce((a, x) => a + x.k, 0);
-  alloc.sort((a, b) => b.r - a.r); for (let i = 0; sum < n; i = (i + 1) % alloc.length) { alloc[i].k++; sum++; }
-  while (sum > n) { const x = alloc.reduce((a, b) => b.k > a.k ? b : a); x.k--; sum--; }
-  const out = []; alloc.forEach(({ t, k }) => { for (let i = 0; i < k; i++) out.push({ topic: t.id, level: i % t.levels.length === 6 ? 6 : rnd(t.levels.length), seed: newSeed() }); });
+// ---------- làm đề ----------
+const card = (id, s) => ({ topic: C[id].t, card: id, s: s || newS() });
+function byWeight(cs, n) { const out = [], pool = [...cs]; while (out.length < n) { const p = pool.length ? pool : pool.push(...cs) && pool; let r = Math.random() * p.reduce((a, c) => a + c.w, 0), i = 0; while ((r -= p[i].w) > 0 && i < p.length - 1) i++; out.push(p.splice(i, 1)[0]); } return out; }
+function exam(n) { // chia theo tỉ lệ chủ đề của đề thật, trong mỗi chủ đề ưu tiên dạng hay ra
+  const tot = TOPICS.reduce((a, t) => a + t.w, 0), al = TOPICS.map(t => ({ t, k: Math.max(1, Math.floor(n * t.w / tot)), r: (n * t.w / tot) % 1 }));
+  al.sort((a, b) => b.r - a.r); let s = al.reduce((a, x) => a + x.k, 0);
+  for (let i = 0; s < n; i = (i + 1) % al.length, s++) al[i].k++;
+  while (s-- > n) al.reduce((a, b) => b.k > a.k ? b : a).k--;
+  return shuffle(al.flatMap(({ t, k }) => byWeight(CARDS.filter(c => c.t === t.id), k).map(c => card(c.id))));
+}
+const statOf = () => { const m = {}; for (const e of L.data().log) { const c = cardOf(e.topic, e.type); if (c) (m[c.id] = m[c.id] || []).push(e.ok); } return m; };
+function today() {
+  const out = L.due(6).filter(q => T[q.topic]).map(q => ({ topic: q.topic, level: q.level, seed: q.seed, card: (cardOf(q.topic, q.type) || {}).id }));
+  const m = statOf(), weak = Object.entries(m).map(([id, x]) => { x = x.slice(-4); return [id, x.filter(Boolean).length / x.length]; }).filter(x => x[1] < 0.75).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  for (const id of weak) if (out.length < 8) out.push(card(id));
+  const rest = CARDS.filter(c => !weak.includes(c.id) && (m[c.id] || c.biet)); // dạng đã học
+  for (const c of byWeight(rest.length ? rest : CARDS.filter(c => c.w >= 6), 10)) if (out.length < 10) out.push(card(c.id));
   return shuffle(out);
 }
-function todaySet() {
-  LOG = L.data().log;
-  const due = L.due(6).map(q => ({ topic: q.topic, level: q.level, seed: q.seed, again: true })).filter(q => T[q.topic]);
-  const cand = []; TOPICS.forEach(t => t.levels.forEach((_, i) => cand.push({ t: t.id, i, w: weakness(t.id, i) * (0.5 + t.w / 20) })));
-  cand.sort((a, b) => b.w - a.w);
-  const pool = cand.slice(0, 8); const out = [...due];
-  let k = 0; while (out.length < 10) { const c = pool[k++ % pool.length]; out.push({ topic: c.t, level: c.i, seed: newSeed() }); }
-  // xen kẽ chủ đề: không để 2 câu liền nhau cùng chủ đề nếu tránh được
-  const rest = shuffle(out); const res = [];
-  while (rest.length) { const i = rest.findIndex(x => !res.length || x.topic !== res.at(-1).topic); res.push(...rest.splice(i < 0 ? 0 : i, 1)); }
-  return res;
-}
-function missSet() {
-  const seen = new Set(), out = [];
-  for (const e of [...L.data().log].reverse()) { if (e.ok || e.seed == null || !T[e.topic]) continue; const k = e.topic + e.level + '.' + e.seed; if (seen.has(k)) continue; seen.add(k); out.push({ topic: e.topic, level: e.level, seed: e.seed }); if (out.length >= 10) break; }
+function misses() {
+  const seen = new Set(), out = [], { log, queue: qq } = L.data(); // câu đã đúng ở 3 ngày khác nhau thì không còn trong qq
+  for (const e of [...log].reverse()) { if (e.ok || e.seed == null || !T[e.topic] || !qq[e.topic + '.' + e.level + '.' + e.seed]) continue; const k = e.topic + e.level + '.' + e.seed; if (seen.has(k)) continue; seen.add(k); out.push({ topic: e.topic, level: e.level, seed: e.seed, card: (cardOf(e.topic, e.type) || {}).id }); if (out.length >= 15) break; }
   return out;
 }
+function rDe() {
+  const s = L.data(), due = L.due().length, ms = s.mocks.slice(-6);
+  $('#t-de').innerHTML = `<h1>Làm đề</h1>
+  <div class="duo"><button class="act main" data-mock="40"><b>Thi thử 40 câu</b><span>60 phút, như đề thật. Nộp rồi mới biết đúng sai.</span></button>
+  <button class="act" data-mock="20"><b>Nửa đề 20 câu</b><span>30 phút. Dùng khi ít giờ.</span></button>
+  <button class="act" id="bToday"><b>Ôn 10 câu trộn</b><span>${due ? `Có ${due} câu từng sai tới lúc làm lại.` : 'Trộn các dạng đã học, ưu tiên chỗ yếu.'}</span></button>
+  <button class="act" id="bMiss"><b>Làm lại câu sai</b><span>Đúng những câu mày đã sai gần đây.</span></button></div>
+  ${ms.length ? `<h2 class="sec">Điểm thi thử</h2><div class="bars">${ms.map(m => `<div class="barr"><span>${m.d.split('-').reverse().slice(0, 2).join('/')} · ${m.n} câu</span><u><i style="width:${m.score * 10}%"></i></u><b>${m.score}</b></div>`).join('')}</div>` : ''}
+  <h2 class="sec">Vào phòng thi thì nhớ</h2>
+  <div class="the"><ol><li>Lướt cả đề, câu dễ làm trước.</li><li>Quá 90 giây chưa ra thì khoanh đại, đánh dấu, đi tiếp.</li><li>Đề hỏi SAI hay KHÔNG thì gạch chân chữ đó.</li></ol></div>`;
+}
+function rChuong() {
+  const m = statOf(), ok = id => { const x = (m[id] || []).slice(-4); return x.length >= 3 && x.filter(Boolean).length / x.length >= 0.75; };
+  $('#t-chuong').innerHTML = `<h1>Theo chương</h1><p class="lead">Vào từng chương để học theo dạng hoặc đánh ải tính giờ.</p>
+  <div class="duo">${TOPICS.map(t => { const cs = CARDS.filter(c => c.t === t.id), k = cs.filter(c => ok(c.id) || isDone(c)).length; return `<a class="act" href="${t.path}"><b>${t.ten}</b><span>Khoảng ${Math.round(t.w)}% đề. Đã xong ${k}/${cs.length} dạng.</span><u class="rprog" style="border-radius:9px;overflow:hidden"><i style="width:${100 * k / cs.length}%"></i></u></a>`; }).join('')}</div>
+  <h2 class="sec">Bài học bấm từng bước <small>Dành cho lúc muốn hiểu tận gốc</small></h2>
+  <div class="duo">${LESSONS.map(x => `<a class="act" href="hoc/${x.id}/"><b>${esc(x.name)}</b></a>`).join('')}</div>`;
+}
+function rPhao() {
+  $('#t-phao').innerHTML = `<h1>Tờ phao</h1><p class="lead">Mỗi dạng một câu phải nhớ. Đọc lại trước khi vào phòng thi. <button class="plain noprint" onclick="print()">In ra giấy</button></p>
+  <div class="phao">${CHANG.map(x => `<section><h3>${x.ten}</h3><dl>${x.ids.map(i => C[i]).map(c => `<div><dt>${c.ten}</dt><dd>${c.nho}</dd></div>`).join('')}</dl></section>`).join('')}</div>`;
+}
+function rSo() {
+  const s = L.data(), log = s.log, bad = log.filter(e => !e.ok), n = {};
+  bad.forEach(e => { const c = cardOf(e.topic, e.type); if (c) n[c.id] = (n[c.id] || 0) + 1; });
+  const top = Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 8), cs = {}; bad.forEach(e => e.cause && (cs[e.cause] = (cs[e.cause] || 0) + 1));
+  const bar = (a, f) => { const mx = Math.max(...a.map(x => x[1])); return a.map(([k, v]) => `<div class="barr"><span>${f(k)}</span><u><i style="width:${100 * v / mx}%"></i></u><b>${v}</b></div>`).join(''); };
+  $('#t-so').innerHTML = `<h1>Sổ lỗi</h1>
+  <div class="nums"><div><b>${log.length}</b><span>câu đã làm</span></div><div><b>${log.length ? Math.round(100 * (log.length - bad.length) / log.length) + '%' : '–'}</b><span>đúng</span></div><div><b>${log.filter(e => e.d === L.today()).length}</b><span>câu hôm nay</span></div></div>
+  <h2 class="sec">Dạng sai nhiều nhất <small>Chạm để học lại</small></h2>
+  ${top.length ? `<div class="ga">${top.map(([k, v]) => `<div class="yeu"><span class="tick"><i></i></span><button class="go" data-go="${k}"><b>${C[k].ten}</b><span>sai ${v} lần</span></button></div>`).join('')}</div>` : '<p class="lead">Chưa sai câu nào.</p>'}
+  ${Object.keys(cs).length ? `<h2 class="sec">Sai vì đâu</h2><div class="bars">${bar(Object.entries(cs).sort((a, b) => b[1] - a[1]), esc)}</div>` : ''}
+  <h2 class="sec">Ngày thi</h2><div class="seg3"><input type="date" id="exam" value="${s.exam || ''}" aria-label="Ngày thi"><span>${dl()}</span></div>
+  <h2 class="sec">Chuyển sang máy khác <small>Tiến độ chỉ nằm trong trình duyệt này. Chép mã rồi dán ở máy kia.</small></h2>
+  <div class="seg3"><button id="bExport">Chép mã</button><button id="bImport">Dán mã</button></div>
+  <textarea id="code" class="hide" aria-label="Mã sao lưu"></textarea><div class="seg3 hide" id="impRow"><button id="bDoImp">Khôi phục</button><span id="impMsg"></span></div>`;
+  $('#exam').onchange = e => { L.setExam(e.target.value); render(); };
+  $('#bExport').onclick = async () => { const c = btoa(unescape(encodeURIComponent(JSON.stringify({ a: L.export(), b: night })))); $('#code').classList.remove('hide'); $('#code').value = c; $('#code').select(); try { await navigator.clipboard.writeText(c); $('#bExport').textContent = '✓ Đã chép'; } catch (e) { $('#bExport').textContent = 'Chép tay ô dưới'; } };
+  $('#bImport').onclick = () => { $('#code').classList.remove('hide'); $('#impRow').classList.remove('hide'); $('#code').value = ''; $('#code').focus(); };
+  $('#bDoImp').onclick = () => { try { const v = $('#code').value.trim(); let o; try { o = JSON.parse(decodeURIComponent(escape(atob(v)))); } catch (e) {} if (o && o.a) { L.import(o.a); night = { ...night, ...o.b }; keep(); } else L.import(v); $('#impMsg').textContent = '✓ Đã khôi phục'; } catch (e) { $('#impMsg').textContent = 'Mã này không đúng.'; } };
+}
+function dl() { const ex = L.data().exam; if (!ex) return 'Chưa đặt.'; const [y, m, d] = ex.split('-').map(Number), n = Math.round((new Date(y, m - 1, d) - new Date(new Date().toDateString())) / 864e5); return n < 0 ? 'Đã thi xong.' : n ? `Còn ${n} ngày.` : 'Hôm nay thi!'; }
 
-// ---------- phiên làm bài trong iframe ----------
+const TABS = [['dem', 'Một đêm', rDem], ['de', 'Làm đề', rDe], ['chuong', 'Theo chương', rChuong], ['phao', 'Tờ phao', rPhao], ['so', 'Sổ lỗi', rSo]];
+let tab = TABS.some(t => '#' + t[0] === location.hash) ? location.hash.slice(1) : 'dem';
+function render() {
+  $('#nav').innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('');
+  for (const [k, , f] of TABS) { $('#t-' + k).classList.toggle('hide', k !== tab); if (k === tab) f(); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-tab],[data-h],[data-go],[data-tick],[data-mock],#bToday,#bMiss'); if (!b) return; const d = b.dataset;
+  if (d.tab) { tab = d.tab; history.replaceState(null, '', '#' + tab); render(); scrollTo(0, 0); }
+  else if (d.h) { night.h = +d.h; keep(); render(); }
+  else if (d.tick) { night.done[d.tick] = isDone(C[d.tick]) ? null : true; keep(); render(); }
+  else if (d.go) run('dem', queue(d.go).map(id => ({ topic: C[id].t, card: id })));
+  else if (d.mock) { hoi(`Thi thử ${d.mock} câu trong ${d.mock * 1.5} phút.`, 'Bắt đầu', () => run('mock', exam(+d.mock))); }
+  else if (b.id === 'bToday') run('today', today()); else if (b.id === 'bMiss') run('miss', misses());
+});
+
+// ---------- phiên làm bài ----------
 let R = null, clk = null;
-const MODES = {
-  pre: { title: 'Kiểm tra đầu vào', fb: 1, conf: 1, skin: 'card' },
-  today: { title: 'Ôn hôm nay', fb: 1, conf: 1, skin: 'arcade', requeue: true },
-  miss: { title: 'Ôn lỗi', fb: 1, conf: 0, skin: 'arcade', requeue: true },
-  drill: { title: 'Luyện ải', fb: 1, conf: 0, skin: 'arcade' },
-  mock: { title: 'Thi thử', fb: 0, conf: 0, skin: 'sheet', mins: 60 },
-  review: { title: 'Xem lại câu', fb: 1, conf: 0, skin: 'card' },
-};
-function runSet(mode, items, sub) {
-  if (!items.length) { alert('Chưa có câu nào cho mục này. Làm vài câu trước đã!'); return; }
-  const M = MODES[mode];
-  R = { mode, M, items, i: 0, res: items.map(() => null), sub: sub || '', requeued: new Set(), t0: Date.now() };
-  $('#run').dataset.skin = M.skin; $('#run').classList.add('on'); document.body.style.overflow = 'hidden';
-  $('#rEnd').classList.add('hide'); $('#frame').classList.remove('hide');
-  $('#rSubmit').classList.toggle('hide', mode !== 'mock'); $('#rPrev').classList.toggle('hide', mode !== 'mock');
-  $('#rClock').classList.toggle('hide', !M.mins);
-  clearInterval(clk);
-  if (M.mins) { const end = Date.now() + M.mins * 60e3; clk = setInterval(() => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); $('#rClock').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; $('#rClock').classList.toggle('hot', s < 300); if (!s) submitMock(); }, 500); }
+// hộp hỏi vẽ trong trang: khung artifact chặn confirm() và alert()
+function hoi(chu, nut, lam) {
+  const b = $('#hoi'); b.querySelector('p').textContent = chu; $('#hoiCo').textContent = nut; $('#hoiKo').hidden = !lam;
+  $('#hoiCo').onclick = () => { b.close(); if (lam) lam(); }; $('#hoiKo').onclick = () => b.close(); b.showModal();
+}
+const MODES = { dem: ['Trạm'], today: ['Ôn trộn', 1], miss: ['Làm lại câu sai', 1], mock: ['Thi thử'], review: ['Xem lời giải'] };
+function run(mode, items) {
+  if (!items.length) { hoi('Chưa có câu nào. Học vài trạm trước đã.', 'Ừ'); return; }
+  R = { mode, items, i: 0, res: items.map(() => null), again: new Set(), t0: Date.now(), mins: mode === 'mock' ? items.length * 1.5 : 0 };
+  $('#run').classList.add('on'); document.body.style.overflow = 'hidden'; $('#rEnd').classList.add('hide'); $('#frame').classList.remove('hide'); $('#rNext').classList.remove('hide');
+  for (const x of ['#rSubmit', '#rPrev', '#rClock']) $(x).classList.toggle('hide', mode !== 'mock');
+  $('#rBar').className = 'rprog' + (R.mins ? ' gio' : ''); clearInterval(clk);
+  if (R.mins) { const beat = () => { const s = Math.max(0, Math.round(R.mins * 60 - (Date.now() - R.t0) / 1000)); $('#rClock').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; $('#rProg').style.width = 100 * s / (R.mins * 60) + '%'; $('#rBar').classList.toggle('hot', s < 300); if (!s) submit(); }; clk = setInterval(beat, 500); beat(); }
   load();
 }
 function load() {
-  const it = R.items[R.i], t = T[it.topic];
-  $('#rTitle').innerHTML = `${R.M.title} · câu ${R.i + 1}/${R.items.length}<small>${esc(t.name)} · ${esc(t.levels[it.level] || '')}${R.sub ? ' · ' + esc(R.sub) : ''}${it.again ? ' · ôn lại' : ''}</small>`;
-  $('#rProg').style.width = (100 * R.i / R.items.length) + '%';
-  $('#rNext').disabled = R.mode !== 'mock' && !R.res[R.i];
-  $('#rNext').textContent = R.i === R.items.length - 1 ? (R.mode === 'mock' ? 'Câu cuối' : 'Xong ✓') : (R.mode === 'mock' && !R.res[R.i] ? 'Bỏ qua →' : 'Câu tiếp →');
+  const it = R.items[R.i], t = T[it.topic], c = C[it.card], last = R.i === R.items.length - 1, mock = R.mode === 'mock';
+  $('#rTitle').innerHTML = R.mode === 'dem' ? `${c.ten}<small>${t.ten}</small>` : `Câu ${R.i + 1}/${R.items.length}<small>${mock ? `đã làm ${R.res.filter(Boolean).length}` : t.ten}</small>`;
+  if (!mock) $('#rProg').style.width = 100 * R.i / R.items.length + '%';
+  $('#rNext').disabled = !['mock', 'dem', 'review'].includes(R.mode) && !R.res[R.i];
+  $('#rNext').textContent = R.mode === 'dem' ? (last ? 'Xong' : 'Trạm sau →') : R.mode === 'review' ? 'Đóng' : mock ? (last ? 'Hết' : '▶') : last ? 'Xong' : 'Câu tiếp →';
   $('#rPrev').disabled = R.i === 0;
-  $('#frame').src = `${t.path}?one=${it.level}.${it.seed}&fb=${R.M.fb}&conf=${R.M.conf}&m=${R.mode}`;
+  const q = R.mode === 'dem' ? `tram=${c.id}` : it.seed != null ? `one=${it.level}.${it.seed}` : `card=${it.card}&s=${it.s}`;
+  $('#frame').contentWindow.location.replace(new URL(`${t.path}?${q}&fb=${mock ? 0 : 1}&conf=0&m=${R.mode}${it.show != null ? '&show=' + it.show : ''}`, location.href.split('#')[0]).href);
 }
 window.addEventListener('message', e => {
-  const m = e.data; if (!R || !m || m.dsa !== 'done') return;
-  R.res[R.i] = m; $('#rNext').disabled = false;
-  if (R.mode !== 'mock') $('#rNext').textContent = R.i === R.items.length - 1 ? 'Xong ✓' : 'Câu tiếp →';
-  // sai trong buổi ôn: quay lại cuối buổi 1 lần
-  if (R.M.requeue && !m.ok && !R.requeued.has(R.i) && R.items.length < 20) { R.requeued.add(R.i); R.items.push({ ...R.items[R.i], seed: R.items[R.i].seed, again: true }); R.res.push(null); }
+  const m = e.data; if (!R || !m || !m.dsa || e.source !== $('#frame').contentWindow) return;
+  if (m.dsa === 'exit') return close(); if (m.dsa === 'next') return next();
+  if (m.dsa === 'tram') { if (C[m.card]) { night.done[m.card] = m.ok >= 2; keep(); } return; }
+  if (m.dsa !== 'done' || R.mode === 'dem') return;
+  const it = R.items[R.i]; Object.assign(it, { level: m.level, seed: m.seed }); R.res[R.i] = m; $('#rNext').disabled = false;
+  if (R.mode === 'mock') { const i = R.i; $('#rTitle small').textContent = `đã làm ${R.res.filter(Boolean).length}`; setTimeout(() => { if (R && R.mode === 'mock' && R.i === i && i < R.items.length - 1) next(); }, 450); return; }
+  if (MODES[R.mode][1] && !m.ok && !R.again.has(it.seed) && R.items.length < 20) { R.again.add(it.seed); R.items.push({ ...it }); R.res.push(null); } // sai thì cuối buổi gặp lại
 });
-$('#rNext').onclick = () => { if (R.i < R.items.length - 1) { R.i++; load(); } else if (R.mode === 'mock') submitMock(); else endSet(); };
-$('#rPrev').onclick = () => { if (R.i > 0) { R.i--; load(); } };
-$('#rSubmit').onclick = () => { const left = R.res.filter(x => !x).length; if (!left || confirm(`Còn ${left} câu chưa làm. Nộp luôn?`)) submitMock(); };
-$('#rExit').onclick = () => { if (R && R.mode === 'mock' && !confirm('Thoát thì bài thi thử này bị hủy. Thoát?')) return; close(); };
-function close() { clearInterval(clk); R = null; $('#run').classList.remove('on'); document.body.style.overflow = ''; $('#frame').src = 'about:blank'; render(); }
-function showEnd(html) { $('#frame').classList.add('hide'); $('#frame').src = 'about:blank'; $('#rEnd').classList.remove('hide'); $('#rEnd').innerHTML = html; $('#rNext').classList.add('hide'); $('#rSubmit').classList.add('hide'); $('#rPrev').classList.add('hide'); $('#rProg').style.width = '100%'; }
-function endSet() {
-  const done = R.res.filter(Boolean), ok = done.filter(x => x.ok).length;
-  const byT = {}; R.items.forEach((it, k) => { const r = R.res[k]; if (!r) return; const o = byT[it.topic] || (byT[it.topic] = { ok: 0, n: 0 }); o.n++; o.ok += r.ok ? 1 : 0; });
-  showEnd(`<div class="big" style="margin-top:14px"><h2>${R.M.title}: đúng ${ok}/${done.length}</h2>
-   <div class="bars" style="margin:10px 0">${Object.entries(byT).map(([k, v]) => `<div class="bar"><span>${esc(T[k].name)}</span><u><i style="width:${100 * v.ok / v.n}%;background:var(--c4)"></i></u><b>${v.ok}/${v.n}</b></div>`).join('')}</div>
-   <p class="sub">${R.mode === 'pre' ? 'Bản đồ chủ đề đã cập nhật. Bắt đầu từ ô đỏ: học bài 📖 rồi luyện ải đó.' : 'Câu sai đã vào hàng ôn lại; trạm sẽ hỏi lại vào những ngày sau.'}</p>
-   <button class="pri" id="endBack">Về trạm</button></div>`);
-  $('#endBack').onclick = () => { $('#rNext').classList.remove('hide'); close(); };
+function next() { if (R.i < R.items.length - 1) { R.i++; load(); } else if (R.mode === 'mock') $('#rSubmit').click(); else if (R.mode === 'dem' || R.mode === 'review') close(); else end(); }
+$('#rNext').onclick = next; $('#rPrev').onclick = () => { if (R.i) { R.i--; load(); } };
+$('#rSubmit').onclick = () => { const k = R.res.filter(x => !x).length; k ? hoi(`Còn ${k} câu chưa làm. Nộp luôn?`, 'Nộp luôn', submit) : submit(); };
+$('#rExit').onclick = () => { if (R && R.mode === 'mock' && !R.xong) hoi('Thoát là bỏ bài thi thử này.', 'Thoát', close); else close(); };
+let ve = null; // xem một lời giải xong thì về lại bảng kết quả, khỏi mất danh sách câu sai
+function close() { clearInterval(clk); if (R && R.mode === 'review' && ve) { const f = ve; ve = null; return f(); } ve = null; R = null; $('#run').classList.remove('on'); document.body.style.overflow = ''; $('#frame').contentWindow.location.replace('about:blank'); render(); }
+const topicBars = () => { const b = {}; R.items.forEach((it, k) => { const o = b[it.topic] = b[it.topic] || [0, 0]; o[1]++; if (R.res[k] && R.res[k].ok) o[0]++; }); return `<div class="bars" style="width:100%;text-align:left">${Object.entries(b).map(([k, [a, n]]) => `<div class="barr"><span>${T[k].ten}</span><u><i style="width:${100 * a / n}%"></i></u><b>${a}/${n}</b></div>`).join('')}</div>`; };
+function finish(html) {
+  R.xong = true; if ($('#hoi').open) $('#hoi').close();
+  clearInterval(clk); $('#frame').classList.add('hide'); $('#frame').contentWindow.location.replace('about:blank'); $('#rEnd').classList.remove('hide'); $('#rEnd').scrollTop = 0;
+  for (const x of ['#rNext', '#rSubmit', '#rPrev', '#rClock']) $(x).classList.add('hide');
+  $('#rTitle').textContent = 'Kết quả'; $('#rProg').style.width = '100%';
+  const items = R.items, res = R.res, bad = items.map((it, k) => ({ it, r: res[k], k })).filter(x => !x.r || !x.r.ok);
+  $('#rEnd').innerHTML = `<div class="cheat end">${html}${bad.length ? `<h3>Câu sai</h3><div class="saiw">${bad.map(({ it, r, k }) => `<div><b>${C[it.card] ? C[it.card].ten : T[it.topic].ten}<small>câu ${k + 1}${r ? '' : ', bỏ trống'}</small></b><button class="plain" data-rv="${k}">Lời giải</button>${C[it.card] ? `<button class="plain" data-go="${it.card}">Học lại</button>` : ''}</div>`).join('')}</div>` : ''}<button class="big" id="eb">Về trạm</button></div>`;
+  $$('[data-rv]').forEach(b => b.onclick = () => { const k = +b.dataset.rv, cu = R, y = $('#rEnd').scrollTop; ve = null; run('review', [{ ...items[k], show: res[k] ? res[k].j : -1 }]); ve = () => { R = cu; finish(html); $('#rEnd').scrollTop = y; }; });
+  $('#eb').onclick = close;
 }
-function submitMock() {
-  clearInterval(clk);
+function end() { const d = R.res.filter(Boolean), ok = d.filter(x => x.ok).length; finish(`<h2>${MODES[R.mode][0]}</h2><div class="diem${ok * 2 < d.length ? ' kem' : ''}">${ok}/${d.length}</div>${topicBars()}`); }
+function submit() {
   const n = R.items.length, ok = R.res.filter(x => x && x.ok).length, score = Math.round(100 * ok / n) / 10;
-  const byT = {}; R.items.forEach((it, k) => { const o = byT[it.topic] || (byT[it.topic] = { ok: 0, n: 0 }); o.n++; o.ok += R.res[k] && R.res[k].ok ? 1 : 0; });
-  const wrong = R.items.map((it, k) => ({ it, r: R.res[k], k })).filter(x => !x.r || !x.r.ok);
   L.addMock({ d: L.today(), score, ok, n, mins: Math.round((Date.now() - R.t0) / 60000) });
-  const cOpts = ['<option value="">— sai vì… —</option>', ...L.CAUSES.map(c => `<option>${c}</option>`)].join('');
-  showEnd(`<div class="big" data-skin="sheet" style="margin-top:14px"><h2>Thi thử: ${score}/10 điểm (${ok}/${n} câu)</h2>
-   <div class="bars" style="margin:10px 0">${Object.entries(byT).map(([k, v]) => `<div class="bar"><span>${esc(T[k].name)}</span><u><i style="width:${100 * v.ok / v.n}%;background:var(--c4)"></i></u><b>${v.ok}/${v.n}</b></div>`).join('')}</div>
-   <h3>Phân tích bài thi (exam wrapper)</h3><p class="sub">Gắn nguyên nhân cho từng câu sai, trạm sẽ gợi ý việc cần sửa lần sau. Bấm “Xem lời giải” để làm lại câu đó.</p>
-   <div class="res-wrong">${wrong.map(({ it, r, k }) => `<div class="it"><b>Câu ${k + 1} · ${esc(T[it.topic].name)} · ${esc(T[it.topic].levels[it.level])}</b><span class="sub" style="margin:0">${r ? 'Chọn sai' : 'Bỏ trống'}</span>
-     <div class="row"><select data-id="${r ? r.id : ''}" data-k="${k}" aria-label="Nguyên nhân sai câu ${k + 1}">${cOpts}</select><button data-rv="${k}">Xem lời giải</button></div></div>`).join('') || '<b>Không sai câu nào. Đỉnh!</b>'}</div>
-   <div class="panel" style="margin-top:12px"><h3>Lần sau làm khác đi</h3><ul class="advice" id="adv"><li>Gắn nguyên nhân cho các câu sai để thấy gợi ý.</li></ul></div>
-   <button class="pri" id="endBack" style="margin-top:12px">Về trạm</button></div>`);
-  const FIX = { 'hiểu sai khái niệm': 'Học lại bài 📖 của chủ đề sai nhiều nhất trước khi luyện tiếp.', 'chọn sai cách/công thức': 'Đọc bí kíp đầu mỗi ải; trước khi giải, tự hỏi “dạng này dùng quy tắc nào?”.', 'sai một bước': 'Giải trên bảng ✎ Nháp, chạy Bước ▶ để so từng bước với máy.', 'tính nhầm': 'Dùng máy tính trong bảng nháp, viết từng phép ra chứ đừng nhẩm.', 'đọc sai đề': 'Gạch chân từ khóa (Max/Min, 0-index, sau k bước…) trước khi làm.', 'không kịp giờ': 'Câu nào quá 2 phút thì bỏ qua, làm câu dễ trước rồi quay lại.', 'quên kiến thức': 'Làm “Ôn hôm nay” mỗi ngày, và đọc tờ tóm tắt trước khi ngủ.' };
-  const upd = () => { const m = {}; document.querySelectorAll('.res-wrong select').forEach(s => { if (s.value) m[s.value] = (m[s.value] || 0) + 1; }); const top = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 3); if (top.length) $('#adv').innerHTML = top.map(([c, v]) => `<li><b>${c}</b> (${v} câu): ${FIX[c]}</li>`).join(''); };
-  document.querySelectorAll('.res-wrong select').forEach(s => s.onchange = () => { if (s.dataset.id) L.setCause(+s.dataset.id, s.value); upd(); });
-  const mockItems = R.items;
-  document.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { const it = mockItems[+b.dataset.rv]; $('#rNext').classList.remove('hide'); runSet('review', [{ ...it }], 'câu ' + (+b.dataset.rv + 1) + ' của bài thi thử'); });
-  $('#endBack').onclick = () => { $('#rNext').classList.remove('hide'); close(); };
+  finish(`<h2>Thi thử</h2><div class="diem${score < 5 ? ' kem' : ''}">${score}</div><p>Đúng ${ok}/${n} câu, ${Math.round((Date.now() - R.t0) / 60000)} phút.</p>${topicBars()}`);
 }
-$('#bToday').onclick = () => runSet('today', todaySet());
-$('#bPre').onclick = () => runSet('pre', weighted(12));
-$('#bMock').onclick = () => { if (confirm('Thi thử 40 câu trong 60 phút, không báo đúng sai cho tới khi nộp. Bắt đầu?')) runSet('mock', weighted(40)); };
-$('#bMiss').onclick = () => runSet('miss', missSet());
-
-// ---------- tờ tóm tắt ----------
-const SHEET = [{"topic": "graph", "title": "Đồ thị", "items": ["Ma trận phẳng: chỉ số k = u·n + v ⇒ hàng u = ⌊k/n⌋, cột v = k mod n.", "Dùng Queue (FIFO), xét các đỉnh kề theo thứ tự tăng dần.", "DFS đệ quy: đi sâu vào hàng xóm NHỎ NHẤT chưa thăm trước.", "Kahn: luôn lấy đỉnh có in-degree == 0 NHỎ NHẤT ra trước; nếu kẹt khi order.length < n ⇒ có chu trình.", "Dijkstra: mỗi bước chốt đỉnh chưa xét có dist nhỏ nhất (bằng nhau chọn đỉnh nhỏ hơn).", "Kruskal: sắp cạnh theo (w, u+v) tăng dần; bỏ cạnh có 2 đầu cùng nhóm DSU; dừng ngay khi đủ n−1 cạnh.", "C++ BFS: nhớ visited[i] = true ngay sau q.push(i) và wm[v][j] != 0 && !visited[j]."]}, {"topic": "bst", "title": "Cây nhị phân & BST", "items": ["Preorder (NLR): gốc đứng ĐẦU.", "Quy ước BK: cây 1 nút (lá) cao 1, cây rỗng cao 0.", "Preorder chỉ gốc ở ĐẦU; Postorder chỉ gốc ở CUỐI.", "Nhỏ hơn đi trái, lớn hơn đi phải; mỗi khóa mới luôn rơi xuống làm LÁ mới.", "Mỗi nút kiểm tra trên đường từ gốc tính 1 phép so sánh (cả nút tìm thấy hay lá cuối).", "0 con (lá): cắt bỏ luôn. 1 con: nối thẳng con duy nhất đó lên.", "Đường tìm BST: mỗi lần rẽ phải từ x thì mọi nút sau phải > x; rẽ trái từ y thì mọi nút sau phải < y."]}, {"topic": "avl", "title": "Cây AVL", "items": ["Lá cao 1, cây rỗng cao 0 (slide BK).", "Chỉ nút trên ĐƯỜNG ĐI từ gốc tới nút mới mới đổi chiều cao.", "Từ nút lệch nhìn 2 bước rẽ xuống phía nút mới: 2 chữ cái đó là tên ca.", "Lấy 3 nút: nút lệch, con, cháu (trên đường chèn).", "Đặt như BST → tìm nút lệch thấp nhất → trung vị lên.", "Chỉ vẽ lại cây ở dấu ✗. Còn lại thêm lá vào là xong.", "Hỏi level 2 thì chỉ cần 3 tầng đầu của cây cuối."]}, {"topic": "heap", "title": "Heap", "items": ["Mảng 0-index: gốc [0], con trái 2i+1, con phải 2i+2, cha ⌊(i−1)/2⌋.", "Đặt khóa mới vào cuối mảng (chỉ số n) — bước đặt này chưa tính là swap.", "Mỗi khóa được đặt vào cuối mảng hiện tại rồi reheapUp ngay lập tức.", "Xóa gốc: lấy a[0] ra, đưa phần tử CUỐI lên [0], giảm kích thước đi 1, rồi reheapDown(0).", "Các lá từ ⌊n/2⌋..n−1 tự là heap; bắt đầu từ nút trong cuối i = ⌊n/2⌋ − 1 lùi về 0.", "HeapSort tăng dần dùng Max-Heap: mỗi lượt đổi a[0] với cuối vùng heap, KHÓA phần đã chốt lại, rồi reheapDown(0).", "Điền code 0-index: phải kiểm biên 2*i+2 < n trước khi truy cập mảng!"]}, {"topic": "base", "title": "Nền tảng: tìm kiếm, sắp xếp, list", "items": ["Bỏ hằng số nhân và số hạng bậc nhỏ: log^c n < √n < n < n log n < n² < n³ < 2ⁿ.", "addHead đảo ngược thứ tự chèn; addTail giữ nguyên; số bước DLL từ u→v là |u−v|.", "0-index, mid = ⌊(low + high)/2⌋. Soi kỹ while (low <= high) hay while (low < high)!", "Jump Search foo2: pha nhảy a[min(step, n) − 1] < x + pha đi bộ a[prev] < x + chốt a[prev] == x.", "N phần tử 0-index: pivot = a[⌊N/2⌋] — cất tạm sang trái [0].", "ShellSort step = h: tách h nhóm theo chỉ số (i mod h), sắp xếp từng nhóm rồi trả ĐÚNG về chỉ số cũ!", "Soi kỹ điều kiện dừng (< vs <=), dấu < hay >, ép kiểu float trong C++ và biến % capacity."]}, {"topic": "btree", "title": "B-Tree & Splay", "items": ["Nút ≠ gốc: tối thiểu ⌈m/2⌉ − 1 khóa và tối đa m − 1 khóa; số con từ ⌈m/2⌉ đến m.", "Bậc m=3 chứa tối đa 2 khóa/nút; khi nhận khóa thứ 3 thì tách đôi và đẩy khóa giữa lên cha.", "Quy ước BK khi tràn m khóa: đẩy khóa tại chỉ số 0-based ⌈m/2⌉ − 1 lên cha.", "Khóa ở nút trong: thay bằng khóa LỚN NHẤT của cây con trái (predecessor), rồi xử lý ở lá.", "B+Tree: mọi khóa dữ liệu đều ở tầng lá, các lá nối tuần tự; tách lá ở ⌊m/2⌋ và CHÉP khóa đầu lá phải lên cha.", "Thẳng hàng (Zig-Zig / Zag-Zag): QUAY CẠNH CHA–ÔNG (P–Q) TRƯỚC, rồi mới quay N–P!", "Xóa Splay bottom-up (231-Q27): splay(k) lên gốc → tách L/R → splay(max(L)) làm gốc L → nối R vào phải."]}, {"topic": "hash", "title": "Bảng băm", "items": ["Chia dư: h(k) = k mod m (luôn nằm trong 0..m−1).", "Đụng độ xảy ra khi k₁ ≠ k₂ nhưng h(k₁) = h(k₂).", "Đụng thì bước sang phải từng ô (+1), đụng đáy m−1 thì vòng về 0.", "Quy ước BK dùng cộng dương: h(k,i) = (h(k) + i²) mod m (hoặc đề ghi rõ c₂i²).", "Chỉ cần tính h₂(k) khi khóa bị đụng ở lần thử đầu i = 0.", "Tìm kiếm thất bại dừng ngay khi gặp ô TRỐNG (_), nhớ đếm cả ô trống vừa kiểm tra.", "Câu lý thuyết: Linear → Primary clustering; Quadratic → Secondary clustering; Double hashing tránh cả hai."]}];
-function renderSheet(topCauses) {
-  const FIX = { 'hiểu sai khái niệm': 'học lại bài 📖 trước khi làm tiếp', 'chọn sai cách/công thức': 'trước khi giải, hỏi “dạng này dùng quy tắc nào?”', 'sai một bước': 'giải trên ✎ Nháp, so từng bước với Bước ▶', 'tính nhầm': 'viết từng phép ra, dùng máy tính bảng nháp', 'đọc sai đề': 'gạch chân Max/Min, 0-index, “sau k bước”', 'không kịp giờ': 'quá 2 phút thì bỏ qua, quay lại sau', 'quên kiến thức': '“Ôn hôm nay” mỗi ngày + đọc tờ này' };
-  $('#sheet').innerHTML = SHEET.filter(x => T[x.topic]).map(x => `<div class="sec"><h3>${esc(x.title)}</h3><ul>${x.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`).join('')
-    + `<div class="sec"><h3>Lỗi của chính mày</h3><ul>${topCauses.length ? topCauses.map(([c, v]) => `<li><b>${c}</b> (${v}): ${FIX[c] || ''}</li>`).join('') : '<li>Chưa gắn nguyên nhân sai nào. Chạm “Sai vì…” dưới lời giải để tờ này tự điền.</li>'}</ul></div>`;
-}
-$('#bPrint').onclick = () => window.print();
-
-// ---------- sao lưu ----------
-$('#bExport').onclick = async () => { const c = L.export(); $('#code').classList.remove('hide'); $('#code').value = c; $('#code').select(); try { await navigator.clipboard.writeText(c); $('#bExport').textContent = '✓ Đã chép mã'; } catch (e) { $('#bExport').textContent = 'Chép mã trong ô bên dưới'; } };
-$('#bImport').onclick = () => { $('#code').classList.remove('hide'); $('#impRow').classList.remove('hide'); $('#code').value = ''; $('#code').focus(); };
-$('#bDoImp').onclick = () => { try { L.import($('#code').value); $('#impMsg').textContent = '✓ Đã khôi phục'; render(); } catch (e) { $('#impMsg').textContent = '✗ Mã không hợp lệ'; } };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && R && R.mode !== 'mock') close(); });
 window.addEventListener('storage', () => { if (!R) render(); });
 render();

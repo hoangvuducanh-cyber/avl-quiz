@@ -70,6 +70,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:12px}
 .cta-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:var(--r-pill);background:var(--acc);color:var(--onacc);font:800 16px var(--bf);text-decoration:none;box-shadow:var(--sh)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+select{-webkit-appearance:none!important;appearance:none!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231b1b2b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center!important;color:#1b1b2b!important;font-size:16px!important;padding-right:30px!important}
 </style>
 </head>
 <body>
@@ -2012,9 +2013,33 @@ if (typeof document !== 'undefined') {
   const state = { preset: LESSON.PRESETS[0], algo: 'kruskal', data: null, step: 0, timer: null, pred: false, answered: {}, wsTab: 'dijkVsMst', wsStep: 0, demos: LESSON.buildWrongDemos() };
   const fK = v => v >= GR.INF / 2 ? '∞' : String(v);
 
+function weightSpots(edges, C, directed) {
+  const rev = new Set(edges.map(e => `${e[0]}-${e[1]}`));
+  const seg = (px, py, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - a.x - t * dx, py - a.y - t * dy); };
+  const at = ([u, v], t) => {
+    const a = C[u], b = C[v]; if (!(directed && rev.has(`${v}-${u}`))) return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, cx = (a.x + b.x) / 2 - (b.y - a.y) / len * 22, cy = (a.y + b.y) / 2 + (b.x - a.x) / len * 22, r = 1 - t;
+    return { x: r * r * a.x + 2 * r * t * cx + t * t * b.x, y: r * r * a.y + 2 * r * t * cy + t * t * b.y };
+  };
+  const P = edges.map(e => at(e, 0.5));
+  for (let pass = 0; pass < 3; pass++) edges.forEach((e, i) => {
+    let best = -1;
+    for (const t of [0.5, 0.44, 0.56, 0.38, 0.62, 0.33, 0.67, 0.28, 0.72, 0.24, 0.76]) {
+      const p = at(e, t); let s = 0;
+      const dl = Math.min(...P.map((q, j) => j === i ? 9 : Math.max(Math.abs(q.x - p.x) / 27, Math.abs(q.y - p.y) / 23)));
+      const dn = Math.min(...C.map(c => Math.hypot(c.x - p.x, c.y - p.y) / 33));
+      const de = Math.min(...edges.map((q, j) => j === i ? 9 : seg(p.x, p.y, C[q[0]], C[q[1]]) / 14));
+      s = 4 * Math.min(1, dl) + 3 * Math.min(1, dn) + 1.5 * Math.min(1, de) - Math.abs(t - 0.5) * 0.2;
+      if (s > best + 1e-9) { best = s; P[i] = p; }
+    }
+  });
+  return P;
+}
+
   function drawUndir(n, edges, coords, hlN = {}, hlE = {}) {
     const W = 420, H = 245;
     let s = '';
+    const spots = weightSpots(edges, coords, false); let k = 0, lab = ''; // số trên cạnh né nhau, né đỉnh
     for (const [u, v, w] of edges) {
       const a = coords[u], b = coords[v];
       const r = hlE[`${u}-${v}`] || hlE[`${v}-${u}`] || '';
@@ -2022,10 +2047,11 @@ if (typeof document !== 'undefined') {
       const sw = r ? 4 : 2;
       const dash = r === 'bad' ? 'stroke-dasharray="6 4"' : '';
       s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${st}" stroke-width="${sw}" ${dash}/>`;
-      const lx = (a.x + b.x) / 2, ly = (a.y + b.y) / 2;
-      s += `<rect x="${lx - 12}" y="${ly - 10}" width="24" height="20" rx="6" fill="var(--cellbg)" stroke="${st}" stroke-width="1.4"/>`;
-      s += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="12" font-weight="800" font-family="JetBrains Mono,monospace" fill="var(--sink)">${w}</text>`;
+      const { x: lx, y: ly } = spots[k++];
+      lab += `<rect x="${lx - 12}" y="${ly - 10}" width="24" height="20" rx="6" fill="var(--cellbg)" stroke="${st}" stroke-width="1.4"/>`;
+      lab += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="12" font-weight="800" font-family="JetBrains Mono,monospace" fill="var(--sink)">${w}</text>`;
     }
+    s += lab;
     for (let i = 0; i < n; i++) {
       const { x, y } = coords[i], r = hlN[i] || '';
       let fill = 'var(--cellbg)', tc = 'var(--sink)', st = 'var(--sline)';

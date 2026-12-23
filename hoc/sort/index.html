@@ -147,6 +147,7 @@ tr.on{background:var(--hl);font-weight:700}
 .quiz-opts button.no{background:#c81e1e;color:#fff;border-color:#c81e1e}
 .cta-link{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:var(--r-pill);background:var(--acc);color:var(--onacc);text-decoration:none;font:800 16px var(--bf);justify-self:start}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+select{-webkit-appearance:none!important;appearance:none!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231b1b2b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center!important;color:#1b1b2b!important;font-size:16px!important;padding-right:30px!important}
 </style>
 </head>
 <body>
@@ -320,7 +321,7 @@ tr.on{background:var(--hl);font-weight:700}
     <ol class="recap-list">
       <li><b>QuickSort (0-index):</b> chọn <code>pivot = a[⌊N/2⌋]</code>, cất sang <code>[0]</code>, quét <code>i</code> tìm <code>≥ pivot</code> và <code>j</code> tìm <code>≤ pivot</code>, cuối cùng trả pivot về <code>[j]</code>. Sau 1 lượt, 2 nửa vẫn chưa tự sắp hết!</li>
       <li><b>ShellSort step = h:</b> mỗi nhóm gồm các phần tử cách đều <code>h</code> chỉ số (<code>i mod h</code>), sắp xếp nội bộ rồi trả về đúng các chỉ số cũ.</li>
-      <li><b>Độ phức tạp &amp; Stable:</b> <b>HeapSort</b> mọi trường hợp đều là <code>O(n log n)</code>; chỉ <b>Insertion</b> và <b>Merge</b> là <b>stable</b>.</li>
+      <li><b>Độ phức tạp &amp; Stable:</b> <b>HeapSort</b> mọi trường hợp đều là <code>O(n log n)</code>; trong bảng trên chỉ <b>Insertion</b> và <b>Merge</b> là <b>stable</b> (ngoài bảng: Bubble cũng stable).</li>
     </ol>
     <div id="recall-quiz" style="display:grid;gap:12px"></div>
     <a class="cta-link" href="../../base/">Luyện đề ngay →</a>

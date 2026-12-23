@@ -582,6 +582,7 @@ tr.now{outline:2px solid var(--acc)}
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
 }
+select{-webkit-appearance:none!important;appearance:none!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231b1b2b' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center!important;color:#1b1b2b!important;font-size:16px!important;padding-right:30px!important}
 </style>
 </head>
 <body>
@@ -2391,7 +2392,7 @@ const LESSON = (() => {
     demoBuild.push({
       rArr: [...rBu], wArr: [...wBu],
       rHl: { swap: [2, 5] }, wHl: { i: 2 },
-      rMsg: '<b>Hoàn tất đúng (i=0):</b> Đẩy 10 xuống qua 70 và 60 → [70, 50, 60, 40, 20, 30, 10] (0 vi phạm!).',
+      rMsg: '<b>Hoàn tất đúng (i=0):</b> Đẩy 10 xuống qua 70 và 60 → [70, 50, 60, 40, 20, 10, 30] (0 vi phạm!).',
       wMsg: '<b>Kết thúc sai (i=2):</b> Nút [2]=70 đã lớn hơn con nên dừng luôn! Mảng còn tới 2 vi phạm đỏ tại gốc [0]=30.',
     });
 

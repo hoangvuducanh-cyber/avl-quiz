@@ -931,7 +931,7 @@ if (typeof module !== 'undefined') module.exports = A;
   const PRESETS = [
     { id: 'all4', label: 'Đủ 4 kiểu xoay (LL, RR, RL, LR)', keys: [40, 20, 10, 60, 70, 50, 55, 15, 18] },
     { id: 'lr', label: 'Ca xoay kép LR', keys: [30, 10, 20] },
-    { id: 'twoz', label: 'Lệch 2 nút (chọn thấp nhất)', keys: [50, 30, 70, 20, 40, 10, 5] },
+    { id: 'twoz', label: 'Lệch 3 nút (chọn thấp nhất)', keys: [50, 30, 70, 20, 40, 60, 10, 5] },
     { id: 'no_rot', label: 'Ca biên: không cần xoay', keys: [40, 20, 60, 10, 30, 50, 70] },
   ];
 
@@ -1136,8 +1136,8 @@ if (typeof module !== 'undefined') module.exports = A;
 
   // Dữ liệu Đúng và Sai song song
   function buildCompareTabs() {
-    // Tab 0: Lỗi xoay ở nút lệch cao nhất (gốc 50) thay vì thấp nhất (30) trên [50,30,70,20,40,10] + chèn 5
-    const base0 = E.build([50, 30, 70, 20, 40, 10]);
+    // Tab 0: Lỗi xoay ở nút lệch cao nhất (gốc 50) thay vì thấp nhất (20) trên [50,30,70,20,40,60,10] + chèn 5
+    const base0 = E.build([50, 30, 70, 20, 40, 60, 10]);
     const a0 = E.analyze(base0, 5);
     const wrong0 = E.rotR(E.cl(a0.b)); // xoay nhầm tại gốc 50
 
@@ -1156,12 +1156,12 @@ if (typeof module !== 'undefined') module.exports = A;
             bad: { tree: E.cl(base0), hl: {}, msg: 'Cây ban đầu giống hệt bên trái.' }
           },
           {
-            ok: { tree: E.cl(a0.b), hl: { 5: 'new', 30: 'bad', 50: 'bad' }, msg: 'Chèn 5: cả <b>30</b> (BF=+2) và <b>50</b> (BF=+2) đều lệch. Bản đúng chọn <b>30 (thấp nhất)</b>.' },
-            bad: { tree: E.cl(a0.b), hl: { 5: 'new', 30: 'bad', 50: 'bad' }, msg: 'Chèn 5: cả 30 và 50 đều có BF=+2. Bản sai vội chọn <b>gốc 50 (cao nhất)</b>.' }
+            ok: { tree: E.cl(a0.b), hl: { 5: 'new', 20: 'bad', 30: 'bad', 50: 'bad' }, msg: 'Chèn 5: cả <b>20</b>, <b>30</b> và <b>50</b> đều có BF=+2. Bản đúng chọn <b>20 (thấp nhất)</b>.' },
+            bad: { tree: E.cl(a0.b), hl: { 5: 'new', 20: 'bad', 30: 'bad', 50: 'bad' }, msg: 'Chèn 5: cả 20, 30 và 50 đều có BF=+2. Bản sai vội chọn <b>gốc 50 (cao nhất)</b>.' }
           },
           {
-            ok: { tree: E.cl(a0.after), hl: { 20: 'mid' }, msg: 'Quay phải tại 30 (20 lên thay). Kết quả: cả cây cân bằng sạch (mọi |BF| ≤ 1)!' },
-            bad: { tree: wrong0, hl: { 30: 'bad', 50: 'path' }, msg: 'Quay phải tại gốc 50: nút <b>30 vẫn lệch BF=+2</b>, không cân bằng được nhánh dưới!' }
+            ok: { tree: E.cl(a0.after), hl: { 10: 'mid' }, msg: 'Quay phải tại 20 (10 lên thay). Kết quả: cả cây cân bằng sạch (mọi |BF| ≤ 1)!' },
+            bad: { tree: wrong0, hl: { 20: 'bad', 50: 'path' }, msg: 'Quay phải tại gốc 50: nút <b>20 vẫn lệch BF=+2</b>, không cân bằng được nhánh dưới!' }
           }
         ]
       },
@@ -1196,7 +1196,7 @@ if (typeof module !== 'undefined') module.exports = A;
       { label: 'Màn 2', base: [30, 10, 50, 70], ins: 80 },
       { label: 'Màn 3', base: [50, 20, 70, 10, 30], ins: 25 },
       { label: 'Màn 4', base: [30, 10, 60, 50, 70], ins: 45 },
-      { label: 'Màn 5', base: [50, 30, 70, 20, 40, 10], ins: 5 },
+      { label: 'Màn 5', base: [50, 30, 70, 20, 40, 60, 10], ins: 5 },
       { label: 'Màn 6', base: [40, 20, 60, 10, 50], ins: 30 },
     ].map(c => {
       const t = E.build(c.base);
