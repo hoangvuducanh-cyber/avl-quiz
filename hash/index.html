@@ -576,6 +576,7 @@ code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
 .tl{display:grid;gap:12px;justify-items:start;margin-top:14px}.tl p,.tl h3{margin:0}.tl h3{font-size:17px}.tl .vi,.tl .opts{width:100%}.tl .opts{margin:0}
 .tl .big{margin:0}
 #mau2{grid-column:1/-1;justify-content:center;font:700 16px "Be Vietnam Pro",system-ui,sans-serif}
+.xoa-gach{position:absolute;z-index:2;min-height:44px;width:146px;padding:0 10px;border:1.5px solid var(--brick-ink);border-radius:10px;background:var(--card);color:var(--brick-ink);font-family:inherit;font-weight:700;font-size:14px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2969,7 +2970,7 @@ const PALM = (() => {
   addEventListener('touchstart', e => { if (busy() && [...e.changedTouches].every(q => q.touchType !== 'stylus') && [...hand.values()].some(h => h.palm)) drop(e); }, { capture: true, passive: false });
   addEventListener('click', e => { if (lift.some(p => now() - p.t < 500 && Math.hypot(p.x - e.clientX, p.y - e.clientY) < 45)) drop(e); }, true);
   addEventListener('DOMContentLoaded', paint); if (document.body) paint();
-  return { only: () => mode === '1', toggle: () => set(mode === '1' ? '0' : '1'), on: f => { subs.push(f); f(); } };
+  return { co: () => mode !== null, only: () => mode === '1', toggle: () => set(mode === '1' ? '0' : '1'), on: f => { subs.push(f); f(); } };
 })();
 
 // ---------- bảng nháp: Bảng băm kéo thả + Vẽ tay (giữ nguyên khung & Vẽ tay của AVL) ----------
@@ -3422,7 +3423,18 @@ const Draft = (() => {
   let cur = null, two = null;
   const fingers = new Map(), past = [];
   const snap = () => { past.push(D.strokes.slice()); if (past.length > 80) past.shift(); };
-  const undo = () => { if (past.length) { D.strokes = past.pop(); cur = null; redraw(); } };
+  const undo = () => { boGach(); if (past.length) { D.strokes = past.pop(); cur = null; redraw(); } };
+  const boTay = () => { if (!cur?.finger) return; if (!cur.erase || cur.saved) D.strokes = past.pop() || D.strokes; cur = null; redraw(); };
+  // gạch zíc-zắc không bao giờ tự xóa (từng nuốt mất số 8, số 0): chỉ hiện nút, bấm mới xóa, viết tiếp thì nút tự mất
+  let gach = null;
+  const boGach = () => { if (gach) { clearTimeout(gach.hen); gach.remove(); gach = null; } };
+  function hoiGach(p, nan) {
+    boGach(); gach = document.createElement('button'); gach.className = 'xoa-gach'; gach.textContent = '⌫ Xóa chỗ gạch';
+    const xs = p.map(q => q[0]), top = Math.min(...p.map(q => q[1])), day = Math.max(...p.map(q => q[1]));
+    gach.style.left = Math.max(4, Math.min(cv.clientWidth - 150, (Math.min(...xs) + Math.max(...xs)) / 2 - 73)) + 'px'; gach.style.top = (top > 58 ? top - 54 : day + 10) + 'px';
+    gach.onclick = () => { boGach(); D.strokes = D.strokes.filter(s => !nan.includes(s)); redraw(); }; // lịch sử đã lưu lúc đặt bút gạch, hoàn tác là về lại đủ nét
+    gach.hen = setTimeout(boGach, 6000); cv.parentNode.append(gach);
+  }
   function fit() {
     const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
     if (!r.width) return;
@@ -3457,28 +3469,26 @@ const Draft = (() => {
   function isScratch(p) {
     if (p.length < 8) return false;
     const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
-    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), v = w >= h ? xs : ys, size = Math.max(w, h);
+    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), v = w >= h ? xs : ys, min = Math.max(12, Math.max(w, h) * 0.5);
     let dir = 0, edge = v[0], turns = 0;
     for (const x of v) {
-      if (!dir) { if (Math.abs(x - edge) > 8) { dir = Math.sign(x - edge); edge = x; } }
-      else if ((x - edge) * dir > 0) edge = x;
-      else if (Math.abs(x - edge) > 8) { turns++; dir = -dir; edge = x; }
+      if (dir && (x - edge) * dir > 0) edge = x;
+      else if (Math.abs(x - edge) > min) { if (dir) turns++; dir = Math.sign(x - edge); edge = x; }
     }
-    let len = 0; for (let i = 1; i < p.length; i++) len += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-    return turns >= 4 && len > size * 2.8;
+    return turns >= 5;
   }
   const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   for (const t of ['touchstart', 'touchmove', 'touchend']) cv.addEventListener(t, e => e.preventDefault(), { passive: false });
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    if (e.pointerType === 'pen') { fingers.clear(); two = null; if (cur?.finger) { D.strokes = past.pop() || []; cur = null; redraw(); } } // tay chạm trước bút: bỏ vệt của tay
+    e.preventDefault(); if (e.pointerType !== 'touch' || !PALM.only()) boGach();
+    if (e.pointerType === 'pen') { fingers.clear(); two = null; boTay(); } // tay chạm trước bút: bỏ vệt của tay
     else if (e.pointerType === 'touch' && PALM.only()) return; // giấy chỉ nhận bút: tì tay không vẽ, không hoàn tác
     const box = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
     if (cv.width !== Math.round(box.width * dpr) || cv.height !== Math.round(box.height * dpr)) fit();
     if (e.pointerType === 'touch') {
       fingers.set(e.pointerId, pt(e));
-      if (fingers.size === 2) { two = { t: performance.now(), moved: false }; if (cur?.finger) { D.strokes = past.pop() || []; cur = null; redraw(); } }
+      if (fingers.size === 2) { two = { t: performance.now(), moved: false }; boTay(); }
       if (fingers.size > 1) return;
     }
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
@@ -3496,15 +3506,15 @@ const Draft = (() => {
   });
   const end = e => {
     if (fingers.delete(e.pointerId) && !fingers.size && two) {
-      if (!two.moved && performance.now() - two.t < 350 && e.type === 'pointerup') undo();
+      if (!two.moved && !PALM.co() && performance.now() - two.t < 350 && e.type === 'pointerup') undo();
       two = null;
     }
     if (!cur || cur.id !== e.pointerId) return;
-    if (e.type === 'pointercancel' && cur.finger && !cur.erase) { D.strokes = past.pop() || []; cur = null; redraw(); return; } // vệt của tay tì, không phải nét viết
+    if (e.type === 'pointercancel' && cur.finger && !cur.erase) return boTay(); // vệt của tay tì, không phải nét viết
     if (!cur.erase && isScratch(cur.p)) {
       const pts = cur.p.slice(1).flatMap((q, i) => dense(cur.p[i], q));
-      const left = D.strokes.filter(s => s !== cur.stroke && !touches(pts, s, 9));
-      if (left.length < D.strokes.length - 1) { D.strokes = left; redraw(); }
+      const nan = D.strokes.filter(s => s === cur.stroke || touches(pts, s, 9));
+      if (nan.length > 1) hoiGach(cur.p, nan);
     }
     cur = null;
   };
@@ -3514,7 +3524,7 @@ const Draft = (() => {
   g('ers').onclick = () => { D.erase = !D.erase; g('ers').classList.toggle('on', D.erase); sheet.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', !D.erase && x.dataset.c === D.pen)); };
   g('pUnd').onclick = undo;
   g('pOnly').onclick = PALM.toggle; PALM.on(() => { g('pOnly').classList.toggle('on', PALM.only()); g('pOnly').setAttribute('aria-pressed', PALM.only()); });
-  g('pClr').onclick = () => { if (D.strokes.length) { snap(); D.strokes = []; redraw(); } };
+  g('pClr').onclick = () => { boGach(); if (D.strokes.length) { snap(); D.strokes = []; redraw(); } };
   new ResizeObserver(fit).observe(cv);
 
   // ----- mở / đóng / tab -----
