@@ -380,6 +380,18 @@ code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
 .sheet .sh-stem{max-height:30dvh}
 @media(min-width:700px){.sheet.full .sh-stem{max-height:40dvh}.inma .sheet:has(#pPen:not([hidden])) .sh-stem pre{visibility:hidden;height:0;margin:0;padding:0;overflow:hidden}}
 @media(max-width:699px){.inde .ma{display:none}}
+/* chừa chỗ tối đa cho giấy */
+.sheet #pPen .pen-hint{display:none}
+.sheet #pPen>#giay{overflow-x:hidden;overflow-y:auto;background-attachment:local}
+.sheet #pPen #giay #cv,.sheet.full #pPen #giay #cv{inset:0 0 auto;height:100%}.sheet #pPen #giay.dai #cv{height:300%!important}
+.sheet .tools button:disabled{opacity:.35}
+.sheet #pPen{position:relative}.sheet #pPen .tools{margin:0 0 6px;gap:6px}
+.sheet #pPen>.mcalc{position:absolute;right:0;top:0;z-index:3;margin:0;max-width:100%}.sheet #pPen>.mcalc.min{padding:0;border:0;background:none}
+@media(min-width:700px){.sheet>.sh-ans{padding:0 4px 6px;margin-bottom:6px}.sheet .sh-ans button{min-height:44px;padding-block:3px}.sheet>.sh-top{padding:0 0 5px}.sheet .sh-stem{margin-block:4px}}
+@media(min-width:1000px){.sheet .sh-top>b{display:none}.sh-top .tools{flex:1 1 0;min-width:0;margin:0;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px}.sh-top .tools>*{flex:none;white-space:nowrap}.sheet:has(#pPen[hidden]) .sh-top .tools{visibility:hidden}.sheet #pPen>.mcalc{top:6px;right:6px}}
+@media(max-width:699px){.sheet #pPen .sw{width:36px!important}.sheet #pPen>#giay{min-height:62dvh}.sheet #pPen>.mcalc.min{position:static}.sheet #pPen>.mcalc:not(.min){top:50px}}
+.sheet #pPen .tools{padding:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sheet #pPen .tools>*{flex:none;white-space:nowrap}
+@media(min-width:700px) and (max-width:999px){.sheet #pPen:has(>.mcalc) .tools{margin-right:52px}.sheet #pPen>.mcalc{top:4px}.sheet #pPen>.mcalc.min .mc-t{width:44px;height:44px;padding:0 12px;overflow:hidden;white-space:nowrap;font-size:17px}.sheet #pPen>.mcalc:not(.min){top:54px}}
 
 #hoi{border:1.5px solid var(--edge);border-radius:var(--r-doc);background:var(--card);color:var(--ink);padding:24px;max-width:min(420px,88vw);text-align:center}#hoi::backdrop{background:rgba(20,35,28,.5)}#hoi p{margin:0 0 18px;font-size:18px;font-weight:700;line-height:1.45}
 .wrap{max-width:900px}

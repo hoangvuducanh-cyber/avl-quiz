@@ -525,6 +525,18 @@ code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
 .sheet .sh-stem{max-height:30dvh}
 @media(min-width:700px){.sheet.full .sh-stem{max-height:40dvh}.inma .sheet:has(#pPen:not([hidden])) .sh-stem pre{visibility:hidden;height:0;margin:0;padding:0;overflow:hidden}}
 @media(max-width:699px){.inde .ma{display:none}}
+/* chừa chỗ tối đa cho giấy */
+.sheet #pPen .pen-hint{display:none}
+.sheet #pPen>#giay{overflow-x:hidden;overflow-y:auto;background-attachment:local}
+.sheet #pPen #giay #cv,.sheet.full #pPen #giay #cv{inset:0 0 auto;height:100%}.sheet #pPen #giay.dai #cv{height:300%!important}
+.sheet .tools button:disabled{opacity:.35}
+.sheet #pPen{position:relative}.sheet #pPen .tools{margin:0 0 6px;gap:6px}
+.sheet #pPen>.mcalc{position:absolute;right:0;top:0;z-index:3;margin:0;max-width:100%}.sheet #pPen>.mcalc.min{padding:0;border:0;background:none}
+@media(min-width:700px){.sheet>.sh-ans{padding:0 4px 6px;margin-bottom:6px}.sheet .sh-ans button{min-height:44px;padding-block:3px}.sheet>.sh-top{padding:0 0 5px}.sheet .sh-stem{margin-block:4px}}
+@media(min-width:1000px){.sheet .sh-top>b{display:none}.sh-top .tools{flex:1 1 0;min-width:0;margin:0;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px}.sh-top .tools>*{flex:none;white-space:nowrap}.sheet:has(#pPen[hidden]) .sh-top .tools{visibility:hidden}.sheet #pPen>.mcalc{top:6px;right:6px}}
+@media(max-width:699px){.sheet #pPen .sw{width:36px!important}.sheet #pPen>#giay{min-height:62dvh}.sheet #pPen>.mcalc.min{position:static}.sheet #pPen>.mcalc:not(.min){top:50px}}
+.sheet #pPen .tools{padding:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sheet #pPen .tools>*{flex:none;white-space:nowrap}
+@media(min-width:700px) and (max-width:999px){.sheet #pPen:has(>.mcalc) .tools{margin-right:52px}.sheet #pPen>.mcalc{top:4px}.sheet #pPen>.mcalc.min .mc-t{width:44px;height:44px;padding:0 12px;overflow:hidden;white-space:nowrap;font-size:17px}.sheet #pPen>.mcalc:not(.min){top:54px}}
 </style>
 </head>
 <body>
@@ -2556,20 +2568,33 @@ function ask() {
   tick = setInterval(beat, 100); scrollTo(0, 0);
 }
 // in sẵn hình và code của đề lên giấy nháp, nằm dưới nét bút: viết đè lên được, tẩy nét không mất hình
-let anDe = false, giay = null;
+let anDe = false, giay = null, cu, mc;
 function inDe(q) {
   const cv = $('#cv');
   if (!giay) {
     giay = document.createElement('div'); giay.id = 'giay'; cv.before(giay); giay.innerHTML = '<div class="inde"></div>'; giay.append(cv);
     $('#pOnly').insertAdjacentHTML('beforebegin', '<button id="pDe"></button>'); $('#pDe').onclick = () => { anDe = !anDe; vuaDe(); };
-    new ResizeObserver(vuaDe).observe(giay);
+    // bấm ▼ giấy mới dài gấp 3 (css .dai), để sẵn thì nặng máy; canvas chặn vuốt để bút không kéo trang nên cuộn bằng nút
+    cu = $('#pPen .tools'); mc = $('.mcalc'); $('#pUnd').textContent = '↶'; $('#pUnd').setAttribute('aria-label', 'Hoàn tác');
+    $('#ers').insertAdjacentHTML('beforebegin', '<button id="pXuong" aria-label="Kéo giấy xuống để viết tiếp">▼ Giấy</button><button id="pLen" aria-label="Kéo giấy lên">▲</button>');
+    const keo = d => { giay.classList.add('dai'); giay.scrollTop += d * Math.round(giay.clientHeight * 0.6); nutGiay(); };
+    $('#pXuong').onclick = () => keo(1); $('#pLen').onclick = () => keo(-1); giay.addEventListener('scroll', nutGiay);
+    new ResizeObserver(() => setTimeout(vuaDe)).observe(giay);
+    $('.sheet').addEventListener('click', e => { if (e.target.closest('.tabs,#shMax')) vuaDe(); }); addEventListener('resize', vuaDe);
+    document.querySelectorAll('.fab').forEach(b => b.addEventListener('click', vuaDe));
   }
   const t = document.createElement('div'); t.innerHTML = q.stem;
   const ma = [...t.querySelectorAll('pre')].map(x => x.outerHTML).join('');
   giay.firstChild.innerHTML = (ma && `<div class="ma">${ma}</div>`) + (q.fig ? `<div class="fig">${drawFig(q.fig)}</div>` : '');
-  vuaDe();
+  giay.scrollTop = 0; giay.classList.remove('dai'); vuaDe();
 }
+function nutGiay() { $('#pLen').disabled = giay.scrollTop < 2; $('#pXuong').disabled = giay.classList.contains('dai') && giay.scrollTop + giay.clientHeight > giay.scrollHeight - 2; }
 function vuaDe() {
+  // iPad ngang: thanh bút nằm chung hàng tiêu đề; máy tính mod nổi trên giấy khi vẽ tay
+  const tren = innerWidth >= 1000 ? $('.sh-top') : $('#pPen');
+  if (cu.parentNode !== tren) tren === $('#pPen') ? tren.prepend(cu) : $('#shTime').before(cu);
+  if (mc) { const ve = !$('#pPen').hidden; if (ve !== (mc.parentNode.id === 'pPen')) ve ? giay.before(mc) : $('#pHash').before(mc); }
+  nutGiay();
   const d = giay.firstChild, co = !!d.innerHTML, ma = !!d.querySelector('.ma'), W = giay.clientWidth, H = giay.clientHeight, rong = innerWidth >= 700;
   $('#pDe').hidden = !co || !rong && ma && !d.querySelector('.fig'); $('#pDe').textContent = anDe ? 'Hiện đề' : 'Ẩn đề';
   d.hidden = anDe; document.body.classList.toggle('inma', ma && !anDe);
@@ -3214,7 +3239,9 @@ const Draft = (() => {
   function fit() {
     const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
     if (!r.width) return;
-    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0); redraw();
+    const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+    if (cv.width === w && cv.height === h) return; // giấy lớn, cấp phát lại tốn bộ nhớ
+    cv.width = w; cv.height = h; cx.setTransform(dpr, 0, 0, dpr, 0, 0); redraw();
   }
   function redraw() {
     cx.clearRect(0, 0, cv.width, cv.height);
@@ -3323,9 +3350,9 @@ const Draft = (() => {
   function calcOpen(o) {
     mcBox.classList.toggle('min', !o); g('mcT').setAttribute('aria-expanded', o);
     g('mcT').lastElementChild.textContent = o ? '▴ ẩn' : '▾ hiện';
-    try { localStorage.setItem('hashCalcOpen', o ? '1' : '0'); } catch (e) {}
+    try { localStorage.setItem('hashCalc2', o ? '1' : '0'); } catch (e) {}
   }
-  calcOpen((() => { try { return localStorage.getItem('hashCalcOpen') !== '0'; } catch (e) { return true; } })());
+  calcOpen((() => { try { return localStorage.getItem('hashCalc2') === '1'; } catch (e) { return false; } })());
   g('mcT').onclick = () => calcOpen(mcBox.classList.contains('min'));
   fab2.onclick = () => { calcOpen(true); show(true); sheet.querySelector('.mcalc').scrollIntoView({ block: 'nearest' }); };
   g('shMin').onclick = () => show(false);
