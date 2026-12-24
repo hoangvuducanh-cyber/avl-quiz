@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lý thuyết: 24 ý gốc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  /* Bề mặt (Ridgeline ngà + Approva giấy kem; tối xanh rêu đậm) */
+  --bg:light-dark(#f4f1e8,#0e1a13);
+  --card:light-dark(#fbfaf5,#16261d);
+  --surface:light-dark(#ebe7da,#1d3226);
+  --sage:light-dark(#cfe3c8,#243e2e);
+  --sage-soft:light-dark(#e3efe0,#1b3024);
+
+  /* Mực & Viền */
+  --ink:light-dark(#17241c,#f3efe3);
+  --mute:light-dark(#4e5e53,#a8b9ac);
+  --line:light-dark(#d6d1c2,#2b4435);
+  --edge:light-dark(#1b2a20,#7fa089);
+  --edge-soft:light-dark(#b5bfb0,#355240);
+
+  /* Xanh rêu chủ đạo */
+  --moss:light-dark(#1f3d2b,#cfe3c8);
+  --moss-hi:light-dark(#2a5039,#e1f0dc);
+  --moss-deep:light-dark(#1f3d2b,#1e3a29);
+  --on-moss:light-dark(#fbfaf5,#0e1a13);
+
+  /* Điểm nhấn */
+  --brick:light-dark(#b83a2d,#f07b6d);
+  --on-brick:light-dark(#fbfaf5,#1a0c0a);
+  --brick-bg:light-dark(#fae8e5,#3a1c19);
+  --brick-ink:light-dark(#8f261b,#ffd2cc);
+  --amber-bg:light-dark(#f9ecc4,#332a12);
+  --amber-edge:light-dark(#d8bc6e,#6e5b27);
+  --amber-ink:light-dark(#4c3906,#f7e4a8);
+  --ok:light-dark(#1f5c3a,#7dd39e);
+  --on-ok:light-dark(#fbfaf5,#0e1a13);
+  --ok-bg:light-dark(#e2f1e5,#163322);
+  --ye:light-dark(#8c5d00,#f0c24b);
+  --focus:light-dark(#1d4ed8,#7cb3ff);
+
+  --r-stamp:6px;--r-doc:10px;--r-card:20px;--r-pill:999px;
+  --sh-paper:0 2px 0;--sh-card:0 2px 10px rgba(23,36,28,.07);
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --t-fast:140ms;--t-mid:220ms;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code{font-family:"JetBrains Mono",monospace;background:var(--sage-soft);color:var(--ink);border:1px solid var(--edge-soft);padding:1px 6px;border-radius:var(--r-stamp);font-size:.9em;overflow-wrap:anywhere}
+pre{font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.5;font-variant-ligatures:none}
+.wrap{max-width:980px;margin:auto;padding:18px max(16px,4vw) 48px}
+.hand{font-family:"Patrick Hand",cursive}
+
+header{background:var(--card);color:var(--ink);padding:12px max(16px,4vw);display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1.5px solid var(--edge)}
+header h1{font-size:clamp(22px,3.6vw,28px);margin:0;line-height:1.1;font-weight:800;letter-spacing:-0.02em}
+header .sub{font-size:13px;font-weight:600;color:var(--mute);margin-top:2px}
+.stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);border-radius:var(--r-pill);padding:7px 14px;min-height:44px;display:inline-flex;align-items:center;font-weight:700;font-size:13.5px;white-space:nowrap;text-decoration:none;transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out)}
+span.pill{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+#sxp{background:var(--moss);color:var(--on-moss)}
+a.pill{background:var(--bg);border-color:var(--edge-soft)}
+@media(hover:hover) and (pointer:fine){a.pill:hover{background:var(--sage-soft);border-color:var(--edge);transform:translateY(-1px)}}
+a.pill:active{transform:translateY(1px)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin:10px 0 22px}
+.say{display:flex;gap:12px;align-items:flex-end}
+.bub{background:var(--amber-bg);color:var(--amber-ink);border:1.5px solid var(--amber-edge);border-radius:var(--r-card) var(--r-card) var(--r-card) 8px;padding:13px 18px;font-family:"Patrick Hand",cursive;font-size:20px;line-height:1.3;box-shadow:var(--sh-card)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.lv{background:var(--card);border:1.5px solid var(--edge-soft);border-radius:var(--r-card);padding:18px 20px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:164px;position:relative;box-shadow:var(--sh-card);transition:transform var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out),box-shadow var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.lv:not([disabled]):hover{transform:translateY(-2px);border-color:var(--edge);box-shadow:0 6px 16px rgba(23,36,28,.11)}}
+.lv:not([disabled]):active{transform:translateY(1px)}
+.lv[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.lv .no{width:38px;height:38px;border-radius:var(--r-stamp);background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);display:grid;place-items:center;font-weight:800;font-size:16px;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.lv b{font-size:17.5px;letter-spacing:-0.015em;line-height:1.25}
+.lv span{font-size:14px;color:var(--mute);line-height:1.42}
+.stars{color:var(--ye);font-size:19px;letter-spacing:2px;margin-top:auto}
+.lv.cur{background:var(--moss-deep);color:#fbfaf5;border:1.5px solid var(--edge);box-shadow:0 6px 18px rgba(23,36,28,.16)}
+.lv.cur b{font-size:20px;color:#fbfaf5}
+.lv.cur span{color:#d7e6d2}
+.lv.cur .no{width:auto;min-width:48px;height:42px;padding:0 12px;font-size:24px;background:rgba(255,255,255,.12);color:#fbfaf5;border-color:rgba(255,255,255,.32);align-self:flex-start}
+.lv.cur .stars{color:#f0c24b}
+@media(min-width:640px){.lv.cur{grid-column:span 2}}
+.lv.boss:not(.cur){border-color:var(--brick);background:var(--brick-bg)}
+.lv.boss:not(.cur) .no{background:var(--brick);color:var(--on-brick);border-color:var(--brick)}
+
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.back{padding:9px 15px;min-height:44px;border-radius:var(--r-doc);background:var(--card);border:1.5px solid var(--edge);font-weight:700;box-shadow:var(--sh-paper) var(--line);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.back:hover{background:var(--sage-soft);transform:translateY(-1px)}}
+.back:active{transform:translateY(1px);box-shadow:none}
+.hearts{font-size:20px;letter-spacing:2px}
+.combo{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13.5px;color:var(--brick)}
+.prog{margin-left:auto;font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--mute);font-size:13.5px;text-transform:uppercase;letter-spacing:0.04em}
+.timer{height:8px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--edge-soft);overflow:hidden;margin-bottom:14px}
+.timer i{display:block;height:100%;width:100%;background:var(--moss);border-radius:var(--r-pill)}
+.timer.hot{border-color:var(--brick)}
+.timer.hot i{background:var(--brick)}
+.tleft{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;font-weight:700;font-size:24px;min-width:3.2em;text-align:right;color:var(--ink)}
+.q{background:var(--card);border-radius:var(--r-doc);padding:20px 22px;border:1.5px solid var(--edge);box-shadow:var(--sh-paper) var(--line)}
+.tag{display:inline-block;background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);font-family:"JetBrains Mono",monospace;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;border-radius:var(--r-stamp);padding:3px 9px;margin-bottom:10px}
+.stem{font-size:17.5px;margin:4px 0 14px;line-height:1.55}
+.fig{overflow-x:auto;text-align:center;margin:10px 0;padding:12px;border-radius:var(--r-doc);background:var(--bg);border:1.5px solid var(--line)}
+.fig svg,.stage svg,.gboard svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 15px;min-height:58px;border-radius:var(--r-doc);border:1.5px solid var(--edge);background:var(--card);font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:600;box-shadow:0 2px 0 var(--line);transition:transform var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.opt:not([disabled]):hover{background:var(--sage-soft);transform:translateY(-1px);box-shadow:0 3px 0 var(--edge)}}
+.opt:not([disabled]):active{transform:translateY(1px);box-shadow:none}
+.opt .L{flex:none;width:32px;height:32px;border-radius:var(--r-stamp);border:1.5px solid var(--edge);background:var(--moss);color:var(--on-moss);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:14px}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok);box-shadow:0 2px 0 var(--ok)}
+.opt.ok .L{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
+.opt.no{background:var(--brick-bg);border-color:var(--brick);box-shadow:0 2px 0 var(--brick)}
+.opt.no .L{background:var(--brick);border-color:var(--brick);color:var(--on-brick)}
+.opt .w{display:block;font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:13px;font-weight:600;color:var(--mute);margin-top:3px}
+@media(max-width:620px){.opts{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}}
+
+.sol{margin-top:16px;display:grid;gap:12px}
+.verdict{display:flex;align-items:center;gap:12px;border-radius:var(--r-doc);padding:13px 16px;font-weight:800;font-size:17px;border:1.5px solid currentColor}
+.verdict.good{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}.verdict.bad{background:var(--brick-bg);color:var(--brick-ink);border-color:var(--brick)}
+.verdict .gain{margin-left:auto;font-size:15px;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.box{background:var(--card);border-radius:var(--r-doc);padding:16px 18px;border:1.5px solid var(--edge);box-shadow:var(--sh-paper) var(--line)}
+.box h3{margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--mute)}
+.eye{display:flex;gap:12px;align-items:flex-start}
+.draft{background:var(--surface);border:1.5px dashed var(--edge-soft);border-radius:var(--r-doc);padding:12px 15px;font-family:"Patrick Hand",cursive;font-size:19px;line-height:1.4;color:var(--ink)}
+.draft div::before{content:"✎ ";opacity:.65}
+.film{display:grid;gap:9px}
+.stage{background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px;border:1.5px solid var(--edge-soft);border-radius:var(--r-doc);padding:12px;text-align:center;overflow-x:auto;min-height:140px}
+.cap{font-weight:800;text-align:center;font-size:15px}
+.ctl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.ctl button{min-width:44px;min-height:44px;border-radius:var(--r-stamp);background:var(--sage-soft);color:var(--ink);border:1.5px solid var(--edge);font-weight:700;padding:0 14px;box-shadow:0 2px 0 var(--line);transition:transform var(--t-fast) var(--ease-out)}
+.ctl button:active{transform:translateY(1px);box-shadow:none}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--moss);border:1.5px solid var(--edge)}
+.tip{background:var(--amber-bg);color:var(--amber-ink);border:1.5px solid var(--amber-edge);border-radius:var(--r-card);padding:13px 16px;font-size:15px}
+.next{justify-self:end;background:var(--moss);color:var(--on-moss);border:1.5px solid var(--edge);font-weight:800;padding:13px 22px;border-radius:var(--r-doc);font-size:16.5px;min-height:50px;box-shadow:0 2px 0 var(--edge);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.next:hover,.big:hover{background:var(--moss-hi);transform:translateY(-1px)}}
+.next:active{transform:translateY(1px);box-shadow:none}
+.cheat{background:var(--card);border:1.5px solid var(--edge);border-radius:var(--r-card);padding:22px;box-shadow:var(--sh-card)}
+.cheat h2{margin:0 0 10px;font-size:clamp(22px,3.5vw,28px);line-height:1.15;letter-spacing:-0.02em}
+.cheat li{margin:7px 0}
+.big{background:var(--moss);color:var(--on-moss);border:1.5px solid var(--edge);font-weight:800;padding:13px 24px;border-radius:var(--r-doc);font-size:16.5px;min-height:50px;margin-top:12px;box-shadow:0 2px 0 var(--edge);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+.big:active{transform:translateY(1px);box-shadow:none}
+.end{text-align:center}
+.end .stars{font-size:44px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpis div{background:var(--bg);border:1.5px solid var(--edge-soft);border-radius:var(--r-card);padding:14px 12px}
+.kpis b{display:block;font-size:28px;color:var(--ink);font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-top:10px}
+.legend span{border:1.5px solid var(--edge);border-radius:var(--r-stamp);padding:3px 10px;font-weight:700;font-family:"JetBrains Mono",monospace}
+.pop{animation:pop var(--t-mid) var(--ease-out)}
+@keyframes pop{0%{transform:scale(.95);opacity:.6}100%{transform:scale(1);opacity:1}}
+.shake{animation:shake .32s var(--ease-out)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+
+:root{--hot:light-dark(#f2c545,#e9bd48);--hot-ink:#2b2002;--blu:light-dark(#d9e6fa,#1b3a63);--blu-e:light-dark(#2a63ad,#8fbcff);--grn:light-dark(#cdeccf,#1d4a30);--grn-e:light-dark(#1f6b3c,#7dd39e);--red:light-dark(#fbdcd7,#5a231d);--red-e:light-dark(#b83a2d,#f07b6d);--cam:light-dark(#b05a00,#ffb765)}
+body{height:100dvh;overflow:hidden;display:flex;flex-direction:column;touch-action:manipulation}
+#dau,#than,#chan{width:100%;max-width:620px;margin:0 auto}
+#dau{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px 6px}
+body.le #dau{padding-top:max(8px,env(safe-area-inset-top))}
+#dau a{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:20px;font-weight:700;color:inherit;text-decoration:none;border-radius:50%;background:var(--surface)}
+#vach{flex:1;display:flex;gap:3px}
+#vach i{flex:1;height:7px;border-radius:9px;background:var(--surface);transition:background .2s}
+#vach i.r{background:var(--moss)}#vach i.g{background:var(--ok)}#vach i.x{background:var(--brick)}#vach i.n{background:var(--hot)}
+#than{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:2px 14px 14px;display:flex;flex-direction:column;gap:12px}
+#than>*{flex-shrink:0}
+#chan{flex:none;padding:8px 14px max(12px,env(safe-area-inset-bottom));display:flex;gap:10px}
+#chan:empty{display:none}
+.nut{flex:1;min-height:54px;border-radius:var(--r-doc);background:var(--moss);color:var(--on-moss);font-weight:800;font-size:18px;padding:0 16px}
+.nut:active{transform:translateY(1px)}
+.nut.phu{flex:none;background:var(--surface);color:var(--ink);font-weight:700;font-size:16px;min-width:54px}
+.ten{margin:2px 0 0;font-size:16px;font-weight:700;color:var(--mute);line-height:1.35;text-align:center}
+.hinh{flex:none;background:var(--card);border-radius:var(--r-card);overflow:hidden}
+.hinh svg{display:block;width:100%;max-height:44dvh}
+.loi{margin:0;font-size:20px;line-height:1.42;font-weight:600;text-wrap:pretty;text-align:center}
+.goc{background:var(--amber-bg);color:var(--amber-ink);border-radius:var(--r-card);padding:16px 18px}
+.goc h2{margin:0 0 6px;font-size:21px;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+.goc p{margin:0;font-size:17.5px;line-height:1.5;text-wrap:pretty}
+.de{align-self:flex-start;font-size:14.5px;font-weight:700;padding:4px 11px;border-radius:var(--r-pill);background:var(--hot);color:var(--hot-ink)}
+.cau{margin:0;font-size:20.5px;line-height:1.42;font-weight:600;text-wrap:pretty}
+.cau b{font-weight:800;color:var(--brick)}
+.pa{display:grid;gap:9px}
+.pa button{min-height:54px;padding:11px 16px;border-radius:var(--r-doc);background:var(--card);border:1.5px solid var(--edge-soft);text-align:left;font-size:18px;line-height:1.35;font-weight:600;transition:background .15s,border-color .15s}
+.pa button:active{background:var(--sage-soft);border-color:var(--edge)}
+.pa.ds{grid-template-columns:1fr 1fr}.pa.ds button{min-height:76px;text-align:center;font-size:21px;font-weight:800}
+.pa.ngan{grid-template-columns:1fr 1fr}.pa.ngan button{text-align:center;font-size:20px}
+.pa.ba{grid-template-columns:repeat(3,1fr)}.pa.ba button{text-align:center;padding:11px 6px}
+.pa .r{background:var(--grn);border-color:var(--grn-e)}.pa .x{background:var(--red);border-color:var(--red-e)}
+.giua{margin-top:auto}
+.kq{border-radius:var(--r-doc);padding:11px 15px;font-size:17.5px;line-height:1.4;font-weight:700}
+.kq.r{background:var(--grn)}.kq.x{background:var(--red)}
+.kq span{display:block;font-weight:600;font-size:16px;margin-top:2px}
+.vi{margin:0;font-size:18.5px;line-height:1.5;text-wrap:pretty}
+.nhacgoc{display:block;width:100%;text-align:left;background:var(--amber-bg);color:var(--amber-ink);border-radius:var(--r-doc);padding:11px 15px;font-size:16.5px;line-height:1.4;min-height:48px}
+.nhacgoc b{display:block}
+.nhacgoc span{display:none;margin-top:4px}.nhacgoc.mo span{display:block}
+.nhacgoc:not(.mo) b::after{content:" (bấm xem)";font-weight:600;opacity:.75}
+.het{margin:auto 0;text-align:center;display:grid;gap:14px}
+.het h1{margin:0;font-size:29px;line-height:1.22;letter-spacing:-.02em;text-wrap:balance}
+.het p{margin:0;font-size:18px;line-height:1.5}
+.luot{display:grid;gap:12px;padding-bottom:20px}
+.luot h1{margin:6px 0 0;font-size:25px;line-height:1.25}
+.luot section{background:var(--card);border-radius:var(--r-card);overflow:hidden}
+.luot svg{display:block;width:100%;max-height:300px}
+.luot .goc{border-radius:0}
+.luot h3{margin:14px 0 0;font-size:18px}
+/* đồ vẽ */
+svg text{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-weight:700;fill:var(--ink);text-anchor:middle}
+svg g{transition:opacity .28s}
+.n circle,.b rect{fill:var(--surface);stroke:var(--edge);stroke-width:1.6;transition:fill .35s,stroke .35s}
+.l :is(line,.cg){stroke:var(--edge-soft);stroke-width:2.4;stroke-linecap:round;transition:stroke .35s}.l .mt{fill:var(--edge-soft)}.l .cg{fill:none}.l .nw{fill:var(--card)}
+.l.cam :is(line,.cg){stroke:var(--cam);stroke-width:4}.l.cam .mt{fill:var(--cam)}
+.l.lam :is(line,.cg){stroke:var(--blu-e);stroke-width:4}.l.lam .mt{fill:var(--blu-e)}
+.l.xanh :is(line,.cg){stroke:var(--grn-e);stroke-width:4.5}.l.xanh .mt{fill:var(--grn-e)}
+.l.do :is(line,.cg),.l.vang :is(line,.cg){stroke:var(--red-e);stroke-width:4;stroke-dasharray:7 6}.l.do .mt,.l.vang .mt{fill:var(--red-e)}
+.l.vang :is(line,.cg){stroke:var(--cam);stroke-dasharray:none}.l.vang .mt{fill:var(--cam)}
+.l.tim :is(line,.cg){stroke:light-dark(#7a35b8,#d2a8ff);stroke-width:4}
+.l.mo :is(line,.cg){stroke-width:1.6;stroke-dasharray:3 5}.l.mo text{fill:var(--mute)}
+.n.an circle{fill:var(--sage);stroke:var(--moss)}
+.vang circle,.vang rect{fill:var(--hot);stroke:light-dark(#8a6400,#ffe08a)}.n.vang text:not(.sub),.b.vang text{fill:var(--hot-ink)}
+.lam circle,.lam rect{fill:var(--blu);stroke:var(--blu-e)}
+.xanh circle,.xanh rect{fill:var(--grn);stroke:var(--grn-e)}
+.do circle,.do rect{fill:var(--red);stroke:var(--red-e)}
+.tim circle,.tim rect{fill:light-dark(#ecdffa,#41275f);stroke:light-dark(#7a35b8,#d2a8ff)}
+.n.mo circle,.b.mo rect{fill:none;stroke:var(--edge-soft)}.n.mo text,.b.mo text{fill:var(--mute)}
+.thieu circle,.thieu rect{fill:none;stroke:var(--red-e);stroke-dasharray:5 4;stroke-width:2}
+.vien rect{stroke:var(--cam);stroke-width:3}
+.t.mo text{fill:var(--mute);font-weight:600}.t.cam text,.t.vang text{fill:var(--cam)}.t.do text{fill:var(--red-e)}.t.chlam text{fill:var(--blu-e)}.t.chxanh text{fill:var(--grn-e)}.t.dam text{font-weight:800}
+.n .sub{font-size:14px;fill:var(--mute);font-weight:700}
+@media(min-width:700px){#than{gap:16px}.hinh svg{max-height:46dvh}.loi{font-size:22px}.cau{font-size:23px}.pa button{font-size:19px}}
+/* iPad nằm ngang, điện thoại nằm ngang: hình một bên, chữ một bên */
+@media(orientation:landscape) and (min-width:640px){#dau,#than,#chan{max-width:1040px}#than.doi{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:repeat(7,auto) 1fr;column-gap:22px}#than.doi .hinh{grid-row:1/9;align-self:start}#than.doi .hinh svg{max-height:74dvh}#than.doi .ten{text-align:left}#than.doi .loi{text-align:left}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="dau"></div><main id="than"></main><div id="chan"></div>
+<script>
+// Đồ vẽ cho phần lý thuyết. Một cảnh là một danh sách vật, id giữ nguyên thì vật trượt sang chỗ mới.
+// Khung 360 x 250, bằng đúng bề ngang điện thoại nên chữ 14 là 14 thật.
+const HV = (() => {
+  const N = (id, x, y, t, c = '', o = {}) => ({ k: 'n', id, x, y, t: String(t), c, r: 18, ...o });
+  const B = (id, x, y, w, h, t, c = '', o = {}) => ({ k: 'b', id, x, y, w, h, t: String(t), c, ...o });
+  const T = (id, x, y, t, c = '', o = {}) => ({ k: 't', id, x, y, t: String(t), c, s: 15, ...o });
+  const L = (id, x1, y1, x2, y2, c = '', o = {}) => ({ k: 'l', id, x: x1, y: y1, x2, y2, c, ...o });
+  const E = (a, b, c = '', o = {}) => ({ k: 'e', id: `e${a}~${b}`, a, b, c, ...o });
+
+  function doc(s) { // 'a(b,c(,d))' thành {t,l,r}
+    let i = 0; const nut = () => { let t = ''; while (i < s.length && !'(,)'.includes(s[i])) t += s[i++]; const n = t ? { t } : null; if (s[i] === '(') { i++; n.l = nut(); if (s[i] === ',') { i++; n.r = nut(); } i++; } return n; }; return nut();
+  }
+  // cây: x theo thứ tự trái, gốc, phải. c: {nhãn: màu}, d: {nhãn: màu dây nối lên cha}
+  function cay(s, { x0 = 0, x1 = 360, y0 = 34, dy = 58, gap = 52, r, c = {}, d = {}, pre = 'n', sub = {}, mau = '' } = {}) {
+    const g = doc(s), ds = []; let n = 0; const di = (v, t, cha) => { if (!v) return; di(v.l, t + 1, v); v.i = n++; v.d = t; v.cha = cha; ds.push(v); di(v.r, t + 1, v); }; di(g, 0, null);
+    const G = Math.min(gap, (x1 - x0 - 8) / n), xx = (x0 + x1) / 2 - G * (n - 1) / 2, R = r || Math.min(18, Math.max(11, G * 0.6));
+    return [...ds.filter(v => v.cha).map(v => E(pre + v.cha.t, pre + v.t, d[v.t] || '')), ...ds.map(v => N(pre + v.t, xx + G * v.i, y0 + dy * v.d, v.t, c[v.t] || mau, { r: R, ...(sub[v.t] !== undefined ? { sub: sub[v.t] } : {}) }))];
+  }
+  // dãy ô: null là ô trống
+  function day(a, { y = 200, w = 40, h = 36, x, pre = 'o', c = {}, so = 1, bd = 0, nhan } = {}) {
+    const X = x ?? 180 - w * (a.length - 1) / 2; return [...a.map((v, i) => B(pre + i, X + w * i, y, w - 3, h, v ?? '', c[i] || '')), ...(so ? a.map((v, i) => T(pre + 's' + i, X + w * i, y + h / 2 + 13, i + bd, 'mo', { s: 14 })) : []), ...(nhan ? [T(pre + 'n', 180, y - h / 2 - 14, nhan, 'mo', { s: 14 })] : [])];
+  }
+  // đồ thị: P {tên: [x,y]}, C [[a,b,trọng số?]]
+  function dt(P, C, { c = {}, d = {}, huong = 0, r = 17, sub = {} } = {}) {
+    return [...C.map(([a, b, w]) => E(a, b, d[a + b] || d[b + a] || '', { huong, w })), ...Object.entries(P).map(([t, [x, y]]) => N(t, x, y, t, c[t] || '', { r, ...(sub[t] !== undefined ? { sub: sub[t] } : {}) }))];
+  }
+  // dây nối theo tên thành tọa độ, cắt ở mép vật
+  function gon(V) {
+    const M = Object.fromEntries(V.filter(o => o.k === 'n' || o.k === 'b').map(o => [o.id, o]));
+    const mep = (o, ux, uy) => o.k === 'n' ? o.r + 1 : Math.min(ux ? (o.w / 2 + 1) / Math.abs(ux) : 1e9, uy ? (o.h / 2 + 1) / Math.abs(uy) : 1e9);
+    const S = V.map(o => { if (o.k !== 'e') return o; const a = M[o.a], b = M[o.b]; if (!a || !b) throw Error('dây thiếu đầu ' + o.id); const l = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / l, uy = (b.y - a.y) / l, p = mep(a, ux, uy), q = mep(b, ux, uy) + (o.huong ? 4 : 0); return { ...o, k: 'l', x: a.x + ux * p, y: a.y + uy * p, x2: b.x - ux * q, y2: b.y - uy * q }; });
+    return S.map(o => o.k === 'n' && o.sub !== undefined ? { ...o, ...cho(o, S) } : o);
+  }
+  // chỗ đặt nhãn phụ của nút (dưới, trên, phải, trái): chọn chỗ ít đè dây và vật khác nhất
+  function cho(o, S) {
+    const w = String(o.sub).length * 7.9 + 4, R = o.r, C = [[0, R + 15, 'middle'], [0, -R - 7, 'middle'], [R + 5, 5, 'start'], [-R - 5, 5, 'end']]; let hay = null, it = 1e9;
+    for (const [sx, sy, sa] of C) {
+      const x0 = o.x + sx - (sa === 'middle' ? w / 2 : sa === 'end' ? w : 0), y0 = o.y + sy - 12, x1 = x0 + w, y1 = y0 + 15; let d = x0 < 2 || x1 > 358 || y0 < 1 || y1 > 249 ? 100 : 0;
+      for (const v of S) {
+        if (v === o) continue; if (v.k === 'l') { for (let t = 0; t <= 1; t += 0.05) { const x = v.x + (v.x2 - v.x) * t, y = v.y + (v.y2 - v.y) * t; if (x > x0 - 2 && x < x1 + 2 && y > y0 && y < y1) d += 1; } const mx = (v.x + v.x2) / 2, my = (v.y + v.y2) / 2; if (v.w !== undefined && mx + 10 > x0 && mx - 10 < x1 && my + 11 > y0 && my - 11 < y1) d += 3; }
+        else { const a = v.k === 'n' ? v.r : (v.w || 40) / 2, b = v.k === 'n' ? v.r : (v.h || 18) / 2; if (v.x + a > x0 && v.x - a < x1 && v.y + b > y0 && v.y - b < y1) d += 6; }
+      }
+      if (d < it) { it = d; hay = { sx, sy, sa }; }
+    }
+    return hay;
+  }
+
+  // ---------- vẽ có trượt ----------
+  const TT = { l: 0, b: 1, n: 2, t: 3 }, esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function san(svg) {
+    const NS = 'http://www.w3.org/2000/svg', giu = {}, lop = [0, 1, 2, 3].map(() => svg.appendChild(document.createElementNS(NS, 'g'))); let raf = 0;
+    svg.setAttribute('viewBox', '0 -5 360 260');
+    const so = ['x', 'y', 'x2', 'y2', 'r', 'w', 'h', 's'];
+    function dat(e, o) {
+      const g = e.g;
+      if (o.k === 'l') { g.setAttribute('class', 'l ' + (o.c || '')); const mx = (o.x + o.x2) / 2, my = (o.y + o.y2) / 2, l = Math.hypot(o.x2 - o.x, o.y2 - o.y) || 1; let ux = (o.x2 - o.x) / l, uy = (o.y2 - o.y) / l; if (o.cong) { const cy = my - 2 * o.cong, k = Math.hypot(o.x2 - mx, o.y2 - cy) || 1; ux = (o.x2 - mx) / k; uy = (o.y2 - cy) / k; } g.innerHTML = `${o.cong ? `<path class="cg" d="M${o.x} ${o.y}Q${mx} ${my - 2 * o.cong} ${o.x2} ${o.y2}"/>` : `<line x1="${o.x}" y1="${o.y}" x2="${o.x2}" y2="${o.y2}"/>`}${o.huong ? `<path class="mt" d="M${o.x2 + ux * 5} ${o.y2 + uy * 5}L${o.x2 - ux * 6 - uy * 6} ${o.y2 - uy * 6 + ux * 6}L${o.x2 - ux * 6 + uy * 6} ${o.y2 - uy * 6 - ux * 6}z"/>` : ''}${o.w0 !== undefined ? `<rect class="nw" x="${mx - 5 - String(o.w0).length * 4.5}" y="${my - 11}" width="${10 + String(o.w0).length * 9}" height="22" rx="7"/><text x="${mx}" y="${my + 5}" style="font-size:15px">${esc(o.w0)}</text>` : ''}`; return; }
+      g.setAttribute('transform', `translate(${o.x} ${o.y})`); g.setAttribute('class', o.k + ' ' + (o.c || ''));
+      if (o.k === 'n') { const cs = Math.min(17, o.r * 1.9 / Math.max(1.35, String(o.t).length * 0.62)); g.innerHTML = `<circle r="${o.r}"/><text y="${cs * 0.35}" style="font-size:${Math.max(11, cs)}px">${esc(o.t)}</text>${o.sub !== undefined ? `<text class="sub" x="${o.sx}" y="${o.sy}" style="text-anchor:${o.sa}">${esc(o.sub)}</text>` : ''}`; }
+      else if (o.k === 'b') { const D = String(o.t).split('\n'), cs = o.cs || 16; g.innerHTML = `<rect x="${-o.w / 2}" y="${-o.h / 2}" width="${o.w}" height="${o.h}" rx="7"/>${D.map((t, i) => `<text y="${cs * 0.35 + (i - (D.length - 1) / 2) * (cs + 3)}" style="font-size:${cs}px">${esc(t)}</text>`).join('')}`; }
+      else g.innerHTML = `<text style="font-size:${o.s}px;text-anchor:${o.a || 'middle'}" y="${o.s * 0.35}">${esc(o.t)}</text>`;
+    }
+    function ve(V, ngay) {
+      cancelAnimationFrame(raf); const S = gon(V).map(o => o.k === 'l' ? { ...o, w0: o.w, w: 0 } : o), co = new Set(S.map(o => o.id)), B0 = [];
+      for (const id in giu) if (!co.has(id)) { const g = giu[id].g; delete giu[id]; if (ngay) g.parentNode.removeChild(g); else { g.style.opacity = 0; setTimeout(() => g.parentNode && g.parentNode.removeChild(g), 300); } }
+      S.forEach((o, i) => { let e = giu[o.id]; if (e && e.o.k !== o.k) { e.g.parentNode.removeChild(e.g); e = null; } if (!e) { const g = document.createElementNS(NS, 'g'); lop[o.tren ? 2 : TT[o.k]].appendChild(g); e = giu[o.id] = { g, o: { ...o } }; if (!ngay) { g.style.opacity = 0; setTimeout(() => g.style.opacity = 1, 30 + i * 12); } B0.push([e, o, o]); } else B0.push([e, e.o, o]); });
+      const t0 = performance.now(), TG = 620, em = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const buoc = now => { const p = ngay ? 1 : Math.min(1, (now - t0) / TG), k = em(p); for (const [e, a, b] of B0) { const o = { ...b }; if (p < 1) for (const s of so) if (typeof b[s] === 'number' && typeof a[s] === 'number') o[s] = a[s] + (b[s] - a[s]) * k; e.o = o; dat(e, o); } if (p < 1) raf = requestAnimationFrame(buoc); }; buoc(t0);
+    }
+    return { ve };
+  }
+  return { N, B, T, L, E, cay, day, dt, gon, san, doc };
+})();
+
+const LY = [], LYNHOM = [['cay', 'Cây'], ['heap', 'Heap'], ['bam', 'Bảng băm'], ['dothi', 'Đồ thị'], ['chon', 'Chọn đồ nghề']];
+const Y = (id, nhom, ten, goc, canh, cau) => LY.push({ id, nhom, ten, goc, canh: canh.map(([say, hinh, ask]) => ({ say, hinh, ask })), cau });
+const C = (q, o, a, v, h, de) => ({ q, o, a, v, h, de });
+const D = (q, dung, v, h, de) => ({ q, o: ['Đúng', 'Sai'], a: dung ? 0 : 1, v, h, de, ds: 1 });
+const tenDe = n => `HK${Math.floor(n / 100)} câu ${n % 100}`;
+// Ý gốc phần cây. Y(mã, nhóm, tên, ý gốc, cảnh, câu)
+// cảnh: [lời, hình] hoặc [lời, hình, {hoi, o, a}] (đoán trước). câu: C(đề, phương án, đúng, vì sao, hình, đề thật) · D(phát biểu, 1|0, vì sao, hình, đề thật)
+{
+const { N, B, T, L, E, cay, day } = HV;
+const TANG = 'A(B(D(H,I),E(J,K)),C(F(M,O),G(P,Q)))', nhanTang = (k, o = {}) => Array.from({ length: k }, (_, i) => T('t' + i, 352, 34 + 58 * i, 2 ** i, o.c || 'cam', { a: 'end', s: 19 }));
+const beo = k => cay(['A', 'A(B,C)', 'A(B(D,E),C(F,G))', TANG][k - 1], { x1: 320, gap: [40, 80, 42, 20][k - 1], r: [18, 18, 17, 10][k - 1], mau: 'an' });
+const goiTen = V => V.map(o => o.k === 'n' ? { ...o, t: '' } : o);
+const tangHinh = (k, tong) => [...goiTen(beo(k)), ...nhanTang(k), ...(tong ? [T('tg', 180, 240, tong, 'dam', { s: 17 })] : [])];
+const gay = k => { const x = [60, 120, 180, 240, 300].slice(0, k); return goiTen([...x.slice(1).map((_, i) => E('n' + 'ABCDE'[i], 'n' + 'ABCDE'[i + 1])), ...x.map((v, i) => N('n' + 'ABCDE'[i], v, 34 + 46 * i, '', 'vang'))]); };
+
+Y('tang', 'cay', 'Xuống một tầng, chỗ gấp đôi', 'Cây béo nhất thì mỗi tầng gấp đôi tầng trên: tổng 2<sup>h</sup> − 1 nút. Cây gầy nhất thì mỗi tầng một nút: h nút.', [
+  ['Tầng 1 có một chỗ ngồi.', tangHinh(1)],
+  ['Mỗi nút đẻ nhiều nhất 2 con. Tầng 2 có 2 chỗ.', tangHinh(2)],
+  ['Tầng 3 có 4 chỗ.', tangHinh(3), { hoi: 'Tầng 4 có mấy chỗ?', o: ['6', '8', '16'], a: 1 }],
+  ['Cộng hết lại: 1 + 2 + 4 + 8 = 15, đúng bằng 16 − 1.', tangHinh(4, '15 = 2⁴ − 1')],
+  ['Còn gầy nhất? Mỗi tầng một nút. Cao 4 chỉ cần 4 nút.', [...gay(4), T('tg', 180, 232, 'cao 4, chỉ 4 nút', 'dam', { s: 17 })]],
+], [
+  C('Cây nhị phân cao h (cây 1 nút cao 1) có <b>nhiều nhất</b> mấy nút?', ['h', '2<sup>h−1</sup> + 1', '2<sup>h</sup> − 1', '2<sup>h+1</sup> − 1'], 2, 'Các tầng 1, 2, 4, 8… cộng lại thiếu đúng 1 là tới lũy thừa kế tiếp. Thử cao 1: 2 − 1 = 1 nút, khớp.', tangHinh(4, '1 + 2 + 4 + 8 = 2⁴ − 1'), 23109),
+  C('Cây nhị phân cao h (cây 1 nút cao 1) có <b>ít nhất</b> mấy nút?', ['h', 'h + 1', '2<sup>h−1</sup>', '2<sup>h−1</sup> + 1'], 0, 'Muốn cao h thì mỗi tầng phải có ít nhất một người. Gầy nhất là đúng h nút.', [...gay(5), T('tg', 180, 240, 'cao 5, chỉ 5 nút', 'dam', { s: 17 })], 23157),
+  C('Cây nhị phân cao 5 (cây 1 nút cao 1) có nhiều nhất mấy nút?', ['16', '31', '32', '63'], 1, '1 + 2 + 4 + 8 + 16 = 31, tức 32 − 1.', tangHinh(4, '15 rồi thêm tầng 16 nữa: 31'), 21123),
+  D('Cây nhị phân cao 4 (cây 1 nút cao 1) thì có 15 nút.', 0, '15 là lúc béo nhất. Gầy nhất chỉ 4 nút. Đề bỏ chữ “tối đa” là gài đó.', [...gay(4), T('tg', 180, 232, 'cũng cao 4, mà có 4 nút', 'dam', { s: 17 })], 21109),
+  C('Tầng dưới cùng của cây cao 4 có nhiều nhất mấy lá?', ['4', '8', '15', '16'], 1, 'Tầng 1, 2, 3, 4 có 1, 2, 4, 8 chỗ. Hỏi riêng tầng cuối thì đừng cộng.', tangHinh(4)),
+  C('Có 100 nút. Cây nhị phân <b>thấp nhất</b> cao mấy (cây 1 nút cao 1)?', ['6', '7', '10', '50'], 1, 'Cao 6 chỉ chứa được 63. Cao 7 chứa được 127. 100 nút phải dùng tới tầng 7.', [B('a', 105, 90, 150, 60, 'cao 6: 63 chỗ', 'do'), B('b', 255, 90, 130, 60, 'cao 7: 127', 'xanh'), T('c', 180, 170, '63 < 100 ≤ 127', 'dam', { s: 20 })]),
+  C('Có 100 nút. Cây nhị phân <b>cao nhất</b> cao mấy?', ['7', '50', '99', '100'], 3, 'Mỗi tầng một nút thì 100 nút xếp thành 100 tầng.', [...gay(5), T('tg', 180, 240, 'mỗi nút một tầng', 'dam', { s: 17 })]),
+  C('Đề đổi quy ước: cây 1 nút <b>cao 0</b>. Cây cao 4 có nhiều nhất mấy nút?', ['15', '16', '31', '32'], 2, 'Đếm từ 0 thì cao 4 là có 5 tầng: 1 + 2 + 4 + 8 + 16 = 31. Luôn khoanh quy ước trước khi tính.', [...goiTen(beo(4)), ...[0, 1, 2, 3].map(i => T('t' + i, 352, 34 + 58 * i, 'cao ' + i, 'cam', { a: 'end', s: 14 })), T('tg', 180, 240, 'còn tầng “cao 4” nữa: 16 chỗ', 'dam', { s: 16 })]),
+]);
+
+const CHA = 'A(B(D,E(,G)),C(,F))', cha = (o = {}) => cay(CHA, { gap: 48, ...o });
+Y('cha', 'cay', 'Ai cũng có đúng một cha, trừ gốc', 'Mỗi nút trừ gốc cầm đúng một sợi dây nối lên cha. Nên số cạnh = số nút − 1, và độ sâu = số tổ tiên.', [
+  ['Nhìn từng nút: dây nối lên cha của nó đâu?', cha()],
+  ['B cầm dây lên A. D cầm dây lên B. Mỗi nút đúng một sợi.', cha({ c: { B: 'lam', D: 'tim' }, d: { B: 'lam', D: 'tim' } })],
+  ['Chỉ mình gốc A không có dây lên.', cha({ c: { A: 'do' } }), { hoi: '7 nút thì có mấy sợi dây?', o: ['6', '7', '8'], a: 0 }],
+  ['7 nút, trừ gốc ra, còn 6 sợi. n nút thì n − 1 cạnh.', cha({ c: { A: 'do' }, d: { B: 'cam', C: 'cam', D: 'cam', E: 'cam', G: 'cam', F: 'cam' } })],
+  ['Từ G leo lên gốc: gặp E, B, A. Ba tổ tiên, nên G sâu 3.', cha({ c: { G: 'vang', E: 'lam', B: 'lam', A: 'lam' }, d: { G: 'cam', E: 'cam', B: 'cam' } })],
+], [
+  C('<b>Độ sâu</b> (depth) của một nút là gì?', ['Số con trực tiếp của nó', 'Số cha trực tiếp của nó', 'Số con cháu của nó', 'Số tổ tiên của nó (cha, ông, cụ…)'], 3, 'Leo từ nó lên gốc gặp bao nhiêu người thì sâu bấy nhiêu.', cha({ c: { G: 'vang', E: 'lam', B: 'lam', A: 'lam' }, d: { G: 'cam', E: 'cam', B: 'cam' } }), 23134),
+  D('Mọi nút trong cây đều có bậc vào bằng 1.', 0, 'Gốc không ai trỏ vào, bậc vào 0. Đề hay quên cố ý chữ “trừ gốc”.', cha({ c: { A: 'do' } }), 21109),
+  D('Mọi nút, trừ nút lá, có bậc ra từ 1 trở lên.', 1, 'Không phải lá nghĩa là có con. Có con thì có ít nhất một dây đi xuống.', cha({ c: { D: 'mo', G: 'mo', F: 'mo', A: 'xanh', B: 'xanh', C: 'xanh', E: 'xanh' } }), 21109),
+  C('Nút Q (không phải gốc) có 3 con. <b>Bậc</b> của Q và <b>bậc ngoài</b> của Q là:', ['4 và 3', '3 và 4', '3 và 3', '4 và 4'], 0, 'Bậc ngoài chỉ đếm dây đi xuống: 3. Bậc thì đếm hết, cộng thêm sợi dây lên cha: 4.', [N('P', 180, 40, ''), N('Q', 180, 120, 'Q', 'vang'), N('a', 100, 205, ''), N('b', 180, 205, ''), N('c', 260, 205, ''), E('P', 'Q', 'lam'), E('Q', 'a', 'cam'), E('Q', 'b', 'cam'), E('Q', 'c', 'cam'), T('x', 205, 80, '1 dây lên', 'chlam', { a: 'start' }), T('y', 255, 150, '3 dây xuống', 'cam', { a: 'start' })], 21114),
+  C('Cây có 50 nút thì có mấy cạnh?', ['25', '49', '50', '51'], 1, 'Mỗi nút trừ gốc cầm một dây: 50 − 1.', cha({ c: { A: 'do' }, d: { B: 'cam', C: 'cam', D: 'cam', E: 'cam', G: 'cam', F: 'cam' } })),
+  C('Giữa hai nút bất kỳ của một cây có mấy đường đi (không đi lại cạnh cũ)?', ['Đúng 1', 'Đúng 2', 'Tùy cây'], 0, 'Đi lên tới tổ tiên chung rồi đi xuống. Dây lên cha chỉ có một nên không có ngả nào khác.', cha({ c: { D: 'vang', G: 'vang', B: 'lam' }, d: { D: 'cam', E: 'cam', G: 'cam' } })),
+  D('Lấy một cây, nối thêm một cạnh giữa hai nút có sẵn thì chắc chắn có vòng.', 1, 'Hai nút đó vốn đã có một đường. Thêm một đường nữa là khép thành vòng.', [...cha({ c: { D: 'vang', G: 'vang' }, d: { D: 'cam', E: 'cam', G: 'cam' } }), E('nD', 'nG', 'do', { id: 'them' })]),
+  C('Cây nhị phân có 10 nút <b>đủ hai con</b> thì có mấy lá?', ['9', '10', '11', '20'], 2, 'Bắt đầu một mình gốc là 1 lá. Mỗi lần một lá đẻ đủ hai con thì mất 1 lá, được 2 lá: thêm đúng 1. Mười lần như vậy: 11. Nút một con không làm đổi số lá.', [...cay('a(b(c,d),e(f,g))', { gap: 46, c: { a: 'lam', b: 'lam', e: 'lam', c: 'xanh', d: 'xanh', f: 'xanh', g: 'xanh' } }).map(o => o.k === 'n' ? { ...o, t: '' } : o), T('x', 180, 205, '3 nút hai con, 4 lá', 'dam', { s: 17 })]),
+]);
+
+const ghe = (co, c = {}) => { const P = [[180, 40], [100, 105], [260, 105], [60, 170], [140, 170], [220, 170], [300, 170]]; return [...P.map((p, i) => co.includes(i) && i ? E('g' + ((i - 1) >> 1), 'g' + i) : null).filter(Boolean), ...P.map((p, i) => co.includes(i) ? N('g' + i, p[0], p[1], i + 1, c[i] || '') : c[i] ? N('g' + i, p[0], p[1], '', c[i]) : null).filter(Boolean)]; };
+Y('dang', 'cay', 'Complete là ngồi ghế từ trái sang, không chừa chỗ', 'Complete nhìn chỗ ngồi: kín từng tầng, tầng cuối dồn trái. Full đếm con: 0 hoặc 2. AVL so hai vai cao thấp. Ba chuyện khác nhau.', [
+  ['Complete: ngồi kín từng hàng, từ trái sang phải.', ghe([0, 1, 2, 3])],
+  ['Người thứ 5, thứ 6 vào đúng ghế kế tiếp.', ghe([0, 1, 2, 3, 4, 5], { 4: 'vang', 5: 'vang' })],
+  ['Giờ có đứa bỏ trống ghế 5, ngồi ghế 6.', ghe([0, 1, 2, 3, 5], { 4: 'thieu', 5: 'vang' }), { hoi: 'Còn là cây complete không?', o: ['Còn', 'Hết'], a: 1 }],
+  ['Chừa một ghế ở giữa là hết complete.', ghe([0, 1, 2, 3, 5], { 4: 'thieu', 5: 'do' })],
+  ['Full là chuyện khác: nút nào cũng 0 hoặc 2 con, không cần dồn trái.', [...cay('1(2,3(4,5))', { gap: 56, mau: 'lam' })]],
+  ['AVL cũng khác: chỉ cần hai vai lệch nhiều nhất 1. Cây này AVL mà không complete.', [...cay('30(20(,25),50(40,60))', { gap: 52, c: { 25: 'vang' } }), T('x', 180, 205, 'dưới 20 bỏ trống bên trái', 'dam', { s: 16 })]],
+], [
+  C('Câu nào SAI về cây AVL?<br>i) AVL là cây tìm kiếm nhị phân.<br>ii) AVL là cây cân bằng.<br>iii) AVL là cây đầy đủ hoặc gần đầy đủ (complete).', ['i) sai', 'ii) sai', 'iii) sai', 'Không câu nào sai'], 2, 'AVL so hai vai, không đòi dồn trái. Cây này AVL mà chừa ghế. (Kín hết các tầng gọi là đầy đủ, tầng cuối còn thiếu gọi là gần đầy đủ.)', [...cay('30(20(,25),50(40,60))', { gap: 52, c: { 25: 'vang' } })], 22125),
+  C('Câu nào đúng về <b>heap</b> cao h?', ['Khóa lớn nhất luôn ở gốc', 'Lá chỉ nằm ở tầng cuối', 'Heap là cây complete', 'Cả ba câu đều đúng'], 2, 'Heap nào cũng ngồi ghế từ trái sang. Lớn nhất ở gốc chỉ đúng với max-heap. Lá có thể ở hai tầng cuối.', ghe([0, 1, 2, 3, 4], { 2: 'vang', 3: 'xanh', 4: 'xanh' }), 23124),
+  D('Cây complete thì chắc chắn là cây full.', 0, 'Người cuối cùng có thể ngồi một mình: cha nó chỉ có con trái, tức 1 con.', ghe([0, 1, 2, 3], { 3: 'vang', 1: 'do' })),
+  D('Cây full thì chắc chắn là cây complete.', 0, 'Full chỉ đếm con. Cây này nút nào cũng 0 hoặc 2 con mà bên trái lại trống.', cay('1(2,3(4,5))', { gap: 56, c: { 2: 'do' } })),
+  D('Trong cây complete có thể có một nút chỉ có con phải.', 0, 'Có con phải mà không có con trái là chừa ghế.', ghe([0, 1, 2, 4], { 3: 'thieu', 4: 'do' })),
+  C('Trong cây complete, lá nằm ở đâu?', ['Chỉ ở tầng cuối cùng', 'Ở một hoặc hai tầng cuối', 'Tầng nào cũng có thể'], 1, 'Các tầng trên kín hết. Tầng cuối chưa kín thì mấy nút cuối của tầng áp chót không có con.', ghe([0, 1, 2, 3, 4], { 2: 'xanh', 3: 'xanh', 4: 'xanh' })),
+  C('Vì sao heap cất được trong mảng mà không lòi ô trống?', ['Vì heap là cây complete', 'Vì heap là cây tìm kiếm', 'Vì heap đã xếp thứ tự', 'Vì mảng tự co lại'], 0, 'Ngồi liền nhau từ trái sang thì đánh số 1, 2, 3… không bị nhảy số.', ghe([0, 1, 2, 3, 4, 5])),
+  D('Cây full thì mọi lá nằm cùng một tầng.', 0, 'Đó là cây perfect. Full chỉ đòi 0 hoặc 2 con.', cay('1(2,3(4,5))', { gap: 56, c: { 2: 'vang', 4: 'xanh', 5: 'xanh' } })),
+]);
+
+const EP = '8(4(2,6),12(10,14))', bst = (o = {}) => cay(EP, { gap: 48, y0: 28, dy: 50, ...o }), dep = (s, o = {}) => [T('dep', 180, 165, 'Inorder: nhỏ tới lớn', 'mo'), ...cay(s, { gap: 48, y0: 28, dy: 50 }).filter(x => x.k === 'n').map(x => ({ ...x, y: 215, c: (o.c || {})[x.t] || 'xanh' }))];
+Y('ep', 'cay', 'Ép dẹp cây BST xuống đất là ra dãy tăng', 'Trái nhỏ, phải lớn, nên nhìn từ trái qua phải là các số tăng dần. Dãy đó tên là Inorder. Cây hình gì cũng ra đúng dãy đó.', [
+  ['BST: bên trái nhỏ hơn, bên phải lớn hơn.', bst()],
+  ['Giờ ép dẹp cây xuống đất.', bst(), { hoi: 'Ép xuống thì mấy số nằm thế nào?', o: ['Tăng dần', 'Giảm dần', 'Lộn xộn'], a: 0 }],
+  ['2 4 6 8 10 12 14. Đó chính là Inorder: trái, mình, phải.', dep(EP)],
+  ['Cùng mấy số đó, cây khác hẳn hình.', cay('4(2,10(8(6,),12(,14)))', { gap: 48, y0: 28, dy: 50, mau: 'lam' })],
+  ['Ép xuống vẫn y dãy cũ. Hình không quan trọng.', dep('4(2,10(8(6,),12(,14)))')],
+], [
+  C('Muốn biết một cây nhị phân <b>có phải BST không</b> thì làm gì?', ['Duyệt Preorder, xem có tăng dần không', 'Duyệt Inorder, xem có tăng dần không', 'Duyệt Postorder, xem có tăng dần không', 'Duyệt theo tầng, xem có tăng dần không'], 1, 'Ép dẹp cây xuống chính là Inorder. Tăng dần thì là BST.', dep(EP), 23110),
+  C('Sắp xếp N số bằng cây AVL: chèn hết vào cây, rồi làm gì?', ['Duyệt Inorder', 'Duyệt Preorder', 'Duyệt theo tầng', 'Lấy gốc ra N lần'], 0, 'AVL cũng là BST. Ép dẹp xuống là ra dãy tăng dần.', dep(EP), 20120),
+  D('Quay cây AVL làm đổi dãy Inorder.', 0, 'Quay chỉ đổi hình. Ai bên trái ai vẫn y nguyên, ép xuống ra dãy cũ.', dep('4(2,10(8(6,),12(,14)))')),
+  C('Số <b>nhỏ nhất</b> của BST nằm ở đâu?', ['Từ gốc rẽ trái mãi tới hết', 'Luôn là một lá', 'Lá sâu nhất', 'Ngay ở gốc'], 0, 'Nó đứng ngoài cùng bên trái. Nó không có con trái, nhưng vẫn có thể có con phải nên chưa chắc là lá.', cay('8(2(,4),12)', { gap: 60, y0: 34, dy: 60, c: { 2: 'vang' }, d: { 2: 'cam' } })),
+  C('Nút X có con phải. Số đứng <b>ngay sau</b> X (lớn hơn kế tiếp) nằm ở đâu?', ['Nhỏ nhất của nhánh phải', 'Con phải của X', 'Lớn nhất của nhánh trái', 'Cha của X'], 0, 'Ép xuống: sát bên phải số 8 là số 10, tức số ngoài cùng bên trái của nhánh phải.', bst({ c: { 8: 'lam', 10: 'vang' }, d: { 12: 'cam', 10: 'cam' } })),
+  C('Xóa một nút có <b>hai con</b> khỏi BST. Lấy số nào thế chỗ thì vẫn là BST?', ['Lớn nhất của nhánh trái', 'Con trái', 'Con phải', 'Lá nào cũng được'], 0, 'Phải là đứa đứng sát bên trong hàng dẹp. Bên trái 8 là 6. (Đứa sát bên phải, số 10, cũng được.)', bst({ c: { 8: 'do', 6: 'vang' }, d: { 4: 'cam', 6: 'cam' } })),
+  D('Chỉ cần Preorder là dựng lại được cây BST.', 1, 'Vì Inorder có sẵn rồi: xếp các số tăng dần là ra.', dep(EP)),
+  D('Đọc Inorder một cái heap cũng ra dãy tăng dần.', 0, 'Heap không có luật trái nhỏ phải lớn. Ép xuống ra lộn xộn.', cay('9(7(3,5),8(1,6))', { gap: 48, y0: 28, dy: 50 }).filter(x => x.k === 'n').map(x => ({ ...x, y: 215, c: 'do' }))),
+]);
+
+const THAP = '4(2(1,3),6(5,7))', day5 = (o = {}) => cay('1(,2(,3(,4(,5))))', { gap: 58, y0: 28, dy: 44, ...o });
+Y('cao', 'cay', 'Cây cao bao nhiêu, tìm lâu bấy nhiêu', 'Tìm, chèn, xóa đều là đi dọc một đường từ gốc xuống. BST thường có thể cao tới n. AVL luôn thấp, cỡ log n.', [
+  ['Tìm số 5: mỗi tầng so một lần rồi rẽ.', cay(THAP, { gap: 48, c: { 4: 'vang', 6: 'vang', 5: 'xanh' }, d: { 6: 'cam', 5: 'cam' } })],
+  ['7 số mà chỉ đi 3 bước, vì cây cao 3.', [...cay(THAP, { gap: 48, c: { 4: 'vang', 6: 'vang', 5: 'xanh' }, d: { 6: 'cam', 5: 'cam' } }), T('x', 180, 205, 'thêm gấp đôi số, chỉ thêm 1 bước', 'dam', { s: 16 })]],
+  ['Giờ chèn 1, 2, 3, 4, 5 vào BST thường.', [N('n1', 64, 28, 1), ...[2, 3, 4, 5].map((v, i) => N('n' + v, 105 + 50 * i, 205, v, 'mo')), T('x', 180, 170, 'còn chờ', 'mo')], { hoi: 'Cây ra hình gì?', o: ['Cân đối', 'Một sợi dây'], a: 1 }],
+  ['Số nào cũng lớn hơn nên rẽ phải hết. Tìm 5 phải đi đủ 5 bước.', day5({ c: { 5: 'do' }, d: { 2: 'cam', 3: 'cam', 4: 'cam', 5: 'cam' } })],
+  ['AVL thì tự quay cho thấp lại. Cùng 5 số, chỉ cao 3.', cay('2(1,4(3,5))', { gap: 58, mau: 'xanh' })],
+], [
+  C('Câu nào đúng?', ['BST luôn tìm kiếm được trong O(log₂N)', 'Heap cho tìm kiếm trong O(log₂N)', 'Bảng băm cho tìm kiếm trong O(1)', 'Cả ba đều đúng', 'Cả ba đều sai'], 2, 'BST có thể thành sợi dây, O(N). Heap không biết trái phải nên phải lục hết. Bảng băm thì nhảy thẳng tới ô.', day5({ c: { 5: 'do' } }), 23131),
+  C('Cây AVL có p nút thì cao tối đa <b>cỡ</b> bao nhiêu?', ['p', 'p/2', 'log₂(p)', 'log₂(p)/2', 'Tất cả đều sai'], 2, 'AVL luôn tự quay cho thấp. Số nút gấp đôi thì mới cao thêm chừng một tầng.', cay(THAP, { gap: 48, mau: 'xanh' }), 23160),
+  C('Cây AVL đang có n nút. Chèn thêm <b>n² nút</b> nữa. Xấu nhất tốn bao lâu?', ['O(n log₂n)', 'O(n² log₂n)', 'O(n³)', 'O(n³ log₂n)'], 1, 'n² lần chèn, mỗi lần đi một đường dọc. Cây có cỡ n² nút thì cao log(n²) = 2 log n, vẫn là cỡ log n. Nhân lại: n² log n.', [B('a', 95, 100, 130, 56, 'n² lần', 'lam'), T('x', 180, 100, '×', 'dam', { s: 24 }), B('b', 265, 100, 130, 56, 'log n một lần', 'vang'), T('c', 180, 180, 'O(n² log n)', 'dam', { s: 22 })], 23130),
+  C('Tìm một số trong BST thường, <b>xấu nhất</b> tốn:', ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'], 2, 'Cây có thể thành sợi dây, phải đi hết n nút.', day5({ c: { 5: 'do' }, d: { 2: 'cam', 3: 'cam', 4: 'cam', 5: 'cam' } })),
+  C('Chèn 1, 2, 3, …, n lần lượt vào BST rỗng. Cây cao mấy?', ['cỡ log n', 'n / 2', 'n', '2n'], 2, 'Số nào cũng lớn hơn mọi số cũ nên rẽ phải mãi: mỗi tầng một nút.', day5({ mau: 'do' })),
+  D('Chèn 1, 2, 3, …, n lần lượt vào cây AVL cũng thành một sợi dây.', 0, 'Vừa lệch là nó quay. Cây luôn thấp cỡ log n.', cay('2(1,4(3,5))', { gap: 58, mau: 'xanh' })),
+  C('Sắp xếp N số bằng cây AVL tốn bao lâu?', ['O(N)', 'O(N log N)', 'O(N²)'], 1, 'Chèn N lần, mỗi lần một đường dọc cỡ log N. Duyệt lại chỉ thêm N.', [B('a', 95, 100, 130, 56, 'N lần chèn', 'lam'), T('x', 180, 100, '×', 'dam', { s: 24 }), B('b', 265, 100, 130, 56, 'log N một lần', 'vang'), T('c', 180, 180, 'O(N log N)', 'dam', { s: 22 })], 20120),
+  D('Số mới chèn vào BST thường luôn trở thành một lá.', 1, 'Nó đi dọc xuống tới khi hết đường rồi mới ngồi. BST thường không chen giữa, không quay.', cay('4(2(1,3),6(5,7(,8)))', { gap: 44, c: { 8: 'vang' }, d: { 6: 'cam', 7: 'cam', 8: 'cam' } })),
+]);
+
+const VAI = (l, r, c, a = 124, b = 296) => [T('vl', a, 59, l, c || 'cam', { s: 16 }), T('vr', b, 59, r, c || 'cam', { s: 16 })];
+const GAY5 = '8(5(3(2(1,),4),7(6,)),11(10(9,),12))';
+Y('vai', 'cay', 'AVL: đứng ở nút nào cũng thấy hai vai gần bằng nhau', 'Luật AVL hỏi từng nút một: cao trái trừ cao phải chỉ được là −1, 0, 1. Nó không hỏi gì về lá, cũng không đòi dồn trái.', [
+  ['Đứng ở 50 nhìn xuống: vai trái cao 2, vai phải cao 1. Lệch 1, được.', [...cay('50(30(20,40),70)', { gap: 56, c: { 50: 'vang' } }), ...VAI('cao 2', 'cao 1')]],
+  ['Thêm số 10. Vai trái thành cao 3.', [...cay('50(30(20(10,),40),70)', { gap: 54, c: { 50: 'vang', 10: 'lam' }, dy: 54 }), ...VAI('cao 3', 'cao 1', '', 146, 318)], { hoi: '3 trừ 1 bằng 2. AVL có cho không?', o: ['Cho', 'Không cho'], a: 1 }],
+  ['Lệch 2 là phạm luật. Phải quay.', [...cay('50(30(20(10,),40),70)', { gap: 54, c: { 50: 'do', 10: 'lam' }, dy: 54 }), ...VAI('cao 3', 'cao 1', 'do', 146, 318)]],
+  ['Gầy nhất có thể: một vai cao 2, một vai cao 1, thêm mình.', [...cay('3(2(1,),4)', { gap: 60, c: { 3: 'vang', 2: 'lam', 1: 'lam', 4: 'xanh' } }), T('x', 180, 205, '2 + 1 + 1 = 4 nút, cao 3', 'dam', { s: 17 })]],
+  ['Cứ thế: số sau bằng hai số trước cộng lại, thêm 1.', [...['1', '2', '4', '7', '12'].map((t, i) => B('d' + i, 52 + 64 * i, 100, 54, 44, t, i === 4 ? 'vang' : 'lam', { cs: 20 })), ...[1, 2, 3, 4, 5].map((t, i) => T('h' + i, 52 + 64 * i, 140, 'cao ' + t, 'mo', { s: 14 })), T('x', 180, 190, '4 + 7 + 1 = 12', 'dam', { s: 20 })]],
+], [
+  C('Hai lá của một cây AVL n nút có thể nằm cách nhau tối đa <b>cỡ mấy tầng</b>?', ['0 hoặc 1', 'Nhiều nhất là 1', 'n', 'log₂n', 'Không xác định được'], 3, 'Luật chỉ so hai vai tại từng nút, không so hai lá. Mỗi nút trên đường xuống lệch thêm 1, dồn lại thành cỡ log n. Cây này lá 1 ở tầng 5, lá 12 ở tầng 3.', cay(GAY5, { gap: 28, dy: 48, r: 13, c: { 1: 'do', 12: 'do' } }), 23107),
+  C('Độ lệch của một nút trong AVL được phép là:', ['0 hoặc 1', '−1, 0 hoặc 1', 'Từ −2 tới 2', 'Số nào cũng được'], 1, 'Vai nào cao hơn cũng được, miễn không quá 1.', [...cay('50(30(20,40),70)', { gap: 56, c: { 50: 'vang' } }), ...VAI('cao 2', 'cao 1')]),
+  C('AVL cao 4 (cây 1 nút cao 1) có <b>ít nhất</b> mấy nút?', ['4', '7', '8', '15'], 1, 'Dãy gầy nhất: 1, 2, 4, 7. Một vai cao 3 (4 nút), một vai cao 2 (2 nút), thêm mình: 7.', [...cay('5(3(2(1,),4),7(6,))', { gap: 46, dy: 52, c: { 5: 'vang', 3: 'lam', 2: 'lam', 1: 'lam', 4: 'lam', 7: 'xanh', 6: 'xanh' } })]),
+  C('AVL cao 5 (cây 1 nút cao 1) có ít nhất mấy nút?', ['11', '12', '13', '16'], 1, '1, 2, 4, 7, rồi 4 + 7 + 1 = 12.', cay(GAY5, { gap: 28, dy: 48, r: 13, mau: 'lam' })),
+  D('Mọi lá của cây AVL nằm cùng một tầng.', 0, 'Đó là luật của B-Tree. AVL chỉ so hai vai.', cay('3(2(1,),4)', { gap: 60, c: { 1: 'do', 4: 'do' } })),
+  D('Chèn xong, <b>cha trực tiếp</b> của nút mới có thể lệch 2 ngay.', 0, 'Nút mới chỉ làm một vai của cha cao 1. Vai kia cao 0 hoặc 1. Lệch nhiều nhất là 1. Muốn lệch 2 phải từ ông trở lên.', cay('30(20(10,),40)', { gap: 60, c: { 10: 'vang', 20: 'xanh' } })),
+  D('Nhánh con của một cây AVL cũng là một cây AVL.', 1, 'Luật hỏi từng nút. Cả cây đạt thì nút nào ở dưới cũng đạt.', cay('5(3(2(1,),4),7(6,))', { gap: 46, dy: 52, c: { 3: 'xanh', 2: 'xanh', 1: 'xanh', 4: 'xanh' } })),
+  D('BST mà hai vai của <b>gốc</b> cao bằng nhau thì là AVL.', 0, 'Gốc đạt chưa đủ, phải hỏi mọi nút. Ở đây 20 lệch 2.', cay('40(20(10(5,),),60(,70(,80)))', { gap: 46, dy: 52, c: { 40: 'xanh', 20: 'do', 60: 'do' } })),
+]);
+
+const Q3 = { gap: 72, y0: 50, dy: 62 };
+Y('quay', 'cay', 'Thẳng quay một, gãy quay hai', 'Nhìn ba nút chỗ lệch, số ở GIỮA lên làm cha. Ba nút thẳng hàng thì quay một lần, gãy khúc thì quay hai lần.', [
+  ['10, 20, 30 nằm thẳng một đường. Lệch rồi.', cay('30(20(10,),)', { ...Q3, c: { 30: 'do' } }), { hoi: 'Ai lên làm cha thì cân?', o: ['10', '20', '30'], a: 1 }],
+  ['Số giữa lên làm cha. Một lần quay là xong.', cay('20(10,30)', { ...Q3, c: { 20: 'vang' } })],
+  ['Ca này gãy khúc: 30 xuống trái tới 10, rồi rẽ phải tới 20.', cay('30(10(,20),)', { ...Q3, c: { 30: 'do', 20: 'vang' } })],
+  ['Quay lần một ở dưới: nắn cho thẳng.', cay('30(20(10,),)', { ...Q3, c: { 30: 'do', 20: 'vang' } })],
+  ['Quay lần hai ở trên. Vẫn là số giữa lên làm cha.', cay('20(10,30)', { ...Q3, c: { 20: 'vang' } })],
+], [
+  C('Ca <b>LL</b> (thẳng về bên trái) sửa thế nào?', ['Quay phải một lần ở nút lệch', 'Quay trái một lần ở nút lệch', 'Quay trái rồi quay phải', 'Quay phải rồi quay trái'], 0, 'Đổ về bên trái thì kéo ngược về bên phải. Thẳng nên một lần là đủ.', cay('20(10,30)', { ...Q3, c: { 20: 'vang' } })),
+  C('Ca <b>LR</b> (trái rồi phải) sửa thế nào?', ['Quay trái ở con, rồi quay phải ở nút lệch', 'Quay phải ở con, rồi quay trái ở nút lệch', 'Quay phải một lần ở nút lệch', 'Quay trái một lần ở nút lệch'], 0, 'Dưới gãy sang phải thì quay trái cho thẳng. Trên đổ về trái thì quay phải.', cay('30(20(10,),)', { ...Q3, c: { 30: 'do', 20: 'vang' } })),
+  C('Chèn 30, 10, 20 vào AVL rỗng. Ai làm gốc?', ['10', '20', '30', 'Tùy cách quay'], 1, 'Trong ba nút, số ở giữa luôn lên làm cha.', cay('20(10,30)', { ...Q3, c: { 20: 'vang' } })),
+  C('Chèn một số vào AVL thì phải cân bằng lại ở nhiều nhất mấy nút?', ['1', '2', 'Mọi nút trên đường lên gốc'], 0, 'Quay xong, chỗ đó thấp lại đúng như trước khi chèn. Mấy nút phía trên không hay biết gì.', [...cay('20(10,30)', { ...Q3, c: { 20: 'vang' } }), T('x', 180, 190, 'cao lại 2, y như trước khi chèn', 'dam', { s: 16 })]),
+  D('Xóa một số khỏi AVL có thể phải cân bằng lại ở nhiều nút.', 1, 'Xóa rồi quay có thể làm chỗ đó thấp đi một tầng. Cha nó lại lệch, cứ thế lan lên.', [N('a', 180, 40, '', 'do'), N('b', 110, 110, '', 'do'), N('c', 60, 185, '', 'vang'), E('b', 'a', 'do', { huong: 1 }), E('c', 'b', 'do', { huong: 1 }), T('x', 250, 110, 'lệch lan lên trên', 'do', { s: 16 }), T('z', 160, 192, 'chỗ vừa xóa, thấp đi một tầng', 'mo', { s: 14, a: 'middle' })]),
+  C('Nút lệch nghiêng về bên phải. Con phải của nó cũng nghiêng về bên phải. Ca gì?', ['LL', 'RR', 'LR', 'RL'], 1, 'Đọc theo đường đi xuống: phải, phải. Thẳng hàng, quay trái một lần.', cay('10(,20(,30))', { ...Q3, c: { 10: 'do' } })),
+  C('Ca <b>RL</b> cần mấy lần quay?', ['1', '2', '3'], 1, 'Phải rồi trái là gãy khúc. Nắn thẳng một lần, dựng lại một lần.', cay('10(,30(20,))', { ...Q3, c: { 10: 'do', 20: 'vang' } })),
+  D('Sau khi quay, cây vẫn là cây tìm kiếm nhị phân.', 1, 'Quay không đổi ai bên trái ai: 10, 20, 30 vẫn đứng đúng thứ tự.', cay('20(10,30)', { ...Q3, mau: 'xanh' })),
+]);
+
+const KC = 'K(C(A,E),M)', hangO = (s, vt, y, c) => [...s].map((t, i) => B('h' + t, 92 + 44 * i, y, 38, 36, t, i === vt ? 'vang' : c && c[t] || ''));
+const caK = o => cay(KC, { gap: 54, y0: 26, dy: 50, r: 16, ...o });
+Y('dunglai', 'cay', 'Pre và Post chỉ mặt gốc, In chia trái phải', 'Preorder: gốc đứng đầu. Postorder: gốc đứng cuối. Inorder: gốc đứng giữa, chia đôi bên. Muốn dựng lại cây thì phải biết cả gốc lẫn đôi bên.', [
+  ['Preorder là mình, trái, phải. Nên gốc đứng ĐẦU.', [...caK({ c: { K: 'vang' } }), ...hangO('KCAEM', 0, 215)]],
+  ['Postorder là trái, phải, mình.', [...caK(), ...hangO('AECMK', -1, 215)], { hoi: 'Vậy gốc đứng ở đâu trong dãy?', o: ['Đầu', 'Giữa', 'Cuối'], a: 2 }],
+  ['Mình nói sau cùng, nên gốc đứng CUỐI.', [...caK({ c: { K: 'vang' } }), ...hangO('AECMK', 4, 215)]],
+  ['Inorder là trái, mình, phải. Gốc đứng GIỮA, hai bên là hai nhánh.', [...caK({ c: { K: 'vang', C: 'lam', A: 'lam', E: 'lam', M: 'xanh' } }), ...hangO('ACEKM', 3, 215, { A: 'lam', C: 'lam', E: 'lam', M: 'xanh' })]],
+  ['Chỉ có Pre với Post thì kẹt: B là con trái hay con phải của A?', [...cay('A(B,)', { x1: 180, gap: 56, y0: 50, pre: 'l', c: { B: 'lam' } }), ...cay('A(,B)', { x0: 180, gap: 56, y0: 50, pre: 'r', c: { B: 'lam' } }), T('x', 180, 170, 'cả hai cây đều: Pre A B, Post B A', 'dam', { s: 16 })]],
+], [
+  C('Cặp nào <b>không chắc</b> dựng lại được đúng một cây nhị phân?', ['Preorder và Inorder', 'Postorder và Inorder', 'Preorder và Postorder'], 2, 'Cả hai chỉ mặt gốc, không ai chia trái phải. Con một thì không biết nằm bên nào.', [...cay('A(B,)', { x1: 180, gap: 56, y0: 50, pre: 'l', c: { B: 'lam' } }), ...cay('A(,B)', { x0: 180, gap: 56, y0: 50, pre: 'r', c: { B: 'lam' } }), T('x', 180, 170, 'cả hai cây đều: Pre A B, Post B A', 'dam', { s: 16 })]),
+  C('Preorder của một cây là K C A E M. Gốc là ai?', ['K', 'A', 'M', 'Chưa đủ để biết'], 0, 'Preorder: gốc đứng đầu.', [...caK({ c: { K: 'vang' } }), ...hangO('KCAEM', 0, 215)]),
+  C('Postorder của một cây là A E C M K. Gốc là ai?', ['A', 'C', 'K', 'Chưa đủ để biết'], 2, 'Postorder: gốc đứng cuối.', [...caK({ c: { K: 'vang' } }), ...hangO('AECMK', 4, 215)]),
+  D('Cây nhị phân bất kỳ, chỉ cần Inorder là dựng lại được.', 0, 'Inorder chia trái phải nhưng không nói ai là gốc. Ai làm gốc cũng ra dãy đó được.', [...cay('A(,B)', { x1: 180, gap: 56, y0: 50, pre: 'l', c: { A: 'vang' } }), ...cay('B(A,)', { x0: 180, gap: 56, y0: 50, pre: 'r', c: { B: 'vang' } }), T('x', 180, 170, 'cả hai cây đều: In A B', 'dam', { s: 16 })]),
+  D('Cây <b>BST</b>, chỉ cần Postorder là dựng lại được.', 1, 'BST thì Inorder có sẵn, cứ xếp các số tăng dần. Postorder chỉ thêm ai là gốc.', [...caK({ c: { K: 'vang' } }), ...hangO('AECMK', 4, 215)]),
+  C('Duyệt theo tầng (level order) thì gốc đứng ở đâu?', ['Đầu dãy', 'Giữa dãy', 'Cuối dãy'], 0, 'Đọc từ tầng trên xuống. Tầng 1 chỉ có gốc.', [...caK({ c: { K: 'vang' } }), ...hangO('KCMAE', 0, 215)]),
+  C('Trong <b>Inorder</b>, mấy số đứng bên trái gốc là gì?', ['Cả nhánh trái', 'Con trái thôi', 'Mấy nút tầng trên', 'Các lá'], 0, 'Inorder là trái, mình, phải. Đọc hết nhánh trái mới tới mình.', [...caK({ c: { K: 'vang', C: 'lam', A: 'lam', E: 'lam', M: 'xanh' } }), ...hangO('ACEKM', 3, 215, { A: 'lam', C: 'lam', E: 'lam', M: 'xanh' })]),
+]);
+
+const nut = (id, x, y, ks, c = '', w = 34) => ks.map((k, i) => B('k' + k, x + (i - (ks.length - 1) / 2) * w, y, w - 1, 36, k, c));
+const BT = [L('a', 164, 74, 90, 128), L('b', 196, 74, 270, 128)];
+Y('btree', 'cay', 'B-Tree đầy thì bẻ đôi, số giữa nhảy lên', 'Bậc m: mỗi nút nhiều nhất m con, tức m − 1 khóa. Đầy quá thì bẻ đôi và đẩy số giữa lên cha. Cây mọc ngược từ đáy lên nên lá luôn cùng tầng.', [
+  ['Bậc 3: một nút chứa nhiều nhất 2 số. Đang vừa đầy.', nut('a', 180, 110, [10, 20], 'lam')],
+  ['Nhét thêm 30 thì quá tải.', nut('a', 180, 110, [10, 20, 30], 'do'), { hoi: 'Bẻ đôi thì số nào nhảy lên làm cha?', o: ['10', '20', '30'], a: 1 }],
+  ['20 nhảy lên. 10 với 30 thành hai lá, cùng một tầng.', [...BT, ...nut('a', 180, 55, [20], 'vang'), ...nut('b', 90, 146, [10], 'xanh'), ...nut('c', 270, 146, [30], 'xanh')]],
+  ['Thêm số thì chen vào lá. Lá đầy lại bẻ, lại đẩy lên.', [L('a', 148, 74, 70, 128), L('b', 180, 74, 180, 128), L('c', 212, 74, 290, 128), ...nut('a', 180, 55, [20, 40], 'vang'), ...nut('b', 70, 146, [10], 'xanh'), ...nut('c', 180, 146, [30], 'xanh'), ...nut('d', 290, 146, [50, 60], 'xanh')]],
+  ['2 số ở trên chừa ra 3 khe, nên có 3 con. k khóa thì k + 1 con.', [L('a', 148, 74, 70, 128, 'cam'), L('b', 180, 74, 180, 128, 'cam'), L('c', 212, 74, 290, 128, 'cam'), ...nut('a', 180, 55, [20, 40], 'vang'), ...nut('b', 70, 146, [10], 'xanh'), ...nut('c', 180, 146, [30], 'xanh'), ...nut('d', 290, 146, [50, 60], 'xanh'), T('x', 70, 188, '< 20', 'mo'), T('y', 180, 188, 'giữa', 'mo'), T('z', 290, 188, '> 40', 'mo')]],
+], (() => { const G = [L('a', 148, 74, 70, 128), L('b', 180, 74, 180, 128), L('c', 212, 74, 290, 128), ...nut('a', 180, 55, [20, 40], 'vang'), ...nut('b', 70, 146, [10], 'xanh'), ...nut('c', 180, 146, [30], 'xanh'), ...nut('d', 290, 146, [50, 60], 'xanh')], X = t => [...G, T('x', 180, 205, t, 'dam', { s: 16 })]; return [
+  C('Câu nào đúng về B-Tree bậc m?<br>i) Nút nào cũng có ít nhất 2 cây con khác rỗng.<br>ii) Mỗi nút có nhiều nhất m − 1 khóa.<br>iii) Mọi lá nằm cùng một mức.', ['Chỉ i và iii', 'Chỉ i và ii', 'Chỉ ii và iii', 'Cả ba'], 2, 'Lá thì làm gì có con, nên i sai. Bẻ đôi đẩy lên trên nên đáy luôn phẳng, iii đúng.', X('lá không có con, đáy phẳng'), 22128),
+  C('Câu nào <b>KHÔNG</b> đúng về B-Tree bậc m?', ['Gốc có nhiều nhất m cây con', 'Mọi lá nằm cùng một mức', 'Khóa trong nút gốc xếp theo thứ tự', 'Nút trong có ít nhất m/2 + 1 con (m chẵn) hoặc m/2 − 1 con (m lẻ)'], 3, 'Bẻ đôi một nút đầy thì mỗi nửa còn chừng một nửa: ít nhất ⌈m/2⌉ con. Không cộng trừ gì thêm.', X('nửa đầy: ⌈m / 2⌉ con'), 22107),
+  C('B-Tree <b>cao thêm</b> khi nào?', ['Khi gốc bị bẻ đôi', 'Khi có lá bị bẻ đôi', 'Mỗi lần chèn một số', 'Khi chèn số lớn nhất'], 0, 'Lá bẻ thì đẩy một số lên cha, cha còn chỗ là xong. Chỉ khi gốc cũng đầy mới mọc thêm tầng trên đầu.', [...BT, ...nut('a', 180, 55, [20], 'vang'), ...nut('b', 90, 146, [10], 'xanh'), ...nut('c', 270, 146, [30], 'xanh'), T('x', 180, 205, 'gốc cũ bẻ đôi, gốc mới mọc lên', 'dam', { s: 16 })]),
+  C('Một nút trong của B-Tree đang có 3 khóa. Nó có mấy con?', ['2', '3', '4', '6'], 2, '3 vách ngăn chia ra 4 khe, mỗi khe một con.', [...nut('a', 180, 60, [20, 40, 60], 'vang', 44), ...[60, 140, 220, 300].flatMap((x, i) => [L('l' + i, 180 - 66 + 44 * i, 80, x, 150, 'cam'), B('c' + i, x, 168, 60, 34, 'con ' + (i + 1), 'xanh', { cs: 14 })])]),
+  C('B-Tree bậc 4, cao 4 (cây 1 nút cao 1) chứa tối đa mấy khóa?', ['255', '160', '127', '64'], 0, 'Mỗi nút 4 con, 3 khóa. Tầng gấp 4: 1 + 4 + 16 + 64 = 85 nút, nhân 3 là 255. Gọn hơn: 4⁴ − 1.', [...[1, 4, 16, 64].map((n, i) => B('t' + i, 180, 40 + 44 * i, [50, 110, 200, 330][i], 34, n + ' nút', i === 3 ? 'vang' : 'lam')), T('x', 180, 222, '85 nút × 3 khóa = 255', 'dam', { s: 17 })], 22124),
+  C('B-Tree bậc 5. Nút <b>không phải gốc</b> có ít nhất mấy khóa?', ['1', '2', '3', '4'], 1, 'Ít nhất ⌈5/2⌉ = 3 con, mà con nhiều hơn khóa đúng 1, nên 2 khóa.', X('ít nhất nửa đầy')),
+  D('B-Tree bậc 5: <b>gốc</b> cũng phải có ít nhất 2 khóa.', 0, 'Gốc mới mọc ra chỉ có đúng một số vừa nhảy lên. Gốc được miễn.', [...BT, ...nut('a', 180, 55, [20], 'vang'), ...nut('b', 90, 146, [10], 'xanh'), ...nut('c', 270, 146, [30], 'xanh')]),
+  C('Khóa mới luôn được thả vào đâu trong B-Tree?', ['Gốc', 'Một lá', 'Nút nào còn chỗ'], 1, 'Đi theo khe từ gốc xuống tới lá rồi mới thả. Chật thì mới bẻ và đẩy lên.', X('thả vào lá')),
+  C('Khác nhau chính giữa B+Tree và B-Tree?', ['B+Tree để hết dữ liệu ở lá, các lá nối nhau', 'B+Tree là cây nhị phân', 'B+Tree không cần cân bằng', 'B+Tree để hết dữ liệu ở gốc'], 0, 'Nút trên chỉ để chỉ đường. Lá nối thành hàng nên quét một khoảng rất nhanh.', [L('a', 148, 74, 70, 128), L('b', 180, 74, 180, 128), L('c', 212, 74, 290, 128), ...nut('a', 180, 55, [20, 40], 'mo'), ...nut('b', 70, 146, [10, 15], 'xanh'), B('m20', 163, 146, 33, 36, 20, 'xanh'), B('m30', 197, 146, 33, 36, 30, 'xanh'), B('m40', 273, 146, 33, 36, 40, 'xanh'), B('m50', 307, 146, 33, 36, 50, 'xanh'), L('n1', 107, 146, 143, 146, 'cam', { huong: 1 }), L('n2', 217, 146, 253, 146, 'cam', { huong: 1 })]),
+]; })());
+
+Y('splay', 'cay', 'Splay: đụng ai, bế người đó lên gốc', 'Splay là quay dần nút vừa đụng lên tận gốc, để lần sau gặp lại cho nhanh. Nó không giữ cây cân, chỉ nhanh khi tính trung bình cả loạt.', [
+  ['Vừa tìm số 10, tuốt dưới đáy.', cay('40(20(10,30),50)', { gap: 58, c: { 10: 'vang' }, d: { 20: 'cam', 10: 'cam' } })],
+  ['Quay dần cho 10 lên tới gốc. Lần sau tìm 10 là thấy ngay.', cay('10(,20(,40(30,50)))', { gap: 58, y0: 28, dy: 56, c: { 10: 'vang' } })],
+  ['Không ai lo chuyện cân. Giờ tìm 1, 2, 3, 4, 5 lần lượt.', [...cay('3(1(,2),5(4,))', { gap: 58, y0: 28, dy: 56 }), T('x', 180, 215, 'tìm 1, 2, 3, 4, 5', 'dam', { s: 18 })], { hoi: 'Cây sẽ ra hình gì?', o: ['Cân đối', 'Một sợi dây'], a: 1 }],
+  ['Mỗi số vừa lên gốc thì đẩy hết mấy số nhỏ hơn sang trái. Thành sợi dây.', cay('5(4(3(2(1,),),),)', { gap: 58, y0: 28, dy: 44, c: { 5: 'vang', 1: 'do' } })],
+], [
+  C('Thao tác splay là gì?', ['Đưa một nút lên làm gốc', 'Đưa một nút cha xuống làm con', 'Đưa gốc xuống làm lá', 'Xóa một lá khỏi cây'], 0, 'Đụng ai thì bế người đó lên gốc.', cay('10(,20(,40(30,50)))', { gap: 58, y0: 28, dy: 56, c: { 10: 'vang' } }), 20102),
+  C('Điểm yếu của cây Splay là gì?', ['Thao tác splay khó cài', 'Không có điểm yếu đáng kể', 'Splay thừa khi chỉ đọc một nút', 'Cây có thể cao tới n khi truy xuất các số theo thứ tự tăng dần'], 3, 'Không ai giữ cân, nên tìm tăng dần là cây thành sợi dây.', cay('5(4(3(2(1,),),),)', { gap: 58, y0: 28, dy: 44, c: { 5: 'vang', 1: 'do' } }), 23122),
+  D('Chỉ <b>tìm</b> thôi, không chèn không xóa, cây Splay vẫn đổi hình.', 1, 'Tìm thấy là bế lên gốc luôn.', cay('10(,20(,40(30,50)))', { gap: 58, y0: 28, dy: 56, c: { 10: 'vang' } })),
+  C('Một thao tác trên cây Splay, <b>xấu nhất</b> tốn:', ['O(1)', 'O(log n)', 'O(n)'], 2, 'Cây có thể đang là sợi dây, phải đi hết n nút. Tính trung bình cả loạt mới là O(log n).', cay('5(4(3(2(1,),),),)', { gap: 58, y0: 28, dy: 44, c: { 1: 'do' } })),
+  D('Cây Splay lúc nào cũng cao cỡ log n.', 0, 'Đó là AVL. Splay không giữ cân.', cay('5(4(3(2(1,),),),)', { gap: 58, y0: 28, dy: 44, mau: 'do' })),
+  C('Cứ tìm đi tìm lại vài số quen. Cây nào hợp nhất?', ['Splay', 'Heap', 'BST thường', 'B-Tree'], 0, 'Số vừa tìm nằm ngay gần gốc, lần sau tìm rất nhanh.', cay('10(,20(,40(30,50)))', { gap: 58, y0: 28, dy: 56, c: { 10: 'vang', 20: 'xanh' } })),
+  C('Ca thẳng hàng (Zig-Zig) thì quay cạnh nào trước?', ['Cạnh giữa cha và ông', 'Cạnh giữa nút và cha', 'Cạnh nào trước cũng như nhau'], 0, 'Quay cha với ông trước, rồi mới quay nút với cha. Làm ngược là ra cây khác.', cay('40(20(10,30),50)', { gap: 58, c: { 10: 'vang', 20: 'lam', 40: 'lam' }, d: { 20: 'cam' } })),
+]);
+}
+// Ý gốc phần heap, băm, đồ thị, chọn đồ nghề. Cùng cách viết với bai-cay.js
+{
+const { N, B, T, L, E, cay, day, dt } = HV;
+const HP = '90(50(20,40),80(70,60))', hp = (o = {}) => cay(HP, { gap: 48, y0: 30, dy: 56, ...o }), chu = (t, y = 215, c = 'dam') => T('x', 180, y, t, c, { s: 16 });
+
+// ==================== HEAP ====================
+Y('trum', 'heap', 'Heap: cha thắng con, anh em không so nhau', 'Heap chỉ có đúng một luật: cha thắng con. Nên chỉ biết chắc ai ở đỉnh. Hai anh em ai lớn hơn thì chịu, không có luật trái phải.', [
+  ['Max-heap: mỗi cha lớn hơn hai con của nó.', hp()],
+  ['Leo từ đâu lên cũng lớn dần. Nên đỉnh là lớn nhất.', hp({ c: { 40: 'lam', 50: 'lam', 90: 'vang' }, d: { 40: 'cam', 50: 'cam' } })],
+  ['50 với 80 là anh em. Giờ đổi chỗ hai nhánh cho nhau.', hp({ c: { 50: 'lam', 80: 'lam' } }), { hoi: 'Còn là heap không?', o: ['Còn', 'Hỏng'], a: 0 }],
+  ['Vẫn là heap. Anh em không ai so với ai.', cay('90(80(70,60),50(20,40))', { gap: 48, y0: 30, dy: 56, c: { 50: 'lam', 80: 'lam' } })],
+  ['Nhỏ nhất thì không thắng nổi ai, nên không thể có con: nó là một lá.', [...hp({ c: { 20: 'vang', 40: 'xanh', 70: 'xanh', 60: 'xanh' } }), chu('lá nào thì chịu')]],
+], [
+  C('Max-heap, số <b>nhỏ nhất</b> nằm ở đâu?', ['Ở một lá nào đó', 'Luôn ở ô cuối mảng', 'Luôn ở lá ngoài cùng bên trái', 'Ở con của gốc'], 0, 'Nó không thắng nổi ai nên không có con. Còn lá nào thì heap không nói.', hp({ c: { 20: 'vang', 40: 'xanh', 70: 'xanh', 60: 'xanh' } })),
+  C('Max-heap các số khác nhau. Số <b>lớn thứ hai</b> nằm ở đâu?', ['Một trong hai con của gốc', 'Luôn là con trái của gốc', 'Luôn là con phải của gốc', 'Ở đâu cũng được'], 0, 'Chỉ có đỉnh thắng được nó, nên cha nó phải là đỉnh. Trái hay phải thì tùy.', hp({ c: { 90: 'vang', 80: 'lam', 50: 'lam' } })),
+  D('Heap nào cũng có khóa lớn nhất ở gốc.', 0, 'Đó là max-heap. Min-heap thì gốc là nhỏ nhất. Đề nói “heap” trống không là có gài.', cay('10(30(50,40),20(60,70))', { gap: 48, y0: 30, dy: 56, c: { 10: 'vang' } }), 23124),
+  C('Tìm một số bất kỳ trong heap n số, xấu nhất tốn:', ['O(1)', 'O(log n)', 'O(n)'], 2, 'Tới một nút thì không biết rẽ trái hay phải, phải lục cả hai bên.', hp({ mau: 'do' }), 23131),
+  D('Mảng xếp <b>tăng dần</b> thì chắc chắn là min-heap.', 1, 'Cha đứng trước con trong mảng, nên cha nhỏ hơn con.', cay('10(20(40,50),30(60,70))', { gap: 48, y0: 30, dy: 56, mau: 'xanh' })),
+  D('Min-heap thì mảng của nó chắc chắn tăng dần.', 0, 'Anh em không so nhau: mảng 10, 30, 20 vẫn là min-heap.', cay('10(30,20)', { gap: 70, y0: 50, dy: 70, c: { 30: 'do', 20: 'do' } })),
+  C('Đẩy một số xuống trong max-heap thì đổi chỗ với con nào?', ['Con lớn hơn trong hai con', 'Con nhỏ hơn trong hai con', 'Luôn là con trái'], 0, 'Đứa lên thay phải thắng được cả anh em của nó. Chỉ đứa lớn hơn làm được.', cay('10(50(20,40),80(70,60))', { gap: 48, y0: 30, dy: 56, c: { 10: 'do', 80: 'vang' }, d: { 80: 'cam' } })),
+]);
+
+const HI = ['90', '50', '80', '20', '40', '70', '60'], VT = [[180, 28], [94, 78], [266, 78], [51, 128], [137, 128], [223, 128], [309, 128]];
+const hm = (c = {}, d = {}, bd = 0) => [...VT.slice(1).map((_, i) => E('n' + ((i) >> 1), 'n' + (i + 1), d[i + 1] || '')), ...VT.map((p, i) => N('n' + i, p[0], p[1], HI[i], c[i] || '', { r: 15 })), ...HI.map((v, i) => B('o' + i, 36 + 48 * i, 190, 45, 34, v, c[i] || '')), ...HI.map((_, i) => T('s' + i, 36 + 48 * i, 222, i + bd, 'mo', { s: 14 }))];
+Y('mang', 'heap', 'Heap nằm gọn trong mảng', 'Đánh số nút từ trên xuống, trái sang phải, bắt đầu từ 0. Con của ô i là 2i + 1 và 2i + 2. Cha của ô i là (i − 1) / 2, bỏ phần lẻ.', [
+  ['Đọc cây theo hàng, từ trên xuống, chép vào mảng.', hm()],
+  ['Ô 1 có hai con ở ô 3 và ô 4.', hm({ 1: 'vang', 3: 'lam', 4: 'lam' }, { 3: 'cam', 4: 'cam' })],
+  ['Giờ tới ô 2.', hm({ 2: 'vang' }), { hoi: 'Hai con của nó ở ô mấy?', o: ['3 và 4', '4 và 5', '5 và 6'], a: 2 }],
+  ['2 × 2 + 1 = 5 và 2 × 2 + 2 = 6. Ô i thì con là 2i + 1, 2i + 2.', hm({ 2: 'vang', 5: 'lam', 6: 'lam' }, { 5: 'cam', 6: 'cam' })],
+  ['Đi ngược: cha của ô 6 là (6 − 1) / 2 = 2,5, bỏ lẻ còn 2.', hm({ 6: 'vang', 2: 'lam' }, { 6: 'cam' })],
+], [
+  C('Mảng A là max-heap, gốc ở ô 0, các số khác nhau. Biểu thức nào <b>luôn đúng</b> (các ô đều có thật)?', ['A[i] > A[2i + 1]', 'A[i] < A[2i + 2]', 'A[i] > A[2i]', 'A[i] < A[2i − 1]'], 0, 'Ô 2i + 1 là con trái của ô i. Cha thắng con. Ô 2i chẳng phải con của ô i khi đếm từ 0.', hm({ 1: 'vang', 3: 'lam', 4: 'lam' }, { 3: 'cam', 4: 'cam' }), 22110),
+  C('Gốc ở ô 0. Hai con của ô 4 nằm ở đâu?', ['8 và 9', '9 và 10', '5 và 6'], 1, '2 × 4 + 1 = 9, 2 × 4 + 2 = 10.', [B('a', 180, 60, 90, 40, 'ô 4', 'vang'), B('b', 90, 160, 110, 40, 'ô 9', 'lam'), B('c', 270, 160, 110, 40, 'ô 10', 'lam'), E('a', 'b', 'cam'), E('a', 'c', 'cam')]),
+  C('Gốc ở ô 0. Cha của ô 10 nằm ở đâu?', ['4', '5', '9'], 0, '(10 − 1) / 2 = 4,5, bỏ lẻ còn 4.', [B('a', 180, 60, 90, 40, 'ô 4', 'vang'), B('b', 90, 160, 110, 40, 'ô 9'), B('c', 270, 160, 110, 40, 'ô 10', 'lam'), E('a', 'b'), E('a', 'c', 'cam')]),
+  C('Đề đánh số ô <b>từ 1</b>. Hai con của ô i là:', ['2i và 2i + 1', '2i + 1 và 2i + 2', 'i + 1 và i + 2'], 0, 'Đếm từ 1 thì ô 1 có con ở ô 2 và 3. Thử i = 1 là lộ ngay công thức nào đúng.', hm({ 0: 'vang', 1: 'lam', 2: 'lam' }, { 1: 'cam', 2: 'cam' }, 1)),
+  C('Heap 10 số, gốc ở ô 0. Các lá bắt đầu từ ô mấy?', ['4', '5', '6', '9'], 1, 'Nút cuối cùng có con là cha của ô 9: (9 − 1) / 2 = 4. Từ ô 5 trở đi là lá. Nhanh hơn: n / 2.', [...day(['', '', '', '', '', '', '', '', '', ''], { y: 110, w: 34, c: { 4: 'vang', 5: 'xanh', 6: 'xanh', 7: 'xanh', 8: 'xanh', 9: 'xanh' } }), chu('ô 4 có con, từ ô 5 là lá', 190)]),
+  C('Vì sao heap trong mảng không cần cất con trỏ trái, phải?', ['Vì tính được chỗ con từ số ô', 'Vì heap không có con', 'Vì mảng đã xếp thứ tự'], 0, 'Biết ô i là biết ngay 2i + 1 và 2i + 2.', hm({ 1: 'vang', 3: 'lam', 4: 'lam' }, { 3: 'cam', 4: 'cam' })),
+  C('Heap <b>3 con</b>, gốc ở ô 0. Các con của ô i là:', ['3i + 1, 3i + 2, 3i + 3', '3i, 3i + 1, 3i + 2', '2i + 1, 2i + 2, 2i + 3'], 0, 'Ô 0 có con 1, 2, 3. Ô 1 có con 4, 5, 6. Cứ thử i = 0 rồi i = 1.', [N('n0', 180, 40, 0, 'vang'), ...[1, 2, 3].map(i => N('n' + i, 60 + 120 * (i - 1), 120, i, 'lam')), ...[1, 2, 3].map(i => E('n0', 'n' + i, 'cam')), ...[4, 5, 6].map(i => N('n' + i, 20 + 40 * (i - 4), 195, i, '', { r: 16 })), ...[4, 5, 6].map(i => E('n1', 'n' + i))]),
+]);
+
+Y('doc', 'heap', 'Heap chỉ đi dọc một đường', 'Số mới leo lên, số bị thay thì chìm xuống, đều đi dọc một đường nên O(log n). Riêng dựng cả heap từ dưới lên thì đa số nút gần như đứng yên, nên chỉ O(n).', [
+  ['Thêm 95: ngồi vào ghế trống kế tiếp, tít cuối.', cay('90(50(20(95,),40),80(70,60))', { gap: 42, y0: 28, dy: 52, c: { 95: 'vang' } })],
+  ['95 lớn hơn cha thì đổi chỗ, leo dần. Chỉ đi đúng một đường.', cay('95(90(50(20,),40),80(70,60))', { gap: 42, y0: 28, dy: 52, c: { 95: 'vang' }, d: { 90: 'cam', 50: 'cam', 20: 'cam' } })],
+  ['Lấy đỉnh ra thì chỗ đó trống.', [...cay('?(90(50(20,),40),80(70,60))', { gap: 42, y0: 28, dy: 52, c: { '?': 'thieu', 20: 'lam' } })], { hoi: 'Ai lên ngồi tạm ở đỉnh?', o: ['Số cuối mảng', 'Con lớn hơn'], a: 0 }],
+  ['Số cuối lên đỉnh cho cây khỏi lủng, rồi chìm dần xuống.', cay('90(50(20,40),80(70,60))', { gap: 48, y0: 28, dy: 52, c: { 20: 'lam' }, d: { 50: 'cam', 20: 'cam' } })],
+  ['Dựng từ dưới lên: nửa số nút là lá, khỏi làm gì. Càng lên cao càng ít nút. Cộng lại chỉ O(n).', [...cay('a(b(c,d),e(f,g))', { gap: 40, x1: 250, y0: 36, dy: 62, c: { a: 'do', b: 'vang', e: 'vang', c: 'xanh', d: 'xanh', f: 'xanh', g: 'xanh' } }).map(o => o.k === 'n' ? { ...o, t: '' } : o), T('t1', 354, 36, 'xuống 2', 'do', { a: 'end' }), T('t2', 354, 98, 'xuống 1', 'cam', { a: 'end' }), T('t3', 354, 160, 'đứng yên', 'chxanh', { a: 'end' })]],
+], [
+  C('Độ phức tạp của thao tác <b>ReHeapUp</b>?', ['O(log n)', 'O(n)', 'O(n log n)', 'O(1)'], 0, 'Leo dọc một đường từ lá lên gốc, dài cỡ log n.', cay('95(90(50(20,),40),80(70,60))', { gap: 42, y0: 28, dy: 52, c: { 95: 'vang' }, d: { 90: 'cam', 50: 'cam', 20: 'cam' } }), 22129),
+  C('Độ phức tạp của <b>heapify một nút</b> và của <b>dựng cả heap</b> kiểu bottom-up lần lượt là:', ['O(log₂n) và O(n)', 'O(n) và O(log₂n)', 'O(n) và O(n)', 'O(log₂n) và O(log₂n)', 'Tất cả đều sai'], 0, 'Một nút chìm dọc một đường: log n. Cả heap: một nửa là lá đứng yên, nên tổng chỉ cỡ n.', [...cay('a(b(c,d),e(f,g))', { gap: 40, x1: 250, y0: 36, dy: 62, c: { a: 'do', b: 'vang', e: 'vang', c: 'xanh', d: 'xanh', f: 'xanh', g: 'xanh' } }).map(o => o.k === 'n' ? { ...o, t: '' } : o), T('t1', 354, 36, 'xuống 2', 'do', { a: 'end' }), T('t2', 354, 98, 'xuống 1', 'cam', { a: 'end' }), T('t3', 354, 160, 'đứng yên', 'chxanh', { a: 'end' })], 23146),
+  C('Chỉ <b>xem</b> số lớn nhất của max-heap, không lấy ra, tốn:', ['O(1)', 'O(log n)', 'O(n)'], 0, 'Nó nằm sẵn ở đỉnh. Lấy ra mới phải chìm lại, tốn log n.', hp({ c: { 90: 'vang' } })),
+  C('Chèn lần lượt n số vào heap rỗng, <b>xấu nhất</b> tốn:', ['O(n)', 'O(n log n)', 'O(n²)'], 1, 'n lần, lần nào cũng có thể leo tới đỉnh. Khác với dựng từ dưới lên, chỉ O(n).', [B('a', 95, 100, 130, 56, 'n lần chèn', 'lam'), T('m', 180, 100, '×', 'dam', { s: 24 }), B('b', 265, 100, 130, 56, 'leo log n', 'vang'), chu('O(n log n)', 180)]),
+  C('Lấy đỉnh heap ra. Ai lên thế chỗ <b>đầu tiên</b>?', ['Số ở cuối mảng', 'Con lớn hơn', 'Con trái', 'Số nhỏ nhất'], 0, 'Lấy người ngồi ghế cuối thì cây không lủng. Lên rồi mới chìm xuống.', cay('20(90(50,40),80(70,60))', { gap: 48, y0: 28, dy: 52, c: { 20: 'lam' } })),
+  C('HeapSort <b>xấu nhất</b> tốn:', ['O(n)', 'O(n log n)', 'O(n²)'], 1, 'Lấy đỉnh n lần, mỗi lần chìm một đường dọc log n.', [B('a', 95, 100, 130, 56, 'lấy n lần', 'lam'), T('m', 180, 100, '×', 'dam', { s: 24 }), B('b', 265, 100, 130, 56, 'chìm log n', 'vang'), chu('O(n log n)', 180)]),
+  C('HeapSort xếp <b>tăng dần</b> ngay trong mảng thì dùng heap nào?', ['Max-heap', 'Min-heap', 'Heap nào cũng được'], 0, 'Lấy số lớn nhất vứt ra cuối mảng, rồi lớn nhì đứng trước nó. Cuối cùng thành tăng dần.', [...day([20, 50, 40, 60, 70, 80, 90], { y: 110, w: 46, c: { 6: 'vang', 5: 'vang', 4: 'vang' } }), chu('lớn nhất ra cuối trước', 190)]),
+  C('Dựng heap từ dưới lên thì bắt đầu heapify từ đâu?', ['Nút cuối cùng có con', 'Gốc', 'Lá cuối cùng'], 0, 'Lá không có con thì có gì để chìm. Bỏ qua hết lá.', hp({ c: { 80: 'vang', 20: 'mo', 40: 'mo', 70: 'mo', 60: 'mo' } })),
+]);
+
+// ==================== BĂM ====================
+const bg = (a, c = {}, o = {}) => day(a, { y: 170, w: 46, c, ...o }), _ = null;
+Y('bam', 'bam', 'Bảng băm: khóa tự nói ra chỗ của nó', 'Lấy khóa bỏ vào công thức là ra số ô, nhảy thẳng tới, khỏi dò ai: trung bình O(1). Hai khóa khác nhau mà ra cùng một ô thì gọi là đụng độ.', [
+  ['Cất 24 vào bảng 7 ô: 24 chia 7 dư 3.', [B('k', 180, 50, 60, 40, 24, 'vang', { tren: 1 }), T('p', 180, 95, '24 mod 7 = 3', 'dam', { s: 17 }), ...bg([_, _, _, _, _, _, _], { 3: 'vien' })]],
+  ['Nên 24 ngồi ô 3.', [B('k', 180, 170, 43, 36, 24, 'vang', { tren: 1 }), T('p', 180, 95, '24 mod 7 = 3', 'dam', { s: 17 }), ...bg([_, _, _, _, _, _, _])]],
+  ['Tìm 24 thì tính lại: vẫn ra 3, nhảy thẳng tới. Không dò ai cả.', [B('k', 180, 170, 43, 36, 24, 'xanh', { tren: 1 }), T('p', 180, 60, 'tìm 24 → ô 3', 'dam', { s: 17 }), L('m', 180, 80, 180, 140, 'cam', { huong: 1 }), ...bg([_, _, _, _, _, _, _])]],
+  ['Giờ cất 10. Cũng lấy 10 chia 7.', [B('k', 180, 170, 43, 36, 24, 'xanh', { tren: 1 }), B('k2', 180, 50, 60, 40, 10, 'vang', { tren: 1 }), ...bg([_, _, _, _, _, _, _])], { hoi: '10 vào ô mấy?', o: ['Ô 1', 'Ô 3', 'Ô 5'], a: 1 }],
+  ['Cũng ô 3. Hai khóa khác nhau, chung một ô: đụng độ.', [B('k', 180, 170, 43, 36, 24, 'do', { tren: 1 }), B('k2', 180, 118, 43, 36, 10, 'do', { tren: 1 }), T('p', 180, 60, 'ĐỤNG', 'do', { s: 22 }), ...bg([_, _, _, _, _, _, _])]],
+], (() => { const O = [_, _, _, _, _, _, _], DUNG = [B('k', 180, 170, 43, 36, 24, 'do', { tren: 1 }), B('k2', 180, 118, 43, 36, 10, 'do', { tren: 1 }), T('p', 180, 60, 'ĐỤNG', 'do', { s: 22 }), ...bg(O)], TIM = [B('k', 180, 170, 43, 36, 24, 'xanh', { tren: 1 }), T('p', 180, 60, 'tính ra ô, nhảy thẳng tới', 'dam', { s: 17 }), L('m', 180, 80, 180, 140, 'cam', { huong: 1 }), ...bg(O)]; return [
+  C('<b>Đụng độ</b> trong bảng băm là gì?', ['Hai khóa khác nhau ra hai giá trị băm khác nhau', 'Hai khóa giống nhau ra hai giá trị băm khác nhau', 'Hai khóa giống nhau ra cùng một giá trị băm', 'Hai khóa khác nhau ra cùng một giá trị băm'], 3, '24 và 10 khác nhau mà cùng đòi ngồi ô 3.', DUNG, 22136),
+  C('Tra bảng băm, <b>xấu nhất</b> tốn:', ['O(1)', 'O(log n)', 'O(n)'], 2, 'Xui thì mọi khóa đòi cùng một ô, phải dò từng đứa.', [...[0, 1, 2, 3].map(i => B('k' + i, 180, 40 + 34 * i, 43, 31, [31, 17, 10, 24][i], 'do')), ...day(O, { y: 185, w: 46 }).filter(o => o.id !== 'o3'), B('o3', 180, 185, 43, 36, '', 'do')].filter((o, i, a) => a.findIndex(z => z.id === o.id) === i)),
+  C('Tra bảng băm, <b>trung bình</b> tốn:', ['O(1)', 'O(log n)', 'O(n)'], 0, 'Tính ra số ô rồi nhảy thẳng tới.', TIM, 23131),
+  D('Cùng một khóa, băm hai lần phải ra cùng một ô.', 1, 'Không thì cất xong hết đường tìm lại.', TIM),
+  C('Hàm băm <b>tốt</b> là hàm:', ['Rải đều các khóa ra mọi ô', 'Dồn các khóa vào ít ô', 'Cho ra số thật lớn', 'Giữ các khóa theo thứ tự'], 0, 'Rải đều thì ít đứa đòi chung ô, ít đụng.', [...bg([21, 8, 30, 24, 4, 19, 13], { 0: 'xanh', 1: 'xanh', 2: 'xanh', 3: 'xanh', 4: 'xanh', 5: 'xanh', 6: 'xanh' }), T('p', 180, 90, 'mỗi đứa một ô', 'dam', { s: 17 })]),
+  C('Bảng chật quá, nới từ 7 ô lên 11 ô. Mấy khóa cũ thì sao?', ['Băm lại hết vào bảng mới', 'Chép y nguyên từng ô', 'Chỉ băm lại đứa bị đụng'], 0, 'Số chia đổi thì số dư đổi: 24 mod 7 = 3 mà 24 mod 11 = 2. Để chỗ cũ là tìm không ra.', [B('k', 105, 90, 150, 50, '24 mod 7 = 3', 'mo'), B('k2', 265, 90, 150, 50, '24 mod 11 = 2', 'vang'), chu('đổi số ô là đổi chỗ ngồi', 170)]),
+  D('Bảng băm rất hợp để in các khóa theo thứ tự tăng dần.', 0, 'Khóa ngồi theo số dư, lộn xộn hết. Muốn thứ tự thì dùng BST.', bg([21, 8, 30, 24, 4, 19, 13], { 0: 'do', 1: 'do' })),
+]; })());
+
+const B11 = (c, o = {}) => day([_, _, _, 14, 25, 36, 5, _, _, _, _], { y: 150, w: 32, c, ...o }), ten11 = (t, y = 50) => T('ten', 180, y, t, 'dam', { s: 18 }), buoc11 = (vs, c, yy = 104) => vs.map((v, i) => T('b' + c + i, 180 + 32 * (v - 5), yy, i + 1, c, { s: 17 }));
+Y('cum', 'bam', 'Đụng thì đi đâu: đi chung đường là dính cụm', 'Dò tuyến tính: dính thành dải dài (cụm sơ cấp). Dò bậc hai: thoát dải, nhưng cùng ô gốc thì đi y chang nhau (cụm thứ cấp). Băm kép: mỗi khóa một bước nhảy riêng.', [
+  ['Bảng 11 ô, đang có một dải bốn khóa liền nhau.', [ten11('dải 3 → 6'), ...B11({ 3: 'lam', 4: 'lam', 5: 'lam', 6: 'lam' })]],
+  ['Tuyến tính: đụng thì sang ô kế, đi hết dải rồi nối vào đuôi.', [ten11('dò tuyến tính: +1, +2, +3'), ...buoc11([3, 4, 5, 6, 7], 'cam'), ...B11({ 3: 'lam', 4: 'lam', 5: 'lam', 6: 'lam', 7: 'vang' })], { hoi: 'Lần sau có đứa đòi ô 3 tới 7 thì sao?', o: ['Dải dài thêm', 'Dải ngắn lại'], a: 0 }],
+  ['Dải càng dài càng dễ trúng, càng trúng càng dài. Đó là cụm sơ cấp.', [ten11('dải 3 → 8'), ...B11({ 3: 'do', 4: 'do', 5: 'do', 6: 'do', 7: 'do', 8: 'do' })]],
+  ['Bậc hai: nhảy +1, +4, +9. Thoát dải, nhưng hai khóa cùng ô gốc nhảy y hệt nhau.', [ten11('dò bậc hai: +1, +4'), ...buoc11([3, 4, 7], 'cam'), ...B11({ 3: 'lam', 4: 'lam', 5: 'lam', 6: 'lam', 7: 'vang' }), T('x', 180, 215, 'đứa sau cùng ô 3 cũng đi 3, 4, 7…', 'mo', { s: 15 })]],
+  ['Băm kép: mỗi khóa một bước nhảy. Cùng ô 3 mà đứa nhảy 5, đứa nhảy 6.', [ten11('băm kép: mỗi đứa một bước'), ...buoc11([3, 8], 'cam', 104), ...buoc11([3, 9], 'chlam', 82), ...B11({ 3: 'lam', 4: 'lam', 5: 'lam', 6: 'lam', 8: 'vang', 9: 'vang' })]],
+], (() => { const TT = [ten11('dò tuyến tính'), ...B11({ 3: 'do', 4: 'do', 5: 'do', 6: 'do', 7: 'do', 8: 'do' })], B2 = [ten11('dò bậc hai: cùng ô gốc, cùng đường'), ...buoc11([3, 4, 7], 'cam', 104), ...buoc11([3, 4, 7], 'chlam', 82), ...B11({ 3: 'lam', 4: 'lam', 5: 'lam', 6: 'lam', 7: 'vang' })], KEP = [ten11('băm kép: mỗi đứa một bước'), ...buoc11([3, 8], 'cam', 104), ...buoc11([3, 9], 'chlam', 82), ...B11({ 3: 'lam', 4: 'lam', 5: 'lam', 6: 'lam', 8: 'vang', 9: 'vang' })]; return [
+  C('Câu nào đúng về <b>dò bậc hai</b> (quadratic probing)?', ['Là một cách làm hàm băm', 'Có thể gây gom cụm bậc 1 (primary)', 'Có thể gây gom cụm bậc 2 (secondary)', 'Gây cả gom cụm tuyến tính lẫn bậc 2'], 2, 'Nhảy xa nên thoát dải, hết cụm bậc 1. Nhưng cùng ô gốc thì vẫn đi chung đường: cụm bậc 2.', B2, 22108),
+  C('Dùng địa chỉ mở, hàm dò nào né đụng độ <b>tốt nhất</b>? (k: khóa, p: lần dò, M: cỡ bảng)', ['(a*k + b*p) % M, với a, b nguyên tố', 'h1(k) + p*h2(k)', '(h1(k) + p*h2(k)) % M', 'rot(k, p) % M', 'Tất cả đều sai'], 2, 'Bước nhảy h2(k) mỗi khóa mỗi khác. Phải có % M, không thì chạy ra ngoài bảng. Kiểu a*k + b*p thì khóa nào cũng nhảy bước b như nhau, vẫn đi chung đường.', KEP, 23119),
+  C('Khóa dồn thành một dải dài liền nhau là bệnh của kiểu nào?', ['Dò tuyến tính', 'Dò bậc hai', 'Băm kép', 'Nối chuỗi'], 0, 'Đụng là sang ô kế, nên ai cũng nối vào đuôi dải.', TT),
+  C('Hai khóa cùng ô gốc. Dò bậc hai thì chúng đi:', ['Y hệt một đường', 'Hai đường khác nhau'], 0, 'Đường đi chỉ phụ thuộc ô gốc: gốc, +1, +4, +9. Gốc giống thì đường giống.', B2),
+  C('Băm kép: bước nhảy h2(k) <b>không được</b> bằng mấy?', ['0', '1', '2', 'Số lẻ'], 0, 'Nhảy 0 ô là đứng yên, đụng hoài một chỗ.', KEP),
+  D('Dò bậc hai luôn tìm được chỗ, miễn là bảng còn ô trống.', 0, 'Nó chỉ nhảy quanh một nhóm ô. Bảng 11 ô, gốc 0 thì chỉ tới được 0, 1, 4, 9, 5, 3.', [ten11('gốc 0: chỉ tới được 6 ô'), ...day([_, _, _, _, _, _, _, _, _, _, _], { y: 150, w: 32, c: { 0: 'lam', 1: 'lam', 4: 'lam', 9: 'lam', 5: 'lam', 3: 'lam' } })]),
+  D('Băm kép: hai khóa cùng ô gốc vẫn có thể đi hai đường khác nhau.', 1, 'Vì mỗi khóa có bước nhảy riêng.', KEP),
+]; })());
+
+const X7 = (a, c, t, mt) => [T('ten', 180, 50, t, 'dam', { s: 17 }), ...(mt || []).map((v, i) => T('m' + i, 42 + 46 * v, 118, i + 1, 'cam', { s: 18 })), ...bg(a, c)];
+Y('bienbao', 'bam', 'Ô trống là biển DỪNG', 'Địa chỉ mở: tìm thì đi dọc đường dò, gặp ô trống là dừng, coi như không có. Nên xóa mà để ô trống là chặt đứt đường của đứa sau. Phải cắm bảng “đã xóa”.', [
+  ['10, 17, 24 đều đòi ô 3, nên ngồi 3, 4, 5.', X7([_, _, _, 10, 17, 24, _], {}, 'h(k) = k mod 7, dò tuyến tính')],
+  ['Tìm 24: tới ô 3, không phải, đi tiếp 4, rồi 5. Thấy.', X7([_, _, _, 10, 17, 24, _], { 5: 'xanh' }, 'tìm 24', [3, 4, 5])],
+  ['Xóa 17, để ô 4 trống trơn. Giờ tìm 24.', X7([_, _, _, 10, _, 24, _], { 4: 'thieu' }, 'xóa 17 rồi tìm 24', [3, 4]), { hoi: 'Tới ô 4 thấy trống thì làm gì?', o: ['Dừng, báo không có', 'Đi tiếp ô 5'], a: 0 }],
+  ['Nó dừng ở ô 4 và nói không có 24. Sai bét, 24 vẫn ngồi ô 5.', X7([_, _, _, 10, _, 24, _], { 4: 'do', 5: 'lam' }, 'tưởng không có 24', [3, 4])],
+  ['Cắm bảng “đã xóa” vào ô 4: thấy bảng thì đi tiếp.', X7([_, _, _, 10, '✕', 24, _], { 4: 'mo', 5: 'xanh' }, 'có bảng ✕ thì đi tiếp', [3, 4, 5])],
+], [
+  D('Địa chỉ mở: xóa một khóa thì chỉ cần cho ô đó về trống.', 0, 'Để trống là cắm biển dừng giữa đường. Đứa ngồi phía sau hết ai tìm ra.', X7([_, _, _, 10, _, 24, _], { 4: 'do', 5: 'lam' }, 'tưởng không có 24', [3, 4])),
+  C('Đang tìm mà gặp ô <b>“đã xóa”</b> thì làm gì?', ['Đi tiếp', 'Dừng, báo không có', 'Quay lại ô đầu'], 0, 'Bảng “đã xóa” chỉ nói: từng có người ngồi đây, phía sau có thể còn.', X7([_, _, _, 10, '✕', 24, _], { 4: 'mo', 5: 'xanh' }, 'có bảng ✕ thì đi tiếp', [3, 4, 5])),
+  C('Đang tìm mà gặp ô <b>trống thật</b> thì làm gì?', ['Dừng, khóa không có trong bảng', 'Đi tiếp cho hết bảng', 'Băm lại'], 0, 'Nếu khóa có trong bảng thì nó đã ngồi vào chính ô trống này rồi.', X7([_, _, _, 10, 17, 24, _], { 6: 'thieu' }, 'tìm 31: tới ô 6 trống, dừng', [3, 4, 5, 6])),
+  D('Chèn khóa mới được phép ngồi vào ô “đã xóa”.', 1, 'Ô đó đâu còn ai. Ngồi vào thì đường dò vẫn liền.', X7([_, _, _, 10, 38, 24, _], { 4: 'vang' }, '38 ngồi vào ô 4 đã xóa', [3, 4])),
+  C('Bảng <b>nối chuỗi</b> xóa khóa thì có cần bảng “đã xóa” không?', ['Không, gỡ nó khỏi danh sách là xong', 'Có, y như địa chỉ mở'], 0, 'Mỗi ô một danh sách riêng, không ai đi nhờ qua ô của ai.', [B('a', 60, 110, 50, 40, 'ô 3', 'mo'), B('b', 140, 110, 50, 40, 10, 'lam'), B('c', 220, 110, 50, 40, 17, 'thieu'), B('d', 300, 110, 50, 40, 24, 'lam'), E('a', 'b'), L('v', 145, 88, 296, 85, 'cam', { cong: 32, huong: 1 }), chu('gỡ 17, nối 10 thẳng tới 24', 180)]),
+  C('Xóa rất nhiều mà không dọn bảng “đã xóa” thì tìm kiếm sẽ:', ['Chậm dần', 'Nhanh hơn', 'Ra sai kết quả'], 0, 'Kết quả vẫn đúng, nhưng phải đi qua cả đống bảng mới tới ô trống.', X7(['✕', '✕', '✕', 10, '✕', '✕', _], { 0: 'mo', 1: 'mo', 2: 'mo', 4: 'mo', 5: 'mo' }, 'đi qua cả đống ✕', [3, 4, 5, 6])),
+]);
+
+const MOC = [[20, 5], [], [22, 17, 7], [8], [14, 9]], moc = (c = 'lam') => MOC.flatMap((a, i) => [B('o' + i, 40, 34 + 42 * i, 44, 34, 'ô ' + i, 'mo', { cs: 14 }), ...a.map((v, j) => B('v' + v, 112 + 66 * j, 34 + 42 * i, 48, 32, v, c)), ...a.map((v, j) => E(j ? 'v' + a[j - 1] : 'o' + i, 'v' + v))]);
+Y('tai', 'bam', 'Bãi xe với móc áo', 'Địa chỉ mở như bãi xe: mỗi ô một chiếc, đầy là hết chỗ. Nối chuỗi như móc áo: một móc treo bao nhiêu cũng được. Hệ số tải = số khóa / số ô.', [
+  ['Địa chỉ mở là bãi xe 5 ô. Mỗi ô đúng một chiếc.', [T('ten', 180, 50, '4 xe / 5 ô = 0,8', 'dam', { s: 18 }), ...day([20, 11, _, 8, 14], { y: 130, w: 60, c: { 0: 'lam', 1: 'lam', 3: 'lam', 4: 'lam' } })]],
+  ['Đầy 5 chiếc rồi. Chiếc thứ 6 tới.', [B('m', 180, 50, 56, 36, 33, 'do'), ...day([20, 11, 2, 8, 14], { y: 130, w: 60, c: { 0: 'lam', 1: 'lam', 2: 'lam', 3: 'lam', 4: 'lam' } })], { hoi: 'Còn nhét được không?', o: ['Không', 'Được'], a: 0 }],
+  ['Nối chuỗi là móc áo: 8 cái áo treo lên 5 móc vẫn được.', moc()],
+  ['Trung bình mỗi móc 8 / 5 = 1,6 cái. Đó là hệ số tải.', moc('vang')],
+], [
+  C('Hệ số tải <b>lớn hơn 1</b> chỉ xảy ra ở kiểu nào?', ['Nối chuỗi', 'Dò tuyến tính', 'Dò bậc hai', 'Băm kép'], 0, 'Ba kiểu sau đều là bãi xe, mỗi ô một chiếc, nhiều nhất là đầy: bằng 1.', moc('vang')),
+  C('Bảng nối chuỗi 10 ô, chứa 25 khóa. Mỗi danh sách dài trung bình:', ['0,4', '2,5', '10', '25'], 1, 'Số áo chia số móc: 25 / 10.', moc('vang')),
+  C('Bảng 20 ô đang chứa 15 khóa. Hệ số tải là:', ['0,75', '1,33', '5', '15'], 0, 'Khóa chia ô: 15 / 20. Lật ngược là dính bẫy 1,33.', [B('a', 180, 60, 160, 40, '15 khóa', 'vang'), L('l', 90, 96, 270, 96), B('b', 180, 132, 160, 40, '20 ô', 'lam'), chu('= 0,75', 190)]),
+  C('Địa chỉ mở, bảng 11 ô. Chứa nhiều nhất mấy khóa?', ['10', '11', '22', 'Bao nhiêu cũng được'], 1, 'Bãi xe 11 chỗ thì đậu nhiều nhất 11 chiếc.', day([20, 11, 2, 8, 14], { y: 130, w: 60, c: { 0: 'lam', 1: 'lam', 2: 'lam', 3: 'lam', 4: 'lam' } })),
+  D('Địa chỉ mở: hệ số tải càng gần 1 thì chèn và tìm càng chậm.', 1, 'Bãi gần đầy thì phải lượn mãi mới thấy chỗ trống.', day([20, 11, _, 8, 14], { y: 130, w: 60, c: { 0: 'do', 1: 'do', 3: 'do', 4: 'do', 2: 'xanh' } })),
+  C('Bảng nối chuỗi n khóa, tìm một khóa <b>xấu nhất</b> tốn:', ['O(1)', 'O(log n)', 'O(n)'], 2, 'Xui thì mọi cái áo treo chung một móc, phải lật từng cái.', [B('o0', 40, 110, 44, 34, 'ô 0', 'mo', { cs: 14 }), ...[1, 2, 3, 4, 5].map(i => B('v' + i, 40 + 58 * i, 110, 44, 32, i * 5, 'do')), ...[1, 2, 3, 4, 5].map(i => E(i > 1 ? 'v' + (i - 1) : 'o0', 'v' + i))]),
+]);
+
+// ==================== ĐỒ THỊ ====================
+const P5 = { A: [70, 60], B: [200, 40], C: [300, 120], D: [190, 180], E: [60, 170] }, C5 = [['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'E'], ['A', 'E'], ['B', 'D']], bacS = { A: 'bậc 2', B: 'bậc 3', C: 'bậc 2', D: 'bậc 3', E: 'bậc 2' };
+Y('haidau', 'dothi', 'Cạnh nào cũng có đúng hai đầu', 'Mỗi cạnh góp 1 bậc cho mỗi đầu. Nên tổng bậc = 2 lần số cạnh, luôn chẵn. Có hướng thì mỗi mũi tên góp một đầu ra, một đầu vào.', [
+  ['Bậc của một đỉnh là số cạnh dính vào nó.', dt(P5, C5, { c: { B: 'vang' }, d: { AB: 'cam', BC: 'cam', BD: 'cam' }, sub: { B: 'bậc 3' } })],
+  ['Lấy riêng cạnh A–B: nó góp 1 cho A, góp 1 cho B.', dt(P5, C5, { c: { A: 'lam', B: 'lam' }, d: { AB: 'cam' } })],
+  ['Đồ thị này có 6 cạnh.', dt(P5, C5), { hoi: 'Khỏi đếm từng đỉnh: tổng bậc bằng mấy?', o: ['6', '12', '18'], a: 1 }],
+  ['2 + 3 + 2 + 3 + 2 = 12, đúng bằng 2 × 6.', dt(P5, C5, { sub: bacS, mau: 1 })],
+], [
+  C('Đồ thị vô hướng có 12 cạnh. Tổng bậc các đỉnh bằng:', ['6', '12', '24', 'Chưa đủ để biết'], 2, 'Mỗi cạnh góp hai đầu: 12 × 2.', dt(P5, C5, { sub: bacS })),
+  C('Đồ thị vô hướng nào cũng có số đỉnh <b>bậc lẻ</b> là:', ['Số chẵn', 'Số lẻ', 'Tùy đồ thị'], 0, 'Tổng bậc luôn chẵn. Số lẻ mà cộng ra chẵn thì phải có chẵn cái.', dt(P5, C5, { sub: bacS, c: { B: 'vang', D: 'vang' } })),
+  D('Vẽ được đồ thị vô hướng 5 đỉnh có bậc 3, 2, 2, 2, 2.', 0, 'Cộng lại ra 11, số lẻ. Mỗi cạnh có hai đầu nên tổng không thể lẻ.', [T('a', 180, 80, '3 + 2 + 2 + 2 + 2 = 11', 'dam', { s: 21 }), T('b', 180, 140, 'lẻ là không vẽ được', 'do', { s: 19 })]),
+  C('Đồ thị <b>có hướng</b> 10 mũi tên. Tổng bậc vào của mọi đỉnh là:', ['5', '10', '20'], 1, 'Mỗi mũi tên đâm vào đúng một đỉnh. Tổng bậc ra cũng 10.', dt({ A: [90, 120], B: [270, 120] }, [['A', 'B']], { huong: 1, d: { AB: 'cam' }, sub: { A: 'ra 1', B: 'vào 1' }, r: 24 })),
+  D('Ma trận kề của đồ thị <b>vô hướng</b> đối xứng qua đường chéo.', 1, 'Cạnh có hai đầu: A nối B thì B cũng nối A. Ghi hai ô đối nhau.', [...['A', 'B', 'C'].flatMap((t, i) => [T('h' + i, 135 + 50 * i, 36, t, 'dam'), T('c' + i, 90, 72 + 46 * i, t, 'dam')]), ...[[0, 1, 0], [1, 0, 1], [0, 1, 0]].flatMap((h, i) => h.map((v, j) => B(`m${i}${j}`, 135 + 50 * j, 72 + 46 * i, 47, 43, v, i === j ? 'mo' : v ? 'vang' : '')))]),
+  C('Đồ thị <b>thưa</b> (nhiều đỉnh, ít cạnh) nên lưu bằng gì?', ['Danh sách kề', 'Ma trận kề'], 0, 'Danh sách chỉ ghi cạnh có thật. Ma trận giữ chỗ cho mọi cặp đỉnh, đa số toàn số 0.', [B('a', 100, 90, 150, 60, 'danh sách\nn + 2m', 'xanh'), B('b', 265, 90, 150, 60, 'ma trận\nn × n', 'do'), chu('m nhỏ thì danh sách thắng', 170)]),
+  C('Đồ thị 100 đỉnh, 150 cạnh. Ma trận kề có mấy ô?', ['150', '250', '300', '10 000'], 3, 'Ma trận là 100 × 100, không quan tâm có mấy cạnh.', [B('b', 180, 100, 170, 100, '100 × 100', 'do', { cs: 22 }), chu('10 000 ô, chỉ 300 ô là 1', 190)]),
+  C('Danh sách kề của đồ thị <b>vô hướng</b> có m cạnh. Tổng độ dài các danh sách là:', ['m', '2m', 'm²', 'm / 2'], 1, 'Cạnh A–B được ghi hai lần: trong danh sách của A và của B.', dt(P5, C5, { c: { A: 'lam', B: 'lam' }, d: { AB: 'cam' } })),
+]);
+
+const P7 = { S: [180, 28], A: [90, 85], B: [270, 85], C: [40, 150], D: [135, 150], F: [270, 150], G: [200, 212] }, C7 = [['S', 'A'], ['S', 'B'], ['A', 'C'], ['A', 'D'], ['B', 'F'], ['D', 'G'], ['F', 'G']], mauC = (s, m) => Object.fromEntries([...s].map(t => [t, m])), g7 = (o = {}) => dt(P7, C7, { r: 16, ...o });
+Y('loang', 'dothi', 'Queue loang như vết dầu, stack đâm một mạch', 'BFS dùng queue: ai tới trước lo trước, lan đều từng vòng, nên tìm được đường ít cạnh nhất. DFS dùng stack: đi sâu hết cỡ rồi mới lùi.', [
+  ['Đổ dầu vào S.', g7({ c: { S: 'vang' } })],
+  ['BFS: lan sang mọi hàng xóm cùng lúc. Vòng 1 là A, B.', g7({ c: { S: 'mo', A: 'vang', B: 'vang' }, d: { SA: 'cam', SB: 'cam' } })],
+  ['Vòng 2 là C, D, F. G ở vòng 3.', g7({ c: { S: 'mo', A: 'mo', B: 'mo', C: 'vang', D: 'vang', F: 'vang' }, d: { AC: 'cam', AD: 'cam', BF: 'cam' } })],
+  ['Còn DFS: đi từ S, tới A rồi.', g7({ c: { S: 'lam', A: 'lam' }, d: { SA: 'lam' } }), { hoi: 'DFS đi đâu tiếp?', o: ['Quay lại lo B', 'Đâm sâu xuống C'], a: 1 }],
+  ['Đâm tới C thì cụt, lùi lại, xuống D, G, F, B. Đi một mạch.', g7({ c: mauC('SACDGFB', 'lam'), d: { SA: 'lam', AC: 'lam', AD: 'lam', DG: 'lam', FG: 'lam', BF: 'lam' } })],
+], [
+  C('Duyệt đồ thị <b>theo chiều rộng</b> thì dùng cấu trúc nào?', ['List', 'Queue', 'Stack', 'Cách khác'], 1, 'Ai tới trước lo trước, nên lan đều từng vòng.', g7({ c: { S: 'mo', A: 'vang', B: 'vang' }, d: { SA: 'cam', SB: 'cam' } }), 23135),
+  C('Cài <b>DFS</b> thì dùng cấu trúc dữ liệu nào?', ['Queue', 'Stack', 'Heap', 'Danh sách liên kết'], 1, 'Người vừa gặp được lo ngay, nên đâm sâu. Vào sau ra trước là stack.', g7({ c: mauC('SAC', 'lam'), d: { SA: 'lam', AC: 'lam' } }), 23133),
+  C('Đồ thị <b>không trọng số</b>, tìm đường ít cạnh nhất từ S tới G. Dùng gì?', ['BFS', 'DFS', 'Cả hai đều chắc chắn đúng'], 0, 'Dầu lan từng vòng, chạm G lần đầu là đường ngắn nhất. DFS đâm bừa, có khi đi vòng.', g7({ c: { S: 'vang', B: 'vang', F: 'vang', G: 'xanh' }, d: { SB: 'cam', BF: 'cam', FG: 'cam' } })),
+  C('DFS viết kiểu hàm tự gọi mình thì stack ở đâu?', ['Chính là chồng lời gọi hàm', 'Không cần stack', 'Nó dùng queue ngầm'], 0, 'Hàm gọi sau xong trước rồi mới quay về hàm gọi trước. Đó là stack do máy giữ giùm.', [...['dfs(S)', 'dfs(A)', 'dfs(C)'].map((t, i) => B('s' + i, 180, 170 - 48 * i, 170, 42, t, i === 2 ? 'vang' : 'lam')), chu('gọi sau, xong trước', 222)]),
+  C('BFS dùng danh sách kề tốn (V đỉnh, E cạnh):', ['O(V + E)', 'O(V²)', 'O(V × E)', 'O(E log V)'], 0, 'Mỗi đỉnh vào queue một lần, mỗi cạnh được ngó qua một hai lần.', g7({ mau: 1, c: mauC('SABCDFG', 'xanh') })),
+  D('Chạy BFS một lần từ một đỉnh thì luôn thăm hết mọi đỉnh.', 0, 'Dầu chỉ lan theo cạnh. Đảo khác không nối thì không tới được.', [...dt({ A: [60, 70], B: [140, 70], C: [100, 150] }, [['A', 'B'], ['B', 'C'], ['A', 'C']], { c: mauC('ABC', 'vang') }), ...dt({ D: [250, 80], E: [310, 150] }, [['D', 'E']], { c: mauC('DE', 'do') })]),
+  C('Cứ còn đỉnh chưa thăm thì gọi DFS từ đó. Số lần phải gọi bằng:', ['Số đảo (thành phần liên thông)', 'Số vòng', 'Số cạnh', 'Số lá'], 0, 'Mỗi lần gọi quét sạch đúng một đảo.', [...dt({ A: [60, 70], B: [140, 70], C: [100, 150] }, [['A', 'B'], ['B', 'C'], ['A', 'C']], { c: mauC('ABC', 'vang') }), ...dt({ D: [250, 80], E: [310, 150] }, [['D', 'E']], { c: mauC('DE', 'lam') }), T('x1', 100, 205, 'lần 1', 'cam'), T('x2', 280, 205, 'lần 2', 'chlam')]),
+  C('Duyệt cây theo tầng thực ra là kiểu nào?', ['BFS từ gốc', 'DFS từ gốc', 'Inorder'], 0, 'Từng tầng chính là từng vòng dầu lan. Nên code của nó cũng dùng queue.', cay('1(2(4,5),3(6,7))', { gap: 48, c: { 1: 'mo', 2: 'vang', 3: 'vang' } })),
+]);
+
+const DO = { tat: [60, 60, 'tất'], quan: [180, 60, 'quần'], ao: [300, 60, 'áo'], giay: [115, 180, 'giày'], khoac: [270, 180, 'áo khoác'] }, MT = [['tat', 'giay'], ['quan', 'giay'], ['ao', 'khoac']], mac = (c = {}, bo = []) => [...MT.filter(m => !bo.includes(m[0])).map(([a, b]) => E(a, b, '', { huong: 1 })), ...Object.entries(DO).map(([k, [x, y, t]]) => B(k, x, y, k === 'khoac' ? 110 : 84, 42, t, c[k] || ''))];
+const V3 = (m = 'do') => dt({ A: [180, 50], B: [270, 180], C: [90, 180] }, [['A', 'B'], ['B', 'C'], ['C', 'A']], { huong: 1, c: mauC('ABC', m), d: { AB: m, BC: m, CA: m }, r: 22 });
+const hangMac = (L_, c = 'xanh') => [...L_.map((k, i) => B(k, 42 + 69 * i, 110, k === 'khoac' ? 70 : 62, 40, k === 'khoac' ? 'khoác' : DO[k][2], c, { cs: 15 })), ...MT.map(([a, b]) => { const p = L_.indexOf(a), q = L_.indexOf(b); return L('c' + a, 42 + 69 * p + (p < q ? 8 : -8), 88, 42 + 69 * q - (a === 'quan' ? 8 : 0), 85, 'cam', { cong: 14 + 13 * Math.abs(q - p), huong: 1 }); })];
+Y('topo', 'dothi', 'Topo: mang tất trước, giày sau', 'Mũi tên nghĩa là “phải xong trước”. Thứ tự topo là xếp hàng sao cho mọi mũi tên chỉ từ trái sang phải. Có vòng thì ai cũng chờ ai, không xếp được.', [
+  ['Tất trước giày, quần trước giày, áo trước áo khoác.', mac()],
+  ['Giờ xếp thứ tự mặc.', mac(), { hoi: 'Món nào mặc được ngay từ đầu?', o: ['Món không có mũi tên đi vào', 'Món không có mũi tên đi ra'], a: 0 }],
+  ['Tất, quần, áo: không ai đứng trước nó. Lấy cái nào trước cũng được.', mac({ tat: 'vang', quan: 'vang', ao: 'vang' })],
+  ['Xếp thành hàng: mũi tên nào cũng chỉ sang phải.', hangMac(['tat', 'quan', 'giay', 'ao', 'khoac'])],
+  ['Còn vòng thế này thì chịu. A chờ C, C chờ B, B chờ A.', V3()],
+], [
+  C('Đồ thị nào <b>có</b> thứ tự topo?', ['Có hướng và không có vòng', 'Có hướng, vòng hay không cũng được', 'Vô hướng liên thông', 'Đồ thị nào cũng có'], 0, 'Có vòng thì ai cũng chờ ai.', V3()),
+  D('Đồ thị có hướng, không vòng thì chỉ có đúng một thứ tự topo.', 0, 'Áo với tất chẳng liên quan gì nhau, cái nào trước cũng được. Thường có nhiều thứ tự.', hangMac(['ao', 'khoac', 'quan', 'tat', 'giay'])),
+  C('Đỉnh nào đứng <b>đầu</b> hàng topo được?', ['Đỉnh có bậc vào 0', 'Đỉnh có bậc ra 0', 'Đỉnh có bậc lớn nhất', 'Đỉnh số nhỏ nhất'], 0, 'Không ai phải xong trước nó.', mac({ tat: 'vang', quan: 'vang', ao: 'vang' })),
+  C('Đỉnh đứng <b>cuối</b> hàng topo chắc chắn có:', ['Bậc ra 0', 'Bậc vào 0', 'Bậc vào lớn nhất'], 0, 'Còn mũi tên đi ra thì phía sau nó phải còn người.', mac({ giay: 'vang', khoac: 'vang' })),
+  C('Cách soi nhanh một dãy có phải thứ tự topo không?', ['Mọi mũi tên phải chỉ từ trái sang phải trong dãy', 'Dãy phải tăng dần', 'Hai đỉnh kề nhau trong dãy phải có cạnh nối'], 0, 'Chỉ cần thấy một mũi tên chỉ ngược là loại. Đứng cạnh nhau mà không có cạnh thì vẫn được.', hangMac(['tat', 'quan', 'giay', 'ao', 'khoac'])),
+  C('Topo kiểu Kahn chạy xong mà còn sót vài đỉnh chưa lấy ra. Nghĩa là:', ['Đồ thị có vòng', 'Đồ thị không liên thông', 'Code chạy sai'], 0, 'Mấy đỉnh trong vòng chờ nhau mãi, bậc vào không bao giờ về 0.', V3()),
+  D('Đồ thị <b>vô hướng</b> cũng có thứ tự topo.', 0, 'Không có mũi tên thì đâu biết ai phải trước ai.', dt({ A: [100, 110], B: [260, 110] }, [['A', 'B']], { r: 24 })),
+]);
+
+const PD = { S: [50, 120], A: [180, 40], B: [180, 200], C: [310, 120] };
+const dij = (o = {}, am) => dt(PD, [['S', 'A', 2], ['S', 'B', 5], ['B', 'A', am ? '−4' : 1], ['A', 'C', 4]], { huong: 1, r: 19, ...o });
+Y('chot', 'dothi', 'Dijkstra: chốt rồi là không sửa', 'Mỗi vòng chốt đỉnh gần nhất và không bao giờ sửa lại. Đúng khi mọi cạnh không âm. Có cạnh âm thì Bellman-Ford: không chốt ai, soát lại n − 1 lượt.', [
+  ['Đứng ở S. Tới A mất 2, tới B mất 5.', dij({ c: { S: 'xanh' }, sub: { A: 'dist 2', B: 'dist 5' }, d: { SA: 'cam', SB: 'cam' } })],
+  ['Chốt đứa gần nhất là A.', dij({ c: { S: 'xanh', A: 'xanh' }, sub: { A: 'chốt 2', B: 'dist 5' }, d: { SA: 'cam' } }), { hoi: 'Đi vòng qua B tới A có thể ngắn hơn 2 không?', o: ['Không, tới B đã mất 5', 'Có thể'], a: 0 }],
+  ['Vòng qua B đã mất 5 rồi, cộng thêm số dương chỉ có dài ra.', dij({ c: { S: 'xanh', A: 'xanh' }, sub: { A: 'chốt 2', B: 'dist 5' }, d: { SA: 'cam', SB: 'do', BA: 'do' } })],
+  ['Nhưng nếu cạnh B tới A là −4: đi vòng chỉ mất 5 − 4 = 1. A đã lỡ chốt 2. Sai!', dij({ c: { S: 'xanh', A: 'do' }, sub: { A: 'lỡ chốt 2', B: '5' }, d: { SB: 'do', BA: 'do' } }, 1)],
+  ['Bellman-Ford không chốt ai, soát lại mọi cạnh n − 1 lượt nên sửa được.', dij({ c: { S: 'xanh', A: 'vang' }, sub: { A: 'sửa: 1', B: '5' }, d: { SB: 'cam', BA: 'cam' } }, 1)],
+], [
+  C('Dijkstra có thể ra <b>sai</b> khi nào?', ['Có cạnh trọng số âm', 'Đồ thị có vòng', 'Đồ thị có hướng', 'Có hai cạnh bằng nhau'], 0, 'Đã chốt thì không sửa. Cạnh âm làm đường vòng ngắn lại sau khi đã chốt.', dij({ c: { S: 'xanh', A: 'do' }, sub: { A: 'lỡ chốt 2', B: '5' }, d: { SB: 'do', BA: 'do' } }, 1)),
+  C('Mỗi vòng, Dijkstra chốt đỉnh nào?', ['Đỉnh chưa chốt có dist nhỏ nhất', 'Đỉnh có cạnh nhẹ nhất dính vào', 'Đỉnh số nhỏ nhất', 'Hàng xóm vừa thăm'], 0, 'Gần nhất thì không ai chen được đường ngắn hơn.', dij({ c: { S: 'xanh', A: 'vang' }, sub: { A: 'dist 2', B: 'dist 5' }, d: { SA: 'cam' } })),
+  C('Dijkstra cứ mỗi vòng lấy ra đỉnh có dist nhỏ nhất rồi bỏ nó đi. Dùng cấu trúc nào nhanh nhất?', ['Heap', 'Stack', 'Danh sách liên kết đơn', 'AVL'], 0, 'Chỉ cần đứa nhỏ nhất, đúng nghề của min-heap.', cay('2(5,7)', { gap: 80, y0: 60, dy: 80, r: 22, c: { 2: 'vang' } }), 23156),
+  C('Bellman-Ford chạy n − 1 lượt, chạy thêm lượt nữa mà <b>vẫn giảm được</b>. Nghĩa là:', ['Có vòng âm', 'Đồ thị không liên thông', 'Chạy chưa đủ lượt'], 0, 'Đường ngắn nhất dài nhiều nhất n − 1 cạnh. Còn giảm nữa là đang đi vòng vòng để ăn số âm.', dt({ A: [180, 50], B: [270, 180], C: [90, 180] }, [['A', 'B', 1], ['B', 'C', '−5'], ['C', 'A', 2]], { huong: 1, c: mauC('ABC', 'do'), r: 20 })),
+  C('Cần đường ngắn nhất giữa <b>mọi cặp</b> đỉnh trong một bảng. Dùng gì?', ['Floyd-Warshall', 'BFS', 'Prim', 'Kruskal'], 0, 'Ba vòng lặp lồng nhau, O(n³), ra nguyên cái bảng.', [...[0, 1, 2].flatMap(i => [0, 1, 2].map(j => B(`m${i}${j}`, 120 + 60 * j, 60 + 50 * i, 56, 46, [[0, 2, 6], [7, 0, 4], [3, 5, 0]][i][j], i === j ? 'mo' : 'lam'))), chu('mỗi ô là một cặp', 215)]),
+  C('Đồ thị <b>không trọng số</b> thì tìm đường ngắn nhất bằng gì cho nhanh?', ['BFS', 'Dijkstra', 'Bellman-Ford', 'Floyd'], 0, 'Cạnh nào cũng như nhau thì chỉ cần lan từng vòng.', g7({ c: { S: 'vang', B: 'vang', F: 'vang', G: 'xanh' }, d: { SB: 'cam', BF: 'cam', FG: 'cam' } })),
+  D('Cộng thêm 5 vào mọi cạnh thì đường ngắn nhất vẫn là đường cũ.', 0, 'Đường nhiều cạnh bị cộng nhiều hơn. Ở đây 1 + 1 + 1 = 3 thắng 4, cộng 5 vào thành 18 thua 9.', [...dt({ S: [40, 120], A: [130, 50], B: [230, 50], C: [320, 120] }, [['S', 'A', 1], ['A', 'B', 1], ['B', 'C', 1], ['S', 'C', 4]], { d: { SA: 'lam', AB: 'lam', BC: 'lam', SC: 'cam' } }), T('x', 180, 175, 'trước: 3 thắng 4', 'chlam', { s: 16 }), T('y', 180, 205, 'sau khi cộng 5: 18 thua 9', 'cam', { s: 16 })]),
+]);
+
+const PN = { A: [60, 60], B: [180, 40], C: [300, 70], D: [250, 185], E: [90, 185] }, CN = [['A', 'B', 2], ['B', 'C', 3], ['A', 'E', 6], ['C', 'D', 4], ['D', 'E', 1], ['B', 'D', 7], ['B', 'E', 5]], nha = (o = {}) => dt(PN, CN, { r: 18, ...o });
+const KH = { DE: 'xanh', AB: 'xanh', BC: 'xanh', CD: 'xanh', AE: 'mo', BE: 'mo', BD: 'mo' };
+Y('khung', 'dothi', 'Kéo dây điện: nối đủ nhà, không thừa sợi nào', 'Cây khung nhỏ nhất nối hết n đỉnh bằng đúng n − 1 cạnh, tổng nhẹ nhất, không có vòng. Nó tiết kiệm dây, không hứa đường giữa hai nhà là ngắn nhất.', [
+  ['5 ngôi nhà. Số trên dây là tiền kéo. Kéo sao cho nhà nào cũng có điện, rẻ nhất?', nha()],
+  ['Lấy sợi rẻ trước: 1, 2, 3, 4.', nha({ d: { DE: 'xanh', AB: 'xanh', BC: 'xanh', CD: 'xanh' }, c: mauC('ABCDE', 'xanh') })],
+  ['Sợi rẻ kế tiếp là B–E, giá 5.', nha({ d: { DE: 'xanh', AB: 'xanh', BC: 'xanh', CD: 'xanh', BE: 'do' } }), { hoi: 'Có nên kéo không?', o: ['Có', 'Không, B với E đã thông nhau rồi'], a: 1 }],
+  ['Thừa một sợi là thành vòng, phí tiền. 5 nhà chỉ cần 4 sợi.', nha({ d: KH, c: mauC('ABCDE', 'xanh') })],
+  ['Đi từ B tới E theo dây: 3 + 4 + 1 = 8. Mà đường thẳng chỉ 5. Cây khung không lo chuyện đó.', nha({ d: { BC: 'cam', CD: 'cam', DE: 'cam', AB: 'xanh', BE: 'lam', AE: 'mo', BD: 'mo' }, c: { B: 'vang', E: 'vang' } })],
+], [
+  C('Cây khung của đồ thị liên thông n đỉnh có mấy cạnh?', ['n − 1', 'n', 'n + 1', 'Tùy đồ thị'], 0, 'Bớt một sợi là có nhà mất điện. Thêm một sợi là thừa.', nha({ d: KH, c: mauC('ABCDE', 'xanh') })),
+  D('Đường đi giữa hai đỉnh trên cây khung nhỏ nhất luôn là đường ngắn nhất.', 0, 'Nó lo tổng tiền dây, không lo từng cặp nhà. Từ B tới E đi theo dây mất 8, đi thẳng mất 5.', nha({ d: { BC: 'cam', CD: 'cam', DE: 'cam', AB: 'xanh', BE: 'lam', AE: 'mo', BD: 'mo' }, c: { B: 'vang', E: 'vang' } })),
+  D('Cây khung nhỏ nhất lúc nào cũng chỉ có một.', 0, 'Có hai sợi bằng giá thì chọn sợi nào cũng được, ra hai cây.', dt({ A: [180, 50], B: [280, 180], C: [80, 180] }, [['A', 'B', 2], ['A', 'C', 2], ['B', 'C', 2]], { d: { AB: 'xanh', AC: 'xanh' }, r: 20 })),
+  D('Mọi cạnh có trọng số khác nhau thì cây khung nhỏ nhất là duy nhất.', 1, 'Lúc nào cũng chỉ có một sợi rẻ nhất để chọn.', nha({ d: KH, c: mauC('ABCDE', 'xanh') })),
+  C('Cộng thêm 5 vào mọi cạnh thì cây khung nhỏ nhất:', ['Không đổi', 'Có thể đổi', 'Chắc chắn đổi'], 0, 'Cây nào cũng có n − 1 sợi nên tăng y như nhau. (Đường ngắn nhất thì có thể đổi.)', nha({ d: KH, c: mauC('ABCDE', 'xanh') })),
+  C('<b>Kruskal</b> chọn cạnh theo cách nào?', ['Xét từ nhẹ tới nặng, bỏ sợi nào tạo vòng', 'Lan từ một đỉnh, lấy sợi nhẹ nhất nối ra ngoài', 'Lấy đỉnh có dist nhỏ nhất'], 0, 'Đi chợ: rẻ lấy trước, thừa thì bỏ. Lan từ một đỉnh là Prim, lấy dist nhỏ nhất là Dijkstra.', nha({ d: { DE: 'xanh', AB: 'xanh', BC: 'xanh', CD: 'xanh', BE: 'do' } })),
+  C('<b>Prim</b> chọn cạnh theo cách nào?', ['Lan từ một đỉnh, lấy sợi nhẹ nhất nối ra ngoài', 'Xét từ nhẹ tới nặng trên cả đồ thị', 'Lấy đỉnh gần điểm xuất phát nhất'], 0, 'Có một cụm nhà sáng đèn, mỗi lần nối thêm nhà rẻ nhất sát bên.', nha({ d: { AB: 'xanh', BC: 'xanh', CD: 'cam', BE: 'mo', BD: 'mo', AE: 'mo' }, c: { A: 'xanh', B: 'xanh', C: 'xanh', D: 'vang' } })),
+  C('Cây khung còn bỏ lại vài cạnh. Thêm một cạnh trong số đó vào cây thì có mấy vòng?', ['0', 'Đúng 1', '2 trở lên'], 1, 'Hai đầu sợi đó vốn đã thông nhau bằng đúng một đường.', nha({ d: { DE: 'xanh', AB: 'xanh', BC: 'xanh', CD: 'xanh', BE: 'do' } })),
+]);
+
+const SAO = { O: [250, 90], a: [250, 30], b: [325, 90], e: [250, 155], f: [175, 90] }, CS = [['O', 'a'], ['O', 'b'], ['O', 'e'], ['O', 'f']], dao = (bo = '', c = {}) => { const giu = o => Object.fromEntries(Object.entries(o).filter(([k]) => k !== bo)), ds = (P, C, m) => dt(giu(P), C.filter(x => !x.includes(bo)), { c: { ...Object.fromEntries(Object.keys(P).map(k => [k, m])), ...c }, r: 16 }); return [...ds({ L: [45, 50] }, [], 'lam'), ...ds({ u: [40, 140], v: [110, 140], z: [75, 85] }, [['u', 'v'], ['v', 'z'], ['u', 'z']], 'vang'), ...ds(SAO, CS, 'xanh')].map(o => o.k === 'n' ? { ...o, t: o.id === 'O' || o.id === 'L' ? o.id : '' } : o); };
+Y('dao', 'dothi', 'Xóa một đỉnh: đảo mất hay đảo vỡ', 'Đỉnh lẻ loi mà xóa thì mất luôn một đảo. Đỉnh trung tâm mà xóa thì đảo vỡ vụn, mỗi mảnh thành một đảo. Thêm một cạnh thì nối được nhiều nhất hai đảo thành một.', [
+  ['Đồ thị này có 3 đảo (thành phần liên thông).', [...dao(), chu('3 đảo')]],
+  ['Xóa đỉnh lẻ loi L: mất luôn một đảo. Còn 2.', [...dao('L'), chu('2 đảo')]],
+  ['Giờ xóa O, đứa đứng giữa ngôi sao.', [...dao('', { O: 'do' }), chu('3 đảo')], { hoi: 'Ngôi sao vỡ ra mấy mảnh?', o: ['1', '2', '4'], a: 2 }],
+  ['Vỡ thành 4 mảnh rời. Từ 3 đảo thành 2 + 4 = 6.', [...dao('O'), chu('6 đảo')]],
+], [
+  C('Đồ thị đơn có 20 đỉnh và 8 đảo (thành phần liên thông). Xóa một đỉnh thì số đảo còn lại nằm trong đoạn nào?', ['8 đến 20', '8 đến 19', '7 đến 19', '7 đến 20', 'Tất cả đều sai'], 2, 'Ít nhất: xóa đứa lẻ loi, còn 7. Nhiều nhất: 7 đứa lẻ loi, 13 đứa còn lại là một ngôi sao. Xóa đứa giữa vỡ ra 12 mảnh: 7 + 12 = 19.', [...dao('O'), chu('đứa giữa mà mất thì vỡ vụn')], 23101),
+  C('Xóa một đỉnh <b>lẻ loi</b> (không cạnh nào) thì số đảo:', ['Giảm 1', 'Không đổi', 'Tăng 1'], 0, 'Một mình nó là một đảo. Nó đi thì đảo đó mất.', [...dao('L'), chu('3 đảo còn 2')]),
+  C('Thêm <b>một cạnh</b> vào đồ thị thì số đảo giảm nhiều nhất mấy?', ['1', '2', 'Bao nhiêu cũng được'], 0, 'Một cạnh có hai đầu, nối được nhiều nhất hai đảo thành một.', [...dao(), E('L', 'z', 'do'), chu('3 đảo còn 2')]),
+  C('Có 6 đảo rời nhau. Cần ít nhất mấy cạnh để nối thành một?', ['3', '5', '6', '15'], 1, 'Mỗi cạnh bớt được một đảo. Từ 6 xuống 1 cần 5 cạnh.', [...[0, 1, 2, 3, 4, 5].map(i => N('d' + i, 35 + 58 * i, 110, i + 1, 'lam')), ...[0, 1, 2, 3, 4].map(i => E('d' + i, 'd' + (i + 1), 'cam')), chu('5 cây cầu', 180)]),
+  C('Đồ thị liên thông 10 đỉnh có <b>ít nhất</b> mấy cạnh?', ['9', '10', '18', '45'], 0, 'Lúc chưa có cạnh là 10 đảo. Mỗi cạnh bớt một, cần 9. Đó chính là một cái cây.', [...[0, 1, 2, 3, 4].map(i => N('d' + i, 50 + 65 * i, 110, i + 1, 'xanh')), ...[0, 1, 2, 3].map(i => E('d' + i, 'd' + (i + 1), 'cam')), chu('5 đỉnh thì 4 cạnh, 10 đỉnh thì 9', 180)]),
+  C('Lấy một cái cây, xóa một <b>cạnh</b> bất kỳ. Còn mấy đảo?', ['1', '2', 'Tùy cạnh'], 1, 'Cây không có vòng nên không có đường thay thế. Cắt sợi nào cũng rời làm đúng hai.', [...cay('A(B(D,E),C(,F))', { gap: 52, c: { A: 'lam', C: 'lam', F: 'lam', B: 'vang', D: 'vang', E: 'vang' } }).filter(o => o.id !== 'enA~nB'), chu('cắt A–B: hai đảo', 200)]),
+]);
+
+// ==================== CHỌN ĐỒ NGHỀ ====================
+const DN = [['bam', 'Bảng băm', 'tìm đúng một khóa'], ['bst', 'BST, AVL', 'cần thứ tự'], ['heap', 'Heap', 'chỉ cần trùm'], ['bt', 'B-Tree', 'dữ liệu trên đĩa'], ['kd', 'Cây k-D', 'điểm trong không gian']], nghe = (...on) => DN.flatMap(([k, t, v], i) => [B(k, 85, 30 + 47 * i, 130, 38, t, on.includes(k) ? 'vang' : on.length ? 'mo' : 'lam'), T('v' + k, 164, 30 + 47 * i, v, on.length && !on.includes(k) ? 'mo' : 'dam', { a: 'start', s: 16 })]);
+Y('chon', 'chon', 'Chọn đồ nghề theo việc', 'Hỏi: việc này cần gì? Tìm đúng một khóa: băm. Cần thứ tự: BST, AVL. Chỉ cần lớn nhất hay nhỏ nhất: heap. Dữ liệu khổng lồ trên đĩa: B-Tree. Điểm nhiều chiều: k-D.', [
+  ['Bảng băm: biết khóa là nhảy thẳng tới. Nhưng lộn xộn, không có thứ tự.', nghe('bam')],
+  ['BST, AVL: trái nhỏ phải lớn, nên in theo thứ tự được, tìm số kế cũng được.', nghe('bst')],
+  ['Heap: chỉ biết ai là trùm. Lấy trùm ra nhanh, còn tìm người khác thì mù.', nghe('heap')],
+  ['Đọc đĩa rất chậm, nên cần cây thật thấp.', nghe(), { hoi: 'Cây nào mỗi nút chứa cả trăm khóa nên rất thấp?', o: ['AVL', 'B-Tree', 'Heap'], a: 1 }],
+  ['B-Tree cho dữ liệu trên đĩa. Còn cây k-D để chia không gian: lúc cắt theo x, lúc cắt theo y.', nghe('bt', 'kd')],
+], [
+  C('Cây nào có <b>mục đích dùng khác</b> ba cây còn lại?', ['BST', 'Heap', 'AVL', 'B-Tree'], 1, 'Ba cây kia đều để tìm theo khóa. Heap chỉ để lấy trùm.', nghe('heap'), 20105),
+  C('Có rất nhiều điểm trong không gian 3 chiều (x, y, z). Dùng gì là hợp nhất?', ['BST cân bằng, khóa là x*y*z', 'B-Tree, khóa là x*y*z', 'Bảng băm chia theo ô', 'Cây k-D với k = 3'], 3, 'Nhân x*y*z là mất sạch vị trí: (1, 2, 3) với (3, 2, 1) trùng nhau. k-D chia không gian theo từng chiều.', nghe('kd'), 23142),
+  C('Cơ sở dữ liệu có rất nhiều bản ghi, mỗi bản ghi có nhiều khóa khác nhau. Cách nào hợp để tìm nhanh, thời gian thực?', ['Nhiều cây AVL hoặc Red-Black', 'Nhiều cây B-Tree hoặc biến thể của nó', 'Băm với khóa là tổ hợp các khóa', 'Cây k-D', 'Tất cả đều sai'], 1, 'Dữ liệu nhiều thì nằm trên đĩa, B-Tree thấp nên ít lần đọc. Mỗi loại khóa một cây.', nghe('bt'), 23120),
+  C('Danh bạ thêm bớt liên tục, lúc nào cũng phải in ra theo thứ tự tên. Dùng gì?', ['Cây AVL', 'Bảng băm', 'Heap', 'Stack'], 0, 'Cần thứ tự thì phải là cây tìm kiếm: ép dẹp xuống là ra danh sách theo thứ tự.', nghe('bst')),
+  C('Phòng cấp cứu: ai nặng nhất khám trước, người mới tới liên tục. Dùng gì?', ['Heap', 'Queue', 'Bảng băm', 'Stack'], 0, 'Lúc nào cũng chỉ cần đứa đứng đầu. Queue thì ai tới trước khám trước, không xét nặng nhẹ.', nghe('heap')),
+  C('Kiểm tra một mã sinh viên có trong danh sách không, không cần thứ tự gì. Trung bình nhanh nhất là:', ['Bảng băm', 'Cây AVL', 'Heap', 'BST thường'], 0, 'Tính ra ô rồi nhảy thẳng tới, trung bình O(1).', nghe('bam')),
+  C('Vì sao B-Tree hợp với dữ liệu trên đĩa?', ['Mỗi nút chứa nhiều khóa nên cây rất thấp, ít lần đọc đĩa', 'Vì nó là cây nhị phân', 'Vì nó không cần cân bằng', 'Vì nó dùng hàm băm'], 0, 'Mỗi lần xuống một tầng là một lần đọc đĩa. Cây thấp thì đọc ít.', nghe('bt')),
+]);
+}
+
+// Trang lý thuyết: ?y=<ý> học một ý · ?on=<số câu> ôn trộn · ?luot lướt hết ý gốc. Không có gì thì mở ý chưa học kế tiếp.
+const $ = s => document.querySelector(s), LE = parent === window, ts = new URLSearchParams(location.search);
+if (LE) document.body.classList.add('le');
+// tiến độ: {mã ý: {x: học xong, d: {số câu: 1 đúng ngay | 0 sai}}}
+const KHOA = 'dsa_ly', doc = () => { try { return JSON.parse(localStorage.getItem(KHOA)) || {}; } catch { return {}; } }, sua = f => { const D = doc(); f(D); try { localStorage.setItem(KHOA, JSON.stringify(D)); } catch {} };
+const ghiCau = (y, i, ok) => sua(D => { const o = D[y] = D[y] || {}; (o.d = o.d || {})[i] = ok ? 1 : 0; });
+const dong = () => LE ? location.href = '../#ly' : parent.postMessage({ dsa: 'dong' }, '*');
+const tron = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const tim = id => LY.find(y => y.id === id);
+
+$('#dau').innerHTML = '<a role="button" tabindex="0" aria-label="Đóng">✕</a><div id="vach"></div>'; $('#dau a').onclick = dong;
+const vach = a => $('#vach').innerHTML = a.map(c => `<i class="${c}"></i>`).join('');
+const chan = (...n) => { $('#chan').innerHTML = n.map(([t, , phu], i) => `<button class="nut ${phu ? 'phu' : ''}" data-i="${i}">${t}</button>`).join(''); $('#chan').onclick = e => { const b = e.target.closest('[data-i]'); if (b) n[+b.dataset.i][1](); }; };
+const than = (h, doi) => { const t = $('#than'); t.className = doi ? 'doi' : ''; t.innerHTML = h; t.scrollTop = 0; return t; };
+const khungHinh = '<div class="hinh"><svg role="img" aria-label="Hình minh họa"></svg></div>', san = () => HV.san($('.hinh svg'));
+
+// phương án: giữ thứ tự khi toàn là số hay Đúng/Sai; câu kiểu "tất cả đều sai" luôn nằm cuối
+const cuoi = t => /^(tất cả|cả ba|cả hai|không câu|không xác định|tùy|chưa đủ|cách khác)/i.test(t), laSo = t => /^[\d\s.,]+$/.test(t);
+const xep = c => { const I = c.o.map((_, i) => i); if (c.ds || c.o.every(t => laSo(t) || cuoi(t))) return I; return [...tron(I.filter(i => !cuoi(c.o[i]))), ...I.filter(i => cuoi(c.o[i]))]; };
+const kieu = c => c.ds ? 'ds' : c.o.length % 2 === 0 && c.o.every(t => t.replace(/<[^>]+>|&\w+;/g, '').length <= 13) ? 'ngan' : '';
+
+// ---------- học một ý ----------
+function hoc(y) {
+  const n = y.canh.length; let S, i = 0; document.title = y.ten;
+  than(`<p class="ten">${y.ten}</p>${khungHinh}<div id="duoi" style="display:contents"></div>`, 1); S = san();
+  const thanhVach = () => vach([...y.canh.map((_, k) => k < i ? 'r' : k === i ? 'n' : ''), ...y.cau.map(() => '')]);
+  const canh = ngay => {
+    const c = y.canh[i]; S.ve(c.hinh, ngay); thanhVach(); const lui = i ? [['←', () => { i--; canh(); }, 1]] : [];
+    if (c.ask) {
+      $('#duoi').innerHTML = `<p class="loi">${c.say}</p><p class="loi" style="color:var(--cam)">${c.ask.hoi}</p><div class="pa ${c.ask.o.every(t => t.length < 14) ? c.ask.o.length === 2 ? 'ngan' : 'ba' : ''}">${c.ask.o.map((t, k) => `<button data-k="${k}">${t}</button>`).join('')}</div>`; chan(...lui); let xong = 0;
+      $('#duoi .pa').onclick = e => { const b = e.target.closest('[data-k]'); if (!b || xong) return; xong = 1; const k = +b.dataset.k; b.className = k === c.ask.a ? 'r' : 'x'; if (k !== c.ask.a) $(`#duoi [data-k="${c.ask.a}"]`).className = 'r'; chan(...lui, [k === c.ask.a ? 'Đúng rồi, xem tiếp →' : 'Xem vì sao →', tiep]); };
+    } else { $('#duoi').innerHTML = `<p class="loi">${c.say}</p>`; chan(...lui, ['Tiếp →', tiep]); }
+  };
+  const tiep = () => { if (i < n - 1) { i++; canh(); } else chot(); };
+  const chot = () => { vach([...y.canh.map(() => 'r'), ...y.cau.map(() => '')]); $('#duoi').innerHTML = `<div class="goc"><h2>${y.ten}</h2><p>${y.goc}</p></div>`; $('.ten').textContent = 'Nhớ đúng một ý này'; chan(['←', () => { $('.ten').textContent = y.ten; canh(); }, 1], [`Thử ${y.cau.length} câu →`, () => hoi(y.cau.map((_, k) => [y, k]), { y })]); };
+  canh(1);
+}
+
+// ---------- hỏi ----------
+function hoi(ds, { y, ten } = {}) {
+  const hang = ds.map(([y, k], v) => ({ y, k, v })), kq = ds.map(() => ''), tongDau = y ? y.canh.map(() => 'r') : []; let dungNgay = 0;
+  const ve = nay => vach([...tongDau, ...kq.map((c, v) => v === nay ? 'n' : c)]);
+  const cau = () => {
+    const h = hang.shift(); if (!h) return het(); const c = h.y.cau[h.k], I = xep(c); ve(h.v);
+    than(`${h.lai ? '<p class="ten">Câu lúc nãy sai, làm lại</p>' : ''}${c.de ? `<span class="de">Đề thật ${tenDe(c.de)}</span>` : ''}<p class="cau">${c.q}</p><div class="pa ${kieu(c)}">${I.map(i => `<button data-i="${i}">${c.o[i]}</button>`).join('')}</div>`); chan();
+    $('.pa').onclick = e => { const b = e.target.closest('[data-i]'); if (b) tra(h, c, +b.dataset.i); };
+  };
+  const tra = (h, c, i) => {
+    const ok = i === c.a; if (!h.lai) { ghiCau(h.y.id, h.k, ok); if (ok) dungNgay++; } else if (ok) ghiCau(h.y.id, h.k, 1);
+    kq[h.v] = ok ? 'g' : 'x'; if (!ok) hang.push({ ...h, lai: 1 }); ve();
+    than(`${khungHinh}<div class="kq ${ok ? 'r' : 'x'}">${ok ? 'Đúng: ' : 'Đáp án: '}${c.o[c.a]}${ok ? '' : `<span>Mày chọn: ${c.o[i]}</span>`}</div><p class="vi">${c.v}</p><button class="nhacgoc ${y ? '' : 'mo'}"><b>Ý gốc: ${h.y.ten}</b><span>${h.y.goc}</span></button>`, 1);
+    $('.nhacgoc').onclick = e => e.currentTarget.classList.toggle('mo');
+    // hình của ý hiện ra trước, rồi chính nó chuyển động thành hình của câu này
+    const S = san(); S.ve(h.y.canh[h.y.canh.length - 1].hinh, 1); setTimeout(() => $('.hinh') && S.ve(c.h), 420);
+    chan([hang.length ? 'Câu tiếp →' : 'Xong →', cau]);
+  };
+  const het = () => {
+    ve(); const n = ds.length, de = new Set(ds.map(([y, k]) => y.cau[k].de).filter(Boolean)).size;
+    if (y) sua(D => { (D[y.id] = D[y.id] || {}).x = 1; }); const D = doc(), ke = y && (LY.slice(LY.indexOf(y) + 1).concat(LY).find(z => !(D[z.id] || {}).x));
+    than(`<div class="het"><h1>${y ? `Một ý này trả lời được ${n} câu` : `Đúng ngay ${dungNgay}/${n} câu`}</h1><p>${y ? `${de ? `Trong đó ${de} câu đề thật. ` : ''}${dungNgay === n ? 'Mày đúng ngay hết.' : `Mày đúng ngay ${dungNgay} câu, mấy câu sai cũng làm lại đúng rồi.`}` : dungNgay === n ? 'Không sai câu nào.' : 'Mấy câu sai sẽ hiện lại ở lần ôn sau.'}</p></div>`);
+    chan(...(y ? [['Về', dong, 1], ke ? [`Ý kế: ${ke.ten}`, () => { doiUrl('y=' + ke.id); hoc(ke); }] : ['Ôn trộn 10 câu', () => on(10)]] : [['Về', dong, 1], ['Thêm 10 câu', () => on(10)]]));
+  };
+  cau();
+}
+const doiUrl = q => history.replaceState(null, '', '?' + q);
+
+// ---------- ôn trộn: câu sai trước, rồi câu chưa làm của ý đã học, rồi câu khác ----------
+function on(n) {
+  doiUrl('on=' + n); const D = doc(), hocRoi = LY.filter(y => (D[y.id] || {}).x), het = LY.flatMap(y => y.cau.map((_, k) => [y, k]));
+  const diem = ([y, k]) => { const o = D[y.id] || {}, d = (o.d || {})[k]; return d === 0 ? 0 : o.x ? (d === undefined ? 1 : 2) : hocRoi.length ? 4 : 3; }, X = tron(het).sort((a, b) => diem(a) - diem(b)), ra = [];
+  const saiTr = X.filter(c => diem(c) === 0).slice(0, Math.ceil(n * 0.6)); ra.push(...saiTr); const dem = {}; for (const c of X) { if (ra.length >= n) break; if (ra.includes(c) || (dem[c[0].id] || 0) >= 2) continue; dem[c[0].id] = (dem[c[0].id] || 0) + 1; ra.push(c); } for (const c of X) { if (ra.length >= n) break; if (!ra.includes(c)) ra.push(c); }
+  document.title = 'Ôn trộn'; hoi(tron(ra));
+}
+
+// ---------- lướt ý gốc ----------
+function luot() {
+  document.title = 'Lướt 24 ý gốc'; vach([]); chan();
+  than(`<div class="luot"><h1>Lướt ${LY.length} ý gốc</h1>${LYNHOM.map(([n, t]) => `<h3>${t}</h3>${LY.filter(y => y.nhom === n).map(y => `<section data-y="${y.id}"><svg></svg><div class="goc"><h2>${y.ten}</h2><p>${y.goc}</p></div></section>`).join('')}`).join('')}</div>`);
+  document.querySelectorAll('.luot section').forEach(s => { const y = tim(s.dataset.y); HV.san(s.querySelector('svg')).ve(y.canh[y.luot ?? y.canh.length - 1].hinh, 1); });
+}
+
+if (ts.has('luot')) luot(); else if (ts.has('on')) on(+ts.get('on') || 10); else hoc(tim(ts.get('y')) || LY.find(y => !(doc()[y.id] || {}).x) || LY[0]);
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('#dau a')) dong(); });
+
+</script>
+</body>
+</html>

@@ -262,6 +262,8 @@ header h1{font-size:clamp(19px,2.6vw,24px)}
 .ctl #pv,.ctl #nx{min-width:64px;font-size:18px}
 
 /* clip */
+.mayc{display:grid;gap:9px}.mayc h3{font:800 16px/1.35 "Be Vietnam Pro",system-ui,sans-serif;margin:0;text-transform:none;letter-spacing:0;color:var(--ink);border:0;padding:0}.mayc p{margin:0;color:var(--mute);font-size:14px}.mayc .big{margin:0;justify-self:start}.mayc .xong{border-color:var(--ok);color:var(--ok)}.hoc>.mayc,.dg>.mayc,.hp>.mayc{border:2px solid var(--moss);border-radius:var(--r-card);padding:14px 16px;background:var(--card);margin:0 0 14px}
+.tu.ai{margin-bottom:6px}.tu.ai button{font-family:"JetBrains Mono",monospace}
 .vid{margin:0;display:grid;gap:8px}
 .vid video{width:100%;aspect-ratio:16/9;background:#0e1a13;border-radius:var(--r-doc);display:block;object-fit:contain}
 .vid figcaption{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
@@ -521,6 +523,8 @@ textarea{width:100%;min-height:90px;padding:10px;font:13px "JetBrains Mono",mono
 <nav id="nav"></nav>
 <main class="wrap">
 <div class="tab" id="t-dem"></div>
+<div class="tab" id="t-ly"></div>
+<div class="tab" id="t-code"></div>
 <div class="tab" id="t-de"></div>
 <div class="tab" id="t-bay"></div>
 <div class="tab" id="t-chuong"></div>
@@ -1073,6 +1077,27 @@ const QCLIP = {
   's-shell': ['v03d'], 's-bin': ['v10b'], 'q-circle': ['v02e'], 'st-bracket': ['v02b'], 'h-linear': ['v32a'], 'h-quad': ['v32b'], 'h-double': ['v11d'], 'h-search': ['v32c', 'v32d'], 'h-chain': ['v11g'],
 };
 const clipsOf = (c, q) => [...new Set([...(q && q.raw && QCLIP[q.raw.op === 'trav' ? q.raw.kind : q.raw.id] || []), ...c.clip])];
+// bài "xem máy chạy" (trang code/) cho từng thẻ, và cho từng câu đề thật
+const MAYTHE = {
+  'avl-code-quay': ['avl-bal', 'avl-rotR', 'avl-rotL'], 'avl-code': ['avl-231', 'avl-insert', 'avl-check', 'avl-main'],
+  'bst-code-dem': ['bst-height', 'bst-leaf', 'bst-two', 'bst-even'], 'bst-tay': ['n-dem', 'bst-leaf', 'bst-height', 'bst-even'], 'bst-code-duyet': ['bst-in', 'bst-pre', 'bst-post', 'bst-bfs'],
+  'bst-code-lca': ['bst-lca', 'bst-lca-bt'], 'bst-code-day': ['bst-complete', 'bst-isbst'], 'bst-code': ['bst-ins-loop', 'bst-ins', 'bst-find', 'bst-del'],
+  'bam-code': ['h-linear', 'h-quad', 'h-double', 'h-search', 'h-chain', 'h-string'], 'heap-code': ['heap-ismin', 'heap-heapify', 'heap-up', 'heap-down', 'heap-insert', 'heap-remove', 'heap-build', 'heap-sort', 'heap-3ary'],
+  'g-code-duyet': ['g-bfs', 'g-dfs', 'g-dfs-stack', 'g-comp', 'g-indeg'], 'g-code-topo': ['g-kahn', 'g-topo-dfs'], 'g-code': ['dj-mt', 'g-dijkstra', 'g-bellman', 'g-floyd', 'g-kruskal'],
+  'nen-cp': ['n-bien', 'n-ref', 'n-tro', 'n-noi', 'n-while'], 'nen-dq': ['n-ham', 'n-dequy', 'n-dem', 'n-for'], 'nen-ds': ['n-noi', 'l-reverse', 'l-insert', 'l-delete', 'q-circle', 'st-bracket'], 'nen-code': ['s-bin', 's-insert', 's-select', 's-bubble', 's-shell'], 'tim-bug': ['s-bin'],
+};
+const MAYDE = { 23102: 'avl-231', 23104: 'bst-complete', 23105: 'bst-complete', 23126: 'bst-in', 23132: 'bst-ins-loop', 23147: 'bst-leaf', 23148: 'heap-ismin', 23149: 'heap-ismin', 23151: 'avl-main', 23152: 'dj-mt', 23153: 'dj-mt', 23154: 'dj-mt', 23155: 'dj-mt', 23156: 'dj-mt', 23158: 'h-string', 22142: 'bst-height', 22143: 'bst-isbst', 21105: 'bst-two', 20118: 'bst-ins', 20119: 'heap-build' };
+// bài của đúng câu này (câu quỷ và câu lạ thì không có, chỉ có bài của thẻ)
+const mayCau = q => !q ? '' : q.that ? MAYDE[q.that] || '' : q.raw && q.raw.op === 'code' ? q.raw.id : q.raw && q.raw.op === 'run' ? 'b-' + q.raw.id : '';
+const mayOf = (c, q) => [...new Set([mayCau(q), ...(MAYTHE[c && c.id] || [])])].filter(Boolean);
+// mở một trang con (code/, ly/) phủ kín màn; trang đó gửi {dsa:'dong'} thì đóng rồi gọi xong()
+function moTrang(duong, xong) {
+  const f = document.createElement('iframe'); f.id = 'may'; f.title = 'Trang học'; f.src = new URL(duong, location.href.split('#')[0]).href;
+  f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:200;background:var(--bg)';
+  const cu = document.body.style.overflow;
+  const nghe = e => { if (e.source !== f.contentWindow || !e.data || e.data.dsa !== 'dong') return; removeEventListener('message', nghe); f.parentNode.removeChild(f); document.body.style.overflow = cu; if (xong) xong(); };
+  addEventListener('message', nghe); document.body.style.overflow = 'hidden'; document.body.append(f); f.focus();
+}
 // bỏ A, B, C, D đi mà vẫn hỏi được: đáp án là một số hoặc một dãy số, và đề không bắt chọn trong các dãy cho sẵn
 const KHONGDIEN = /Đếm phát biểu|Đọc code|dist|Đường đi ngắn|Đếm đụng độ|Khóa gây|Trong stack|Trong queue|Suy ngược|Topo hợp lệ|Topo nào|topo nào|BST sai|BST hợp lệ|Kiểm tra|3 lần|Dịch đồng loạt|Kích thước|TPLT/;
 const dienDuoc = q => /^\[?(-?\d+|_)((, | | → )(-?\d+|_))*\]?$/.test(q.opts[q.ans][0]) && !KHONGDIEN.test(q.type) && !/(dãy|mảng|nhóm|bộ|cây) (khóa |số )?nào|dưới đây (là|có)|phát biểu/i.test(q.stem);
@@ -1087,7 +1112,7 @@ const KIEUBAY = {
   sai: ['Tất cả đều sai', 'Bốn phương án giống nhau gần hết, có khi không cái nào đúng.', 'Tự ra đáp số trước rồi mới nhìn phương án.', [23136, 23147, 23158, 23145, 23115]],
   chu: ['Một chữ lật nghĩa', 'Luôn, chắc chắn, nhiều nhất. Đổi một chữ là câu đúng thành sai.', 'Gạch chân các chữ tuyệt đối, thử tìm một ví dụ ngược.', [22125, 22108, 21109, 22128, 23124]],
 };
-if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP, dienDuoc, KIEUBAY };
+if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP, dienDuoc, KIEUBAY, MAYTHE, MAYDE };
 </script>
 <script>// Tờ A4 chép tay đem vào phòng thi. Đúng tỉ lệ giấy thật: hiện vừa một mặt thì chép cũng vừa một mặt.
 const A4 = (() => {
@@ -1312,6 +1337,28 @@ function rBay() {
   <h2 class="sec">Gặp “Tất cả đều sai” thì sao</h2>
   <div class="the"><p>Đề HK231 có 17 câu trắc nghiệm gài phương án này, đáp án đúng rơi vào nó <b>3 lần</b>. Vậy nên đừng khoanh vì thấy lạ, cũng đừng bỏ qua. Tự ra đáp số trước. Không khớp phương án nào thì soát lại một lượt, vẫn không khớp thì khoanh nó.</p></div>`;
 }
+// ---------- đọc code từ số 0 ----------
+const MAYBAI = {"ch": [["nen", "Nền: từng mảnh nhỏ của code", "Chưa biết gì thì bắt đầu ở đây."], ["cay", "Cây nhị phân, BST", "Đề thật hay hỏi nhất."], ["avl", "AVL", ""], ["heap", "Heap", ""], ["bam", "Bảng băm", ""], ["dothi", "Đồ thị", ""]], "bai": [{"id": "n-bien", "c": "nen", "ten": "Biến là cái hộp có tên"}, {"id": "n-if", "c": "nen", "ten": "if, else: ngã ba đường"}, {"id": "n-dung", "c": "nen", "ten": "Và, hoặc, không: && || !"}, {"id": "n-for", "c": "nen", "ten": "for: chạy vòng, có đếm"}, {"id": "n-while", "c": "nen", "ten": "while, break, continue"}, {"id": "n-chia", "c": "nen", "ten": "Chia / và lấy dư %"}, {"id": "n-mang", "c": "nen", "ten": "Mảng: số ô khác số trong ô"}, {"id": "n-ham", "c": "nen", "ten": "Hàm là cái máy: vào, ra"}, {"id": "n-ref", "c": "nen", "ten": "Có dấu & và không có &"}, {"id": "n-tro", "c": "nen", "ten": "Node* là ngón tay chỉ vào nút"}, {"id": "n-noi", "c": "nen", "ten": "Dời ngón tay khác với nối dây"}, {"id": "n-kho", "c": "nen", "ten": "queue là xếp hàng, stack là chồng đĩa"}, {"id": "n-dequy", "c": "nen", "ten": "Hàm tự gọi mình"}, {"id": "n-dem", "c": "nen", "ten": "Tự gọi mình trên cây"}, {"id": "s-bin", "c": "nen", "ten": "Tìm nhị phân"}, {"id": "l-reverse", "c": "nen", "ten": "Đảo một dãy mũi tên"}, {"id": "bst-height", "c": "cay", "ten": "Đo chiều cao cây", "de": "HK221"}, {"id": "bst-leaf", "c": "cay", "ten": "Đếm lá", "de": "HK231"}, {"id": "bst-two", "c": "cay", "ten": "Đếm nút đủ hai con", "de": "HK211"}, {"id": "bst-even", "c": "cay", "ten": "Cộng nút ở tầng chẵn"}, {"id": "bst-in", "c": "cay", "ten": "In cây: trái, mình, phải", "de": "HK231"}, {"id": "bst-pre", "c": "cay", "ten": "In cây: mình, trái, phải"}, {"id": "bst-post", "c": "cay", "ten": "In cây: trái, phải, mình"}, {"id": "bst-find", "c": "cay", "ten": "Tìm một số trong BST"}, {"id": "bst-ins-loop", "c": "cay", "ten": "Chèn vào BST bằng vòng lặp", "de": "HK231, HK242"}, {"id": "bst-ins", "c": "cay", "ten": "Chèn vào BST kiểu tự gọi"}, {"id": "bst-isbst", "c": "cay", "ten": "Cây này có phải BST không", "de": "HK221"}, {"id": "bst-lca", "c": "cay", "ten": "Tổ tiên chung trong BST", "de": "HK231"}, {"id": "bst-lca-bt", "c": "cay", "ten": "Tổ tiên chung, cây thường"}, {"id": "bst-complete", "c": "cay", "ten": "Cây có hoàn chỉnh không", "de": "HK231, HK242"}, {"id": "bst-bfs", "c": "cay", "ten": "In cây theo từng tầng"}, {"id": "bst-del", "c": "cay", "ten": "Xóa nút có hai con"}, {"id": "avl-bal", "c": "avl", "ten": "Chiều cao và độ lệch"}, {"id": "avl-rotR", "c": "avl", "ten": "Quay phải"}, {"id": "avl-rotL", "c": "avl", "ten": "Quay trái"}, {"id": "avl-231", "c": "avl", "ten": "Chèn vào AVL (đề HK231)", "de": "HK231, HK242"}, {"id": "avl-insert", "c": "avl", "ten": "Chèn vào AVL, đủ bốn kiểu lệch"}, {"id": "avl-check", "c": "avl", "ten": "Cây có cân bằng không"}, {"id": "avl-main", "c": "avl", "ten": "Gọi hàm chèn từ bên ngoài", "de": "HK231"}, {"id": "heap-ismin", "c": "heap", "ten": "Mảng này có phải Min-Heap", "de": "HK231"}, {"id": "heap-heapify", "c": "heap", "ten": "heapify: đẩy số lớn chìm xuống"}, {"id": "heap-up", "c": "heap", "ten": "reheapUp: số mới nổi lên"}, {"id": "heap-down", "c": "heap", "ten": "reheapDown bằng vòng lặp"}, {"id": "heap-insert", "c": "heap", "ten": "Thêm số vào heap"}, {"id": "heap-remove", "c": "heap", "ten": "Lấy số lớn nhất ra"}, {"id": "heap-build", "c": "heap", "ten": "Dựng heap O(N)", "de": "HK201"}, {"id": "heap-sort", "c": "heap", "ten": "HeapSort"}, {"id": "heap-3ary", "c": "heap", "ten": "Heap mỗi nút ba con"}, {"id": "h-linear", "c": "bam", "ten": "Chèn, dò từng ô một"}, {"id": "h-quad", "c": "bam", "ten": "Dò bậc hai: nhảy 0, 1, 4, 9"}, {"id": "h-double", "c": "bam", "ten": "Băm kép: mỗi số một bước nhảy"}, {"id": "h-search", "c": "bam", "ten": "Tìm khi có ô đã xóa"}, {"id": "h-chain", "c": "bam", "ten": "Nối chuỗi: mỗi ô một danh sách"}, {"id": "h-string", "c": "bam", "ten": "Băm một chuỗi chữ"}, {"id": "g-indeg", "c": "dothi", "ten": "Đếm mũi tên đi vào"}, {"id": "g-bfs", "c": "dothi", "ten": "BFS: lan ra như vết dầu"}, {"id": "g-dfs-stack", "c": "dothi", "ten": "DFS bằng chồng"}, {"id": "g-dfs", "c": "dothi", "ten": "DFS kiểu tự gọi"}, {"id": "g-comp", "c": "dothi", "ten": "Đếm số đảo"}, {"id": "g-kahn", "c": "dothi", "ten": "Topo kiểu Kahn"}, {"id": "g-topo-dfs", "c": "dothi", "ten": "Topo bằng DFS"}, {"id": "dj-mt", "c": "dothi", "ten": "Dijkstra bảng kề (đề HK231)", "de": "HK231, 4 câu liền"}, {"id": "g-dijkstra", "c": "dothi", "ten": "Dijkstra bằng hàng ưu tiên"}, {"id": "g-bellman", "c": "dothi", "ten": "Bellman-Ford"}, {"id": "g-floyd", "c": "dothi", "ten": "Floyd-Warshall"}, {"id": "g-kruskal", "c": "dothi", "ten": "Kruskal"}]};
+const so = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+function rCode() {
+  const D = so('dsa_code'), xong = b => D[b.id] && (D[b.id].doan || D[b.id].lap), dang = b => !xong(b) && D[b.id], L = MAYBAI.bai, n = L.filter(xong).length, nx = L.find(dang) || L.find(b => !xong(b)), ch = nx && MAYBAI.ch.find(x => x[0] === nx.c);
+  $('#t-code').innerHTML = `<h1>Đọc code từ số 0</h1>
+  <p class="lead">Mỗi bài một đoạn code ngắn. Xem từng biến là ai, bấm cho máy chạy từng dòng, rồi mày đoán dòng kế.</p>
+  <div class="nextup">${nx ? `<small>${ch[1]}</small><h2>${nx.ten}</h2><button class="big" data-code="${nx.id}">${dang(nx) ? 'Học tiếp →' : n ? 'Bài kế →' : 'Bắt đầu →'}</button>` : '<h2>Đọc hết code trong đề rồi</h2><button class="big" data-go="bst-code-dem">Làm câu code trong đề</button>'}
+    <div class="prg"><i style="width:${100 * n / L.length}%"></i></div><small>Xong ${n}/${L.length} bài. Đoán đúng từ 70% là tính xong.</small></div>
+  ${MAYBAI.ch.map(([c, ten, chu]) => { const cs = L.filter(b => b.c === c), k = cs.filter(xong).length; return `<h2 class="chang">${ten}<small>${k}/${cs.length}</small></h2>${chu ? `<p class="lead" style="font-size:15.5px">${chu}</p>` : ''}<div class="ga">${cs.map(b => `<div class="${xong(b) ? 'xong' : ''} ${b === nx ? 'nay' : ''}"><span class="tick"><i>✓</i></span><button class="go" data-code="${b.id}"><b>${b.ten}</b><span class="${b.de && !xong(b) ? 'hot' : ''}">${b.de ? 'đã ra ' + b.de : dang(b) ? 'đang học' : ''}</span></button></div>`).join('')}</div>`; }).join('')}`;
+}
+// ---------- lý thuyết: mỗi ý gốc trả lời nhiều câu ----------
+const LYBAI = {"nhom": [["cay", "Cây"], ["heap", "Heap"], ["bam", "Bảng băm"], ["dothi", "Đồ thị"], ["chon", "Chọn đồ nghề"]], "de": 32, "y": [{"id": "tang", "n": "cay", "ten": "Xuống một tầng, chỗ gấp đôi", "c": 8, "de": 4}, {"id": "cha", "n": "cay", "ten": "Ai cũng có đúng một cha, trừ gốc", "c": 8, "de": 3}, {"id": "dang", "n": "cay", "ten": "Complete là ngồi ghế từ trái sang, không chừa chỗ", "c": 8, "de": 2}, {"id": "ep", "n": "cay", "ten": "Ép dẹp cây BST xuống đất là ra dãy tăng", "c": 8, "de": 2}, {"id": "cao", "n": "cay", "ten": "Cây cao bao nhiêu, tìm lâu bấy nhiêu", "c": 8, "de": 4}, {"id": "vai", "n": "cay", "ten": "AVL: đứng ở nút nào cũng thấy hai vai gần bằng nhau", "c": 8, "de": 1}, {"id": "quay", "n": "cay", "ten": "Thẳng quay một, gãy quay hai", "c": 8, "de": 0}, {"id": "dunglai", "n": "cay", "ten": "Pre và Post chỉ mặt gốc, In chia trái phải", "c": 7, "de": 0}, {"id": "btree", "n": "cay", "ten": "B-Tree đầy thì bẻ đôi, số giữa nhảy lên", "c": 9, "de": 3}, {"id": "splay", "n": "cay", "ten": "Splay: đụng ai, bế người đó lên gốc", "c": 7, "de": 2}, {"id": "trum", "n": "heap", "ten": "Heap: cha thắng con, anh em không so nhau", "c": 7, "de": 2}, {"id": "mang", "n": "heap", "ten": "Heap nằm gọn trong mảng", "c": 7, "de": 1}, {"id": "doc", "n": "heap", "ten": "Heap chỉ đi dọc một đường", "c": 8, "de": 2}, {"id": "bam", "n": "bam", "ten": "Bảng băm: khóa tự nói ra chỗ của nó", "c": 7, "de": 2}, {"id": "cum", "n": "bam", "ten": "Đụng thì đi đâu: đi chung đường là dính cụm", "c": 7, "de": 2}, {"id": "bienbao", "n": "bam", "ten": "Ô trống là biển DỪNG", "c": 6, "de": 0}, {"id": "tai", "n": "bam", "ten": "Bãi xe với móc áo", "c": 6, "de": 0}, {"id": "haidau", "n": "dothi", "ten": "Cạnh nào cũng có đúng hai đầu", "c": 8, "de": 0}, {"id": "loang", "n": "dothi", "ten": "Queue loang như vết dầu, stack đâm một mạch", "c": 8, "de": 2}, {"id": "topo", "n": "dothi", "ten": "Topo: mang tất trước, giày sau", "c": 7, "de": 0}, {"id": "chot", "n": "dothi", "ten": "Dijkstra: chốt rồi là không sửa", "c": 7, "de": 1}, {"id": "khung", "n": "dothi", "ten": "Kéo dây điện: nối đủ nhà, không thừa sợi nào", "c": 8, "de": 0}, {"id": "dao", "n": "dothi", "ten": "Xóa một đỉnh: đảo mất hay đảo vỡ", "c": 6, "de": 1}, {"id": "chon", "n": "chon", "ten": "Chọn đồ nghề theo việc", "c": 7, "de": 3}]};
+function rLy() {
+  const D = so('dsa_ly'), L = LYBAI.y, xong = y => (D[y.id] || {}).x, n = L.filter(xong).length, nx = L.find(y => !xong(y)), cau = L.reduce((s, y) => s + y.c, 0), sai = L.reduce((s, y) => s + Object.values((D[y.id] || {}).d || {}).filter(v => v === 0).length, 0);
+  $('#t-ly').innerHTML = `<h1>Lý thuyết không cần nháp</h1>
+  <p class="lead">${L.length} ý gốc, trả lời được ${cau} câu, trong đó ${LYBAI.de} câu đề thật. Làm trên điện thoại được hết, mỗi ý vài phút.</p>
+  <div class="nextup">${nx ? `<small>${LYBAI.nhom.find(x => x[0] === nx.n)[1]}</small><h2>${nx.ten}</h2><button class="big" data-ly="y=${nx.id}">${n ? 'Ý kế →' : 'Bắt đầu →'}</button>` : `<h2>Học hết ý gốc rồi</h2><button class="big" data-ly="on=20">Ôn trộn 20 câu</button>`}
+    <div class="prg"><i style="width:${100 * n / L.length}%"></i></div><small>Xong ${n}/${L.length} ý</small></div>
+  <div class="duo"><button class="act" data-ly="on=10"><b>Ôn trộn 10 câu</b><span>${sai ? `Đang có ${sai} câu sai, hiện ra trước.` : 'Trộn câu của các ý đã học.'}</span></button><button class="act" data-ly="luot"><b>Lướt hết ý gốc</b><span>Hình và một câu, đọc lại trước giờ thi.</span></button></div>
+  ${LYBAI.nhom.map(([c, ten]) => { const ys = L.filter(y => y.n === c); return `<h2 class="chang">${ten}<small>${ys.filter(xong).length}/${ys.length}</small></h2><div class="ga">${ys.map(y => `<div class="${xong(y) ? 'xong' : ''} ${y === nx ? 'nay' : ''}"><span class="tick"><i>✓</i></span><button class="go" data-ly="y=${y.id}"><b>${y.ten}</b><span>${y.c} câu${y.de ? `, ${y.de} câu đề thật` : ''}</span></button></div>`).join('')}</div>`; }).join('')}`;
+}
 function rChuong() {
   const m = statOf(), ok = id => { const x = (m[id] || []).slice(-4); return x.length >= 3 && x.filter(Boolean).length / x.length >= 0.75; };
   $('#t-chuong').innerHTML = `<h1>Theo chương</h1><p class="lead">Vào từng chương để học theo dạng hoặc đánh ải tính giờ.</p>
@@ -1325,6 +1372,7 @@ function rPhao() {
   <div class="noprint"><h2 class="sec">Mỗi dạng một câu <small>Đọc lại trước khi vào phòng</small></h2>
   <div class="phao">${THI.map(x => `<section><h3>${x.ten}</h3><dl>${x.ids.map(i => C[i]).map(c => `<div><dt>${c.ten}</dt><dd>${c.nho}</dd></div>`).join('')}</dl></section>`).join('')}</div></div>`;
 }
+const SOKHAC = ['dsa_code', 'dsa_ly']; // tiến độ của trang đọc code và trang lý thuyết, đi kèm mã sao lưu
 function rSo() {
   const s = L.data(), log = s.log, bad = log.filter(e => !e.ok), n = {};
   bad.forEach(e => { const c = cardOf(e.topic, e.type); if (c) n[c.id] = (n[c.id] || 0) + 1; });
@@ -1340,13 +1388,13 @@ function rSo() {
   <div class="seg3"><button id="bExport">Chép mã</button><button id="bImport">Dán mã</button></div>
   <textarea id="code" class="hide" aria-label="Mã sao lưu"></textarea><div class="seg3 hide" id="impRow"><button id="bDoImp">Khôi phục</button><span id="impMsg"></span></div>`;
   $('#exam').onchange = e => { L.setExam(e.target.value); render(); };
-  $('#bExport').onclick = async () => { const c = btoa(unescape(encodeURIComponent(JSON.stringify({ a: L.export(), b: night })))); $('#code').classList.remove('hide'); $('#code').value = c; $('#code').select(); try { await navigator.clipboard.writeText(c); $('#bExport').textContent = '✓ Đã chép'; } catch (e) { $('#bExport').textContent = 'Chép tay ô dưới'; } };
+  $('#bExport').onclick = async () => { const c = btoa(unescape(encodeURIComponent(JSON.stringify({ a: L.export(), b: night, c: SOKHAC.map(k => localStorage.getItem(k)) })))); $('#code').classList.remove('hide'); $('#code').value = c; $('#code').select(); try { await navigator.clipboard.writeText(c); $('#bExport').textContent = '✓ Đã chép'; } catch (e) { $('#bExport').textContent = 'Chép tay ô dưới'; } };
   $('#bImport').onclick = () => { $('#code').classList.remove('hide'); $('#impRow').classList.remove('hide'); $('#code').value = ''; $('#code').focus(); };
-  $('#bDoImp').onclick = () => { try { const v = $('#code').value.trim(); let o; try { o = JSON.parse(decodeURIComponent(escape(atob(v)))); } catch (e) {} if (o && o.a) { L.import(o.a); night = { ...night, ...o.b }; keep(); } else L.import(v); $('#impMsg').textContent = '✓ Đã khôi phục'; } catch (e) { $('#impMsg').textContent = 'Mã này không đúng.'; } };
+  $('#bDoImp').onclick = () => { try { const v = $('#code').value.trim(); let o; try { o = JSON.parse(decodeURIComponent(escape(atob(v)))); } catch (e) {} if (o && o.a) { L.import(o.a); night = { ...night, ...o.b }; keep(); (o.c || []).forEach((v, i) => v && SOKHAC[i] && localStorage.setItem(SOKHAC[i], v)); } else L.import(v); $('#impMsg').textContent = '✓ Đã khôi phục'; } catch (e) { $('#impMsg').textContent = 'Mã này không đúng.'; } };
 }
 function dl() { const ex = L.data().exam; if (!ex) return 'Chưa đặt.'; const [y, m, d] = ex.split('-').map(Number), n = Math.round((new Date(y, m - 1, d) - new Date(new Date().toDateString())) / 864e5); return n < 0 ? 'Đã thi xong.' : n ? `Còn ${n} ngày.` : 'Hôm nay thi!'; }
 
-const TABS = [['dem', 'Một đêm', rDem], ['de', 'Làm đề', rDe], ['bay', 'Bẫy', rBay], ['chuong', 'Theo chương', rChuong], ['phao', 'Tờ A4', rPhao], ['so', 'Sổ lỗi', rSo]];
+const TABS = [['dem', 'Một đêm', rDem], ['ly', 'Lý thuyết', rLy], ['code', 'Đọc code', rCode], ['de', 'Làm đề', rDe], ['bay', 'Bẫy', rBay], ['chuong', 'Theo chương', rChuong], ['phao', 'Tờ A4', rPhao], ['so', 'Sổ lỗi', rSo]];
 let tab = TABS.some(t => '#' + t[0] === location.hash) ? location.hash.slice(1) : 'dem';
 function render() {
   $('#nav').innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('');
@@ -1354,7 +1402,7 @@ function render() {
   for (const [k, , f] of TABS) { $('#t-' + k).classList.toggle('hide', k !== tab); if (k === tab) f(); }
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-tab],[data-h],[data-go],[data-tick],[data-mock],[data-de],[data-gio],[data-bay],[data-bt],#bBay,#bQuy,#bToday,#bMiss,#bDien'); if (!b) return; const d = b.dataset;
+  const b = e.target.closest('[data-tab],[data-h],[data-go],[data-tick],[data-mock],[data-de],[data-gio],[data-bay],[data-bt],[data-code],[data-ly],#bBay,#bQuy,#bToday,#bMiss,#bDien'); if (!b) return; const d = b.dataset;
   if (d.tab) { tab = d.tab; history.replaceState(null, '', '#' + tab); render(); scrollTo(0, 0); }
   else if (d.h) { night.h = +d.h; keep(); render(); }
   else if (d.tick) { night.done[d.tick] = isDone(C[d.tick]) ? null : true; keep(); render(); }
@@ -1362,6 +1410,8 @@ document.addEventListener('click', e => {
   else if (d.mock) { const n = +d.mock, xs = exam(n), p = n === 40 ? 75 : 40; hoi(`Thi thử ${n} câu trong ${p} phút.`, 'Bắt đầu', () => run('mock', xs, p)); }
   else if (d.de) { const cs = cauDe(+d.de), da = new Set(L.data().log.filter(e => e.level === 90).map(e => e.seed)), con = cs.filter(x => !da.has(x.seed)); run('that', con.length ? con : cs); }
   else if (d.gio) { const cs = cauDe(+d.gio), xs = cs.filter(x => x.k !== 'tl'), p = phutDe(xs), ten = NAM.find(x => x[0] === +d.gio)[1]; hoi(`Đề ${ten}: ${xs.length} câu trong ${p} phút.${xs.length < cs.length ? ` Còn ${cs.length - xs.length} câu viết code thì làm ở nút bên cạnh.` : ''}`, 'Bắt đầu', () => run('mock', xs, p, ten)); }
+  else if (d.ly) { const y = scrollY; moTrang(`ly/?${d.ly}`, () => { render(); scrollTo(0, y); }); }
+  else if (d.code) { const y = scrollY; moTrang(`code/?bai=${d.code}`, () => { render(); scrollTo(0, y); }); }
   else if (d.bay) run('bay', mauQuy(trongPhamVi.filter(x => x.k === d.bay), 8));
   else if (d.bt) run('that', KIEUBAY[d.bt][3].map(i => DETHAT.find(x => x.id === i)).map(x => ({ topic: x.t, level: 90, seed: x.id, card: x.c, k: x.k })));
   else if (b.id === 'bBay') run('bay', tronBay(10));
