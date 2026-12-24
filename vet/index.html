@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Học vẹt: 40 câu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  /* Bề mặt (Ridgeline ngà + Approva giấy kem; tối xanh rêu đậm) */
+  --bg:light-dark(#f4f1e8,#0e1a13);
+  --card:light-dark(#fbfaf5,#16261d);
+  --surface:light-dark(#ebe7da,#1d3226);
+  --sage:light-dark(#cfe3c8,#243e2e);
+  --sage-soft:light-dark(#e3efe0,#1b3024);
+
+  /* Mực & Viền */
+  --ink:light-dark(#17241c,#f3efe3);
+  --mute:light-dark(#4e5e53,#a8b9ac);
+  --line:light-dark(#d6d1c2,#2b4435);
+  --edge:light-dark(#1b2a20,#7fa089);
+  --edge-soft:light-dark(#b5bfb0,#355240);
+
+  /* Xanh rêu chủ đạo */
+  --moss:light-dark(#1f3d2b,#cfe3c8);
+  --moss-hi:light-dark(#2a5039,#e1f0dc);
+  --moss-deep:light-dark(#1f3d2b,#1e3a29);
+  --on-moss:light-dark(#fbfaf5,#0e1a13);
+
+  /* Điểm nhấn */
+  --brick:light-dark(#b83a2d,#f07b6d);
+  --on-brick:light-dark(#fbfaf5,#1a0c0a);
+  --brick-bg:light-dark(#fae8e5,#3a1c19);
+  --brick-ink:light-dark(#8f261b,#ffd2cc);
+  --amber-bg:light-dark(#f9ecc4,#332a12);
+  --amber-edge:light-dark(#d8bc6e,#6e5b27);
+  --amber-ink:light-dark(#4c3906,#f7e4a8);
+  --ok:light-dark(#1f5c3a,#7dd39e);
+  --on-ok:light-dark(#fbfaf5,#0e1a13);
+  --ok-bg:light-dark(#e2f1e5,#163322);
+  --ye:light-dark(#8c5d00,#f0c24b);
+  --focus:light-dark(#1d4ed8,#7cb3ff);
+
+  --r-stamp:6px;--r-doc:10px;--r-card:20px;--r-pill:999px;
+  --sh-paper:0 2px 0;--sh-card:0 2px 10px rgba(23,36,28,.07);
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --t-fast:140ms;--t-mid:220ms;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+code{font-family:"JetBrains Mono",monospace;background:var(--sage-soft);color:var(--ink);border:1px solid var(--edge-soft);padding:1px 6px;border-radius:var(--r-stamp);font-size:.9em;overflow-wrap:anywhere}
+pre{font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.5;font-variant-ligatures:none}
+.wrap{max-width:980px;margin:auto;padding:18px max(16px,4vw) 48px}
+.hand{font-family:"Patrick Hand",cursive}
+
+header{background:var(--card);color:var(--ink);padding:12px max(16px,4vw);display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1.5px solid var(--edge)}
+header h1{font-size:clamp(22px,3.6vw,28px);margin:0;line-height:1.1;font-weight:800;letter-spacing:-0.02em}
+header .sub{font-size:13px;font-weight:600;color:var(--mute);margin-top:2px}
+.stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);border-radius:var(--r-pill);padding:7px 14px;min-height:44px;display:inline-flex;align-items:center;font-weight:700;font-size:13.5px;white-space:nowrap;text-decoration:none;transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out)}
+span.pill{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+#sxp{background:var(--moss);color:var(--on-moss)}
+a.pill{background:var(--bg);border-color:var(--edge-soft)}
+@media(hover:hover) and (pointer:fine){a.pill:hover{background:var(--sage-soft);border-color:var(--edge);transform:translateY(-1px)}}
+a.pill:active{transform:translateY(1px)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin:10px 0 22px}
+.say{display:flex;gap:12px;align-items:flex-end}
+.bub{background:var(--amber-bg);color:var(--amber-ink);border:1.5px solid var(--amber-edge);border-radius:var(--r-card) var(--r-card) var(--r-card) 8px;padding:13px 18px;font-family:"Patrick Hand",cursive;font-size:20px;line-height:1.3;box-shadow:var(--sh-card)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.lv{background:var(--card);border:1.5px solid var(--edge-soft);border-radius:var(--r-card);padding:18px 20px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:164px;position:relative;box-shadow:var(--sh-card);transition:transform var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out),box-shadow var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.lv:not([disabled]):hover{transform:translateY(-2px);border-color:var(--edge);box-shadow:0 6px 16px rgba(23,36,28,.11)}}
+.lv:not([disabled]):active{transform:translateY(1px)}
+.lv[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.lv .no{width:38px;height:38px;border-radius:var(--r-stamp);background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);display:grid;place-items:center;font-weight:800;font-size:16px;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.lv b{font-size:17.5px;letter-spacing:-0.015em;line-height:1.25}
+.lv span{font-size:14px;color:var(--mute);line-height:1.42}
+.stars{color:var(--ye);font-size:19px;letter-spacing:2px;margin-top:auto}
+.lv.cur{background:var(--moss-deep);color:#fbfaf5;border:1.5px solid var(--edge);box-shadow:0 6px 18px rgba(23,36,28,.16)}
+.lv.cur b{font-size:20px;color:#fbfaf5}
+.lv.cur span{color:#d7e6d2}
+.lv.cur .no{width:auto;min-width:48px;height:42px;padding:0 12px;font-size:24px;background:rgba(255,255,255,.12);color:#fbfaf5;border-color:rgba(255,255,255,.32);align-self:flex-start}
+.lv.cur .stars{color:#f0c24b}
+@media(min-width:640px){.lv.cur{grid-column:span 2}}
+.lv.boss:not(.cur){border-color:var(--brick);background:var(--brick-bg)}
+.lv.boss:not(.cur) .no{background:var(--brick);color:var(--on-brick);border-color:var(--brick)}
+
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.back{padding:9px 15px;min-height:44px;border-radius:var(--r-doc);background:var(--card);border:1.5px solid var(--edge);font-weight:700;box-shadow:var(--sh-paper) var(--line);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.back:hover{background:var(--sage-soft);transform:translateY(-1px)}}
+.back:active{transform:translateY(1px);box-shadow:none}
+.hearts{font-size:20px;letter-spacing:2px}
+.combo{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13.5px;color:var(--brick)}
+.prog{margin-left:auto;font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--mute);font-size:13.5px;text-transform:uppercase;letter-spacing:0.04em}
+.timer{height:8px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--edge-soft);overflow:hidden;margin-bottom:14px}
+.timer i{display:block;height:100%;width:100%;background:var(--moss);border-radius:var(--r-pill)}
+.timer.hot{border-color:var(--brick)}
+.timer.hot i{background:var(--brick)}
+.tleft{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;font-weight:700;font-size:24px;min-width:3.2em;text-align:right;color:var(--ink)}
+.q{background:var(--card);border-radius:var(--r-doc);padding:20px 22px;border:1.5px solid var(--edge);box-shadow:var(--sh-paper) var(--line)}
+.tag{display:inline-block;background:var(--sage);color:var(--ink);border:1.5px solid var(--edge);font-family:"JetBrains Mono",monospace;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;border-radius:var(--r-stamp);padding:3px 9px;margin-bottom:10px}
+.stem{font-size:17.5px;margin:4px 0 14px;line-height:1.55}
+.fig{overflow-x:auto;text-align:center;margin:10px 0;padding:12px;border-radius:var(--r-doc);background:var(--bg);border:1.5px solid var(--line)}
+.fig svg,.stage svg,.gboard svg{max-width:100%;height:auto}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 15px;min-height:58px;border-radius:var(--r-doc);border:1.5px solid var(--edge);background:var(--card);font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:600;box-shadow:0 2px 0 var(--line);transition:transform var(--t-fast) var(--ease-out),border-color var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.opt:not([disabled]):hover{background:var(--sage-soft);transform:translateY(-1px);box-shadow:0 3px 0 var(--edge)}}
+.opt:not([disabled]):active{transform:translateY(1px);box-shadow:none}
+.opt .L{flex:none;width:32px;height:32px;border-radius:var(--r-stamp);border:1.5px solid var(--edge);background:var(--moss);color:var(--on-moss);display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:14px}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok);box-shadow:0 2px 0 var(--ok)}
+.opt.ok .L{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
+.opt.no{background:var(--brick-bg);border-color:var(--brick);box-shadow:0 2px 0 var(--brick)}
+.opt.no .L{background:var(--brick);border-color:var(--brick);color:var(--on-brick)}
+.opt .w{display:block;font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:13px;font-weight:600;color:var(--mute);margin-top:3px}
+@media(max-width:620px){.opts{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}}
+
+.sol{margin-top:16px;display:grid;gap:12px}
+.verdict{display:flex;align-items:center;gap:12px;border-radius:var(--r-doc);padding:13px 16px;font-weight:800;font-size:17px;border:1.5px solid currentColor}
+.verdict.good{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}.verdict.bad{background:var(--brick-bg);color:var(--brick-ink);border-color:var(--brick)}
+.verdict .gain{margin-left:auto;font-size:15px;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.box{background:var(--card);border-radius:var(--r-doc);padding:16px 18px;border:1.5px solid var(--edge);box-shadow:var(--sh-paper) var(--line)}
+.box h3{margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--mute)}
+.eye{display:flex;gap:12px;align-items:flex-start}
+.draft{background:var(--surface);border:1.5px dashed var(--edge-soft);border-radius:var(--r-doc);padding:12px 15px;font-family:"Patrick Hand",cursive;font-size:19px;line-height:1.4;color:var(--ink)}
+.draft div::before{content:"✎ ";opacity:.65}
+.film{display:grid;gap:9px}
+.stage{background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px;border:1.5px solid var(--edge-soft);border-radius:var(--r-doc);padding:12px;text-align:center;overflow-x:auto;min-height:140px}
+.cap{font-weight:800;text-align:center;font-size:15px}
+.ctl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.ctl button{min-width:44px;min-height:44px;border-radius:var(--r-stamp);background:var(--sage-soft);color:var(--ink);border:1.5px solid var(--edge);font-weight:700;padding:0 14px;box-shadow:0 2px 0 var(--line);transition:transform var(--t-fast) var(--ease-out)}
+.ctl button:active{transform:translateY(1px);box-shadow:none}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--moss);border:1.5px solid var(--edge)}
+.tip{background:var(--amber-bg);color:var(--amber-ink);border:1.5px solid var(--amber-edge);border-radius:var(--r-card);padding:13px 16px;font-size:15px}
+.next{justify-self:end;background:var(--moss);color:var(--on-moss);border:1.5px solid var(--edge);font-weight:800;padding:13px 22px;border-radius:var(--r-doc);font-size:16.5px;min-height:50px;box-shadow:0 2px 0 var(--edge);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.next:hover,.big:hover{background:var(--moss-hi);transform:translateY(-1px)}}
+.next:active{transform:translateY(1px);box-shadow:none}
+.cheat{background:var(--card);border:1.5px solid var(--edge);border-radius:var(--r-card);padding:22px;box-shadow:var(--sh-card)}
+.cheat h2{margin:0 0 10px;font-size:clamp(22px,3.5vw,28px);line-height:1.15;letter-spacing:-0.02em}
+.cheat li{margin:7px 0}
+.big{background:var(--moss);color:var(--on-moss);border:1.5px solid var(--edge);font-weight:800;padding:13px 24px;border-radius:var(--r-doc);font-size:16.5px;min-height:50px;margin-top:12px;box-shadow:0 2px 0 var(--edge);transition:transform var(--t-fast) var(--ease-out),background var(--t-fast) var(--ease-out)}
+.big:active{transform:translateY(1px);box-shadow:none}
+.end{text-align:center}
+.end .stars{font-size:44px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.kpis div{background:var(--bg);border:1.5px solid var(--edge-soft);border-radius:var(--r-card);padding:14px 12px}
+.kpis b{display:block;font-size:28px;color:var(--ink);font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-top:10px}
+.legend span{border:1.5px solid var(--edge);border-radius:var(--r-stamp);padding:3px 10px;font-weight:700;font-family:"JetBrains Mono",monospace}
+.pop{animation:pop var(--t-mid) var(--ease-out)}
+@keyframes pop{0%{transform:scale(.95);opacity:.6}100%{transform:scale(1);opacity:1}}
+.shake{animation:shake .32s var(--ease-out)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+
+
+:root{--hot:light-dark(#f2c545,#e9bd48);--hot-ink:#2b2002;--blu:light-dark(#d9e6fa,#1b3a63);--blu-e:light-dark(#2a63ad,#8fbcff);--grn:light-dark(#cdeccf,#1d4a30);--grn-e:light-dark(#1f6b3c,#7dd39e);--red:light-dark(#fbdcd7,#5a231d);--red-e:light-dark(#b83a2d,#f07b6d);--cam:light-dark(#b05a00,#ffb765)}
+body{height:100dvh;overflow:hidden;display:flex;flex-direction:column;touch-action:manipulation}
+#dau,#than,#chan{width:100%;max-width:620px;margin:0 auto}
+#dau{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px 6px}
+body.le #dau{padding-top:max(8px,env(safe-area-inset-top))}
+#dau a{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:20px;font-weight:700;color:inherit;text-decoration:none;border-radius:50%;background:var(--surface)}
+#vach{flex:1;display:flex;gap:3px}
+#vach i{flex:1;height:7px;border-radius:9px;background:var(--surface);transition:background .2s}
+#vach i.r{background:var(--moss)}#vach i.g{background:var(--ok)}#vach i.x{background:var(--brick)}#vach i.n{background:var(--hot)}
+#than{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:2px 14px 14px;display:flex;flex-direction:column;gap:12px}
+#than>*{flex-shrink:0}
+#chan{flex:none;padding:8px 14px max(12px,env(safe-area-inset-bottom));display:flex;gap:10px}
+#chan:empty{display:none}
+.nut{flex:1;min-height:54px;border-radius:var(--r-doc);background:var(--moss);color:var(--on-moss);font-weight:800;font-size:18px;padding:0 16px}
+.nut:active{transform:translateY(1px)}
+.nut.phu{flex:none;background:var(--surface);color:var(--ink);font-weight:700;font-size:16px;min-width:54px}
+.ten{margin:2px 0 0;font-size:16px;font-weight:700;color:var(--mute);line-height:1.35;text-align:center}
+.hinh{flex:none;background:var(--card);border-radius:var(--r-card);overflow:hidden}
+.hinh svg{display:block;width:100%;max-height:44dvh}
+.loi{margin:0;font-size:20px;line-height:1.42;font-weight:600;text-wrap:pretty;text-align:center}
+.goc{background:var(--amber-bg);color:var(--amber-ink);border-radius:var(--r-card);padding:16px 18px}
+.goc h2{margin:0 0 6px;font-size:21px;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+.goc p{margin:0;font-size:17.5px;line-height:1.5;text-wrap:pretty}
+.de{align-self:flex-start;font-size:14.5px;font-weight:700;padding:4px 11px;border-radius:var(--r-pill);background:var(--hot);color:var(--hot-ink)}
+.cau{margin:0;font-size:20.5px;line-height:1.42;font-weight:600;text-wrap:pretty}
+.cau b{font-weight:800;color:var(--brick)}
+.pa{display:grid;gap:9px}
+.pa button{min-height:54px;padding:11px 16px;border-radius:var(--r-doc);background:var(--card);border:1.5px solid var(--edge-soft);text-align:left;font-size:18px;line-height:1.35;font-weight:600;transition:background .15s,border-color .15s}
+.pa button:active{background:var(--sage-soft);border-color:var(--edge)}
+.pa.ds{grid-template-columns:1fr 1fr}.pa.ds button{min-height:76px;text-align:center;font-size:21px;font-weight:800}
+.pa.ngan{grid-template-columns:1fr 1fr}.pa.ngan button{text-align:center;font-size:20px}
+.pa.ba{grid-template-columns:repeat(3,1fr)}.pa.ba button{text-align:center;padding:11px 6px}
+.pa .r{background:var(--grn);border-color:var(--grn-e)}.pa .x{background:var(--red);border-color:var(--red-e)}
+.giua{margin-top:auto}
+.kq{border-radius:var(--r-doc);padding:11px 15px;font-size:17.5px;line-height:1.4;font-weight:700}
+.kq.r{background:var(--grn)}.kq.x{background:var(--red)}
+.kq span{display:block;font-weight:600;font-size:16px;margin-top:2px}
+.vi{margin:0;font-size:18.5px;line-height:1.5;text-wrap:pretty}
+.nhacgoc{display:block;width:100%;text-align:left;background:var(--amber-bg);color:var(--amber-ink);border-radius:var(--r-doc);padding:11px 15px;font-size:16.5px;line-height:1.4;min-height:48px}
+.nhacgoc b{display:block}
+.nhacgoc span{display:none;margin-top:4px}.nhacgoc.mo span{display:block}
+.nhacgoc:not(.mo) b::after{content:" (bấm xem)";font-weight:600;opacity:.75}
+.het{margin:auto 0;text-align:center;display:grid;gap:14px}
+.het h1{margin:0;font-size:29px;line-height:1.22;letter-spacing:-.02em;text-wrap:balance}
+.het p{margin:0;font-size:18px;line-height:1.5}
+.luot{display:grid;gap:12px;padding-bottom:20px}
+.luot h1{margin:6px 0 0;font-size:25px;line-height:1.25}
+.luot section{background:var(--card);border-radius:var(--r-card);overflow:hidden}
+.luot svg{display:block;width:100%;max-height:300px}
+.luot .goc{border-radius:0}
+.luot h3{margin:14px 0 0;font-size:18px}
+/* đồ vẽ */
+svg text{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-weight:700;fill:var(--ink);text-anchor:middle}
+svg g{transition:opacity .28s}
+.n circle,.b rect{fill:var(--surface);stroke:var(--edge);stroke-width:1.6;transition:fill .35s,stroke .35s}
+.l :is(line,.cg){stroke:var(--edge-soft);stroke-width:2.4;stroke-linecap:round;transition:stroke .35s}.l .mt{fill:var(--edge-soft)}.l .cg{fill:none}.l .nw{fill:var(--card)}
+.l.cam :is(line,.cg){stroke:var(--cam);stroke-width:4}.l.cam .mt{fill:var(--cam)}
+.l.lam :is(line,.cg){stroke:var(--blu-e);stroke-width:4}.l.lam .mt{fill:var(--blu-e)}
+.l.xanh :is(line,.cg){stroke:var(--grn-e);stroke-width:4.5}.l.xanh .mt{fill:var(--grn-e)}
+.l.do :is(line,.cg),.l.vang :is(line,.cg){stroke:var(--red-e);stroke-width:4;stroke-dasharray:7 6}.l.do .mt,.l.vang .mt{fill:var(--red-e)}
+.l.vang :is(line,.cg){stroke:var(--cam);stroke-dasharray:none}.l.vang .mt{fill:var(--cam)}
+.l.tim :is(line,.cg){stroke:light-dark(#7a35b8,#d2a8ff);stroke-width:4}
+.l.mo :is(line,.cg){stroke-width:1.6;stroke-dasharray:3 5}.l.mo text{fill:var(--mute)}
+.n.an circle{fill:var(--sage);stroke:var(--moss)}
+.vang circle,.vang rect{fill:var(--hot);stroke:light-dark(#8a6400,#ffe08a)}.n.vang text:not(.sub),.b.vang text{fill:var(--hot-ink)}
+.lam circle,.lam rect{fill:var(--blu);stroke:var(--blu-e)}
+.xanh circle,.xanh rect{fill:var(--grn);stroke:var(--grn-e)}
+.do circle,.do rect{fill:var(--red);stroke:var(--red-e)}
+.tim circle,.tim rect{fill:light-dark(#ecdffa,#41275f);stroke:light-dark(#7a35b8,#d2a8ff)}
+.n.mo circle,.b.mo rect{fill:none;stroke:var(--edge-soft)}.n.mo text,.b.mo text{fill:var(--mute)}
+.thieu circle,.thieu rect{fill:none;stroke:var(--red-e);stroke-dasharray:5 4;stroke-width:2}
+.vien rect{stroke:var(--cam);stroke-width:3}
+.t.mo text{fill:var(--mute);font-weight:600}.t.cam text,.t.vang text{fill:var(--cam)}.t.do text{fill:var(--red-e)}.t.chlam text{fill:var(--blu-e)}.t.chxanh text{fill:var(--grn-e)}.t.dam text{font-weight:800}
+.n .sub{font-size:14px;fill:var(--mute);font-weight:700}
+@media(min-width:700px){#than{gap:16px}.hinh svg{max-height:46dvh}.loi{font-size:22px}.cau{font-size:23px}.pa button{font-size:19px}}
+/* iPad nằm ngang, điện thoại nằm ngang: hình một bên, chữ một bên */
+@media(orientation:landscape) and (min-width:640px){#dau,#than,#chan{max-width:1040px}#than.doi{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:repeat(7,auto) 1fr;column-gap:22px}#than.doi .hinh{grid-row:1/9;align-self:start}#than.doi .hinh svg{max-height:74dvh}#than.doi .ten{text-align:left}#than.doi .loi{text-align:left}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.n.cam circle,.b.cam rect{fill:light-dark(#ffdcb0,#5e3c12);stroke:var(--cam)}.l.tim .mt{fill:light-dark(#7a35b8,#d2a8ff)}
+mark{background:var(--hot);color:var(--hot-ink);border-radius:6px;padding:0 .22em;font-weight:800;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.thay{margin:0;display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;font-size:17px;font-weight:600;color:var(--mute)}
+.thay b{font-size:18px;font-weight:800;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:9px;padding:3px 11px}
+.vet{margin:0;font-size:27px;line-height:1.36;font-weight:700;text-align:center;text-wrap:balance;letter-spacing:-.01em}
+.bay{margin:0;text-align:center;font-size:17px;font-weight:600;color:var(--mute)}
+.dau2{margin:0;font-size:17px;line-height:1.45;font-weight:600}
+.dau2 b{font-weight:800}
+.loiv{margin:0;font-size:20px;line-height:1.4;font-weight:600;text-align:center;text-wrap:balance}
+.hoi{margin:0;font-size:20px;line-height:1.35;font-weight:800;text-align:center;color:var(--cam)}
+.pa.hai{grid-template-columns:1fr 1fr}.pa.hai button,.pa.o3 button,.pa.o4 button{text-align:center;font-size:19px;padding:10px 6px}
+.pa.hai button:only-child{grid-column:1/-1}
+.pa.o3{grid-template-columns:repeat(3,1fr)}.pa.o4{grid-template-columns:repeat(4,1fr)}
+.pa.so button{min-height:46px;padding:8px 14px;font-variant-numeric:tabular-nums}
+.pa .mo{opacity:.35}.pa:not(.hai):not(.o3):not(.o4) .mo{display:none}
+.hoi.nho{font-size:17px;color:inherit}.hoi.ok{color:var(--grn-e)}
+.pa .nhay{animation:nhay .7s infinite alternate}@keyframes nhay{to{box-shadow:0 0 0 5px var(--grn-e)}}
+#than.hep .hinh svg{max-height:36dvh}
+.cq{font:600 13.5px/1.6 "JetBrains Mono",monospace;background:var(--card);border-radius:var(--r-doc);padding:12px 13px;margin:0;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-variant-ligatures:none}
+.cau .cq{margin-top:8px;font-size:12.5px;max-height:44dvh;overflow:auto}.pa .cq{background:none;padding:0;font-size:12.5px}
+.hole,.lo{display:inline-block;border-radius:6px;background:var(--hot);color:var(--hot-ink);padding:0 .5em;font-weight:800}
+.lo.sau{background:var(--surface);color:var(--mute)}.lo.roi{background:var(--grn);color:inherit}.lo.nay{outline:3px solid var(--cam);margin:0 4px}
+.cq.to{font-size:15px;line-height:1.75}
+.oan{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.oan i{width:34px;height:34px;border-radius:9px;background:var(--grn-e);animation:vao .4s backwards;display:grid;place-items:center;color:var(--card);font-style:normal;font-weight:800}
+@keyframes vao{from{transform:scale(0)}}
+.het .vet{font-size:22px}
+/* bắn nhanh */
+.ban{margin:auto 0;display:grid;gap:22px}
+.ban h1{margin:0;font-size:31px;line-height:1.25;text-align:center;letter-spacing:-.02em;text-wrap:balance;min-height:2.5em;display:grid;place-items:center}
+.ban .pa button{min-height:66px;text-align:center;font-size:22px;font-weight:700}
+.chuoi{text-align:center;font-size:17px;font-weight:700;color:var(--mute);min-height:1.5em}
+/* đọc cả 40 câu */
+.vet40{display:grid;gap:10px;padding-bottom:20px}
+.vet40 h1{margin:6px 0 0;font-size:25px}.vet40 h3{margin:14px 0 0;font-size:18px}
+.vet40 section{background:var(--card);border-radius:var(--r-card);padding:13px 14px;display:grid;gap:9px;cursor:pointer}
+.vet40 .thay{justify-content:flex-start;font-size:15px}.vet40 .thay b{font-size:15.5px;padding:1px 9px;border-width:1.5px}
+.vet40 .vet{text-align:left;font-size:20px;transition:filter .2s}
+.vet40 .che .vet{filter:blur(8px);opacity:.55}
+/* bí thì khoanh */
+.kh{background:var(--card);border-radius:var(--r-card);padding:16px;display:grid;gap:11px}
+.kh h2{margin:0;font-size:20px;line-height:1.3}.kh p{margin:0;font-size:18px;line-height:1.45;font-weight:600}
+.cham{display:flex;flex-wrap:wrap;gap:6px}.cham i{width:22px;height:22px;border-radius:7px;background:var(--red)}.cham i.g{background:var(--grn-e)}
+.kh ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.kh li{border-radius:10px;padding:7px 12px;font:700 16px/1.4 "JetBrains Mono",monospace;background:var(--red);text-decoration:line-through;text-decoration-thickness:2px}.kh li.g{background:var(--grn);text-decoration:none}
+@media(max-height:760px) and (orientation:portrait){#than.doi:has(.pa) .hinh svg{max-height:31dvh}#than.doi:has(.pa){gap:9px}.pa.hai button,.pa.o3 button,.pa.o4 button{min-height:46px;padding:7px 6px}}
+@media(min-width:700px){.vet{font-size:34px}.loiv,.hoi{font-size:23px}.dau2{font-size:19px}.cq.to{font-size:18px}.ban h1{font-size:42px}.cau .cq,.pa .cq{font-size:15px}}
+@media(orientation:landscape) and (min-width:640px){#than.doi .vet,#than.doi .loiv,#than.doi .hoi,#than.doi .bay{text-align:left}#than.doi .thay{justify-content:flex-start}#than.doi .de{justify-self:start}#than.doi{grid-template-rows:repeat(8,auto) 1fr}#than.doi .hinh{grid-row:1/10;max-height:none}#than.doi.hep .hinh svg{max-height:74dvh}}
+</style>
+</head>
+<body>
+<div id="dau"></div><main id="than"></main><div id="chan"></div>
+<script>
+// Đồ vẽ cho phần lý thuyết. Một cảnh là một danh sách vật, id giữ nguyên thì vật trượt sang chỗ mới.
+// Khung 360 x 250, bằng đúng bề ngang điện thoại nên chữ 14 là 14 thật.
+const HV = (() => {
+  const N = (id, x, y, t, c = '', o = {}) => ({ k: 'n', id, x, y, t: String(t), c, r: 18, ...o });
+  const B = (id, x, y, w, h, t, c = '', o = {}) => ({ k: 'b', id, x, y, w, h, t: String(t), c, ...o });
+  const T = (id, x, y, t, c = '', o = {}) => ({ k: 't', id, x, y, t: String(t), c, s: 15, ...o });
+  const L = (id, x1, y1, x2, y2, c = '', o = {}) => ({ k: 'l', id, x: x1, y: y1, x2, y2, c, ...o });
+  const E = (a, b, c = '', o = {}) => ({ k: 'e', id: `e${a}~${b}`, a, b, c, ...o });
+
+  function doc(s) { // 'a(b,c(,d))' thành {t,l,r}
+    let i = 0; const nut = () => { let t = ''; while (i < s.length && !'(,)'.includes(s[i])) t += s[i++]; const n = t ? { t } : null; if (s[i] === '(') { i++; n.l = nut(); if (s[i] === ',') { i++; n.r = nut(); } i++; } return n; }; return nut();
+  }
+  // cây: x theo thứ tự trái, gốc, phải. c: {nhãn: màu}, d: {nhãn: màu dây nối lên cha}
+  function cay(s, { x0 = 0, x1 = 360, y0 = 34, dy = 58, gap = 52, r, c = {}, d = {}, pre = 'n', sub = {}, mau = '' } = {}) {
+    const g = doc(s), ds = []; let n = 0; const di = (v, t, cha) => { if (!v) return; di(v.l, t + 1, v); v.i = n++; v.d = t; v.cha = cha; ds.push(v); di(v.r, t + 1, v); }; di(g, 0, null);
+    const G = Math.min(gap, (x1 - x0 - 8) / n), xx = (x0 + x1) / 2 - G * (n - 1) / 2, R = r || Math.min(18, Math.max(11, G * 0.6));
+    return [...ds.filter(v => v.cha).map(v => E(pre + v.cha.t, pre + v.t, d[v.t] || '')), ...ds.map(v => N(pre + v.t, xx + G * v.i, y0 + dy * v.d, v.t, c[v.t] || mau, { r: R, ...(sub[v.t] !== undefined ? { sub: sub[v.t] } : {}) }))];
+  }
+  // dãy ô: null là ô trống
+  function day(a, { y = 200, w = 40, h = 36, x, pre = 'o', c = {}, so = 1, bd = 0, nhan } = {}) {
+    const X = x ?? 180 - w * (a.length - 1) / 2; return [...a.map((v, i) => B(pre + i, X + w * i, y, w - 3, h, v ?? '', c[i] || '')), ...(so ? a.map((v, i) => T(pre + 's' + i, X + w * i, y + h / 2 + 13, i + bd, 'mo', { s: 14 })) : []), ...(nhan ? [T(pre + 'n', 180, y - h / 2 - 14, nhan, 'mo', { s: 14 })] : [])];
+  }
+  // đồ thị: P {tên: [x,y]}, C [[a,b,trọng số?]]
+  function dt(P, C, { c = {}, d = {}, huong = 0, r = 17, sub = {} } = {}) {
+    return [...C.map(([a, b, w]) => E(a, b, d[a + b] || d[b + a] || '', { huong, w })), ...Object.entries(P).map(([t, [x, y]]) => N(t, x, y, t, c[t] || '', { r, ...(sub[t] !== undefined ? { sub: sub[t] } : {}) }))];
+  }
+  // dây nối theo tên thành tọa độ, cắt ở mép vật
+  function gon(V) {
+    const M = Object.fromEntries(V.filter(o => o.k === 'n' || o.k === 'b').map(o => [o.id, o]));
+    const mep = (o, ux, uy) => o.k === 'n' ? o.r + 1 : Math.min(ux ? (o.w / 2 + 1) / Math.abs(ux) : 1e9, uy ? (o.h / 2 + 1) / Math.abs(uy) : 1e9);
+    const S = V.map(o => { if (o.k !== 'e') return o; const a = M[o.a], b = M[o.b]; if (!a || !b) throw Error('dây thiếu đầu ' + o.id); const l = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / l, uy = (b.y - a.y) / l, p = mep(a, ux, uy), q = mep(b, ux, uy) + (o.huong ? 4 : 0); return { ...o, k: 'l', x: a.x + ux * p, y: a.y + uy * p, x2: b.x - ux * q, y2: b.y - uy * q }; });
+    return S.map(o => o.k === 'n' && o.sub !== undefined ? { ...o, ...cho(o, S) } : o);
+  }
+  // chỗ đặt nhãn phụ của nút (dưới, trên, phải, trái): chọn chỗ ít đè dây và vật khác nhất
+  function cho(o, S) {
+    const w = String(o.sub).length * 7.9 + 4, R = o.r, C = [[0, R + 15, 'middle'], [0, -R - 7, 'middle'], [R + 5, 5, 'start'], [-R - 5, 5, 'end']]; let hay = null, it = 1e9;
+    for (const [sx, sy, sa] of C) {
+      const x0 = o.x + sx - (sa === 'middle' ? w / 2 : sa === 'end' ? w : 0), y0 = o.y + sy - 12, x1 = x0 + w, y1 = y0 + 15; let d = x0 < 2 || x1 > 358 || y0 < 1 || y1 > 249 ? 100 : 0;
+      for (const v of S) {
+        if (v === o) continue; if (v.k === 'l') { for (let t = 0; t <= 1; t += 0.05) { const x = v.x + (v.x2 - v.x) * t, y = v.y + (v.y2 - v.y) * t; if (x > x0 - 2 && x < x1 + 2 && y > y0 && y < y1) d += 1; } const mx = (v.x + v.x2) / 2, my = (v.y + v.y2) / 2; if (v.w !== undefined && mx + 10 > x0 && mx - 10 < x1 && my + 11 > y0 && my - 11 < y1) d += 3; }
+        else { const a = v.k === 'n' ? v.r : (v.w || 40) / 2, b = v.k === 'n' ? v.r : (v.h || 18) / 2; if (v.x + a > x0 && v.x - a < x1 && v.y + b > y0 && v.y - b < y1) d += 6; }
+      }
+      if (d < it) { it = d; hay = { sx, sy, sa }; }
+    }
+    return hay;
+  }
+
+  // ---------- vẽ có trượt ----------
+  const TT = { l: 0, b: 1, n: 2, t: 3 }, esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function san(svg) {
+    const NS = 'http://www.w3.org/2000/svg', giu = {}, lop = [0, 1, 2, 3].map(() => svg.appendChild(document.createElementNS(NS, 'g'))); let raf = 0;
+    svg.setAttribute('viewBox', '0 -5 360 260');
+    const so = ['x', 'y', 'x2', 'y2', 'r', 'w', 'h', 's'];
+    function dat(e, o) {
+      const g = e.g;
+      if (o.k === 'l') { g.setAttribute('class', 'l ' + (o.c || '')); const mx = (o.x + o.x2) / 2, my = (o.y + o.y2) / 2, l = Math.hypot(o.x2 - o.x, o.y2 - o.y) || 1; let ux = (o.x2 - o.x) / l, uy = (o.y2 - o.y) / l; if (o.cong) { const cy = my - 2 * o.cong, k = Math.hypot(o.x2 - mx, o.y2 - cy) || 1; ux = (o.x2 - mx) / k; uy = (o.y2 - cy) / k; } g.innerHTML = `${o.cong ? `<path class="cg" d="M${o.x} ${o.y}Q${mx} ${my - 2 * o.cong} ${o.x2} ${o.y2}"/>` : `<line x1="${o.x}" y1="${o.y}" x2="${o.x2}" y2="${o.y2}"/>`}${o.huong ? `<path class="mt" d="M${o.x2 + ux * 5} ${o.y2 + uy * 5}L${o.x2 - ux * 6 - uy * 6} ${o.y2 - uy * 6 + ux * 6}L${o.x2 - ux * 6 + uy * 6} ${o.y2 - uy * 6 - ux * 6}z"/>` : ''}${o.w0 !== undefined ? `<rect class="nw" x="${mx - 5 - String(o.w0).length * 4.5}" y="${my - 11}" width="${10 + String(o.w0).length * 9}" height="22" rx="7"/><text x="${mx}" y="${my + 5}" style="font-size:15px">${esc(o.w0)}</text>` : ''}`; return; }
+      g.setAttribute('transform', `translate(${o.x} ${o.y})`); g.setAttribute('class', o.k + ' ' + (o.c || ''));
+      if (o.k === 'n') { const cs = Math.min(17, o.r * 1.9 / Math.max(1.35, String(o.t).length * 0.62)); g.innerHTML = `<circle r="${o.r}"/><text y="${cs * 0.35}" style="font-size:${Math.max(11, cs)}px">${esc(o.t)}</text>${o.sub !== undefined ? `<text class="sub" x="${o.sx}" y="${o.sy}" style="text-anchor:${o.sa}">${esc(o.sub)}</text>` : ''}`; }
+      else if (o.k === 'b') { const D = String(o.t).split('\n'), cs = o.cs || 16; g.innerHTML = `<rect x="${-o.w / 2}" y="${-o.h / 2}" width="${o.w}" height="${o.h}" rx="7"/>${D.map((t, i) => `<text y="${cs * 0.35 + (i - (D.length - 1) / 2) * (cs + 3)}" style="font-size:${cs}px">${esc(t)}</text>`).join('')}`; }
+      else g.innerHTML = `<text style="font-size:${o.s}px;text-anchor:${o.a || 'middle'}" y="${o.s * 0.35}">${esc(o.t)}</text>`;
+    }
+    function ve(V, ngay) {
+      cancelAnimationFrame(raf); const S = gon(V).map(o => o.k === 'l' ? { ...o, w0: o.w, w: 0 } : o), co = new Set(S.map(o => o.id)), B0 = [];
+      for (const id in giu) if (!co.has(id)) { const g = giu[id].g; delete giu[id]; if (ngay) g.parentNode.removeChild(g); else { g.style.opacity = 0; setTimeout(() => g.parentNode && g.parentNode.removeChild(g), 300); } }
+      S.forEach((o, i) => { let e = giu[o.id]; if (e && e.o.k !== o.k) { e.g.parentNode.removeChild(e.g); e = null; } if (!e) { const g = document.createElementNS(NS, 'g'); lop[o.tren ? 2 : TT[o.k]].appendChild(g); e = giu[o.id] = { g, o: { ...o } }; if (!ngay) { g.style.opacity = 0; setTimeout(() => g.style.opacity = 1, 30 + i * 12); } B0.push([e, o, o]); } else B0.push([e, e.o, o]); });
+      const t0 = performance.now(), TG = 620, em = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const buoc = now => { const p = ngay ? 1 : Math.min(1, (now - t0) / TG), k = em(p); for (const [e, a, b] of B0) { const o = { ...b }; if (p < 1) for (const s of so) if (typeof b[s] === 'number' && typeof a[s] === 'number') o[s] = a[s] + (b[s] - a[s]) * k; e.o = o; dat(e, o); } if (p < 1) raf = requestAnimationFrame(buoc); }; buoc(t0);
+    }
+    return { ve };
+  }
+  return { N, B, T, L, E, cay, day, dt, gon, san, doc };
+})();
+
+// Máy dựng bài "áp câu vẹt": cho đề, ra từng bước bấm được. Số trong hình đều do thuật toán chạy ra, không gõ tay.
+// Một bước: { say, hinh, ask: {hoi, o, a}, sau: {say, hinh} }. Bài: { de, ma, canh, dap }. *chữ* là chữ tô vàng.
+const VM = (() => {
+  const { N, B, T, L, E, cay, dt } = HV, vo = Infinity;
+  const tron = (a, R) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const lay = (a, R) => a[Math.floor(R() * a.length)], nguyen = (a, b, R) => a + Math.floor(R() * (b - a + 1));
+  const khac = (n, a, b, R) => { const s = new Set(); while (s.size < n) s.add(nguyen(a, b, R)); return [...s]; };
+  const hat = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const hoi = (h, dung, nhieu, R, n = 3) => { dung = String(dung); const o = tron([dung, ...tron([...new Set(nhieu.map(String))].filter(x => x !== dung), R).slice(0, n - 1)], R); return { hoi: h, o, a: o.indexOf(dung) }; };
+  const chon = (h, o, a) => ({ hoi: h, o, a });
+
+  // ---------- cây ----------
+  const M = (k, l = null, r = null) => ({ k, l, r }), S = t => t ? t.k + (t.l || t.r ? `(${S(t.l)},${S(t.r)})` : '') : '', cao = t => t ? 1 + Math.max(cao(t.l), cao(t.r)) : 0;
+  const doc = s => { const c = n => n ? M(isNaN(n.t) ? n.t : +n.t, c(n.l), c(n.r)) : null; return c(HV.doc(s)); };
+  const pre = t => t ? [t.k, ...pre(t.l), ...pre(t.r)] : [], ino = t => t ? [...ino(t.l), t.k, ...ino(t.r)] : [], post = t => t ? [...post(t.l), ...post(t.r), t.k] : [];
+  const tang = t => { const r = []; let q = t ? [t] : []; while (q.length) { r.push(q.map(v => v.k)); q = q.flatMap(v => [v.l, v.r].filter(Boolean)); } return r; };
+  const thay = (t, k, f) => !t ? t : t.k === k ? f(t) : k < t.k ? M(t.k, thay(t.l, k, f), t.r) : M(t.k, t.l, thay(t.r, k, f)); // thay nút k bằng f(nút)
+  const them = (t, k) => !t ? M(k) : k < t.k ? M(t.k, them(t.l, k), t.r) : M(t.k, t.l, them(t.r, k));
+  const duong = (t, k) => { const d = []; while (t) { d.push(t.k); if (t.k === k) break; t = k < t.k ? t.l : t.r; } return d; };
+  const tim = (t, k) => { while (t && t.k !== k) t = k < t.k ? t.l : t.r; return t; };
+  const lech = t => Math.abs(cao(t.l) - cao(t.r)) > 1;
+  function lechSau(t) { let r = null; const di = (v, d) => { if (!v) return; if (lech(v) && (!r || d > r.d)) r = { v, d }; di(v.l, d + 1); di(v.r, d + 1); }; di(t, 0); return r && r.v; }
+  function xoay(t) { // t lệch: lấy 3 nút theo nhánh cao, số giữa lên
+    const trai = cao(t.l) > cao(t.r), y = trai ? t.l : t.r, d = cao(y.l) - cao(y.r), x = trai ? (d >= 0 ? y.l : y.r) : (d <= 0 ? y.r : y.l), ba = [t, y, x], [a, b, c] = ba.slice().sort((p, q) => p.k - q.k), con = [];
+    const di = v => { if (ba.includes(v)) { di(v.l); di(v.r); } else con.push(v); }; di(t);
+    return { ba: ba.map(v => v.k), giua: b.k, t: M(b.k, M(a.k, con[0], con[1]), M(c.k, con[2], con[3])) };
+  }
+  const ve = (t, c = {}, d = {}, o = {}) => { const h = cao(t); return cay(S(t), { c, d, y0: 26, dy: Math.min(56, 200 / Math.max(1, h - 1)), gap: 46, ...o }); };
+  const mauBa = ba => ({ [ba[0]]: 'do', [ba[1]]: 'vang', [ba[2]]: 'vang' }), dayBa = ba => ({ [ba[1]]: 'cam', [ba[2]]: 'cam' });
+  const xepBa = (a, b) => a.join(' ') + (b || '');
+  const ds = a => a.join(' ');
+
+  // chèn AVL: chỉ dừng lại ở chỗ phải sửa
+  function avlChen(ks, kieu, R, them0 = {}) {
+    let g = null, cho = []; const canh = []; let khongXoay = null;
+    for (const k of ks) {
+      g = them(g, k); khongXoay = them(khongXoay, k); cho.push(k); const z = lechSau(g); if (!z) continue; const x = xoay(z), t2 = thay(g, z.k, () => x.t);
+      canh.push({ say: `Chèn *${cho.join(', ')}*. Nút ${z.k} lệch.`, hinh: ve(g, mauBa(x.ba), dayBa(x.ba)), ask: chon('Số nào lên làm cha?', x.ba.map(String), x.ba.indexOf(x.giua)), sau: { say: `*${x.giua}* ở giữa nên lên.`, hinh: ve(t2, { [x.giua]: 'xanh' }) } });
+      g = t2; cho = [];
+    }
+    const D = { pre, post }[kieu](g), sai = kieu === 'pre' ? post(g) : pre(g);
+    canh.push({ say: cho.length ? `Chèn nốt *${cho.join(', ')}*, không lệch.` : 'Hết số để chèn.', hinh: ve(g), ask: hoi(kieu === 'pre' ? 'Đọc Preorder: *gốc*, trái, phải' : 'Đọc Postorder: trái, phải, *gốc*', ds(D), [ds(sai), ds(tang(g).flat()), ds({ pre, post }[kieu](khongXoay))], R), sau: { say: kieu === 'pre' ? `Gốc *${g.k}* đứng đầu.` : `Gốc *${g.k}* đứng cuối.`, hinh: ve(g, { [g.k]: 'xanh' }) } });
+    return { de: `Chèn lần lượt <b>${ks.join(', ')}</b> vào AVL rỗng. ${kieu === 'pre' ? 'Preorder' : 'Postorder'}?`, canh, dap: ds(D), thu: { op: 'avl', ks, kieu }, ...them0 };
+  }
+
+  // xóa nút: trái một bước, phải hết cỡ
+  function xoaNut(g, k, phai, muc, R, them0 = {}) {
+    const goc = g, canh = [], v = tim(g, k), day = t => { const d = [t.k]; while (phai ? t.l : t.r) { t = phai ? t.l : t.r; d.push(t.k); } return d; };
+    const Dl = day(phai ? v.r : v.l), len = Dl[Dl.length - 1], kia = phai ? (t => { while (t.r) t = t.r; return t.k; })(v.l) : (t => { while (t.l) t = t.l; return t.k; })(v.r);
+    const bo = (t, x) => t.k === x ? (phai ? t.r : t.l) : phai ? M(t.k, bo(t.l, x), t.r) : M(t.k, t.l, bo(t.r, x));
+    canh.push({ say: phai ? 'Đề bảo nhỏ nhất bên phải: *phải một bước, trái hết cỡ*.' : '*Trái một bước, phải hết cỡ.*', hinh: ve(g, { [k]: 'do' }), ask: hoi(`Xóa ${k}. Ai lên thế?`, len, [kia, v.l.k, v.r.k, ...Dl], R), sau: { say: `*${len}* lên thế chỗ ${k}.`, hinh: ve(g = thay(g, k, t => phai ? M(len, t.l, bo(t.r, len)) : M(len, bo(t.l, len), t.r)), { [len]: 'xanh' }) } });
+    for (let z; z = lechSau(g);) { const x = xoay(z); canh.push({ say: `Soi từ dưới lên: *${z.k}* lệch 2 tầng.`, hinh: ve(g, mauBa(x.ba), dayBa(x.ba)), ask: chon('Số nào lên làm cha?', x.ba.map(String), x.ba.indexOf(x.giua)), sau: { say: `*${x.giua}* ở giữa nên lên.`, hinh: ve(g = thay(g, z.k, () => x.t), { [x.giua]: 'xanh' }) } }); }
+    const Tg = tang(g), cong = (Tg[muc] || []).reduce((a, b) => a + b, 0), khacT = Tg.map(a => a.reduce((x, y) => x + y, 0));
+    canh.push({ say: 'Gốc là *mức 0*.', hinh: ve(g), ask: hoi(`Tổng các số ở mức ${muc}?`, cong, [...khacT, cong + 5, cong - 10], R), sau: { say: `${Tg[muc].join(' + ')} = *${cong}*`, hinh: ve(g, Object.fromEntries(Tg[muc].map(x => [x, 'xanh']))) } });
+    return { de: `Cây AVL trong hình. Xóa <b>${k}</b>, thay bằng số <b>${phai ? 'nhỏ nhất bên phải' : 'lớn nhất bên trái'}</b>. Tổng các khóa ở mức ${muc}?`, canh, dap: String(cong), thu: { op: 'avlxoa', cay: pre(goc), k, phai: !!phai, muc }, ...them0 };
+  }
+
+  // chèn BST: rẽ trái rẽ phải tới chỗ trống
+  function bstChen(ks, k, R, them0 = {}) {
+    let g = null; for (const x of ks) g = them(g, x); const d = duong(g, k), canh = [], bay = V => [...V, N('n' + k, 26, 24, k, 'vang', { r: 17 })], o = { x0: 44 };
+    d.forEach((x, i) => { const tr = k < x, cu = Object.fromEntries(d.slice(0, i).map(y => [y, 'lam'])), dy = Object.fromEntries(d.slice(1, i + 1).map(y => [y, 'lam'])), cuoi = i === d.length - 1;
+      canh.push({ say: `So *${k}* với *${x}*.`, hinh: bay(ve(g, { ...cu, [x]: 'cam' }, dy, o)), ask: chon('Rẽ bên nào?', ['← Trái', 'Phải →'], tr ? 0 : 1), sau: cuoi ? { say: `Trống rồi, *ngồi luôn*.`, hinh: ve(them(g, k), { ...cu, [x]: 'lam', [k]: 'xanh' }, { ...dy, [k]: 'xanh' }) } : { say: tr ? '*Nhỏ* thì rẽ trái.' : '*Lớn* thì rẽ phải.', hinh: bay(ve(g, { ...cu, [x]: 'lam' }, { ...dy, [d[i + 1]]: 'lam' }, o)) } }); });
+    const dap = `con ${k < d[d.length - 1] ? 'trái' : 'phải'} của ${d[d.length - 1]}`;
+    return { de: `BST chèn lần lượt <b>${ks.join(', ')}</b>. Chèn thêm <b>${k}</b> thì nằm ở đâu?`, canh, dap, thu: { op: 'bst', ks, k }, ...them0 };
+  }
+
+  // dựng cây từ Inorder với Pre hoặc Post
+  function dungCay(t, kieu, R, them0 = {}) {
+    const P = kieu === 'pre' ? pre(t) : post(t), I = ino(t), n = I.length, w = Math.min(44, 340 / n), Bo = kieu === 'pre' ? 'Preorder' : 'Postorder', canh = [];
+    const hinh = (mau, V = []) => [T('tp', 180, 134, Bo, 'mo', { s: 14 }), ...P.map((k, i) => B('p' + k, 180 + w * (i - (n - 1) / 2), 160, w - 4, 30, k, mau[k] || '')), T('ti', 180, 194, 'Inorder', 'mo', { s: 14 }), ...I.map((k, i) => B('i' + k, 180 + w * (i - (n - 1) / 2), 220, w - 4, 30, k, mau[k] || '')), ...V];
+    const mau = (...c) => Object.assign({}, ...c.map(([a, m]) => Object.fromEntries(a.map(k => [k, m])))), Lt = ino(t.l), Rt = ino(t.r), nut = (id, x, y, k, m) => N(id, x, y, k, m, { r: 17 });
+    canh.push({ say: `${Bo}: gốc ở *${kieu === 'pre' ? 'ĐẦU' : 'CUỐI'}*.`, hinh: hinh({}), ask: hoi('Gốc là số nào?', t.k, [P[0], P[n - 1], I[0], I[n - 1]], R), sau: { say: `Gốc *${t.k}* cắt đôi Inorder.`, hinh: hinh(mau([[t.k], 'vang'], [Lt, 'lam'], [Rt, 'tim']), [nut('g', 180, 24, t.k, 'vang')]) } });
+    const nen = mau([[t.k], 'vang'], [Lt, 'lam'], [Rt, 'tim']), V = [nut('g', 180, 24, t.k, 'vang')];
+    for (const [ben, con, x, m] of [['trái', t.l, 90, 'lam'], ['phải', t.r, 270, 'tim']]) {
+      if (!con) continue; const s = ino(con), Q = kieu === 'pre' ? pre(con) : post(con); if (s.length === 1) { V.push(nut('c' + ben, x, 84, con.k, m), E('g', 'c' + ben)); continue; }
+      const truoc = V.slice(); V.push(nut('c' + ben, x, 84, con.k, m), E('g', 'c' + ben));
+      canh.push({ say: `Nhánh ${ben}: chỉ nhìn cụm *${m === 'lam' ? 'xanh dương' : 'tím'}*.`, hinh: hinh(mau([s, m]), truoc), ask: hoi(`Gốc nhánh ${ben}?`, con.k, [Q[0], Q[Q.length - 1], ...s], R), sau: { say: `*${con.k}* ở ${kieu === 'pre' ? 'đầu' : 'cuối'} cụm.`, hinh: hinh({ ...mau([s, m]), [con.k]: 'vang' }, V.slice()) } });
+    }
+    const S1 = [t.k, t.l && t.l.k, t.r && t.r.k].filter(x => x !== null && x !== undefined), tong = S1.reduce((a, b) => a + b, 0);
+    canh.push({ say: 'Mức 0 là gốc. Mức 1 là hai con.', hinh: hinh(nen, V.slice()), ask: hoi('Tổng mức 0 và mức 1?', tong, [tong - t.k, tong + 10, tong - 2], R), sau: { say: `${S1.join(' + ')} = *${tong}*`, hinh: hinh(nen, V.slice()) } });
+    return { de: `Cây có ${Bo} <b>${P.join(', ')}</b> và Inorder <b>${I.join(', ')}</b>. Tổng các nút ở mức 0 và mức 1?`, canh, dap: String(tong), thu: { op: 'dung', P, I, kieu }, ...them0 };
+  }
+
+  // BST cho mỗi Postorder: đọc ngược
+  function bstPost(P, R, them0 = {}) {
+    const n = P.length, w = Math.min(44, 340 / n), Q = P.slice().reverse(), canh = [], hang = c => P.map((k, i) => B('p' + k, 180 + w * (i - (n - 1) / 2), 228, w - 4, 30, k, c(k))); let g = null;
+    const h = (t, k, da) => [...(t ? ve(t, k ? { [k]: 'xanh' } : {}, {}, { dy: Math.min(48, 160 / Math.max(1, cao(t) - 1)) }) : []), ...hang(x => x === k ? 'vang' : da.includes(x) ? 'mo' : '')];
+    canh.push({ say: 'Postorder: gốc ở *CUỐI*.', hinh: h(null, null, []), ask: chon('Đọc từ đâu?', ['Đầu dãy →', '← Cuối dãy'], 1), sau: { say: `Đọc *ngược*: ${Q.slice(0, 3).join(', ')}…`, hinh: h(g = M(Q[0]), Q[0], []) } });
+    let da = [Q[0]], gom = [];
+    for (let i = 1; i < n; i++) { const k = Q[i], cha = duong(g, k).pop(), truoc = g; g = them(g, k); const hienHoi = i === n - 1 || (i % 2 === 0 && i < 7); if (hienHoi) { canh.push({ say: gom.length ? `Chèn *${gom.join(', ')}* như BST.` : 'Chèn như BST.', hinh: h(truoc, null, da), ask: hoi(`*${k}* nằm ở đâu?`, `${k < cha ? 'trái' : 'phải'} của ${cha}`, [`${k < cha ? 'phải' : 'trái'} của ${cha}`, ...da.slice(-3).map(x => `${k < x ? 'trái' : 'phải'} của ${x}`)], R), sau: { say: k < cha ? `Nhỏ hơn ${cha}: *trái*.` : `Lớn hơn ${cha}: *phải*.`, hinh: h(g, k, da) } }); gom = []; } else gom.push(k); da = [...da, k]; }
+    const la = []; const di = v => { if (!v) return; if (!v.l && !v.r) la.push(v.k); di(v.l); di(v.r); }; di(g); const tong = la.reduce((a, b) => a + b, 0);
+    canh.push({ say: 'Lá là nút *không con*.', hinh: h(g, null, P), ask: hoi('Tổng các lá?', tong, [tong + g.k, tong - la[0], tong + 10], R), sau: { say: `${la.join(' + ')} = *${tong}*`, hinh: ve(g, Object.fromEntries(la.map(x => [x, 'xanh']))) } });
+    return { de: `BST có Postorder <b>${P.join(', ')}</b>. Tổng các nút lá?`, canh, dap: String(tong), thu: { op: 'post', P }, ...them0 };
+  }
+
+  // ---------- heap ----------
+  function ho(a, c = {}, { hang = 1 } = {}) { // cây trên, mảng dưới. Số giữ tên riêng nên đổi chỗ là thấy nó trượt
+    const n = a.length, D = Math.floor(Math.log2(n)), dy = D >= 3 ? 47 : 58, R = D >= 3 ? 14.5 : 17, y0 = hang ? 20 : 34, w = Math.min(38, 344 / n);
+    const p = i => { const d = Math.floor(Math.log2(i + 1)), q = i + 1 - 2 ** d; return [360 * (q + 0.5) / 2 ** d, y0 + dy * d]; };
+    return [...a.slice(1).map((v, i) => E('v' + a[i >> 1], 'v' + v, c['d' + (i + 1)] || '')), ...a.map((v, i) => N('v' + v, ...p(i), v, c[i] || '', { r: R })), ...(hang ? [...a.map((v, i) => B('a' + v, 180 + w * (i - (n - 1) / 2), 208, w - 3, 29, v, c[i] || '')), ...a.map((v, i) => T('s' + i, 180 + w * (i - (n - 1) / 2), 235, i, 'mo', { s: 13 }))] : [])];
+  }
+  const doi = (a, i, j) => { a = a.slice(); [a[i], a[j]] = [a[j], a[i]]; return a; };
+  function heapChen(a0, k, max, R, them0 = {}) {
+    let a = [...a0, k], i = a.length - 1; const canh = [], hon = (x, y) => max ? x > y : x < y, chu = max ? 'lớn' : 'nhỏ'; let dau = 1;
+    while (i) { const p = (i - 1) >> 1, len = hon(a[i], a[p]), h = ho(a, { [i]: 'vang', [p]: 'cam', ['d' + i]: 'cam' }); const b = len ? doi(a, i, p) : a;
+      canh.push({ say: dau ? `*${k}* nằm cuối. Đấu với *cha* thôi.` : `Đấu tiếp với cha *${a[p]}*.`, hinh: h, ask: chon(`${k} với cha ${a[p]}?`, ['Đổi, leo lên', 'Dừng'], len ? 0 : 1), sau: { say: len ? `${k} ${chu} hơn nên *leo lên*.` : `Cha vẫn ${chu} hơn. *Xong.*`, hinh: ho(b, { [len ? p : i]: 'xanh' }) } }); dau = 0; a = b; if (!len) break; i = p; }
+    canh[canh.length - 1].sau.say += ` Đọc mảng ở dưới.`;
+    return { de: `${max ? 'Max' : 'Min'}-heap <b>[${a0.join(', ')}]</b>. Chèn <b>${k}</b> thì mảng thành?`, canh, dap: ds(a), thu: { op: 'hchen', a: a0, k, max: !!max }, ...them0 };
+  }
+  function heapXoa(a0, vt, max, R, them0 = {}) {
+    let a = a0.slice(), i = vt; const canh = [], hon = (x, y) => max ? x > y : x < y, cuoi = a[a.length - 1], chu = max ? 'lớn' : 'nhỏ', cu = a[vt];
+    a = a.slice(0, -1); a[vt] = cuoi;
+    canh.push({ say: vt ? `Xóa *${cu}*.` : `Lấy gốc *${cu}* ra.`, hinh: ho(a0, { [vt]: 'do' }), ask: hoi('Ai thế chỗ?', cuoi, [a0[2 * vt + 1], a0[2 * vt + 2], a0[a0.length - 2]], R), sau: { say: `Thằng *cuối* ${cuoi} thế chỗ.`, hinh: ho(a, { [vt]: 'vang' }) } });
+    for (;;) { const l = 2 * i + 1, r = l + 1; if (l >= a.length) break; const c = r < a.length && hon(a[r], a[l]) ? r : l, tut = hon(a[c], a[i]), C2 = [l, r].filter(x => x < a.length), b = tut ? doi(a, i, c) : a;
+      canh.push({ say: `*${cuoi}* tụt xuống.`, hinh: ho(a, { [i]: 'vang', ...Object.fromEntries(C2.map(x => [x, 'cam'])) }), ask: chon('Đổi với ai?', [...C2.map(x => String(a[x])), 'Đứng yên'], tut ? C2.indexOf(c) : C2.length), sau: { say: tut ? `*Con ${chu} hơn* là ${a[c]}.` : `Không con nào ${chu} hơn. *Xong.*`, hinh: ho(b, { [tut ? c : i]: 'xanh' }) } }); a = b; if (!tut) break; i = c; }
+    canh[canh.length - 1].sau.say += ' Đọc mảng ở dưới.';
+    return { de: `${max ? 'Max' : 'Min'}-heap <b>[${a0.join(', ')}]</b>. ${vt ? `Xóa số <b>${cu}</b>` : `Lấy số ${max ? 'lớn' : 'nhỏ'} nhất ra`}, mảng còn lại?`, canh, dap: ds(a), thu: { op: 'hxoa', a: a0, i: vt, max: !!max }, ...them0 };
+  }
+  const hong = (a, max) => { for (let i = 1; i < a.length; i++) if (max ? a[i] > a[(i - 1) >> 1] : a[i] < a[(i - 1) >> 1]) return i; return 0; };
+  function heapSoi(ops, max, R, them0 = {}) {
+    const canh = [], chu = max ? 'nhỏ' : 'lớn'; let dap = -1;
+    for (let j = 0; j < ops.length; j++) { const a = ops[j], x = hong(a, max), p = (x - 1) >> 1; canh.push({ say: `Mảng ${j + 1}: *${ds(a)}*`, hinh: ho(a, {}, { hang: 0 }), ask: chon(`Có cha nào ${chu} hơn con?`, ['Có, loại', 'Không, chọn'], x ? 0 : 1), sau: { say: x ? `Cha *${a[p]}*, con *${a[x]}*. Loại.` : 'Cha nào cũng đúng luật. *Chọn.*', hinh: ho(a, x ? { [p]: 'do', [x]: 'do', ['d' + x]: 'do' } : Object.fromEntries(a.map((_, i) => [i, 'xanh'])), { hang: 0 }) } }); if (!x) { dap = j; break; } }
+    return { de: `Mảng nào là <b>${max ? 'max' : 'min'}-heap</b>?`, canh, dap: ds(ops[dap]), thu: { op: 'hsoi', ops, max: !!max }, ...them0 };
+  }
+  function heapDung(a0, buoc, R, them0 = {}) {
+    let a = a0.slice(); const n = a.length, bd = (n >> 1) - 1, canh = []; let dem = 0;
+    canh.push({ say: `Mảng *${n}* số.`, hinh: ho(a), ask: hoi('Bắt đầu từ ô nào?', bd, [0, n - 1, n >> 1], R), sau: { say: `${n} ÷ 2 − 1 = *${bd}*. Rồi lùi về 0.`, hinh: ho(a, { [bd]: 'vang' }) } });
+    for (let i = bd; i >= 0 && dem < buoc; i--, dem++) { const l = 2 * i + 1, cu = a, C2 = [l, l + 1].filter(x => x < n), c = C2.reduce((p, q) => a[q] > a[p] ? q : p), dung = a[i] >= a[c], h = ho(a, { [i]: 'vang', ...Object.fromEntries(C2.map(x => [x, 'cam'])) }), k = a[i], b0 = a[c]; let j = i, lan = 0; for (;;) { const m = [2 * j + 1, 2 * j + 2].filter(x => x < n).reduce((p, q) => p < 0 || a[q] > a[p] ? q : p, -1); if (m < 0 || a[m] <= a[j]) break; a = doi(a, j, m); j = m; lan++; }
+      canh.push({ say: `Ô *${i}*: số ${k}.`, hinh: h, ask: chon('Đổi với ai?', [...C2.map(x => String(cu[x])), 'Đứng yên'], dung ? C2.length : C2.indexOf(c)), sau: { say: dung ? 'Nó lớn hơn hai con rồi. *Đứng yên.*' : lan > 1 ? `Đổi với ${b0}, rồi *tụt tiếp* tới đáy.` : `*Con lớn hơn* là ${b0}.`, hinh: ho(a, { [j]: 'xanh' }) } }); }
+    return { de: `Dựng max-heap O(n) cho mảng <b>[${a0.join(', ')}]</b>. ${buoc < bd + 1 ? `Sau ${buoc} bước đầu, mảng là gì?` : 'Mảng cuối?'}`, canh, dap: ds(a), thu: { op: 'hdung', a: a0, buoc }, ...them0 };
+  }
+
+  // ---------- đồ thị ----------
+  const ke = (G, u) => [...new Set(G.C.flatMap(([a, b]) => a === u ? [b] : !G.huong && b === u ? [a] : []))].sort();
+  const veG = (G, o = {}) => dt(G.P, G.C, { huong: G.huong, r: 15, ...o });
+  const hangDoi = (r, xong, nhan, y = 226) => { const w = Math.min(40, 330 / Math.max(6, r.length)); return [T('hn', 14, y - 26, nhan, 'mo', { s: 14, a: 'start' }), ...r.map((v, i) => B('q' + v, 14 + w * (i + 0.5), y, w - 4, 29, v, i < xong ? 'mo' : 'lam'))]; };
+  function bfs(G, s, R, them0 = {}) {
+    const r = [s], V = Object.keys(G.P), canh = []; let i = 0; const mau = (u, moi = []) => ({ c: { ...Object.fromEntries(r.map(v => [v, 'lam'])), ...Object.fromEntries(r.slice(0, i).map(v => [v, 'xanh'])), ...(u ? { [u]: 'vang' } : {}), ...Object.fromEntries(moi.map(v => [v, 'cam'])) }, d: Object.fromEntries(u ? moi.map(v => [u + v, 'cam']) : []) });
+    while (i < r.length && r.length < V.length) { const u = r[i], K = ke(G, u), moi = K.filter(v => !r.includes(v)), t = a => a.length ? a.join(' ') : 'không ai', h = [...veG(G, mau(u)), ...hangDoi(r, i, 'Hàng đợi')]; r.push(...moi); const m = mau(u, moi); i++;
+      canh.push({ say: `Lấy *${u}* ra khỏi hàng.`, hinh: h, ask: hoi('Ai được vào hàng?', t(moi), [t(K), t(K.slice(0, 1)), t(moi.slice(1)), t(moi.slice().reverse()), 'không ai'], R), sau: { say: moi.length ? `*${moi.join(' ')}* vào, đánh dấu luôn.` : 'Quen hết rồi, *không ai*.', hinh: [...veG(G, m), ...hangDoi(r, i, 'Hàng đợi')] } }); }
+    canh[canh.length - 1].sau.say = `Đủ người. Đọc hàng: *${r.join(' ')}*`;
+    return { de: `Duyệt <b>BFS</b> từ <b>${s}</b>, ưu tiên chữ nhỏ trước. Thứ tự?`, canh, dap: ds(r), thu: { op: 'bfs', C: G.C, V, s, huong: !!G.huong }, ...them0 };
+  }
+  function dfs(G, s, R, them0 = {}) {
+    const V = Object.keys(G.P), r = [s], ng = [s], canh = [], dayD = {}; const M1 = u => ({ c: { ...Object.fromEntries(r.map(v => [v, 'xanh'])), ...Object.fromEntries(ng.map(v => [v, 'lam'])), [u]: 'vang' }, d: { ...dayD } }), hg = () => hangDoi(r, 0, 'Thứ tự ghé');
+    const toi = new Set(); (f => f(f, s))((f, u) => { if (toi.has(u)) return; toi.add(u); ke(G, u).forEach(v => f(f, v)); });
+    while (r.length < toi.size) { const u = ng[ng.length - 1], K = ke(G, u), con = K.filter(v => !r.includes(v)), h = [...veG(G, M1(u)), ...hg()], v = con[0]; let say;
+      if (v) { r.push(v); ng.push(v); dayD[u + v] = 'lam'; say = con.length > 1 || K.length > con.length ? `*${v}* nhỏ nhất, chưa ghé.` : `Chỉ còn *${v}*.`; } else { do ng.pop(); while (!ke(G, ng[ng.length - 1]).some(x => !r.includes(x))); say = `Cụt. Lùi về *${ng[ng.length - 1]}*, chỗ còn đường.`; }
+      canh.push({ say: `Đang đứng ở *${u}*.`, hinh: h, ask: hoi('Đi đâu tiếp?', v || 'Lùi', [...K, 'Lùi'], R, 4), sau: { say, hinh: [...veG(G, M1(ng[ng.length - 1])), ...hg()] } }); }
+    const le = V.filter(v => !r.includes(v)).sort(); r.push(...le); canh[canh.length - 1].sau = { say: `${le.length ? `*${le.join(' ')}* lẻ loi, ghi cuối.` : 'Ghé hết.'} Đọc: *${r.join(' ')}*`, hinh: [...veG(G, { c: Object.fromEntries(r.map(v => [v, 'xanh'])), d: { ...dayD } }), ...hg()] };
+    return { de: `Duyệt <b>DFS</b> từ <b>${s}</b>, ưu tiên chữ nhỏ trước. Thứ tự?`, canh, dap: ds(r), thu: { op: 'dfs', C: G.C, V, s, huong: !!G.huong }, ...them0 };
+  }
+  function topo(C, ops, R, them0 = {}) {
+    const canh = []; let dap = -1; const n = ops[0].length, w = Math.min(42, 340 / n), x = i => 180 + w * (i - (n - 1) / 2);
+    const h = (o, m) => { const p = Object.fromEntries(o.map((v, i) => [v, i])); return [...C.map(([a, b], j) => { const i = Math.min(p[a], p[b]), k = Math.max(p[a], p[b]), lui = p[a] > p[b]; return L(`t${a}${b}`, x(p[a]), lui ? 178 : 134, x(p[b]), lui ? 178 : 134, m ? (lui ? 'do' : 'xanh') : '', { huong: 1, cong: (lui ? -1 : 1) * (14 + 9 * (k - i)) }); }), ...o.map((v, i) => B('o' + v, x(i), 156, w - 5, 32, v, m && C.some(([a, b]) => p[a] > p[b] && (v === a || v === b)) ? 'do' : m ? 'xanh' : ''))]; };
+    for (let j = 0; j < ops.length; j++) { const o = ops[j], p = Object.fromEntries(o.map((v, i) => [v, i])), e = C.find(([a, b]) => p[a] > p[b]); canh.push({ say: `Dãy ${j + 1}: *${ds(o)}*`, hinh: h(o, 0), ask: chon('Có mũi tên nào chạy lùi?', ['Có, loại', 'Không, chọn'], e ? 0 : 1), sau: { say: e ? `*${e[0]} → ${e[1]}* mà ${e[1]} đứng trước. Loại.` : 'Mũi tên nào cũng *sang phải*. Chọn.', hinh: h(o, 1) } }); if (!e) { dap = j; break; } }
+    return { de: `Mũi tên: <b>${C.map(([a, b]) => a + '→' + b).join(', ')}</b>. Dãy nào là thứ tự topo?`, canh, dap: ds(ops[dap]), thu: { op: 'topo', C, ops }, ...them0 };
+  }
+  function kruskal(G, R, them0 = {}) {
+    const n = Object.keys(G.P).length, X = G.C.map((e, i) => [...e, i]).sort((a, b) => a[2] - b[2] || a[3] - b[3]), cha = {}, goc = v => cha[v] === undefined ? v : goc(cha[v]), canh = [], d = {}, chonR = [], c = {};
+    const h = (m = {}) => [...veG({ P: G.P, C: G.C }, { d: { ...d, ...m }, c: { ...c } }), T('tg', 180, 236, chonR.length ? chonR.join(' + ') + ` = ${chonR.reduce((a, b) => a + b, 0)}` : 'chưa có cạnh nào', 'dam', { s: 18 })];
+    for (const [a, b, w] of X) { if (chonR.length === n - 1) break; const A = goc(a), Bz = goc(b), vong = A === Bz, t = h({ [a + b]: 'cam' }); if (!vong) { cha[A] = Bz; d[a + b] = 'xanh'; chonR.push(w); c[a] = c[b] = 'xanh'; } else d[a + b] = 'mo';
+      canh.push({ say: `Rẻ nhất còn lại: *${a}${b}* giá ${w}.`, hinh: t, ask: chon('Lấy không?', ['Lấy', 'Bỏ, khép vòng'], vong ? 1 : 0), sau: { say: vong ? `${a} và ${b} đã nối rồi. *Bỏ.*` : chonR.length === n - 1 ? `Đủ *${n - 1} cạnh*. Dừng.` : 'Không khép vòng. *Lấy.*', hinh: h() } }); }
+    return { de: 'Tổng trọng số của <b>cây khung nhỏ nhất</b>?', canh, dap: String(chonR.reduce((a, b) => a + b, 0)), thu: { op: 'mst', C: G.C }, ...them0 };
+  }
+  function dij(G, s, R, them0 = {}) {
+    const V = Object.keys(G.P), d = Object.fromEntries(V.map(v => [v, vo])), chot = [], canh = []; d[s] = 0; const so = v => d[v] === vo ? '∞' : String(d[v]);
+    const h = (u, moi = []) => veG(G, { sub: Object.fromEntries(V.map(v => [v, so(v)])), c: { ...Object.fromEntries(chot.map(v => [v, 'xanh'])), ...Object.fromEntries(moi.map(v => [v, 'cam'])), ...(u ? { [u]: 'vang' } : {}) }, d: u ? Object.fromEntries(moi.map(v => [u + v, 'cam'])) : {} });
+    while (chot.length < V.length) { const con = V.filter(v => !chot.includes(v) && d[v] < vo); if (!con.length) break; const u = con.reduce((a, b) => d[b] < d[a] ? b : a), t = h(), moi = []; for (const [a, b, w] of G.C) for (const [x, y] of G.huong ? [[a, b]] : [[a, b], [b, a]]) if (x === u && !chot.includes(y) && d[u] + w < d[y]) { d[y] = d[u] + w; moi.push(y); }
+      canh.push({ say: chot.length ? `Đã chốt *${chot.join(' ')}*.` : 'Điểm đầu là 0, còn lại ∞.', hinh: t, ask: hoi('Chốt ai tiếp?', u, con.length > 1 ? con : V.filter(v => v !== u), R), sau: { say: moi.length ? `Chốt ${u}. *Cộng ra* hàng xóm: ${moi.map(v => `${v} = ${so(v)}`).join(', ')}.` : `Chốt ${u}. Không ai rẻ hơn.`, hinh: h(u, moi) } }); chot.push(u); }
+    canh[canh.length - 1].sau.say = `Xong: ${V.map(v => `${v} *${so(v)}*`).join(', ')}`;
+    return { de: `<b>Dijkstra</b> từ <b>${s}</b>. Đường ngắn nhất tới từng đỉnh?`, canh, dap: V.map(v => v + so(v)).join(' '), thu: { op: 'dij', C: G.C, V, s }, ...them0 };
+  }
+
+  // ---------- bảng băm ----------
+  const veBang = (m, b, bay, c = {}) => { const w = 352 / m, x = i => 180 + w * (i - (m - 1) / 2), cs = m > 11 ? 14 : 16; return [...Array.from({ length: m }, (_, i) => B('o' + i, x(i), 176, w - 3, 38, '', c[i] || '')), ...Array.from({ length: m }, (_, i) => T('s' + i, x(i), 209, i, 'mo', { s: 14 })), ...b.flatMap((k, i) => k === null ? [] : [B('k' + k, x(i), 176, w - 6, 32, k, c['k' + i] || 'xanh', { cs, tren: 1 })]), ...(bay ? [B('k' + bay.k, bay.o === null ? 180 : x(bay.o), bay.o === null ? 40 : 122, Math.max(32, w - 3), 34, bay.k, bay.c || 'vang', { cs, tren: 1 })] : [])]; };
+  // f(h, i, k): ô ở lần dò i. dau: số thứ tự dò lần đầu khi đụng (0: i bắt đầu từ 0 đã tính trong f)
+  function bamDo(m, ks, f, chuF, R, them0 = {}) {
+    const b = Array(m).fill(null), canh = []; let cho = [];
+    for (const k of ks) { const h = k % m; if (b[h] === null) { b[h] = k; cho.push(k); continue; }
+      let o = h, i = f.dau; const nen = b.slice(); canh.push({ say: cho.length ? `*${cho.join(', ')}*: ô trống, vào luôn.` : `Tới số *${k}*.`, hinh: veBang(m, nen, { k, o: null }), ask: hoi(`${k} mod ${m} = ?`, h, [(h + 1) % m, (h + m - 1) % m, Math.floor(k / m)], R), sau: { say: `Ô ${h} có *${b[h]}*. Đụng!`, hinh: veBang(m, nen, { k, o: h, c: 'do' }, { ['k' + h]: 'do' }) } });
+      while (b[o] !== null) { const cu = o; o = f.o(h, i, k); const dung = b[o] !== null, vaoo = b.slice(); if (!dung) vaoo[o] = k; canh.push({ say: `Thay *i = ${i}*: ${f.chu(h, i, k)}`, hinh: veBang(m, nen, { k, o: cu, c: 'do' }), ask: hoi('Ra ô mấy?', o, [(o + 1) % m, (o + m - 1) % m, cu, (o + 2) % m], R), sau: { say: dung ? `Ô ${o} có *${b[o]}*. Đụng nữa!` : `Ô *${o}* trống. Vào.`, hinh: dung ? veBang(m, nen, { k, o, c: 'do' }, { ['k' + o]: 'do' }) : veBang(m, vaoo, null, { ['k' + o]: 'vang' }) } }); if (!dung) { b[o] = k; break; } if (++i > 40) throw Error('kẹt'); }
+      cho = []; }
+    const cuoi = ks[ks.length - 1], oc = b.indexOf(cuoi); if (cho.length) canh.push({ say: `*${cho.join(', ')}*: ô trống, vào luôn. Xong.`, hinh: veBang(m, b) });
+    return { de: `Bảng ${m} ô, ${chuF}. Chèn lần lượt <b>${ks.join(', ')}</b>. Số <b>${cuoi}</b> ở ô nào?`, canh, dap: String(oc), thu: { op: 'bam', m, ks, f: f.ten }, ...them0 };
+  }
+  const DO = {
+    tt: m => ({ ten: 'tt', dau: 1, o: (h, i) => (h + i) % m, chu: (h, i) => `${h} + ${i}` }),
+    b2: m => ({ ten: 'b2', dau: 1, o: (h, i) => (h + i * i) % m, chu: (h, i) => `${h} + ${i}²` }),
+    la: m => ({ ten: 'la', dau: 0, o: (h, i) => (h + 2 * i + 1) % m, chu: (h, i) => `${h} + 2·${i} + 1` }),
+    kep: (m, p) => ({ ten: 'kep' + p, dau: 1, o: (h, i, k) => (h + i * (1 + k % p)) % m, chu: (h, i, k) => `${h} + ${i} × ${1 + k % p}` }),
+  };
+  function bamGom(m, ks, R, them0 = {}) {
+    const w = 352 / m, x = i => 180 + w * (i - (m - 1) / 2), canh = [], h = (a, bay, c = {}) => { const dem = {}; return [...Array.from({ length: m }, (_, i) => B('o' + i, x(i), 222, w - 3, 24, i, c[i] || 'mo', { cs: 14 })), ...a.map(k => { const s = k % m; dem[s] = (dem[s] || 0) + 1; return B('k' + k, x(s), 222 - 32 * dem[s], w - 4, 28, k, c['k' + s] || 'xanh', { cs: 15 }); }), ...(bay ? [B('k' + bay, 180, 22, 40, 32, bay, 'vang')] : [])]; };
+    const i0 = ks.findIndex((k, i) => i && ks.slice(0, i).some(q => q % m === k % m)), k = ks[i0], s = k % m, dem = Array(m).fill(0); ks.forEach(q => dem[q % m]++); const dai = Math.max(...dem), od = dem.indexOf(dai);
+    canh.push({ say: `Cùng *số dư* thì chung một ô.`, hinh: h(ks.slice(0, i0), k), ask: hoi(`${k} mod ${m}, vào ô mấy?`, s, [(s + 1) % m, Math.floor(k / m), (s + 3) % m], R), sau: { say: `Ô ${s} có người rồi. *Đứng nối đuôi.*`, hinh: h(ks.slice(0, i0 + 1)) } });
+    canh.push({ say: 'Thả hết vào.', hinh: h(ks), ask: hoi('Ô nào có chuỗi dài nhất?', od, dem.map((d, i) => [d, i]).filter(([d, i]) => d && i !== od).map(q => q[1]), R), sau: { say: `Ô *${od}*: ${ks.filter(q => q % m === od).join(', ')}.`, hinh: h(ks, null, { ['k' + od]: 'vang', [od]: 'vang' }) } });
+    return { de: `Bảng ${m} ô, h(k) = k mod ${m}, <b>nối chuỗi</b>. Chèn <b>${ks.join(', ')}</b>. Ô nào có chuỗi dài nhất?`, canh, dap: String(od), thu: { op: 'noi', m, ks }, ...them0 };
+  }
+
+  // ---------- B-Tree ----------
+  function btVe(t, c = {}) { // khóa giữ tên riêng, tách nút là thấy nó bay lên cha
+    const V = [], kw = 30, tangs = []; const di = (v, d) => { (tangs[d] = tangs[d] || []).push(v); v.c.forEach(x => di(x, d + 1)); }; di(t, 0); const la = tangs[tangs.length - 1], tong = la.reduce((s, v) => s + v.k.length, 0), gap = Math.max(5, Math.min(16, (352 - tong * kw) / Math.max(1, la.length))), W = Math.min(kw, (352 - gap * (la.length - 1)) / tong); let x = 180 - (tong * W + gap * (la.length - 1)) / 2;
+    const dy = 74, y0 = tangs.length > 2 ? 40 : 66, vt = new Map(); for (const v of la) { const r = v.k.length * W; vt.set(v, x + r / 2); x += r + gap; } for (let d = tangs.length - 2; d >= 0; d--) for (const v of tangs[d]) vt.set(v, (vt.get(v.c[0]) + vt.get(v.c[v.c.length - 1])) / 2);
+    tangs.forEach((a, d) => a.forEach(v => { const X = vt.get(v), y = y0 + dy * d, q = v.k.length; v.c.forEach((s, i) => V.push(L('l' + s.k[0], X + (i - q / 2) * W, y + 18, vt.get(s), y + dy - 18))); V.push(B('f' + v.k[0], X, y, q * W + 4, 38, '', c.f && c.f.includes(v.k[0]) ? 'do' : 'an')); v.k.forEach((k, i) => V.push(B('k' + k, X + (i - (q - 1) / 2) * W, y, W - 3, 30, k, c[k] || '', { tren: 1, cs: W < 27 ? 13.5 : 16 }))); })); return V;
+  }
+  const btSao = t => ({ k: t.k.slice(), c: t.c.map(btSao) });
+  function btChen(m, ks, hoiGi, R, them0 = {}) {
+    let g = { k: [], c: [] }, cho = []; const canh = [], gi = Math.ceil(m / 2) - 1, tat = t => [t, ...t.c.flatMap(tat)];
+    for (const k of ks) { const d = [g]; while (d[d.length - 1].c.length) { const v = d[d.length - 1]; let i = 0; while (i < v.k.length && k > v.k[i]) i++; d.push(v.c[i]); } const la = d[d.length - 1]; la.k.push(k); la.k.sort((a, b) => a - b); cho.push(k);
+      for (let j = d.length - 1; j >= 0; j--) { const v = d[j]; if (v.k.length < m) break; const truoc = btSao(g), len = v.k[gi], kk = v.k.slice(), a = { k: v.k.slice(0, gi), c: v.c.slice(0, gi + 1) }, b = { k: v.k.slice(gi + 1), c: v.c.slice(gi + 1) }; if (j) { const p = d[j - 1], i = p.c.indexOf(v); p.k.splice(i, 0, len); p.c.splice(i, 1, a, b); } else g = { k: [len], c: [a, b] };
+        canh.push({ say: cho.length ? `Chèn *${cho.join(', ')}*. Nút đỏ có ${m} khóa: *tràn*.` : `Cha cũng *tràn* rồi.`, hinh: btVe(truoc, { f: [kk[0]] }), ask: chon('Số nào đẩy lên cha?', kk.map(String), gi), sau: { say: `Bậc ${m}: đẩy *số thứ ${gi + 1}*. Còn lại tách đôi.`, hinh: btVe(g, { [len]: 'vang' }) } }); cho = []; } }
+    const nut = tat(g), tr = nut.filter(v => v.k.length > 1).length, C1 = (t => { let h = 0; while (t) { h++; t = t.c[0]; } return h; })(g), dap = hoiGi === 'cao' ? C1 : tr;
+    canh.push({ say: cho.length ? `Chèn nốt *${cho.join(', ')}*, không tràn.` : 'Hết số.', hinh: btVe(g), ask: hoi(hoiGi === 'cao' ? 'Cây cao mấy tầng?' : 'Mấy nút có hơn 1 khóa?', dap, [dap + 1, dap + 2, Math.max(0, dap - 1)], R), sau: { say: hoiGi === 'cao' ? `Đếm tầng: *${dap}*.` : `Có *${dap}* nút.`, hinh: btVe(g, hoiGi === 'cao' ? {} : Object.fromEntries(nut.filter(v => v.k.length > 1).flatMap(v => v.k).map(k => [k, 'xanh']))) } });
+    return { de: `Chèn lần lượt <b>${ks.join(', ')}</b> vào B-Tree <b>bậc ${m}</b> rỗng. ${hoiGi === 'cao' ? 'Cây cao mấy?' : 'Có mấy nút hơn 1 khóa?'}`, canh, dap: String(dap), thu: { op: 'bt', m, ks, gi: hoiGi }, ...them0 };
+  }
+
+  // ---------- splay ----------
+  function splay(g, ks, muc, R, them0 = {}) {
+    const goc = g, canh = [], qp = t => M(t.l.k, t.l.l, M(t.k, t.l.r, t.r)), qt = t => M(t.r.k, M(t.k, t.l, t.r.l), t.r.r), o = ['Thẳng', 'Gãy', 'Chỉ còn cha'];
+    for (const k of ks) { g = them(g, k); let moi = 1; while (g.k !== k) { const d = duong(g, k), x = d[d.length - 1], p = d[d.length - 2], q = d[d.length - 3], h = ve(g, { [x]: 'vang', [p]: 'cam', ...(q !== undefined ? { [q]: 'cam' } : {}) }, { [x]: 'cam', ...(q !== undefined ? { [p]: 'cam' } : {}) }); let a, say;
+      if (q === undefined) { a = 2; g = x < p ? qp(g) : qt(g); say = 'Quay *một lần*, lên gốc.'; } else if ((x < p) === (p < q)) { a = 0; g = thay(g, q, t => { const f = x < p ? qp : qt; return f(f(t)); }); say = 'Thẳng: quay *ông* trước, rồi cha.'; } else { a = 1; g = thay(g, q, t => x < p ? qt(M(t.k, t.l, qp(t.r))) : qp(M(t.k, qt(t.l), t.r))); say = 'Gãy: quay *x hai lần*.'; }
+      canh.push({ say: moi ? `Chèn *${k}*. Nó phải lên gốc.` : `*${k}* chưa tới gốc.`, hinh: h, ask: chon('x, cha, ông xếp kiểu gì?', o, a), sau: { say, hinh: ve(g, { [k]: 'xanh' }) } }); moi = 0; } }
+    const Tg = tang(g), n = muc === 'cao' ? cao(g) : (Tg[muc] || []).length;
+    canh.push({ say: muc === 'cao' ? 'Đếm tầng.' : 'Gốc là *mức 0*.', hinh: ve(g), ask: hoi(muc === 'cao' ? 'Cây cao mấy?' : `Mức ${muc} có mấy nút?`, n, [n + 1, Math.max(0, n - 1), n + 2], R), sau: { say: `Có *${n}*.`, hinh: ve(g, muc === 'cao' ? {} : Object.fromEntries((Tg[muc] || []).map(x => [x, 'xanh']))) } });
+    return { de: goc ? `Cây Splay trong hình. Chèn <b>${ks.join('</b> rồi <b>')}</b>. Ở mức ${muc} có mấy nút?` : `Chèn lần lượt <b>${ks.join(', ')}</b> vào cây Splay rỗng. ${muc === 'cao' ? 'Cây cao mấy?' : `Mức ${muc} có mấy nút?`}`, canh, dap: String(n), thu: { op: 'splay', goc: pre(goc), ks, muc }, ...them0 };
+  }
+  // chỗ trống trong code: tách phương án, || là toán tử chứ không phải dấu ngăn
+  const tach = s => s.replace(/^\|\|\|/, '\u0001|').replace(/\|\|\|/g, '|\u0001').replace(/\|\|/g, '\u0001').split('|').map(x => x.replace(/\u0001/g, '||'));
+  return { tach, hat, tron, lay, nguyen, khac, hoi, chon, doc, S, M, cao, pre, ino, post, tang, them, tim, lechSau, ve, ho, hong, avlChen, xoaNut, bstChen, dungCay, bstPost, heapChen, heapXoa, heapSoi, heapDung, bfs, dfs, topo, kruskal, dij, bamDo, DO, bamGom, btChen, btVe, splay, veBang, veG, hangDoi, ke };
+})();
+if (typeof module !== 'undefined') module.exports = VM;
+// Nội dung học vẹt. Mỗi câu: chữ thấy trong đề, một dòng phải thuộc, hình tự chạy lặp lại, rồi áp ngay vào đề thật.
+// V(mã, nhóm, phút, chữ trong đề, câu đọc, hình lặp, {de: câu đề thật ăn được, ap: bài bấm từng bước [đề thật, số khác], cau: câu hỏi lấy từ kho [mã, vì sao, phương án?], lap: ghép code, a4: ô trên tờ A4})
+// Chữ trong *sao* thì tô vàng. «đúng|sai|sai» là chỗ trống trong code.
+const VET = [], DOT = ['Đợt 1: ăn đậm nhất', 'Đợt 2: ngắn, dễ thuộc', 'Đợt 3: nhặt nốt'];
+let dotNay = 0; const V = (id, nhom, p, thay, doc, hinh, o) => VET.push({ id, nhom, p, thay, doc, hinh, dot: dotNay, ...o });
+{
+const { N, B, T, L, E, cay, dt } = HV, { doc: D, ve, ho, khac, nguyen, lay, tron, them, tim, lechSau, pre, tang, cao, hong } = VM;
+const so = s => s.match(/\d+/g).map(Number), W = (s, c, d, o) => ve(D(s), c, d, o);
+// bảng hai cột: trái là thứ hỏi, phải là câu trả lời, dây nối hiện sau
+const cap = (R, k = 1, o = {}) => { const h = Math.min(44, 210 / R.length - 8), dy = 226 / R.length, w1 = o.w1 || 158, w2 = o.w2 || 142; return R.flatMap(([a, b, c], i) => { const y = 14 + dy * (i + 0.5) - 2; return [B('a' + i, 6 + w1 / 2, y, w1, h, a, '', { cs: o.cs || 16 }), ...(k ? [E('a' + i, 'b' + i, c || 'xanh', { huong: 1 }), B('b' + i, 354 - w2 / 2, y, w2, h, b, c || 'xanh', { cs: o.cs2 || o.cs || 17 })] : [])]; }); };
+const chu = (y, t, c = 'dam', s = 19) => T('chu', 180, y, t, c, { s });
+const rnBST = (n, R) => { const ks = khac(n, 1, 9, R).map((x, i) => x * 10 + (i % 5)); return [...new Set(ks)]; };
+
+// ================= đợt 1 =================
+dotNay = 0;
+V('bst-chen', 'cay', 2, ['BST', 'chèn'], '*Nhỏ rẽ trái, lớn rẽ phải*, trống thì ngồi', [
+  [...W('50(30,70)', { 50: 'cam' }, {}, { y0: 60 }), N('n60', 330, 60, 60, 'vang')], [...W('50(30,70)', { 70: 'cam' }, { 70: 'lam' }, { y0: 60 }), N('n60', 330, 116, 60, 'vang')], W('50(30,70(60,))', { 60: 'xanh' }, { 70: 'lam', 60: 'xanh' }, { y0: 60 }),
+], { de: [21113, 23108, 23141], a4: 1, ap: [R => VM.bstChen(so('3 7 12 5 10 2 8'), 9, R, { ma: 23108 }), R => { for (;;) { const ks = khac(8, 1, 60, R), k = ks.pop(); let g = null; for (const x of ks) g = them(g, x); if (cao(g) <= 5 && cao(g) >= 4 && cao(them(g, k)) >= 4) return VM.bstChen(ks, k, R); } }] });
+
+V('avl-chen', 'cay', 3, ['AVL', 'chèn lần lượt'], 'Lệch thì lấy 3 nút, *số giữa lên làm cha*', [
+  W('30(10(,20),)', { 30: 'do', 10: 'cam', 20: 'cam' }, { 10: 'cam', 20: 'cam' }, { y0: 50 }), W('30(10(,20),)', { 20: 'vang' }, { 10: 'cam', 20: 'cam' }, { y0: 50 }), W('20(10,30)', { 20: 'xanh' }, {}, { y0: 70 }),
+], { de: [20113, 22103, 22111, 22115, 22148, 23106, 23137, 21104], a4: 2, ap: [R => VM.avlChen(so('2 8 12 3 4'), 'pre', R, { ma: 23137 }), R => { for (;;) { const ks = khac(6, 1, 40, R), b = VM.avlChen(ks, lay(['pre', 'post'], R), R); if (b.canh.length === 3) return b; } }] });
+
+const x20 = '50(40(30(10,),45),60(55,))';
+V('xoa-nut', 'cay', 3, ['xóa', 'BST / AVL'], '*Trái một bước, phải hết cỡ*: số đó lên thế', [
+  W('50(30(20,40),70)', { 50: 'do' }), W('50(30(20,40),70)', { 50: 'do', 30: 'cam', 40: 'vang' }, { 30: 'cam', 40: 'cam' }), W('40(30(20,),70)', { 40: 'xanh' }),
+], { de: [23136, 21119, 20114, 22121, 22146, 22149, 23145], a4: 1, bay: 'Xóa AVL thì soi lệch *tới tận gốc*.', ap: [R => VM.xoaNut(D(x20), 50, 0, 2, R, { ma: 20114 }), R => { for (;;) { let g = null; const ks = khac(nguyen(7, 9, R), 1, 60, R); for (const k of ks) { g = them(g, k); } if (cao(g) !== 4) continue; const chk = t => !t || (Math.abs(cao(t.l) - cao(t.r)) < 2 && chk(t.l) && chk(t.r)); if (!chk(g)) continue; const S2 = ks.filter(k => { const v = tim(g, k); return v.l && v.r; }), b = VM.xoaNut(g, lay(S2, R), R() < 0.3 ? 1 : 0, 2, R); if (b.canh.length >= 3 && b.canh.length < 5) return b; } }] });
+
+V('heap-chen', 'heap', 2, ['heap', 'chèn'], 'Nằm *cuối*, rồi leo lên, *chỉ đấu với cha*', [
+  ho([50, 30, 40, 10, 20, 45], { 5: 'vang' }), ho([50, 30, 45, 10, 20, 40], { 2: 'vang' }), ho([50, 30, 45, 10, 20, 40], { 2: 'xanh', 0: 'cam' }),
+], { de: [20107, 20108, 21124, 23121, 23123], a4: 5, ap: [R => VM.heapChen([1, 2, 6, 4, 7, 13, 11, 10], 3, 0, R, { ma: 23123 }), R => { for (;;) { const mx = R() < 0.6, a = khac(nguyen(6, 9, R), 1, 60, R).sort((x, y) => mx ? y - x : x - y), k = a.splice(nguyen(1, 3, R), 1)[0]; const b = VM.heapChen(a, k, mx, R); if (b.canh.length >= 2) return b; } }] });
+
+V('heap-xoa', 'heap', 2, ['heap', 'lấy ra / xóa'], '*Thằng cuối thế chỗ*, rồi tụt: Max đổi *con lớn*', [
+  ho([50, 30, 40, 10, 20], { 0: 'do', 4: 'vang' }), ho([20, 30, 40, 10], { 0: 'vang', 1: 'cam', 2: 'cam' }), ho([40, 30, 20, 10], { 2: 'xanh' }),
+], { de: [20109, 20116, 22118, 22145, 23112], a4: 5, bay: 'Min-heap thì đổi với *con nhỏ*.', ap: [R => VM.heapXoa([14, 13, 12, 5, 2, 8, 10, 3], 0, 1, R, { ma: 20109 }), R => { for (;;) { const mx = R() < 0.6, n = nguyen(7, 10, R), v = khac(n, 1, 70, R); let a = []; for (const k of v) { a.push(k); let i = a.length - 1; while (i && (mx ? a[i] > a[(i - 1) >> 1] : a[i] < a[(i - 1) >> 1])) { [a[i], a[(i - 1) >> 1]] = [a[(i - 1) >> 1], a[i]]; i = (i - 1) >> 1; } } const vt = R() < 0.75 ? 0 : 1, b = VM.heapXoa(a, vt, mx, R), d = b.dap.split(' ').map(Number); if (!hong(d, mx) && b.canh.length >= 3) return b; } }] });
+
+V('heap-soi', 'heap', 2, ['mảng nào', 'heap'], 'Ô i có con ở *2i + 1, 2i + 2*. Cha thua con là *loại*', [
+  [N('v1', 180, 60, 'i', 'vang', { r: 24 }), N('v3', 95, 160, '2i+1', 'cam', { r: 27 }), N('v4', 265, 160, '2i+2', 'cam', { r: 27 }), E('v1', 'v3'), E('v1', 'v4'), chu(226, 'ô 0 có con là ô 1 và 2')],
+  ho([90, 50, 80, 60, 20], { 1: 'cam' }), ho([90, 50, 80, 60, 20], { 1: 'do', 3: 'do', d3: 'do' }),
+], { de: [21102, 22106, 23116, 22110, 23103, 23148, 23149], a4: 5, ap: [R => VM.heapSoi([[1, 2, 8, 4, 13, 6, 9, 15], [1, 2, 4, 13, 6, 8, 15, 9], [1, 2, 13, 15, 6, 4, 9, 8], [1, 2, 6, 4, 13, 8, 9, 15]], 0, R, { ma: 22106 }), R => { const mx = R() < 0.5, n = 7, ops = [], can = [0, 0, 1]; while (ops.length < 3) { const a = tron(khac(n, 1, 50, R), R).sort((x, y) => (mx ? y - x : x - y) + (R() - 0.5) * 26), h = hong(a, mx); if (can[ops.length] ? !h : h) ops.push(a); } return VM.heapSoi(R() < 0.4 ? [ops[0], ops[2], ops[1]] : ops, mx, R); }], cau: [[22110, 'Max-heap: *cha lớn hơn con*, con trái ở 2i + 1.'], [23148, 'Min-heap: cha *lớn hơn* con trái là sai luật.'], [23149, 'Phải *có* con phải rồi mới được so.']] });
+
+const bang7 = (k, o, c, them1) => VM.veBang(7, [null, null, null, 10, null, null, null].map((x, i) => them1 && i === them1 ? 17 : x), o === null ? null : { k, o, c }, them1 ? { ['k' + them1]: 'vang' } : {});
+V('bam-do', 'bam', 3, ['h(k, i)', 'dò'], 'Đụng thì *thay i = 1, 2, 3* vào công thức của đề', [
+  [...bang7(17, 3, 'do'), chu(30, 'i = 0: ô 3, đụng')], [...bang7(17, 4, 'vang'), chu(30, 'i = 1: ô 4, trống')], [...bang7(17, null, '', 4), chu(30, 'vào ô 4')],
+], { de: [20117, 21121, 21107, 20111, 22102, 21110], a4: 6, bay: 'Đề ghi i = 0, 1, 2 thì *thử i = 0 trước*.', ap: [R => VM.bamDo(11, [5, 7, 12, 25, 36, 58], VM.DO.la(11), 'h = k mod 11, đụng thì dò <b>h + 2i + 1</b>, i từ 0', R, { ma: 22102 }), R => { for (let n = 0; ; n++) { const m = lay([7, 11, 13], R), q = lay([['tt', 'dò tuyến tính <b>h + i</b>'], ['b2', 'dò bậc hai <b>h + i²</b>'], ['kep', 'băm kép, h₂ = 1 + k mod ' + (m - 2)]], R), ks = khac(6, 1, 99, R); let b; try { b = VM.bamDo(m, ks, VM.DO[q[0]](m, m - 2), 'h = k mod ' + m + ', ' + q[1], R); } catch { continue; } const cuoi = b.canh[b.canh.length - 1]; if (b.canh.length >= 4 && b.canh.length <= 6 && cuoi.ask) return b; } }] });
+
+V('bt-chen', 'btree', 3, ['B-Tree bậc m', 'chèn'], 'Đủ *m khóa* là tràn: *số giữa lên cha*, còn lại tách đôi', [
+  VM.btVe({ k: [40, 70], c: [] }), VM.btVe({ k: [40, 50, 70], c: [] }, { f: [40], 50: 'vang' }), VM.btVe({ k: [50], c: [{ k: [40], c: [] }, { k: [70], c: [] }] }, { 50: 'xanh' }),
+], { de: [20115, 21115, 22144, 22147, 23140, 22104], a4: 3, bay: 'Bậc 4 đẩy *số thứ 2*, bậc 5 và 6 đẩy *số thứ 3*.', ap: [R => VM.btChen(3, so('50 40 70 55 45 43 56 58'), 'nut', R, { ma: 23140 }), R => { for (;;) { const m = lay([3, 4, 5], R), b = VM.btChen(m, khac(m + 5, 10, 99, R), lay(['cao', 'nut'], R), R); if (b.canh.length >= 3 && b.canh.length <= 5) return b; } }] });
+
+V('chon', 'chon', 1, ['dùng gì', 'hợp nhất'], '*Băm* để tìm, *heap* lấy lớn nhỏ, *B-Tree* cho đĩa', [
+  cap([['Tìm nhanh'], ['Lớn / nhỏ nhất'], ['Dữ liệu trên đĩa'], ['Điểm x, y, z']], 0), cap([['Tìm nhanh', 'Bảng băm'], ['Lớn / nhỏ nhất', 'Heap', 'cam'], ['Dữ liệu trên đĩa', 'B-Tree', 'lam'], ['Điểm x, y, z', 'k-D', 'tim']]),
+], { de: [20105, 23156, 23120, 23142, 23131], a4: 'H', cau: [[23156, 'Lấy ra *nhỏ nhất* liên tục: heap.'], [20105, 'Ba cây kia để *tìm*. Heap để lấy *lớn nhỏ*.'], [23120, 'Cơ sở dữ liệu nằm trên đĩa: *B-Tree*.'], [23142, '3 chiều thì *k-D với k = 3*.'], [23131, 'BST có thể thẳng đuột, O(n). *Băm O(1)*.']] });
+
+V('avl-log', 'cay', 1, ['AVL', 'bao lâu / cao mấy'], 'Dính AVL là *log n*. Làm n lần thì *n log n*', [
+  cap([['cao mấy'], ['chèn 1 số'], ['chèn n số'], ['chèn n² số']], 0), cap([['cao mấy', 'log n'], ['chèn 1 số', 'log n'], ['chèn n số', 'n log n', 'cam'], ['chèn n² số', 'n² log n', 'cam']]),
+], { de: [23107, 23160, 23130, 20120], a4: 'H', cau: [[23160, 'Dính AVL thì *log*.'], [23107, 'Hai lá lệch nhau vẫn cỡ *log*, không phải 1.'], [23130, '*n² lần* chèn, mỗi lần log n.']],
+  lap: [[20120, 'Sắp xếp N số bằng cây AVL:\n1. «Chèn|Xóa|Tìm» N số vào AVL.   «O(N log N)|O(N)|O(1)»\n2. Đọc «Inorder|Preorder|Postorder».   «O(N)|O(N²)|O(1)»\nTổng: «O(N log N)|O(N)|O(N²)»']] });
+
+V('dij-code', 'dothi', 2, ['dijkstra', 'Code1…4'], '*n − 1* vòng, chốt *u*, nếu *u + cạnh < v* thì gán', [
+  cap([['for tới'], ['chốt ai'], ['if'], ['dist[v] =']], 0, { w1: 110, w2: 206, cs: 16 }), cap([['for tới', 'n − 1'], ['chốt ai', 'sptSet[u]', 'vang'], ['if', 'dist[u]+w < dist[v]', 'cam'], ['dist[v] =', 'dist[u] + w', 'cam']], 1, { w1: 110, w2: 206, cs: 16 }),
+], { de: [23152, 23153, 23154, 23155], a4: 'F', cau: [[23152, 'Đỉnh cuối khỏi xét: *nover − 1*.'], [23153, 'Chốt đúng thằng *u* vừa lấy ra.'], [23154, 'Đi vòng qua u mà *rẻ hơn* thì sửa.'], [23155, 'Gán đúng cái *vừa so ở if*.']] });
+
+const g4 = { P: { A: [180, 28], B: [80, 100], C: [280, 100], D: [80, 178], E: [180, 178] }, C: [['A', 'B'], ['A', 'C'], ['B', 'D'], ['D', 'E'], ['C', 'E']] };
+const pt = (n, o = {}) => Object.fromEntries('ABCDEFGH'.slice(0, n).split('').map((v, i) => [v, [180 + (o.rx || 128) * Math.sin(2 * Math.PI * i / n), 104 - (o.ry || 78) * Math.cos(2 * Math.PI * i / n)].map(Math.round)]));
+const daG = (k, c = 'xanh') => VM.veG(g4, { c: Object.fromEntries('ABDEC'.slice(0, k).split('').map((v, i) => [v, i === k - 1 ? 'vang' : c])), d: Object.fromEntries([['AB', 2], ['BD', 3], ['DE', 4], ['EC', 5]].filter(x => x[1] <= k).map(x => [x[0], 'cam'])) });
+const rnG = (n, m, R, ts) => { for (;;) { const P = pt(n), Vs = Object.keys(P), C = Vs.slice(1).map((v, i) => [Vs[Math.floor(R() * (i + 1))], v]), co = new Set(C.map(e => e.join(''))); while (C.length < m) { const a = nguyen(0, n - 2, R), b = nguyen(a + 1, n - 1, R), k = Vs[a] + Vs[b]; if (!co.has(k)) { co.add(k); C.push([Vs[a], Vs[b]]); } } if (ts) { const w = khac(m, 1, 12, R); C.forEach((e, i) => e.push(w[i])); const giua = C.map(([a, b]) => [(P[a][0] + P[b][0]) / 2, (P[a][1] + P[b][1]) / 2]); const xa = (p, a, b) => { const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2))); return Math.hypot(p[0] - a[0] - t * (b[0] - a[0]), p[1] - a[1] - t * (b[1] - a[1])); }; if (giua.some((p, i) => C.some(([a, b], j) => j !== i && xa(p, P[a], P[b]) < 13))) continue; } return { P, C }; } };
+V('dfs', 'dothi', 2, ['DFS'], 'DFS = *Stack*: đâm sâu, *cụt thì lùi một bước*', [daG(1), daG(2), daG(3), daG(4), daG(5)],
+  { de: [22133, 22137, 23144, 23133], a4: 7, ap: [R => VM.dfs({ P: pt(6), C: [['A', 'B'], ['A', 'C'], ['A', 'E'], ['B', 'D'], ['B', 'E'], ['C', 'D'], ['C', 'E'], ['D', 'E']] }, 'A', R, { ma: 23144 }), R => VM.dfs(rnG(6, 8, R), 'A', R)], cau: [[23133, 'DFS đi với *Stack*. BFS đi với *Queue*.']] });
+
+// ================= đợt 2 =================
+dotNay = 1;
+V('splay', 'btree', 3, ['Splay'], 'Đụng ai *người đó lên gốc*. Thẳng: *ông trước*. Gãy: *x hai lần*', [
+  W('30(20(10,),40)', { 10: 'vang', 20: 'cam', 30: 'cam' }, { 10: 'cam', 20: 'cam' }), W('20(10,30(,40))', { 10: 'vang' }), W('10(,20(,30(,40)))', { 10: 'xanh' }),
+], { de: [20110, 21125, 20102, 23122], a4: 4, ap: [R => VM.splay(D('30(29,31(,32(,35)))'), [37, 33], 2, R, { ma: 21125 }), R => { for (;;) { const ks = khac(4, 1, 50, R), b = VM.splay(null, ks, 'cao', R); if (b.canh.length >= 4 && b.canh.length <= 5) return b; } }], cau: [[20102, '*Lên gốc*, thế thôi.'], [23122, 'Ghé theo thứ tự tăng thì cây *thẳng đuột*.']] });
+
+const dem1 = [1, 2, 4, 8], o4 = k => dem1.slice(0, k).flatMap((n, d) => [...Array.from({ length: n }, (_, i) => N(`t${d}_${i}`, 20 + 270 * (i + 0.5) / n, 26 + 52 * d, '', d === k - 1 ? 'vang' : 'an', { r: 11 })), T('s' + d, 336, 26 + 52 * d, 2 ** (d + 1) - 1, d === k - 1 ? 'dam' : 'mo', { s: 21 })]);
+V('so-nut', 'cay', 1, ['cao h', 'bao nhiêu nút'], 'Nhiều nhất *1 3 7 15 31 63*. Ít nhất *h*', [
+  [...o4(2), chu(226, 'cao 2: nhiều nhất 3')], [...o4(3), chu(226, 'cao 3: nhiều nhất 7')], [...o4(4), chu(226, 'cao 4: nhiều nhất 15')], [...[0, 1, 2, 3].map(i => N(`t${i}_0`, 110 + 40 * i, 26 + 52 * i, '', 'cam', { r: 11 })), ...[0, 1, 2].map(i => E(`t${i}_0`, `t${i + 1}_0`)), chu(226, 'cao 4: ít nhất 4')],
+], { de: [21123, 23109, 23157], a4: 1, cau: [[23109, 'Dãy 1 3 7 15 là *2ʰ − 1*.'], [23157, 'Mỗi tầng *một nút* là đủ.'], [21123, '1, 3, 7, 15, *31*: số thứ năm.', ['16', '31', '32', '63']]] });
+
+const gtp = (ten, a) => [T('ten', 180, 26, ten, 'dam', { s: 24 }), ...a.map((k, i) => B('g' + k, 84 + 96 * i, 80, 86, 48, { G: 'Gốc', T: 'Trái', P: 'Phải' }[k], k === 'G' ? 'vang' : 'lam', { cs: 19 })), N('nG', 180, 142, 'G', 'vang'), N('nT', 110, 212, 'T', 'lam'), N('nP', 250, 212, 'P', 'lam'), E('nG', 'nT'), E('nG', 'nP')];
+V('duyet', 'cay', 1, ['Preorder', 'Inorder', 'Postorder'], 'Trái luôn trước phải. *Tên nói chỗ gốc đứng*', [gtp('Pre: gốc ĐẦU', ['G', 'T', 'P']), gtp('In: gốc GIỮA', ['T', 'G', 'P']), gtp('Post: gốc CUỐI', ['T', 'P', 'G'])],
+  { de: [23128, 23126, 22130], a4: 1, cau: [[23128, 'Pre: gốc đứng *đầu*.'], [23126, 'In: cout nằm *giữa* hai lời gọi.'], [22130, 'Pre và Post ngược hẳn: mỗi nút *một con*, nên cao = số nút.']] });
+
+const hg3 = (m, V0 = []) => [T('t1', 34, 150, 'Post', 'mo', { s: 15 }), ...['B', 'C', 'A'].map((k, i) => B('p' + k, 120 + 70 * i, 150, 62, 38, k, m[k] || '')), T('t2', 34, 206, 'In', 'mo', { s: 15 }), ...['B', 'A', 'C'].map((k, i) => B('i' + k, 120 + 70 * i, 206, 62, 38, k, m[k] || '')), ...V0];
+V('dung-cay', 'cay', 3, ['Inorder và', 'Pre / Post'], '*Pre gốc đầu, Post gốc cuối*, In cắt đôi', [hg3({}), hg3({ A: 'vang' }, [N('nA', 180, 30, 'A', 'vang')]), hg3({ A: 'vang', B: 'lam', C: 'tim' }, [N('nA', 180, 30, 'A', 'vang'), N('nB', 110, 92, 'B', 'lam'), N('nC', 250, 92, 'C', 'tim'), E('nA', 'nB'), E('nA', 'nC')])],
+  { de: [21116, 22101, 22114], a4: 1, ap: [R => VM.dungCay(D('25(32,34(38,40(42,)))'), 'post', R, { ma: 21116 }), R => { for (;;) { const ks = khac(6, 10, 60, R); let g = null; const cong = (t, k) => !t ? VM.M(k) : R() < 0.5 ? VM.M(t.k, cong(t.l, k), t.r) : VM.M(t.k, t.l, cong(t.r, k)); for (const k of ks) g = cong(g, k); if (g.l && g.r && cao(g) < 5) return VM.dungCay(g, lay(['pre', 'post'], R), R); } }] });
+
+const caySau = (c, d, t) => [...cay('A(B(D,E(,G)),C)', { gap: 52, c, d, y0: 26, dy: 54 }), chu(230, t)];
+V('sau', 'cay', 1, ['độ sâu', 'bậc'], 'Sâu = *số tổ tiên*. Bậc vào = 1, *trừ gốc*', [caySau({ G: 'vang' }, {}, 'G sâu mấy?'), caySau({ G: 'vang', E: 'lam', B: 'lam', A: 'lam' }, { G: 'lam', E: 'lam', B: 'lam' }, '3 tổ tiên: sâu 3'), caySau({ A: 'do' }, {}, 'gốc: không ai trỏ vào')],
+  { de: [23134, 21109, 21114], a4: 1, cau: [[23134, 'Leo lên gốc gặp *mấy người* thì sâu bấy nhiêu.'], [21109, 'Câu 1 quên *trừ gốc*. Câu 4 quên chữ *tối đa*. Còn 2 câu đúng.']] });
+
+V('avl-complete', 'cay', 1, ['AVL', 'complete / BF'], '*Heap là complete*. AVL chỉ cần *lệch ≤ 1*', [
+  [...cay('9(7(3,5),8(1,))', { x1: 178, gap: 28, r: 13, pre: 'h', y0: 60, mau: 'xanh', dy: 50 }), T('t1', 88, 20, 'Heap', 'dam', { s: 19 }), T('u1', 88, 212, 'dồn trái: complete', 'chxanh', { s: 16 })],
+  [...cay('9(7(3,5),8(1,))', { x1: 178, gap: 28, r: 13, pre: 'h', y0: 60, mau: 'xanh', dy: 50 }), T('t1', 88, 20, 'Heap', 'dam', { s: 19 }), T('u1', 88, 212, 'dồn trái: complete', 'chxanh', { s: 16 }), ...cay('5(3,8(,9))', { x0: 184, x1: 360, gap: 34, r: 13, y0: 60, dy: 50, mau: 'cam' }), T('t2', 272, 20, 'AVL', 'dam', { s: 19 }), T('u2', 272, 212, 'hở trái vẫn được', 'cam', { s: 16 })],
+], { de: [22125, 22131, 23124], a4: 8, cau: [[22131, 'Lệch nhiều nhất 1, về *hai phía*.'], [22125, 'Complete là luật của *heap*.'], [23124, 'Min-heap thì gốc *nhỏ nhất*. Lá có thể ở tầng áp chót.']] });
+
+V('heap-tg', 'heap', 1, ['heap', 'O( )'], 'Dựng *n*. Chèn, rút *log n*. Sort *n log n*', [
+  cap([['xem gốc'], ['chèn / rút'], ['dựng cả heap'], ['HeapSort']], 0), cap([['xem gốc', 'O(1)'], ['chèn / rút', 'O(log n)'], ['dựng cả heap', 'O(n)', 'vang'], ['HeapSort', 'O(n log n)']]),
+], { de: [22129, 23146, 22134], a4: 'H', bay: 'HeapSort *tốt nhất* cũng vẫn n log n.', cau: [[22129, 'Leo một đường từ lá lên gốc: *log n*.'], [23146, 'Một nút *log n*, dựng cả heap *n*.'], [22134, 'Mảng đẹp cỡ nào cũng *n log n*.']] });
+
+V('bam-lt', 'bam', 1, ['đụng độ', 'gom cụm'], 'Tuyến tính *cụm 1*, bậc hai *cụm 2*, *kép tốt nhất*', [
+  cap([['h + i'], ['h + i²'], ['h₁ + i × h₂']], 0), cap([['h + i', 'cụm bậc 1', 'do'], ['h + i²', 'cụm bậc 2', 'cam'], ['h₁ + i × h₂', 'tốt nhất']]),
+], { de: [22108, 22136, 23119], a4: 6, cau: [[22136, 'Đụng: *khác khóa*, *cùng ô*.'], [22108, 'Bậc *hai* gây cụm *bậc 2*.'], [23119, 'Băm kép, và *% M ở ngoài cùng*.']] });
+
+const chuoi = (a, k) => [...Array.from({ length: 5 }, (_, i) => B('o' + i, 60 + 60 * i, 220, 54, 28, i, 'mo')), ...a.map(([x, s, h, c]) => B('k' + x, 60 + 60 * s, 220 - 36 * h, 48, 31, x, c || 'xanh')), ...(k ? [B('k' + k, 180, 26, 48, 31, k, 'vang')] : [])];
+V('bam-gom', 'bam', 2, ['nối chuỗi', 'đụng nhiều nhất'], 'Tính *số dư*, cùng dư thì *gom một cột*', [chuoi([[12, 2, 1], [6, 1, 1]], 27), chuoi([[12, 2, 1], [6, 1, 1], [27, 2, 2, 'vang']]), chuoi([[12, 2, 1, 'cam'], [6, 1, 1], [27, 2, 2, 'cam'], [42, 2, 3, 'cam']])],
+  { de: [21111, 20103, 23114], a4: 6, ap: [R => VM.bamGom(10, [12, 18, 13, 2, 3, 23, 5, 15], R, { ma: 21111 }), R => { for (;;) { const m = nguyen(7, 10, R), ks = khac(8, 1, 60, R), d = Array(m).fill(0); ks.forEach(k => d[k % m]++); const x = Math.max(...d); if (x >= 3 && x <= 4 && d.filter(y => y === x).length === 1) return VM.bamGom(m, ks, R); } }] });
+
+V('bt-so', 'btree', 1, ['B-Tree bậc m', 'bao nhiêu'], 'Nhiều nhất *m con, m − 1 khóa*. Cả cây *mʰ − 1*', [
+  cap([['con, nhiều nhất'], ['khóa, nhiều nhất'], ['con, ít nhất'], ['cả cây cao h']], 0), cap([['con, nhiều nhất', 'm'], ['khóa, nhiều nhất', 'm − 1'], ['con, ít nhất', '⌈m/2⌉', 'cam'], ['cả cây cao h', 'mʰ − 1', 'vang']]),
+], { de: [22124, 22107, 22128], a4: 3, cau: [[22124, '4⁴ − 1 = *255*.'], [22128, 'Câu i sai: *lá* làm gì có con.'], [22107, 'Ít nhất là *m/2 làm tròn lên*, không cộng trừ gì.']] });
+
+const lop = k => VM.veG({ P: { A: [180, 28], B: [90, 96], C: [180, 96], D: [270, 96], E: [120, 176], F: [240, 176] }, C: [['A', 'B'], ['A', 'C'], ['A', 'D'], ['B', 'E'], ['C', 'E'], ['D', 'F']] }, { c: { A: 'vang', ...(k > 0 ? { B: 'cam', C: 'cam', D: 'cam' } : {}), ...(k > 1 ? { E: 'lam', F: 'lam' } : {}) } });
+V('bfs', 'dothi', 2, ['BFS', 'theo chiều rộng'], 'BFS = *Queue*: vào hàng là *đánh dấu*, đọc hàng là xong', [[...lop(0), ...VM.hangDoi(['A'], 0, 'Hàng đợi')], [...lop(1), ...VM.hangDoi(['A', 'B', 'C', 'D'], 1, 'Hàng đợi')], [...lop(2), ...VM.hangDoi(['A', 'B', 'C', 'D', 'E', 'F'], 4, 'Hàng đợi')]],
+  { de: [21103, 23118, 23135], a4: 7, ap: [R => VM.bfs({ P: { a: [45, 104], b: [170, 24], c: [318, 24], d: [110, 104], e: [250, 104], f: [170, 178], g: [318, 178] }, C: ['ab', 'ad', 'af', 'bc', 'bd', 'be', 'bf', 'cg', 'df', 'ef', 'eg', 'fg'].map(e => [e[0], e[1]]) }, 'g', R, { ma: 21103 }), R => VM.bfs(rnG(6, 8, R), 'A', R)], cau: [[23135, 'BFS đi với *Queue*.']] });
+
+const cayDem = (t, c) => [...cay('A(B(D,E),C)', { gap: 56, c, y0: 26, dy: 56, sub: t }), ];
+V('code-dem', 'cay', 2, ['hàm đếm', 'return'], 'Rỗng *return 0*. Đếm thì *+ 1*, cao thì *max*, lá thì *bỏ + 1*', [
+  [...cayDem({ A: '5', B: '3', C: '1', D: '1', E: '1' }), chu(214, 'đếm nút: trái + phải + 1')], [...cayDem({ A: '3', B: '2', C: '1', D: '1', E: '1' }, { C: 'vang', D: 'vang', E: 'vang' }), chu(214, 'đếm lá: trái + phải')], [...cayDem({ A: '3', B: '2', C: '1', D: '1', E: '1' }, { A: 'lam', B: 'lam', D: 'lam' }), chu(214, 'cao: max(trái, phải) + 1')],
+], { de: [21105, 22142, 23147], a4: 'B', lap: [[22142, 'int height(Node* p) {\n  if («p == NULL|p != NULL|p->left») return «0|1|-1»;\n  return 1 + «max|min»(height(p->left), height(p->right));\n}'], [21105, '// đếm nút có đúng hai con\nint foo(Node* p) {\n  if (p == NULL) return «0|1»;\n  if (p->left «&&|||» p->right)\n    return foo(p->left) + foo(p->right) «+ 1|+ 0|- 1»;\n  return foo(p->left) + foo(p->right);\n}']], cau: [[23147, 'Đếm lá mà dòng cuối *còn + 1* là hỏng sẵn. Điền gì cũng sai.']] });
+
+// ================= đợt 3 =================
+dotNay = 2;
+V('avl-ten', 'cay', 1, ['LL RR LR RL', 'quay'], 'Đọc tên *từ sau ra trước*, chữ nào cũng *quay ngược lại*', [
+  [B('r', 120, 60, 70, 56, 'R', '', { cs: 26 }), B('l', 240, 60, 70, 56, 'L', 'vang', { cs: 26 }), L('ng', 275, 112, 85, 112, 'cam', { huong: 1 }), chu(160, 'L trước: con quay PHẢI')], [B('r', 120, 60, 70, 56, 'R', 'vang', { cs: 26 }), B('l', 240, 60, 70, 56, 'L', 'xanh', { cs: 26 }), L('ng', 275, 112, 85, 112, 'cam', { huong: 1 }), chu(160, 'rồi R: gốc quay TRÁI')], [B('r', 120, 60, 70, 56, 'L', 'vang', { cs: 26 }), B('l', 240, 60, 70, 56, 'L', 'vang', { cs: 26 }), chu(160, 'hai chữ giống: quay một lần, PHẢI')],
+], { de: [21106, 23102], a4: 2, cau: [[21106, 'L: con quay *phải*. R: gốc quay *trái*.'], [23102, 'Lệch trái, chèn vào trái: LL, gốc quay *phải*.']] });
+
+const epP = [[180, 60], [100, 116], [260, 116], [60, 172], [140, 172]], epT = [40, 20, 60, 10, 30], epC = [[0, 1], [0, 2], [1, 3], [1, 4]];
+V('bst-in', 'cay', 1, ['BST', 'Inorder'], 'Inorder của BST là *xếp tăng dần*', [
+  [...epT.map((k, i) => N('n' + k, ...epP[i], k, 'lam')), ...epC.map(([a, b]) => E('n' + epT[a], 'n' + epT[b]))], [...epT.map((k, i) => N('n' + k, 60 + 60 * (k / 10 - 1) * (k > 40 ? 0.8 : 1), 130, k, 'xanh')), chu(210, 'ép dẹp xuống: 10 20 30 40 60')],
+], { de: [23110, 23150], a4: 1, cau: [[23110, 'Inorder *tăng dần* thì là BST.'], [23150, 'Khỏi vẽ cây. *Xếp tăng dần* là xong.']] });
+
+V('bst-post', 'cay', 2, ['BST', 'chỉ cho Postorder'], 'Đọc *ngược từ cuối*, rồi chèn như BST', [
+  [...[10, 30, 20, 60, 40].map((k, i) => B('p' + k, 60 + 60 * i, 210, 52, 38, k)), L('mt', 320, 166, 60, 166, 'cam', { huong: 1 })], [...[10, 30, 20, 60, 40].map((k, i) => B('p' + k, 60 + 60 * i, 210, 52, 38, k, k === 40 ? 'vang' : '')), N('n40', 180, 28, 40, 'vang')], [...[10, 30, 20, 60, 40].map((k, i) => B('p' + k, 60 + 60 * i, 210, 52, 38, k, 'mo')), ...W('40(20(10,30),60)', {}, {}, { dy: 52, y0: 28 }).map(o => o.id === 'n40' ? { ...o, c: 'xanh' } : o)],
+], { de: [21120], a4: 1, ap: [R => VM.bstPost(so('28 30 29 33 35 34 31'), R, { ma: 21120 }), R => { for (;;) { let g = null; for (const k of khac(7, 1, 60, R)) g = them(g, k); if (cao(g) === 4 || cao(g) === 3) return VM.bstPost(VM.post(g), R); } }] });
+
+V('lca', 'cay', 1, ['tổ tiên chung'], 'Đi từ gốc, *hai đứa tách hai phía* là dừng', [
+  W('50(30(20,40),70)', { 20: 'vang', 40: 'vang', 50: 'cam' }), W('50(30(20,40),70)', { 20: 'vang', 40: 'vang', 30: 'xanh' }, { 20: 'cam', 40: 'cam', 30: 'lam' }),
+], { de: [23138], a4: 1, cau: [[23138, '*Hai phía*, hoặc chính nó là một trong hai.']] });
+
+V('code-bst', 'cay', 2, ['chèn BST', 'kiểm tra BST'], 'Nhỏ trái, lớn phải, *bằng thì return*. Kiểm tra thì *cha thành cận*', [
+  cap([['val < key'], ['val > key'], ['val == key']], 0, { w2: 170 }), cap([['val < key', 'sang trái', 'lam'], ['val > key', 'sang phải', 'tim'], ['val == key', 'return', 'do']], 1, { w2: 160 }),
+], { de: [23132, 22143], a4: 'B', cau: [[23132, 'Trùng khóa thì *return*. break ra là chèn nhầm.']], lap: [[22143, 'bool check(Node* p, Node* lo, Node* hi) {\n  if (!p) return «true|false»;\n  if (lo && p->key «<|>» lo->key) return false;\n  if (hi && p->key «>|<» hi->key) return false;\n  return check(p->left, «lo, p|p, hi»)\n      && check(p->right, «p, hi|lo, p»);\n}']] });
+
+V('code-khung', 'cay', 3, ['tự luận', 'viết hàm trên cây'], '*Rỗng thì về*. Xử mình. Gọi trái, gọi phải', [
+  cap([['1'], ['2'], ['3'], ['4']], 0, { w1: 40, w2: 270 }), cap([['1', 'if (!p) return …;', 'do'], ['2', 'xử p->key', 'vang'], ['3', 'f(p->left)', 'lam'], ['4', 'f(p->right)', 'tim']], 1, { w1: 40, w2: 270 }),
+], { de: [20118, 21126], a4: 'I', lap: [[21126, '// hai cây giống hệt nhau?\nbool same(Node* a, Node* b) {\n  if (!a «&&|||» !b) return true;\n  if (!a «|||&&» !b) return false;\n  return a->key «==|!=» b->key\n      && same(a->left, «b->left|b->right»)\n      && same(a->right, «b->right|b->left»);\n}'], [20118, '// gom các số nằm giữa lo và hi\nvoid get(Node* p, int lo, int hi, vector<int>& v) {\n  if (!p) «return|break»;\n  if (p->key > lo) get(«p->left|p->right», lo, hi, v);\n  if (p->key > lo && p->key < hi) v.«push_back|pop_back»(p->key);\n  if (p->key < hi) get(«p->right|p->left», lo, hi, v);\n}']] });
+
+const tangC = (c, t) => [...cay('A(B(D,),C(F,G))', { gap: 54, c, y0: 30, dy: 58 }), N('x', 153, 146, '', 'thieu', { r: 14 }), chu(214, t)];
+V('code-complete', 'cay', 1, ['isComplete', 'flag'], '*flag = đã gặp lỗ*. Sau lỗ còn thấy nút là *false*', [
+  cay('A(B(D,),C(F,G))', { gap: 54, y0: 30, dy: 58, c: { D: 'xanh' } }), tangC({ D: 'xanh' }, 'gặp lỗ: flag = true'), tangC({ D: 'xanh', F: 'do' }, 'còn nút F: return false'),
+], { de: [23104, 23105], a4: 1, cau: [[23104, 'Đã gặp lỗ mà còn nút: *if (flag)*.'], [23105, 'Có nút thì cho *vào hàng đợi*.']] });
+
+V('heap-dung', 'heap', 2, ['dựng heap', 'O(n)'], 'Từ ô *n/2 − 1* lùi về *0*, ô nào cũng *tụt xuống*', [
+  ho([10, 20, 30, 40, 50], { 1: 'vang' }), ho([10, 50, 30, 40, 20], { 1: 'xanh', 0: 'vang' }), ho([50, 40, 30, 10, 20], { 0: 'xanh', 1: 'xanh' }),
+], { de: [23115, 20119], a4: 'D', ap: [R => VM.heapDung([1, 3, 5, 4, 6, 11, 10, 8, 7, 13, 15], 2, R, { ma: 23115 }), R => { for (;;) { const a = khac(nguyen(6, 7, R), 1, 40, R); if (hong(a, 1)) return VM.heapDung(a, 3, R); } }], lap: [[20119, 'void buildHeap(int a[], int n) {\n  for (int i = «n/2 - 1|0|n - 1»; «i >= 0|i < n»; «i--|i++»)\n    «reHeapDown|reHeapUp»(a, i, n);\n}']] });
+
+const day3 = (o, m) => { const x = { A: 0, B: 1, C: 2 }, p = Object.fromEntries(o.map((v, i) => [v, 80 + 100 * i])); return [...['AB', 'BC'].map(([a, b]) => { const lui = p[a] > p[b]; return L('m' + a + b, p[a], lui ? 152 : 98, p[b], lui ? 152 : 98, m ? (lui ? 'do' : 'xanh') : '', { huong: 1, cong: lui ? -24 : 24 }); }), ...o.map(v => B('o' + v, p[v], 125, 62, 46, v, m ? 'xanh' : '', { cs: 20 }))]; };
+V('topo', 'dothi', 2, ['thứ tự topo', 'dãy nào'], 'Đừng chạy. Mũi tên nào *chạy lùi* là *loại* dãy đó', [
+  [...day3(['A', 'C', 'B'], 0), chu(28, 'A → B → C')], [...day3(['A', 'C', 'B'], 1), chu(28, 'B → C chạy lùi: loại', 'do')], [...day3(['A', 'B', 'C'], 1), chu(28, 'toàn sang phải: chọn', 'chxanh')],
+], { de: [20101, 21101], a4: 7, ap: [R => VM.topo(['UP', 'UH', 'PB', 'PH', 'BJ', 'SB', 'ST', 'TJ', 'OH'].map(e => [e[0], e[1]]), ['OUPHWBSTJ', 'OUPHWSBJT', 'OUHPWSBTJ', 'OUPHWSBTJ'].map(s => s.split('')), R, { ma: 20101 }), R => { for (;;) { const n = 6, d = tron('ABCDEF'.split(''), R), C = []; const co = new Set(); while (C.length < 6) { const i = nguyen(0, n - 2, R), j = nguyen(i + 1, n - 1, R), k = d[i] + d[j]; if (!co.has(k)) { co.add(k); C.push([d[i], d[j]]); } } const sai = o => { const p = Object.fromEntries(o.map((v, i) => [v, i])); return C.some(([a, b]) => p[a] > p[b]); }, x = [], hd = i => { const q = d.slice(); [q[i], q[i + 1]] = [q[i + 1], q[i]]; return q; }; for (let i = 0; i < n - 1; i++) if (sai(hd(i))) x.push(hd(i)); if (x.length >= 2) { const c = tron(x, R).slice(0, 2); return VM.topo(C.sort(), R() < 0.4 ? [c[0], d, c[1]] : [...c, d], R); } } }] });
+
+V('kruskal', 'dothi', 2, ['cây khung', 'nhỏ nhất'], '*Rẻ lấy trước*, khép vòng thì *bỏ*, đủ *n − 1* là dừng', [
+  dt({ A: [80, 60], B: [280, 60], C: [180, 190] }, [['A', 'B', 1], ['B', 'C', 2], ['A', 'C', 3]]), dt({ A: [80, 60], B: [280, 60], C: [180, 190] }, [['A', 'B', 1], ['B', 'C', 2], ['A', 'C', 3]], { d: { AB: 'xanh', BC: 'xanh' } }), dt({ A: [80, 60], B: [280, 60], C: [180, 190] }, [['A', 'B', 1], ['B', 'C', 2], ['A', 'C', 3]], { d: { AB: 'xanh', BC: 'xanh', AC: 'do' } }),
+], { de: [20104, 21122], a4: 7, ap: [R => VM.kruskal({ P: { A: [190, 80], B: [270, 28], C: [40, 172], D: [150, 140], E: [320, 180], F: [130, 28], G: [40, 90] }, C: [['G', 'F', 4], ['F', 'B', 1], ['F', 'A', 2], ['A', 'B', 6], ['A', 'G', 5], ['G', 'C', 2], ['C', 'D', 3], ['A', 'D', 5], ['C', 'E', 1], ['B', 'E', 2]] }, R, { ma: 20104 }), R => { for (;;) { const b = VM.kruskal(rnG(5, 7, R, 1), R); if (b.canh.length >= 5 && b.canh.length <= 6) return b; } }] });
+
+const dj = (sub, c, d) => dt({ A: [60, 100], C: [180, 178], B: [300, 100] }, [['A', 'B', 9], ['A', 'C', 2], ['C', 'B', 3]], { sub, c, d });
+V('dij', 'dothi', 3, ['Dijkstra', 'đường ngắn nhất'], '*Chốt số nhỏ nhất*, rồi *cộng ra* hàng xóm', [
+  dj({ A: '0', B: '∞', C: '∞' }, { A: 'vang' }), dj({ A: '0', B: '9', C: '2' }, { A: 'xanh', C: 'vang' }, { AB: 'cam', AC: 'cam' }), dj({ A: '0', B: '5', C: '2' }, { A: 'xanh', C: 'xanh', B: 'vang' }, { AC: 'xanh', CB: 'xanh' }),
+], { de: [], a4: 'G', bay: 'Prim chỉ nhìn *một cạnh*. Dijkstra *cộng cả đường*.', ap: [R => VM.dij({ P: { A: [40, 104], B: [130, 34], C: [130, 174], D: [250, 34], E: [320, 150] }, C: [['A', 'B', 4], ['A', 'C', 1], ['B', 'C', 2], ['B', 'D', 5], ['C', 'D', 8], ['D', 'E', 3], ['C', 'E', 10]] }, 'A', R), R => { for (;;) { const b = VM.dij(rnG(5, 7, R, 1), 'A', R); if (b.canh.filter(c => c.sau.say.includes('Cộng ra')).length >= 3) return b; } }] });
+
+const LA = { a: [50, 50], b: [170, 50], c: [50, 160], d: [170, 160] }, dao = (g, le, t, c = {}) => [...Object.entries(LA).map(([k, [x, y]]) => N('d' + k, x, y, '', c.la || 'lam', { r: 14 })), ...(g ? [N('dg', 110, 105, '', c.g || 'lam', { r: 17 }), ...Object.keys(LA).map(k => E('dg', 'd' + k))] : []), ...(le ? [N('dl', 290, 105, '', c.le || 'tim', { r: 17 })] : []), chu(224, t)];
+V('dao', 'dothi', 1, ['đảo', 'xóa một đỉnh'], 'V đỉnh, C đảo: còn từ *C − 1* tới *V − 1*', [dao(1, 1, 'V = 6 đỉnh, C = 2 đảo'), dao(1, 1, 'xóa đỉnh lẻ loi', { le: 'do' }), dao(1, 0, 'còn 1 đảo: C − 1'), dao(1, 1, 'xóa đỉnh ở giữa', { g: 'do' }), dao(0, 1, 'vỡ thành 5 đảo: V − 1', { la: 'xanh', le: 'xanh' })],
+  { de: [23101], a4: 8, cau: [[23101, '8 − 1 = *7*, 20 − 1 = *19*.']] });
+
+V('cham', 'cay', 1, ['avl.insert', 'dấu chấm hay ->'], 'Khai báo có *\u2217* thì *->*, không có thì *dấu chấm*', [cap([['AVL a;'], ['AVL* a;']], 0), cap([['AVL a;', 'a.insert()'], ['AVL* a;', 'a->insert()', 'cam']])],
+  { de: [23151], a4: 'A', cau: [[23151, 'Khai báo không có dấu sao: *dấu chấm*.']] });
+
+V('lam-theo', 'bam', 2, ['ra gì', 'hàm nào đúng'], 'Đề bày sao làm vậy. *Thử một số* là loại gần hết', [
+  [B('a', 90, 60, 100, 48, '1026', 'vang', { cs: 22 }), chu(140, 'thử mỗi số đầu')], [B('a', 90, 60, 100, 48, '2610', 'cam', { cs: 22 }), B('b', 265, 60, 120, 48, '% 107 = 42', 'xanh', { cs: 19 }), E('a', 'b', 'xanh', { huong: 1 }), chu(140, 'đáp án nào bắt đầu bằng 42?')],
+], { de: [23129, 23158], a4: 6, cau: [[23129, '1026 quay thành 2610. 2610 mod 107 = *42*. Dừng ở đó.'], [23158, 'Đề có *nhân*, cả hai hàm đều không nhân.']] });
+
+const btx = (a, b, c, m = {}) => [B('fc', 180, 60, a.length * 36 + 6, 42, '', 'an'), ...a.map((k, i) => B('k' + k, 180 + 36 * (i - (a.length - 1) / 2), 60, 32, 32, k, m[k] || '', { tren: 1 })), ...[[b, 100], [c, 260]].filter(x => x[0].length).flatMap(([v, x0], j) => { const x = c.length ? x0 : 180; return [B('f' + j, x, 170, v.length * 34 + 6, 42, '', 'an'), L('l' + j, 180 + (x - 180) * 0.25, 82, x, 148), ...v.map((k, i) => B('k' + k, x + 34 * (i - (v.length - 1) / 2), 170, 30, 32, k, m[k] || '', { tren: 1 }))]; })];
+V('bt-xoa', 'btree', 2, ['B-Tree', 'xóa'], 'Thiếu thì *mượn anh em*, hết cách thì *gộp* với khóa cha', [
+  btx([60, 90], [56, 57], [64, 68], { 57: 'do' }), btx([60, 90], [56], [64, 68], { 56: 'do', 60: 'vang' }), btx([90], [56, 60, 64, 68], [], { 60: 'xanh' }),
+], { de: [21117], a4: 3, ap: [() => { const c4 = [60, 70, 76, 98], o = VM.chon; return { ma: 21117, de: 'B-Tree <b>bậc 5</b> (cắt ra một góc). Xóa <b>57</b>.', dap: '70 76 98', thu: { op: 'btxoa' }, canh: [
+  { say: 'Bậc 5: ít nhất *2 khóa*.', hinh: btx(c4, [56, 57], [64, 68], { 57: 'do' }), ask: o('Bỏ 57 thì nút đó sao?', ['Còn đủ', 'Thiếu khóa'], 1), sau: { say: 'Còn mỗi 56: *thiếu*.', hinh: btx(c4, [56], [64, 68], { 56: 'do' }) } },
+  { say: 'Hỏi mượn anh em *64 68*.', hinh: btx(c4, [56], [64, 68], { 56: 'do', 64: 'cam', 68: 'cam' }), ask: o('Mượn được không?', ['Được', 'Không, nó vừa đủ'], 1), sau: { say: 'Nó cũng chỉ có 2. *Phải gộp.*', hinh: btx(c4, [56], [64, 68], { 56: 'do', 60: 'vang' }) } },
+  { say: 'Gộp thì kéo *khóa cha ở giữa* xuống.', hinh: btx(c4, [56], [64, 68], { 56: 'do' }), ask: o('Kéo số nào xuống?', ['60', '70', '64'], 0), sau: { say: 'Cha còn *70 76 98*.', hinh: btx([70, 76, 98], [56, 60, 64, 68], [], { 60: 'xanh' }) } }] }; }] });
+
+V('splay-xoa', 'btree', 2, ['Splay', 'xóa bottom-up'], 'Xóa *như BST*, rồi đưa *cha nó* lên gốc', [
+  W('40(20(10,30),50)', { 10: 'do' }), W('40(20(,30),50)', { 20: 'vang' }, { 20: 'cam' }), W('20(,40(30,50))', { 20: 'xanh' }),
+], { de: [23127], a4: 4, bay: 'Không có đáp án thì thử kiểu kia: *đưa nó lên gốc rồi bỏ*.' });
+}
+
+// bắn nhanh: [hỏi, đúng, [sai…], mã đề thật?]
+const BAN = [
+  ['Cây n nút có mấy cạnh', 'n − 1', ['n', 'n + 1']], ['Cây cao h, nhiều nhất mấy nút', '2ʰ − 1', ['2ʰ', 'h²'], 23109], ['Cây cao h, ít nhất mấy nút', 'h', ['2ʰ − 1', 'h + 1'], 23157], ['Cây cao 5, nhiều nhất mấy nút', '31', ['32', '16'], 21123],
+  ['Số tổ tiên của một nút là', 'độ sâu', ['bậc', 'chiều cao'], 23134], ['Preorder', 'Gốc Trái Phải', ['Trái Gốc Phải', 'Trái Phải Gốc'], 23128], ['Inorder', 'Trái Gốc Phải', ['Gốc Trái Phải', 'Trái Phải Gốc'], 23126], ['Postorder', 'Trái Phải Gốc', ['Gốc Trái Phải', 'Trái Gốc Phải']],
+  ['Inorder của BST thì', 'tăng dần', ['giảm dần', 'lộn xộn'], 23110], ['Gốc nằm đầu dãy', 'Preorder', ['Inorder', 'Postorder']], ['Gốc nằm cuối dãy', 'Postorder', ['Preorder', 'Inorder']], ['BST, tìm xấu nhất', 'O(n)', ['O(log n)', 'O(1)'], 23131],
+  ['AVL, tìm xấu nhất', 'O(log n)', ['O(n)', 'O(1)'], 23160], ['BF của nút AVL', '−1, 0, 1', ['0, 1', '−2 tới 2'], 22131], ['Lệch kiểu LL', 'quay phải', ['quay trái', 'quay hai lần']], ['Lệch kiểu RR', 'quay trái', ['quay phải', 'quay hai lần']], ['Lệch kiểu LR', 'trái rồi phải', ['phải rồi trái', 'phải một lần']], ['Lệch kiểu RL', 'phải rồi trái', ['trái rồi phải', 'trái một lần'], 21106],
+  ['Chèn AVL, sửa nhiều nhất', '1 chỗ', ['2 chỗ', 'log n chỗ']], ['Xóa AVL, sửa nhiều nhất', 'log n chỗ', ['1 chỗ', 'n chỗ']], ['AVL cao 4, ít nhất mấy nút', '7', ['8', '15']], ['Cây bắt buộc complete', 'Heap', ['AVL', 'BST'], 22125], ['Đụng ai người đó lên gốc', 'Splay', ['AVL', 'B-Tree'], 20102],
+  ['Con trái của ô i', '2i + 1', ['2i', 'i + 1'], 22110], ['Con phải của ô i', '2i + 2', ['2i + 1', '2i'], 23149], ['Cha của ô i', '(i − 1) / 2', ['i / 2', 'i − 1']], ['Chèn vào heap', 'O(log n)', ['O(n)', 'O(1)'], 22129], ['Rút gốc của heap', 'O(log n)', ['O(1)', 'O(n)']], ['Xem gốc của heap', 'O(1)', ['O(log n)', 'O(n)']],
+  ['Dựng heap từ mảng', 'O(n)', ['O(n log n)', 'O(log n)'], 23146], ['HeapSort, tốt nhất', 'O(n log n)', ['O(n)', 'O(log n)'], 22134], ['HeapSort tăng dần dùng', 'Max-heap', ['Min-heap', 'BST']], ['Dựng heap bắt đầu ở ô', 'n/2 − 1', ['0', 'n − 1'], 23115], ['Tìm một số bất kỳ trong heap', 'O(n)', ['O(log n)', 'O(1)'], 23131], ['Số nhỏ nhất của Max-heap ở', 'một cái lá', ['gốc', 'giữa cây']],
+  ['Khác khóa mà cùng ô', 'đụng độ', ['gom cụm', 'tràn bảng'], 22136], ['Dò tuyến tính gây cụm', 'bậc 1', ['bậc 2', 'không gây']], ['Dò bậc hai gây cụm', 'bậc 2', ['bậc 1', 'không gây'], 22108], ['Dò kiểu nào ít cụm nhất', 'băm kép', ['tuyến tính', 'bậc hai'], 23119], ['Bảng băm, tìm trung bình', 'O(1)', ['O(log n)', 'O(n)'], 23131], ['Bảng băm, tìm xấu nhất', 'O(n)', ['O(1)', 'O(log n)']],
+  ['Hệ số tải α', 'số khóa / số ô', ['số ô / số khóa', 'số lần đụng']], ['Đang tìm, gặp ô trống', 'dừng: không có', ['đi tiếp', 'về đầu bảng']], ['Đang tìm, gặp ô đã xóa', 'đi tiếp', ['dừng: không có', 'về đầu bảng']], ['Gấp số kiểu boundary', 'lật khúc đầu, cuối', ['lật khúc giữa', 'cộng thẳng']],
+  ['BFS dùng', 'Queue', ['Stack', 'Heap'], 23135], ['DFS dùng', 'Stack', ['Queue', 'Heap'], 23133], ['Dijkstra lấy nhỏ nhất nhờ', 'Heap', ['Stack', 'Queue'], 23156], ['Đường ngắn nhất, không trọng số', 'BFS', ['DFS', 'Kruskal']], ['Đường ngắn nhất, trọng số dương', 'Dijkstra', ['BFS', 'Prim']], ['Đường ngắn nhất, có cạnh âm', 'Bellman-Ford', ['Dijkstra', 'BFS']], ['Đường ngắn nhất, mọi cặp', 'Floyd', ['Prim', 'DFS']],
+  ['Cây khung n đỉnh có mấy cạnh', 'n − 1', ['n', '2n']], ['Rẻ lấy trước, khép vòng thì bỏ', 'Kruskal', ['Prim', 'Dijkstra'], 21122], ['Nối dần từ một đỉnh ra', 'Prim', ['Kruskal', 'Floyd']], ['Có thứ tự topo khi', 'có hướng, không vòng', ['vô hướng', 'có vòng']], ['Tổng bậc, đồ thị m cạnh', '2m', ['m', 'm − 1']], ['BFS bằng danh sách kề', 'O(V + E)', ['O(V²)', 'O(V × E)']], ['BFS bằng ma trận kề', 'O(V²)', ['O(V + E)', 'O(E)']], ['Ma trận kề: hàng ngang là', 'mũi tên đi ra', ['mũi tên đi vào', 'trọng số']],
+  ['Bậc m, nhiều nhất mấy khóa', 'm − 1', ['m', 'm + 1'], 22128], ['Bậc m, nhiều nhất mấy con', 'm', ['m − 1', '2m'], 22107], ['Bậc 5 tràn, đẩy số thứ', '3', ['2', '4']], ['Bậc 4 tràn, đẩy số thứ', '2', ['3', '4']], ['Lá của B-Tree nằm', 'cùng một tầng', ['lệch 1 tầng', 'tầng nào cũng có'], 22128], ['Bậc 5, ít nhất mấy khóa (trừ gốc)', '2', ['1', '3']], ['Dữ liệu trên đĩa', 'B-Tree', ['AVL', 'Heap'], 23120], ['Điểm trong không gian 3 chiều', 'cây k-D', ['B-Tree', 'Bảng băm'], 23142], ['Lá nối nhau thành hàng', 'B+Tree', ['B-Tree', 'AVL']], ['B-Tree thiếu khóa, làm gì trước', 'mượn anh em', ['gộp nút', 'tách nút'], 21117],
+];
+// bí thì khoanh: [số lần, tổng] đếm từ đề thật, kiem.js đếm lại
+const KHOANH = [
+  { id: 'sai', ten: '“Tất cả đều sai”', so: [3, 20], chu: 'Đúng *3 trong 20* câu. Bí thì bỏ nó ra trước.' },
+  { id: 'dung', ten: '“Tất cả đều đúng”', so: [0, 4], chu: '*Chưa lần nào* đúng.' },
+  { id: 'goc', ten: 'Hỏi Pre / Post của cây', so: [8, 12], chu: 'Chỉ tìm *gốc*. Loại được *8 trong 12* đáp án sai.', o: [['4 3 2 8 7 12', 0], ['2 3 7 12 8 4', 1], ['3 2 4 8 7 12', 0]], ghi: 'Post: gốc 4 phải đứng *cuối*' },
+  { id: 'heap', ten: 'Hỏi mảng heap sau khi chèn, xóa', so: [6, 15], chu: 'Soi *cha với con* từng đáp án. Loại được *6 trong 15*.', o: [['13 12 5 3 2 8 10', 0], ['13 5 12 3 2 8 10', 1]], ghi: 'ô 2 là 5, con ô 5 là 8: *hỏng*' },
+  { id: 'la', ten: 'Đáp án có số lạ', chu: 'Số không có trong đề thì *loại*, khỏi vẽ.', o: [['17 15 7 4 …', 0], ['15 10 7 4 …', 0], ['Tất cả đều sai', 1]], ghi: 'cây chỉ có 17 27 28 29 30: *7, 15 ở đâu ra?*' },
+  { id: 'khac', ten: 'Trace dài quá', chu: 'Chỉ tính tới chỗ *hai đáp án khác nhau* rồi dừng.', o: [['1 2 4 5 7 …', 1], ['1 2 5 4 7 …', 0]], ghi: 'biết *ô 2* là 4 hay 5 là loại được nửa' },
+];
+if (typeof module !== 'undefined') module.exports = { VET, DOT, BAN, KHOANH };
+const KHOQ = {"23102":{"t":"Hàm chèn AVL. <code>balance<\/code> = cao trái trừ cao phải. Chỗ trống gọi gì?","q":"Hàm chèn AVL. <code>balance<\/code> = cao trái trừ cao phải. Chỗ trống gọi gì?<pre class=\"cq\">int balance = getBalance(subroot);\nif (balance &gt; 1 &amp;&amp; value &lt; subroot-&gt;pLeft-&gt;data)\n  return <b class=\"hole\">&nbsp;?&nbsp;<\/b>;<\/pre>","o":["rotateLeft(subroot)","rotateLeft(subroot->pLeft)","rotateRight(subroot)","rotateRight(root)"],"a":2},"23106":{"t":"Chèn lần lượt <b>8, 2, 12, 3, 4, 7<\/b> vào AVL rỗng. Duyệt hậu thứ tự (Postorder) ra:"},"23107":{"t":"Hai <b>lá<\/b> của một cây AVL n nút có thể nằm cách nhau tối đa cỡ mấy tầng?","q":"Hai <b>lá<\/b> của một cây AVL n nút có thể nằm cách nhau tối đa cỡ mấy tầng?","o":["0 hoặc 1","Nhiều nhất là 1","n","log₂n","Không xác định được"],"a":3},"23130":{"t":"Cây AVL đang có n nút. Chèn thêm <b>n²<\/b> nút nữa. Xấu nhất tốn bao lâu?","q":"Cây AVL đang có n nút. Chèn thêm <b>n²<\/b> nút nữa. Xấu nhất tốn bao lâu?","o":["O(n log₂n)","O(n² log₂n)","O(n³)","O(n³ log₂n)"],"a":1},"23137":{"t":"Chèn lần lượt <b>2, 8, 12, 3, 4<\/b> vào AVL rỗng. Duyệt tiền thứ tự (Preorder) ra:"},"23145":{"t":"Xóa <b>13<\/b> khỏi cây AVL trong hình. Preorder của cây sau khi xóa:"},"23151":{"t":"Có <code>AVLTree&lt;int&gt; avl;<\/code> và mảng <code>arr<\/code>. Trong vòng lặp phải viết gì để chèn từng số vào cây?","q":"Có <code>AVLTree&lt;int&gt; avl;<\/code> và mảng <code>arr<\/code>. Trong vòng lặp phải viết gì để chèn từng số vào cây?","o":["avl.insert(arr[i])","avl->insert(arr[i])","*avl.insert(arr[i])","(*avl)->insert(arr[i])"],"a":0},"23160":{"t":"Cây AVL có p nút thì cao tối đa cỡ bao nhiêu?","q":"Cây AVL có p nút thì cao tối đa cỡ bao nhiêu?","o":["p","p/2","log₂(p)","log₂(p)/2","Tất cả đều sai"],"a":2},"22103":{"t":"Cây AVL có hai nút: gốc <b>15<\/b>, con phải <b>20<\/b>. Chèn <b>19<\/b> thì phải làm gì?"},"22111":{"t":"Chèn lần lượt <b>3, 10, 20, 9, 1, 5<\/b> vào AVL rỗng. Các nút ở tầng 2 (gốc là tầng 0), xếp tăng dần:"},"22115":{"t":"Cây AVL trong hình. Chèn thêm <b>7<\/b>. Preorder sau khi chèn:"},"22121":{"t":"Chèn lần lượt <b>50, 23, 70, 19, 29, 65, 83, 25, 35, 53<\/b> vào AVL rỗng, rồi xóa lần lượt <b>19, 23, 83<\/b>. Tầng 2 của cây cuối, trái qua phải:"},"22125":{"t":"Câu nào <b>SAI<\/b> về cây AVL?<br>i) AVL là cây tìm kiếm nhị phân.<br>ii) AVL là cây cân bằng.<br>iii) AVL là cây đầy đủ hoặc gần đầy đủ (complete).","q":"Câu nào <b>SAI<\/b> về cây AVL?<br>i) AVL là cây tìm kiếm nhị phân.<br>ii) AVL là cây cân bằng.<br>iii) AVL là cây đầy đủ hoặc gần đầy đủ (complete).","o":["i) sai","ii) sai","iii) sai","Không câu nào sai"],"a":2},"22131":{"t":"Hệ số cân bằng của mọi nút trong cây AVL nằm trong đoạn nào?","q":"Hệ số cân bằng của mọi nút trong cây AVL nằm trong đoạn nào?","o":["[0, 1]","[−1, 1]","[1, 2]","[−2, 2]"],"a":1},"22146":{"t":"Cây trong hình coi như cây AVL (chỉ xét chiều cao, đừng so chữ). Xóa <b>I<\/b> rồi cân bằng lại. Viết <b>Preorder<\/b> của cây sau cùng."},"22148":{"t":"Chèn lần lượt <b>2, 1, 4, 5, 9, 3, 6, 7<\/b> vào AVL rỗng. Viết <b>Preorder<\/b> của cây cuối."},"22149":{"t":"Cây AVL trong hình. Xóa <b>50<\/b>, thay bằng số <b>nhỏ nhất bên phải<\/b>. Tổng các khóa ở mức 2 (gốc là mức 0) là bao nhiêu?"},"20113":{"t":"Chèn lần lượt <b>2, 1, 4, 5, 9, 3, 6, 7<\/b> vào AVL rỗng. Viết <b>Postorder<\/b> của cây cuối."},"20114":{"t":"Cây AVL trong hình. Xóa <b>50<\/b>, thay bằng số <b>lớn nhất bên trái<\/b>. Tổng các khóa ở mức 2 (gốc là mức 0)?"},"20120":{"t":"Tự luận (0,5 điểm). Nêu cách <b>sắp xếp N số bằng cây AVL<\/b> và cho biết độ phức tạp. Viết ra giấy rồi so với bài mẫu.","q":"Tự luận (0,5 điểm). Nêu cách <b>sắp xếp N số bằng cây AVL<\/b> và cho biết độ phức tạp. Viết ra giấy rồi so với bài mẫu.","o":["Viết được rồi","Chưa viết được"],"a":0},"21104":{"t":"Cây AVL viết dạng ngoặc: <b>67(51(47(44,N),56(N,63)),71(69,82(73,86)))<\/b>, N là trống. Chèn <b>79<\/b> rồi <b>68<\/b>. Tổng các khóa ở <b>nút lá<\/b> là bao nhiêu?"},"21106":{"t":"Nút bị lệch theo kiểu “trái của phải” (RL). Phải quay thế nào?","q":"Nút bị lệch theo kiểu “trái của phải” (RL). Phải quay thế nào?","o":["Quay trái ở con phải, rồi quay phải ở nút lệch","Quay phải ở con phải, rồi quay trái ở nút lệch","Chỉ quay trái ở nút lệch","Quay phải ở con trái, rồi quay trái ở nút lệch"],"a":1},"21119":{"t":"Cây AVL <b>44(38(31(27,34),41(39,N)),109(89,114))<\/b>. Xóa <b>109<\/b> rồi <b>89<\/b> (thay bằng số lớn nhất bên trái). Tổng các khóa ở mức 0 và mức 1?"},"23104":{"t":"Hàm kiểm tra cây có <b>complete<\/b> không, đi theo tầng bằng queue. <b>Code1<\/b> là gì?","q":"Hàm kiểm tra cây có <b>complete<\/b> không, đi theo tầng bằng queue. <b>Code1<\/b> là gì?<pre class=\"cq\">bool isComplete(BNode&lt;E&gt;* root) {\n  if (root == nullptr) return true;\n  Queue&lt;BNode&lt;E&gt;*&gt; q;  q.push(root);\n  bool flag = false;\n  while (!q.empty()) {\n    BNode&lt;E&gt;* temp = q.front();  q.pop();\n    if (!checkNode(temp-&gt;left(), flag, q)) return false;\n    if (!checkNode(temp-&gt;right(), flag, q)) return false;\n  }\n  return true;\n}\nbool checkNode(BNode&lt;E&gt;* node, bool&amp; flag, Queue&lt;BNode&lt;E&gt;*&gt;&amp; q) {\n  if (node) {\n    if (<b class=\"hole\">&nbsp;Code1&nbsp;<\/b>) return false;\n    <b class=\"hole\">&nbsp;Code2&nbsp;<\/b>;\n  } else flag = true;\n  return true;\n}<\/pre>","o":["flag","!flag","q.empty()","!q.empty()"],"a":0},"23105":{"t":"Cũng hàm kiểm tra complete đó. <b>Code2<\/b> là gì?","q":"Cũng hàm kiểm tra complete đó. <b>Code2<\/b> là gì?<pre class=\"cq\">bool isComplete(BNode&lt;E&gt;* root) {\n  if (root == nullptr) return true;\n  Queue&lt;BNode&lt;E&gt;*&gt; q;  q.push(root);\n  bool flag = false;\n  while (!q.empty()) {\n    BNode&lt;E&gt;* temp = q.front();  q.pop();\n    if (!checkNode(temp-&gt;left(), flag, q)) return false;\n    if (!checkNode(temp-&gt;right(), flag, q)) return false;\n  }\n  return true;\n}\nbool checkNode(BNode&lt;E&gt;* node, bool&amp; flag, Queue&lt;BNode&lt;E&gt;*&gt;&amp; q) {\n  if (node) {\n    if (<b class=\"hole\">&nbsp;Code1&nbsp;<\/b>) return false;\n    <b class=\"hole\">&nbsp;Code2&nbsp;<\/b>;\n  } else flag = true;\n  return true;\n}<\/pre>","o":["node = q.front()","flag = false","q.push(node)","q.pop()"],"a":2},"23108":{"t":"BST tạo bằng cách chèn lần lượt <b>3, 7, 12, 5, 10, 2, 8<\/b>. Chèn thêm <b>9<\/b> thì nó nằm ở đâu?"},"23109":{"t":"Cây nhị phân cao <b>h<\/b> (cây 1 nút cao 1) có tối đa bao nhiêu nút?","q":"Cây nhị phân cao <b>h<\/b> (cây 1 nút cao 1) có tối đa bao nhiêu nút?","o":["h","2^(h−1) + 1","2^h − 1","2^(h+1) − 1"],"a":2},"23110":{"t":"Muốn biết một cây nhị phân có phải <b>BST<\/b> không thì làm gì?","q":"Muốn biết một cây nhị phân có phải <b>BST<\/b> không thì làm gì?","o":["Duyệt Preorder, xem có tăng dần không","Duyệt Inorder, xem có tăng dần không","Duyệt Postorder, xem có tăng dần không","Duyệt theo tầng, xem có tăng dần không"],"a":1},"23126":{"t":"Thân hàm <code>prtIn(root)<\/code> nào in cây theo <b>Inorder<\/b>?","q":"Thân hàm <code>prtIn(root)<\/code> nào in cây theo <b>Inorder<\/b>?","o":["if (root != NULL) {\n  cout << root->data;\n  prtIn(root->left);\n  prtIn(root->right); }","if (root != NULL) {\n  cout << root->data;\n  prtIn(root->right);\n  prtIn(root->left); }","if (root != NULL) {\n  prtIn(root->left);\n  cout << root->data;\n  prtIn(root->right); }","if (root != NULL) {\n  prtIn(root->right);\n  prtIn(root->left);\n  cout << root->data; }"],"a":2},"23128":{"t":"Duyệt trước (Preorder) đi theo thứ tự nào?","q":"Duyệt trước (Preorder) đi theo thứ tự nào?","o":["Gốc, trái, phải","Trái, gốc, phải","Phải, gốc, trái","Phải, trái, gốc"],"a":0},"23132":{"t":"Hàm chèn BST, <b>không cho trùng khóa<\/b>. Chỗ trống điền gì?","q":"Hàm chèn BST, <b>không cho trùng khóa<\/b>. Chỗ trống điền gì?<pre class=\"cq\">TreeNode* bstInsert(TreeNode* root, int val) {\n  if (root == nullptr) return new TreeNode(val);\n  TreeNode *curr = root, *prev = nullptr;\n  while (curr != nullptr) {\n    prev = curr;\n    <b class=\"hole\">&nbsp;?&nbsp;<\/b>\n  }\n  if (val &lt; prev-&gt;val) prev-&gt;left = new TreeNode(val);\n  else prev-&gt;right = new TreeNode(val);\n  return root;\n}<\/pre>","o":["if (val < curr->val) curr = curr->left;\nelse curr = curr->right;","if (val < curr->val) curr = curr->left;\nelse if (val > curr->val) curr = curr->right;\nelse break;","if (val < curr->val) curr = curr->left;\nelse if (val > curr->val) curr = curr->right;","if (val < curr->val) curr = curr->left;\nelse if (val > curr->val) curr = curr->right;\nelse return root;","Tất cả đều sai"],"a":3},"23134":{"t":"<b>Độ sâu<\/b> (depth) của một nút là gì?","q":"<b>Độ sâu<\/b> (depth) của một nút là gì?","o":["Số con trực tiếp của nó","Số cha trực tiếp của nó","Số con cháu của nó","Số tổ tiên của nó (cha, ông, cụ…)"],"a":3},"23136":{"t":"Cây BST trong hình. Xóa <b>35<\/b> rồi chèn <b>17<\/b>. Preorder của cây mới là gì? (Đề gốc vẽ ba cây, tao ghi lại bằng Preorder.)"},"23138":{"t":"Tìm <b>tổ tiên chung thấp nhất<\/b> của hai nút trong BST: đi từ gốc xuống và dừng khi nào?","q":"Tìm <b>tổ tiên chung thấp nhất<\/b> của hai nút trong BST: đi từ gốc xuống và dừng khi nào?","o":["Khi hai nút nằm cùng một phía","Khi cả hai nút đều bằng nút hiện tại","Khi hai nút cùng nhỏ hơn hoặc cùng lớn hơn nút hiện tại","Khi hai nút nằm hai phía, hoặc một trong hai chính là nút hiện tại"],"a":3},"23141":{"t":"BST chèn lần lượt <b>5, 10, 15, 20, 30, 35, 40<\/b>, rồi chèn <b>27<\/b>. Ở độ sâu <b>3<\/b> (gốc sâu 0) là nút nào?"},"23147":{"t":"Hàm cần trả về số <b>nút lá<\/b>. Điền gì vào chỗ trống?","q":"Hàm cần trả về số <b>nút lá<\/b>. Điền gì vào chỗ trống?<pre class=\"cq\">int countL0(Node* root) {\n  if (!root == NULL) return 0;\n  <b class=\"hole\">&nbsp;?&nbsp;<\/b>\n  return countL0(root-&gt;left) + countL0(root-&gt;right) + 1;\n}<\/pre>","o":["if (!root->left && !root->right) return 1;","if (!root->left | !root->right) return 1;","if (!root->left && !root->right) return 0;","if (!root->left | !root->right) return 0;","Tất cả đều sai"],"a":4},"23150":{"t":"Chèn lần lượt <b>7, 5, 1, 8, 3, 6, 0, 9, 4, 2<\/b> vào BST rỗng. Duyệt Inorder ra:","q":"Chèn lần lượt <b>7, 5, 1, 8, 3, 6, 0, 9, 4, 2<\/b> vào BST rỗng. Duyệt Inorder ra:","o":["0 1 2 3 4 5 6 7 8 9","0 2 4 3 1 6 5 9 8 7","7 5 1 0 3 2 4 6 8 9","9 8 6 4 2 3 0 1 5 7","Tất cả đều sai"],"a":0},"23157":{"t":"Cây nhị phân cao <b>h<\/b> (cây 1 nút cao 1) có ít nhất mấy nút?","q":"Cây nhị phân cao <b>h<\/b> (cây 1 nút cao 1) có ít nhất mấy nút?","o":["h","h + 1","2^(h−1)","2^(h−1) + 1"],"a":0},"22101":{"t":"Cây nhị phân có Inorder <b>A B C D E F G<\/b> và Postorder <b>B D C A F G E<\/b>. Nhánh phải của gốc có mấy nút?"},"22114":{"t":"Cây nhị phân có Preorder <b>A B C D E K F G<\/b> và Inorder <b>B C A D K E F G<\/b>. Postorder là gì?"},"22130":{"t":"Preorder và Postorder của một cây nhị phân <b>ngược hẳn nhau<\/b>, ví dụ A B C D và D C B A. Câu nào đúng nhất?","q":"Preorder và Postorder của một cây nhị phân <b>ngược hẳn nhau<\/b>, ví dụ A B C D và D C B A. Câu nào đúng nhất?","o":["Không nút nào có con trái","Không nút nào có con phải","Chiều cao đúng bằng số nút","Cây rỗng hoặc chỉ có một nút"],"a":2},"22142":{"t":"Tự luận. Điền (a), (b), (c) để hàm trả về <b>chiều cao<\/b> cây. Viết ra giấy rồi so.","q":"Tự luận. Điền (a), (b), (c) để hàm trả về <b>chiều cao<\/b> cây. Viết ra giấy rồi so.<pre class=\"cq\">int height(BinNode&lt;E&gt;* pRoot) {\n  if (<b class=\"hole\">&nbsp;a&nbsp;<\/b>) <b class=\"hole\">&nbsp;b&nbsp;<\/b>;\n  return <b class=\"hole\">&nbsp;c&nbsp;<\/b>;\n}<\/pre>","o":["Viết được rồi","Chưa viết được"],"a":0},"22143":{"t":"Tự luận. Điền (a), (b), (c) để kiểm tra cây có phải <b>BST<\/b>. pLeft là cận dưới, pRight là cận trên.","q":"Tự luận. Điền (a), (b), (c) để kiểm tra cây có phải <b>BST<\/b>. pLeft là cận dưới, pRight là cận trên.<pre class=\"cq\">bool checkBST(BinNode&lt;E&gt;* pRoot, BinNode&lt;E&gt;* pLeft = nullptr,\n              BinNode&lt;E&gt;* pRight = nullptr) {\n  if (!pRoot) return true;\n  if (pLeft &amp;&amp; <b class=\"hole\">&nbsp;a&nbsp;<\/b>) return false;\n  if (pRight &amp;&amp; <b class=\"hole\">&nbsp;b&nbsp;<\/b>) return false;\n  return <b class=\"hole\">&nbsp;c&nbsp;<\/b>;\n}<\/pre>","o":["Viết được rồi","Chưa viết được"],"a":0},"20118":{"t":"Tự luận 2 điểm. Cây BST cất các điểm (x, y), khóa so sánh là <b>khoảng cách tới gốc tọa độ O<\/b>. Bằng nhau thì sang phải. Viết hai hàm đó ra giấy (được viết thêm hàm phụ).","q":"Tự luận 2 điểm. Cây BST cất các điểm (x, y), khóa so sánh là <b>khoảng cách tới gốc tọa độ O<\/b>. Bằng nhau thì sang phải.<pre class=\"cq\">class Point { public: double x, y; Point *left, *right; };\nclass Space { Point* root; public:\n  void add(double x, double y);\n  vector&lt;Point&gt; inAnnulus(double r, double R); // r &lt; khoảng cách &lt; R\n};<\/pre>Viết hai hàm đó ra giấy (được viết thêm hàm phụ).","o":["Viết được rồi","Chưa viết được"],"a":0},"21105":{"t":"Viết hàm <code>int foo(Node* root)<\/code> đếm số nút có <b>đúng hai con<\/b>. (Đề gốc cho kéo thả từng mảnh code.)","q":"Viết hàm <code>int foo(Node* root)<\/code> đếm số nút có <b>đúng hai con<\/b>. (Đề gốc cho kéo thả từng mảnh code.)","o":["Viết được rồi","Chưa viết được"],"a":0},"21109":{"t":"Có mấy câu đúng?<br>1. Mọi nút trong cây đều có bậc vào bằng 1.<br>2. Trong cây nhị phân, một nút có thể có ít hơn 2 con.<br>3. Mọi nút, trừ nút lá, có bậc ra từ 1 trở lên.<br>4. Cây nhị phân cao 4 thì có 15 nút.","q":"Có mấy câu đúng?<br>1. Mọi nút trong cây đều có bậc vào bằng 1.<br>2. Trong cây nhị phân, một nút có thể có ít hơn 2 con.<br>3. Mọi nút, trừ nút lá, có bậc ra từ 1 trở lên.<br>4. Cây nhị phân cao 4 thì có 15 nút.","o":["2","0","3","1"],"a":0},"21113":{"t":"Chèn lần lượt <b>91, 3, 62, 14, 44, 20, 58, 42, 17, 59, 76, 94<\/b> vào BST rỗng. Cây cao bao nhiêu (cây 1 nút cao 1)?"},"21116":{"t":"Cây nhị phân có Postorder <b>32, 38, 42, 40, 34, 25<\/b> và Inorder <b>32, 25, 38, 34, 42, 40<\/b>. Tổng các nút ở mức 0 và mức 1?"},"21120":{"t":"BST có Postorder <b>28, 30, 29, 33, 35, 34, 31<\/b>. Tổng các <b>nút lá<\/b>?"},"21123":{"t":"Cây nhị phân cao <b>5<\/b> (cây 1 nút cao 1) có N nút, A ≤ N ≤ B. <b>B<\/b> bằng bao nhiêu?","q":"Cây nhị phân cao <b>5<\/b> (cây 1 nút cao 1) có N nút, A ≤ N ≤ B. <b>B<\/b> bằng bao nhiêu?","o":["31"],"a":0},"21126":{"t":"Tự luận 5 điểm. Cây biểu thức gọi là <b>đối xứng<\/b> nếu hai nhánh giống hệt nhau và bản thân từng nhánh cũng đối xứng. (1+1)*(1+1) đối xứng, (1+2)*(2+1) thì không. Viết hàm đó, được thêm hàm phụ.","q":"Tự luận 5 điểm. Cây biểu thức gọi là <b>đối xứng<\/b> nếu hai nhánh giống hệt nhau và bản thân từng nhánh cũng đối xứng. (1+1)*(1+1) đối xứng, (1+2)*(2+1) thì không.<pre class=\"cq\">class Node { public: string value; Node *left, *right; };\nbool ExpTree::isSymmetric();<\/pre>Viết hàm đó, được thêm hàm phụ.","o":["Viết được rồi","Chưa viết được"],"a":0},"23103":{"t":"Bảy số chuyển thành <b>min-heap<\/b> được mảng <b>[x6, x4, x2, x3, x1, x5, x0]<\/b>. Thứ tự tăng dần nào <b>có thể<\/b> xảy ra?"},"23112":{"t":"Max-heap <b>[90, 73, 41, 25, 36, 17, 1, 2, 3, 19, 26, 7]<\/b>. Xóa số <b>36<\/b> thì mảng thành gì?"},"23115":{"t":"Dựng <b>max-heap<\/b> kiểu O(N) (từ nút trong cuối cùng đi lên) cho mảng <b>[1, 3, 5, 4, 6, 11, 10, 8, 7, 13, 15]<\/b>. Sau <b>hai bước<\/b> đầu, mảng là gì?"},"23116":{"t":"Mảng nào <b>KHÔNG<\/b> phải max-heap?"},"23121":{"t":"Chèn <b>từng số một<\/b> của dãy <b>[10, 7, 11, 5, 4, 13, 1, 2]<\/b> vào <b>min-heap<\/b> rỗng. Mảng cuối:"},"23123":{"t":"Min-heap <b>[1, 2, 6, 4, 7, 13, 11, 10]<\/b>. Chèn <b>3<\/b> thì mảng thành:"},"23124":{"t":"Câu nào đúng về <b>heap<\/b> cao h?","q":"Câu nào đúng về <b>heap<\/b> cao h?","o":["Khóa lớn nhất luôn ở gốc","Lá chỉ nằm ở tầng cuối","Heap là cây complete","Cả ba câu đều đúng"],"a":2},"23146":{"t":"Độ phức tạp của <b>heapify một nút<\/b> và của <b>dựng cả heap kiểu bottom-up<\/b> lần lượt là:","q":"Độ phức tạp của <b>heapify một nút<\/b> và của <b>dựng cả heap kiểu bottom-up<\/b> lần lượt là:","o":["O(log₂n) và O(n)","O(n) và O(log₂n)","O(n) và O(n)","O(log₂n) và O(log₂n)","Tất cả đều sai"],"a":0},"23148":{"t":"Hàm kiểm tra mảng có phải min-heap. <b>Code1<\/b> là gì?","q":"Hàm kiểm tra mảng có phải min-heap. <b>Code1<\/b> là gì?<pre class=\"cq\">bool isMinHeap() {\n  for (int i = heap_size / 2 - 1; i &gt;= 0; i--) {\n    if (<b class=\"hole\">&nbsp;Code1&nbsp;<\/b>) return false;\n    if (<b class=\"hole\">&nbsp;Code2&nbsp;<\/b>) {\n      if (harr[i] &gt; harr[2 * i + 2]) return false;\n    }\n  }\n  return true;\n}<\/pre>","o":["harr[i] < harr[2 * i + 1]","harr[i] > harr[2 * i + 2]","harr[i] < harr[2 * i + 2]","harr[i] > harr[2 * i + 1]","Tất cả đều sai"],"a":3},"23149":{"t":"Cũng hàm đó. <b>Code2<\/b> là gì?","q":"Cũng hàm đó. <b>Code2<\/b> là gì?<pre class=\"cq\">bool isMinHeap() {\n  for (int i = heap_size / 2 - 1; i &gt;= 0; i--) {\n    if (<b class=\"hole\">&nbsp;Code1&nbsp;<\/b>) return false;\n    if (<b class=\"hole\">&nbsp;Code2&nbsp;<\/b>) {\n      if (harr[i] &gt; harr[2 * i + 2]) return false;\n    }\n  }\n  return true;\n}<\/pre>","o":["2*i + 1 < heap_size","2*i + 2 < heap_size","2*i + 2 <= heap_size","2*i + 1 == heap_size","Tất cả đều sai"],"a":1},"22106":{"t":"Mảng nào là <b>min-heap<\/b>?"},"22110":{"t":"Mảng A là <b>max-heap<\/b>, gốc ở ô 0, các số khác nhau. Biểu thức nào luôn đúng (các ô đều có thật)?","q":"Mảng A là <b>max-heap<\/b>, gốc ở ô 0, các số khác nhau. Biểu thức nào luôn đúng (các ô đều có thật)?","o":["A[i] > A[2i + 1]","A[i] < A[2i + 2]","A[i] > A[2i]","A[i] < A[2i − 1]"],"a":0},"22118":{"t":"Min-heap <b>1, 4, 7, 8, 10, 12, 13<\/b>. Lấy một số ra khỏi heap thì mảng còn lại là:"},"22129":{"t":"Độ phức tạp của thao tác <b>ReHeapUp<\/b>?","q":"Độ phức tạp của thao tác <b>ReHeapUp<\/b>?","o":["O(log n)","O(n)","O(n log n)","O(1)"],"a":0},"22134":{"t":"Trường hợp <b>tốt nhất<\/b>, Heapsort tốn bao nhiêu?","q":"Trường hợp <b>tốt nhất<\/b>, Heapsort tốn bao nhiêu?","o":["O(n log n)","O(log n)","O(n)","O(n²)"],"a":0},"22145":{"t":"Max-heap <b>[29, 20, 10, 15, 18, 9, 5, 13, 2, 4, 15]<\/b>. Rút lần lượt từ đỉnh, nhiều số nhất có thể mà tổng <b>không vượt 70<\/b>. Viết <b>mảng heap còn lại<\/b>."},"20105":{"t":"Cây nào có <b>mục đích dùng khác<\/b> ba cây còn lại?","q":"Cây nào có <b>mục đích dùng khác<\/b> ba cây còn lại?","o":["BST","Heap","AVL","B-Tree"],"a":1},"20107":{"t":"Chèn lần lượt <b>5, 10, 8, 3, 2, 14, 12, 13<\/b> vào max-heap rỗng. <b>Chiều cao<\/b> cây và <b>nút trong nhỏ nhất<\/b> (không tính gốc, không tính lá) là:"},"20108":{"t":"Max-heap <b>[14, 13, 12, 5, 2, 8, 10, 3]<\/b>. Chèn thêm số nào thì phải đổi chỗ <b>nhiều lần nhất<\/b>?"},"20109":{"t":"Max-heap <b>[14, 13, 12, 5, 2, 8, 10, 3]<\/b>. Lấy số lớn nhất ra, mảng còn lại:"},"20116":{"t":"Max-heap <b>[50, 41, 31, 36, 39, 30, 26, 34, 23, 25, 36]<\/b>. Rút từ đỉnh nhiều số nhất mà tổng <b>không vượt 130<\/b>. Viết <b>mảng heap còn lại<\/b>."},"20119":{"t":"Tự luận 0,5 điểm. Đã có sẵn <code>reHeapDown(arr, i, n)<\/code> và <code>reHeapUp<\/code>. Viết hàm <b>dựng heap O(N)<\/b>.","q":"Tự luận 0,5 điểm. Đã có sẵn <code>reHeapDown(arr, i, n)<\/code> và <code>reHeapUp<\/code>. Viết hàm <b>dựng heap O(N)<\/b>.","o":["Viết được rồi","Chưa viết được"],"a":0},"21102":{"t":"Cây nào là <b>max-heap<\/b>? (Đề gốc vẽ hình, đây là dạng ngoặc: gốc(trái, phải), N là trống.)"},"21124":{"t":"Max-heap trong hình. Chèn thêm số nào thì phải đổi chỗ <b>nhiều nhất<\/b>?"},"23101":{"t":"Đồ thị đơn có <b>20 đỉnh<\/b> và <b>8 đảo<\/b> (thành phần liên thông). Xóa một đỉnh thì số đảo còn lại nằm trong đoạn nào?","q":"Đồ thị đơn có <b>20 đỉnh<\/b> và <b>8 đảo<\/b> (thành phần liên thông). Xóa một đỉnh thì số đảo còn lại nằm trong đoạn nào?","o":["8 đến 20","8 đến 19","7 đến 19","7 đến 20","Tất cả đều sai"],"a":2},"23118":{"t":"Đồ thị <b>có hướng<\/b>, ma trận kề ở dưới (hàng trỏ tới cột). Đi <b>BFS<\/b> từ A tìm F thì ghé qua những đỉnh nào?"},"23133":{"t":"Cài DFS thì dùng cấu trúc dữ liệu nào?","q":"Cài DFS thì dùng cấu trúc dữ liệu nào?","o":["Queue","Stack","Heap","Danh sách liên kết"],"a":1},"23135":{"t":"Duyệt đồ thị theo <b>chiều rộng<\/b> thì dùng cấu trúc nào?","q":"Duyệt đồ thị theo <b>chiều rộng<\/b> thì dùng cấu trúc nào?","o":["List","Queue","Stack","Cách khác"],"a":1},"23144":{"t":"Ma trận kề ở dưới. Xuất đồ thị theo <b>DFS<\/b> bắt đầu từ A, ưu tiên thứ tự chữ cái."},"23152":{"t":"Dijkstra dùng ma trận trọng số. <b>Code1<\/b> là gì?","q":"Dijkstra dùng ma trận trọng số. <b>Code1<\/b> là gì?<pre class=\"cq\">void dijkstra(int src) {\n  int dist[nover];  bool sptSet[nover];\n  for (int i = 0; i &lt; nover; i++) dist[i] = INT_MAX, sptSet[i] = false;\n  dist[src] = 0;\n  for (int count = 0; count &lt; <b class=\"hole\">&nbsp;Code1&nbsp;<\/b>; count++) {\n    int u = minDistance(dist, sptSet);  // đỉnh chưa chốt, dist nhỏ nhất\n    <b class=\"hole\">&nbsp;Code2&nbsp;<\/b> = true;\n    for (int v = 0; v &lt; nover; v++)\n      if (!sptSet[v] &amp;&amp; dist[u] != INT_MAX &amp;&amp; <b class=\"hole\">&nbsp;Code3&nbsp;<\/b>)\n        dist[v] = <b class=\"hole\">&nbsp;Code4&nbsp;<\/b>;\n  }\n}  // wm[u][v]: trọng số cạnh u-v<\/pre>","o":["nover","nover - 1","src","src - 1"],"a":1},"23153":{"t":"Cũng hàm Dijkstra đó. <b>Code2<\/b> là gì?","q":"Cũng hàm Dijkstra đó. <b>Code2<\/b> là gì?<pre class=\"cq\">void dijkstra(int src) {\n  int dist[nover];  bool sptSet[nover];\n  for (int i = 0; i &lt; nover; i++) dist[i] = INT_MAX, sptSet[i] = false;\n  dist[src] = 0;\n  for (int count = 0; count &lt; <b class=\"hole\">&nbsp;Code1&nbsp;<\/b>; count++) {\n    int u = minDistance(dist, sptSet);  // đỉnh chưa chốt, dist nhỏ nhất\n    <b class=\"hole\">&nbsp;Code2&nbsp;<\/b> = true;\n    for (int v = 0; v &lt; nover; v++)\n      if (!sptSet[v] &amp;&amp; dist[u] != INT_MAX &amp;&amp; <b class=\"hole\">&nbsp;Code3&nbsp;<\/b>)\n        dist[v] = <b class=\"hole\">&nbsp;Code4&nbsp;<\/b>;\n  }\n}  // wm[u][v]: trọng số cạnh u-v<\/pre>","o":["sptSet[u]","sptSet[src]","sptSet[count]","sptSet[nover]"],"a":0},"23154":{"t":"Cũng hàm Dijkstra đó. <b>Code3<\/b> là gì?","q":"Cũng hàm Dijkstra đó. <b>Code3<\/b> là gì?<pre class=\"cq\">void dijkstra(int src) {\n  int dist[nover];  bool sptSet[nover];\n  for (int i = 0; i &lt; nover; i++) dist[i] = INT_MAX, sptSet[i] = false;\n  dist[src] = 0;\n  for (int count = 0; count &lt; <b class=\"hole\">&nbsp;Code1&nbsp;<\/b>; count++) {\n    int u = minDistance(dist, sptSet);  // đỉnh chưa chốt, dist nhỏ nhất\n    <b class=\"hole\">&nbsp;Code2&nbsp;<\/b> = true;\n    for (int v = 0; v &lt; nover; v++)\n      if (!sptSet[v] &amp;&amp; dist[u] != INT_MAX &amp;&amp; <b class=\"hole\">&nbsp;Code3&nbsp;<\/b>)\n        dist[v] = <b class=\"hole\">&nbsp;Code4&nbsp;<\/b>;\n  }\n}  // wm[u][v]: trọng số cạnh u-v<\/pre>","o":["wm[u][v] < dist[v]","dist[v] + wm[u][v] < dist[u]","wm[u][v] < dist[u]","dist[u] + wm[u][v] < dist[v]"],"a":3},"23155":{"t":"Cũng hàm Dijkstra đó. <b>Code4<\/b> là gì?","q":"Cũng hàm Dijkstra đó. <b>Code4<\/b> là gì?<pre class=\"cq\">void dijkstra(int src) {\n  int dist[nover];  bool sptSet[nover];\n  for (int i = 0; i &lt; nover; i++) dist[i] = INT_MAX, sptSet[i] = false;\n  dist[src] = 0;\n  for (int count = 0; count &lt; <b class=\"hole\">&nbsp;Code1&nbsp;<\/b>; count++) {\n    int u = minDistance(dist, sptSet);  // đỉnh chưa chốt, dist nhỏ nhất\n    <b class=\"hole\">&nbsp;Code2&nbsp;<\/b> = true;\n    for (int v = 0; v &lt; nover; v++)\n      if (!sptSet[v] &amp;&amp; dist[u] != INT_MAX &amp;&amp; <b class=\"hole\">&nbsp;Code3&nbsp;<\/b>)\n        dist[v] = <b class=\"hole\">&nbsp;Code4&nbsp;<\/b>;\n  }\n}  // wm[u][v]: trọng số cạnh u-v<\/pre>","o":["dist[u]","wm[u][v]","dist[u] + wm[u][v]","dist[v] + wm[u][v]"],"a":2},"23156":{"t":"Hàm <code>minDistance<\/code> cứ mỗi vòng lại lấy ra đỉnh có dist nhỏ nhất rồi bỏ nó khỏi danh sách. Dùng cấu trúc nào cho nhanh nhất?","q":"Hàm <code>minDistance<\/code> cứ mỗi vòng lại lấy ra đỉnh có dist nhỏ nhất rồi bỏ nó khỏi danh sách. Dùng cấu trúc nào cho nhanh nhất?","o":["Heap","Stack","Danh sách liên kết đơn","AVL"],"a":0},"22133":{"t":"Đi <b>DFS<\/b> từ A để tìm F, ưu tiên chữ cái nhỏ trước. Tính cả F thì ghé bao nhiêu đỉnh?"},"22137":{"t":"Cặp nào phải ghé <b>nhiều đỉnh nhất<\/b> mới tới nơi (ưu tiên chữ cái nhỏ trước)?"},"20101":{"t":"Ma trận kề của đồ thị có hướng (hàng trỏ tới cột). Dãy nào là <b>thứ tự topo<\/b>?"},"20104":{"t":"Tổng trọng số của <b>cây khung nhỏ nhất<\/b>?"},"21101":{"t":"Dãy nào là <b>thứ tự topo<\/b> của đồ thị?"},"21103":{"t":"Duyệt <b>BFS<\/b> bắt đầu từ <b>g<\/b>, đỉnh kề vào queue theo thứ tự abc. Viết thứ tự ghé."},"21114":{"t":"Cây trong hình, gốc X. Viết lần lượt ba số: <b>bậc<\/b> của Q, <b>bậc ngoài<\/b> (outdegree) của Q, <b>mức lớn nhất<\/b> của cây (gốc mức 0)."},"21122":{"t":"<b>Kruskal<\/b>: cạnh cùng trọng số thì lấy cạnh có tổng hai đỉnh nhỏ hơn trước. Tổng trọng số của cạnh được chọn thứ <b>1, 5 và 6<\/b>?"},"23114":{"t":"Bảng băm 19 ô, h(k) = k % 19. Chèn lần lượt từng dãy vào bảng rỗng, dãy nào <b>ít đụng nhất<\/b>?"},"23119":{"t":"Dùng địa chỉ mở, hàm dò nào <b>tốt nhất<\/b> để né đụng độ? (k: khóa, p: lần dò, M: cỡ bảng)","q":"Dùng địa chỉ mở, hàm dò nào <b>tốt nhất<\/b> để né đụng độ? (k: khóa, p: lần dò, M: cỡ bảng)","o":["(a*k + b*p) % M, với a, b nguyên tố","h1(k) + p*h2(k)","(h1(k) + p*h2(k)) % M","rot(k, p) % M","Tất cả đều sai"],"a":2},"23129":{"t":"h(k) = rot(k, 2) % 107, rot(k, 2) là quay sang trái 2 chữ số. In ra gì với các khóa <b>1026, 1023, 1022, 1025, 1001<\/b>?","q":"h(k) = rot(k, 2) % 107, rot(k, 2) là quay sang trái 2 chữ số. In ra gì với các khóa <b>1026, 1023, 1022, 1025, 1001<\/b>?","o":["26 23 22 25 11","42 63 70 49 3","61 31 21 51 10","610 310 210 510 011","Tất cả đều sai"],"a":1},"23131":{"t":"Câu nào đúng?","q":"Câu nào đúng?","o":["BST luôn tìm kiếm được trong O(log₂N)","Heap cho tìm kiếm trong O(log₂N)","Bảng băm cho tìm kiếm trong O(1)","Cả ba đều đúng","Cả ba đều sai"],"a":2},"23158":{"t":"Khóa là một chuỗi. Giá trị băm = tổng của (ký tự hiện tại <b>nhân<\/b> phần dư khi chia 7 của ký tự ngay sau nó), rồi lấy phần dư cho M. Hàm <code>h2<\/code> nào đúng?","q":"Khóa là một chuỗi. Giá trị băm = tổng của (ký tự hiện tại <b>nhân<\/b> phần dư khi chia 7 của ký tự ngay sau nó), rồi lấy phần dư cho M. Hàm <code>h2<\/code> nào đúng?<pre class=\"cq\">I.  int acc = 0; for (char c : str) acc += c;  return acc % M;\nII. for (char c : str) c += c;  return c % M;<\/pre>","o":["I","II","Cả hai đều sai","Cả hai đều đúng"],"a":2},"22102":{"t":"Bảng băm 11 ô, h(k) = k mod 11. Đụng thì dò theo <b>p(k, i) = h(k) + 2·i + 1<\/b>, i = 0, 1, 2… Chèn lần lượt <b>5, 7, 12, 25, 36, 58<\/b>. Số <b>58<\/b> nằm ở ô nào?"},"22108":{"t":"Câu nào đúng về <b>dò bậc hai<\/b> (quadratic probing)?","q":"Câu nào đúng về <b>dò bậc hai<\/b> (quadratic probing)?","o":["Là một cách làm hàm băm","Có thể gây gom cụm bậc 1 (primary)","Có thể gây gom cụm bậc 2 (secondary)","Gây cả gom cụm tuyến tính lẫn bậc 2"],"a":2},"22136":{"t":"<b>Đụng độ<\/b> trong bảng băm là gì?","q":"<b>Đụng độ<\/b> trong bảng băm là gì?","o":["Hai khóa khác nhau ra hai giá trị băm khác nhau","Hai khóa giống nhau ra hai giá trị băm khác nhau","Hai khóa giống nhau ra cùng một giá trị băm","Hai khóa khác nhau ra cùng một giá trị băm"],"a":3},"20103":{"t":"h(k) = k mod 13. Bộ số nào <b>đụng nhiều nhất<\/b>?"},"20111":{"t":"Bảng băm 11 ô, h(k) = k mod 11, dò <b>hp(k, i) = (h(k) + i + 3i²) mod 11<\/b>. Chèn lần lượt <b>10, 22, 31, 4, 15, 28, 17, 88, 59<\/b>. Câu nào đúng?"},"20117":{"t":"Bảng băm 16 ô, h(k) = (3k + 1) mod 16, dò tuyến tính. Chèn lần lượt <b>8, 12, 40, 13, 88, 45, 29, 20, 23, 77<\/b>. Viết <b>cả bảng<\/b> từ ô 0 tới ô 15, ô nào không có số thì bấm “trống”."},"21107":{"t":"Bảng băm 11 ô, h′(k) = k mod 11, dò <b>h(k, i) = (h′(k) + 2i²) mod 11<\/b>. Chèn lần lượt <b>38, 35, 28, 45, 94, 71, 40, 80<\/b>. Tổng <b>5 ô có số nằm cuối bảng<\/b>?"},"21110":{"t":"Bảng băm 19 ô, băm kép: h₁(k) = k mod 19, h₂(k) = 1 + (k mod 17). Chèn lần lượt <b>78, 56, 25, 19, 38, 57, 76, 34, 53, 72<\/b>. Tổng <b>5 ô có số đầu tiên<\/b> của bảng?"},"21111":{"t":"Bảng băm 10 ô, h(k) = k mod 10, <b>nối chuỗi<\/b>. Chèn <b>12, 18, 13, 2, 3, 23, 5, 15<\/b>. Ô nào có chuỗi dài nhất (đánh số từ 0)?"},"21121":{"t":"Bảng băm 11 ô, h(k, i) = (k mod 11 + i) mod 11. Chèn lần lượt <b>64, 95, 61, 20, 31, 13, 86, 83<\/b>. Tổng các khóa từ ô <b>6<\/b> đến ô <b>10<\/b>?"},"23120":{"t":"Cơ sở dữ liệu có <b>rất nhiều bản ghi<\/b>, mỗi bản ghi lại có nhiều khóa khác nhau. Cách nào hợp để tìm nhanh, thời gian thực?","q":"Cơ sở dữ liệu có <b>rất nhiều bản ghi<\/b>, mỗi bản ghi lại có nhiều khóa khác nhau. Cách nào hợp để tìm nhanh, thời gian thực?","o":["Nhiều cây AVL hoặc Red-Black","Nhiều cây B-Tree hoặc biến thể của nó","Băm với khóa là tổ hợp các khóa","Cây k-D","Tất cả đều sai"],"a":1},"23122":{"t":"Điểm yếu của cây <b>Splay<\/b> là gì?","q":"Điểm yếu của cây <b>Splay<\/b> là gì?","o":["Thao tác splay khó cài","Không có điểm yếu đáng kể","Splay thừa khi chỉ đọc một nút","Cây có thể cao tới n khi truy xuất các số theo thứ tự tăng dần"],"a":3},"23127":{"t":"Cây <b>Splay<\/b> trong hình, xóa <b>3<\/b> theo kiểu <b>bottom-up<\/b>. Preorder của cây sau khi xóa? (Đề gốc vẽ bốn cây.)"},"23140":{"t":"Chèn lần lượt <b>50, 40, 70, 55, 45, 43, 56, 58<\/b> vào B-Tree bậc 3 rỗng. Có mấy nút chứa <b>nhiều hơn 1 khóa<\/b>?"},"23142":{"t":"Có rất nhiều điểm trong không gian 3 chiều (x, y, z). Dùng gì là hợp nhất?","q":"Có rất nhiều điểm trong không gian 3 chiều (x, y, z). Dùng gì là hợp nhất?","o":["BST cân bằng, khóa là x*y*z","B-Tree, khóa là x*y*z","Bảng băm chia theo ô","Cây k-D với k = 3"],"a":3},"22104":{"t":"Dựng B-Tree bậc 3 từ <b>18, 4, 2, 46, 48, 29, 30<\/b>. Chèn thêm các khóa nào vào cây đó thì có <b>tách nút<\/b>?"},"22107":{"t":"Câu nào <b>KHÔNG<\/b> đúng về B-Tree bậc m?","q":"Câu nào <b>KHÔNG<\/b> đúng về B-Tree bậc m?","o":["Gốc có nhiều nhất m cây con","Mọi lá nằm cùng một mức","Khóa trong nút gốc xếp theo thứ tự","Nút trong có ít nhất m/2 + 1 con (m chẵn) hoặc m/2 − 1 con (m lẻ)"],"a":3},"22124":{"t":"B-Tree bậc <b>4<\/b>, cao <b>4<\/b> (cây 1 nút cao 1), chứa tối đa bao nhiêu khóa?","q":"B-Tree bậc <b>4<\/b>, cao <b>4<\/b> (cây 1 nút cao 1), chứa tối đa bao nhiêu khóa?","o":["255","160","127","64"],"a":0},"22128":{"t":"Câu nào đúng về B-Tree bậc m?<br>i) Nút nào cũng có ít nhất 2 cây con khác rỗng.<br>ii) Mỗi nút có nhiều nhất m − 1 khóa.<br>iii) Mọi lá nằm cùng một mức.","q":"Câu nào đúng về B-Tree bậc m?<br>i) Nút nào cũng có ít nhất 2 cây con khác rỗng.<br>ii) Mỗi nút có nhiều nhất m − 1 khóa.<br>iii) Mọi lá nằm cùng một mức.","o":["Chỉ i và iii","Chỉ i và ii","Chỉ ii và iii","Cả ba"],"a":2},"22144":{"t":"Chèn lần lượt <b>3, 7, 9, 23, 45, 1, 5, 14, 25, 24, 13, 11, 8, 19, 4, 31, 35, 56<\/b> vào B-Tree bậc <b>5<\/b> rỗng. Có mấy nút có <b>tổng khóa<\/b> trong khoảng [10, 30]?"},"22147":{"t":"B-Tree bậc 3 trong hình. Chèn lần lượt <b>72, 41, 39<\/b>. <b>Con trái của gốc<\/b> lúc này chứa những khóa nào?"},"20102":{"t":"Thao tác <b>splay<\/b> là gì?","q":"Thao tác <b>splay<\/b> là gì?","o":["Đưa một nút lên làm gốc","Đưa một nút cha xuống làm con","Đưa gốc xuống làm lá","Xóa một lá khỏi cây"],"a":0},"20110":{"t":"Chèn lần lượt <b>7, 15, 6, 16, 9, 11, 4<\/b> vào cây <b>Splay<\/b> rỗng. Cây cao bao nhiêu (cây 1 nút cao 1)?"},"20115":{"t":"Chèn lần lượt <b>3, 7, 9, 23, 45, 1, 5, 14, 25, 24, 13, 11, 8, 19, 4, 31, 35, 56<\/b> vào B-Tree bậc <b>5<\/b> rỗng. Có mấy nút có <b>tổng khóa<\/b> trong khoảng [40, 60]?"},"21115":{"t":"Chèn lần lượt <b>46, 99, 25, 60, 48, 15, 92, 57, 93, 45<\/b> vào B-Tree bậc 3 rỗng. Cây cao bao nhiêu?"},"21117":{"t":"B-Tree bậc <b>5<\/b> trong hình. Xóa <b>57<\/b>. Nút <b>cha<\/b> của nút chứa 84 có những khóa nào?"},"21125":{"t":"Cây Splay <b>30(29,31(N,32(N,35)))<\/b>. Chèn <b>37<\/b> rồi <b>33<\/b>. Ở <b>mức 2<\/b> (gốc là mức 0) có mấy nút?"}};
+// Trang học vẹt: ?v=<mã> học một câu · ?ban=<số cặp> bắn nhanh · ?bat=<số câu> nhìn đề bật câu · ?doc đọc cả 40 câu · ?khoanh mẹo khoanh. Không có gì thì mở câu chưa thuộc kế tiếp.
+const $ = s => document.querySelector(s), LE = parent === window, ts = new URLSearchParams(location.search), IT = matchMedia('(prefers-reduced-motion:reduce)').matches;
+if (LE) document.body.classList.add('le');
+// tiến độ: {mã: {x: 1 thuộc, s: số lần bấm sai lần gần nhất}, _b: {câu bắn nhanh: số lần đúng liền}}
+const KHOA = 'dsa_vet', doc = () => { try { return JSON.parse(localStorage.getItem(KHOA)) || {}; } catch { return {}; } }, sua = f => { const D = doc(); f(D); try { localStorage.setItem(KHOA, JSON.stringify(D)); } catch {} };
+const dong = lam => LE ? location.href = '../#vet' : parent.postMessage({ dsa: 'dong', lam: typeof lam === 'string' ? lam : undefined }, '*');
+const R = Math.random, tron = a => VM.tron(a, R), to = s => s.replace(/\*([^*]+)\*/g, (_, x) => `<mark>${x.length < 10 ? x.replace(/ /g, '\u00a0') : x}</mark>`), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), tenDe = n => `HK${Math.floor(n / 100)} câu ${n % 100}`;
+const thay = v => `<p class="thay">Đề có chữ ${v.thay.map(t => `<b>${t}</b>`).join('')}</p>`;
+
+$('#dau').innerHTML = '<a role="button" tabindex="0" aria-label="Đóng">✕</a><div id="vach"></div>'; $('#dau a').onclick = () => dong();
+const vach = a => $('#vach').innerHTML = a.map(c => `<i class="${c}"></i>`).join('');
+const chan = (...n) => { $('#chan').innerHTML = n.map(([t, , phu], i) => `<button class="nut ${phu ? 'phu' : ''}" data-i="${i}">${t}</button>`).join(''); $('#chan').onclick = e => { const b = e.target.closest('[data-i]'); if (b) n[+b.dataset.i][1](); }; };
+let lap = 0; const than = (h, c = '') => { clearTimeout(lap); const t = $('#than'); t.className = c; t.innerHTML = h; t.scrollTop = 0; return t; };
+const khung = '<div class="hinh"><svg role="img" aria-label="Hình minh họa"></svg></div>', san = () => HV.san($('.hinh svg'));
+// hình tự chạy lặp lại, cảnh cuối dừng lâu hơn
+const chay = (v, cuoiTruoc) => { const S = san(), F = v.hinh; let i = cuoiTruoc ? F.length - 1 : 0; S.ve(F[i], 1); const buoc = () => { i = (i + 1) % F.length; S.ve(F[i], IT); lap = setTimeout(buoc, i === F.length - 1 ? 2700 : 1500); }; lap = setTimeout(buoc, i ? 3200 : 1300); };
+
+const chuTho = t => t.replace(/<[^>]+>|&\w+;/g, ''), cuoi = t => /^(tất cả|cả ba|cả hai|cả bốn|không câu|các đáp án|cách khác|không xác định|đứng yên|lùi$|không ai)/i.test(chuTho(t));
+const kieu = o => { const d = Math.max(...o.map(t => chuTho(t).length)); return o.some(t => t.includes('<pre')) ? '' : o.length === 2 && d <= 18 ? 'hai' : o.length === 3 && d <= 11 ? 'o3' : o.length === 4 && d <= 7 ? 'o4' : o.length === 4 && d <= 15 ? 'hai' : o.every(t => /^[\d\s,]+$/.test(t)) ? 'so' : ''; };
+const nutPa = (o, I = o.map((_, i) => i)) => `<div class="pa ${kieu(o)}">${I.map(i => `<button data-i="${i}">${o[i]}</button>`).join('')}</div>`;
+const bam = f => { $('.pa').onclick = e => { const b = e.target.closest('[data-i]'); if (b && !b.disabled) f(+b.dataset.i, b); }; };
+// tô đúng sai rồi khóa, phương án khác mờ đi
+const khoa = (a, i) => document.querySelectorAll('.pa button').forEach(b => { const k = +b.dataset.i; b.disabled = true; b.className = k === a ? 'r' : k === i ? 'x' : 'mo'; });
+
+// ---------- học một câu vẹt ----------
+function hoc(v, so = 0) {
+  document.title = v.doc.replace(/\*/g, ''); const viec = []; let k = 0, sai = 0, kq = [];
+  const bai = v.ap && v.ap[Math.min(so, v.ap.length - 1)](R);
+  if (!so) viec.push(mo); if (bai) bai.canh.forEach((c, i) => viec.push(() => buoc(bai, c, i)));
+  if (!so) { (v.lap || []).forEach(l => viec.push(() => ghep(l))); (v.cau || []).forEach(c => viec.push(() => cau(c))); viec.push(nhac); }
+  const den = () => { vach(viec.map((_, i) => i === k ? 'n' : kq[i] || '')); viec[k](); }, tiep = () => { k++; k < viec.length ? den() : het(); }, cham = ok => { kq[k] = ok ? 'g' : 'x'; if (!ok) sai++; vach(viec.map((_, i) => kq[i] || '')); };
+  function mo() { than(`${thay(v)}${khung}<p class="vet">${to(v.doc)}</p>${v.bay ? `<p class="bay">${to(v.bay)}</p>` : ''}`, 'doi'); chay(v); kq[k] = 'r'; chan([v.ap || v.cau || v.lap ? v.de.length ? 'Áp vào đề thật →' : 'Áp vào bài →' : 'Tiếp →', tiep]); }
+  function buoc(b, c, i) {
+    than(`${b.ma && !so ? `<span class="de">Đề thật ${tenDe(b.ma)}</span>` : ''}<p class="dau2">${b.de}</p>${khung}<p class="loiv">${to(c.say)}</p>${c.ask ? `<p class="hoi">${to(c.ask.hoi)}</p>${nutPa(c.ask.o)}` : ''}`, 'doi' + (c.ask && !/hai|o3|o4/.test(kieu(c.ask.o)) ? ' hep' : '')); const S = san(); S.ve(c.hinh, 1);
+    if (!c.ask) { kq[k] = 'r'; return chan(['Tiếp →', tiep]); } chan();
+    bam(j => { const ok = j === c.ask.a; cham(ok); khoa(c.ask.a, j); S.ve(c.sau.hinh, IT); $('.loiv').innerHTML = to(c.sau.say); $('.hoi').className = 'hoi ' + (ok ? 'ok' : 'nho'); $('.hoi').innerHTML = ok ? 'Đúng' : to(v.doc); chan([i === b.canh.length - 1 ? 'Ra đáp án rồi →' : 'Tiếp →', tiep]); });
+  }
+  function ghep([m, code]) { // điền từng chỗ trống, bấm đúng mới đi tiếp
+    const P = code.split(/«(.*?)»/), L = P.filter((_, i) => i % 2).map(s => VM.tach(s)); let j = 0, loi = 0;
+    const ve = () => { let n = -1; $('.cq').innerHTML = P.map((s, i) => { if (i % 2 === 0) return esc(s); n++; return n < j ? `<b class="lo roi">${esc(L[n][0])}</b>` : `<b class="lo ${n === j ? 'nay' : 'sau'}">?</b>`; }).join(''); };
+    than(`<span class="de">Đề thật ${tenDe(m)}</span><p class="hoi">Điền chỗ trống</p><pre class="cq to"></pre><div id="cho"></div>`); chan();
+    const hoi = () => { ve(); if (j === L.length) { cham(!loi); $('.hoi').textContent = loi ? 'Xong. Chép nó vào tờ A4.' : 'Đúng hết'; $('#cho').innerHTML = ''; return chan(['Tiếp →', tiep]); } const o = L[j], I = tron(o.map((_, i) => i)); $('#cho').innerHTML = nutPa(o.map(esc), I); bam((x, b) => { if (x) { loi++; b.className = 'x'; b.disabled = true; } else { b.className = 'r'; b.disabled = true; setTimeout(() => { j++; hoi(); }, 260); } }); }; hoi();
+  }
+  function cau([m, vi, o0]) {
+    const q = KHOQ[m], o = o0 || q.o, a = o0 ? o0.indexOf(chuTho(q.o[q.a])) : q.a, I = o.every(t => /^[\d\s.,]+$/.test(chuTho(t))) ? o.map((_, i) => i) : [...tron(o.map((_, i) => i).filter(i => !cuoi(o[i]))), ...o.map((_, i) => i).filter(i => cuoi(o[i]))];
+    than(`<span class="de">Đề thật ${tenDe(m)}</span><div class="cau">${q.q}</div>${nutPa(o, I)}`); chan();
+    bam(i => { const ok = i === a; cham(ok); const dai = o[a].includes('<pre'); than(`${khung}<div class="kq ${ok ? 'r' : 'x'}">${ok ? 'Đúng' : 'Đáp án'}${dai ? `: ${o[a]}` : ': ' + o[a]}</div><p class="loiv">${to(vi)}</p><p class="bay">${to(v.doc)}</p>`, 'doi'); chay(v, 1); chan(['Tiếp →', tiep]); });
+  }
+  function nhac() { // che đi, hỏi ngược lại
+    const kia = tron(VET.filter(x => x !== v && x.nhom === v.nhom)).concat(tron(VET.filter(x => x.nhom !== v.nhom))).slice(0, 2), O = tron([v, ...kia]);
+    than(`${thay(v)}<p class="hoi">Đọc câu nào?</p>${nutPa(O.map(x => to(x.doc)))}`); chan(); bam(i => { cham(O[i] === v); khoa(O.indexOf(v), i); chan(['Xong →', tiep]); });
+  }
+  function het() {
+    if (!so) sua(D => D[v.id] = { x: 1, s: sai }); vach(viec.map((_, i) => kq[i])); const D = doc(), ke = VET.slice(VET.indexOf(v) + 1).concat(VET).find(z => z !== v && !(D[z.id] || {}).x), n = v.de.length;
+    than(`<div class="het"><p class="vet">${to(v.doc)}</p>${n ? `<div class="oan">${v.de.map((_, i) => `<i style="animation-delay:${i * 90}ms">✓</i>`).join('')}</div><h1>Ăn được ${n} câu đề thật</h1>` : '<h1>Chưa ra trong 4 đề tao có, nhưng nằm trong phạm vi thi</h1>'}<p>${so ? (sai ? `Sai ${sai} chỗ. Làm thêm một bài nữa.` : 'Không sai chỗ nào.') : ''}</p><div class="pa hai">${v.ap && v.ap.length > 1 ? '<button data-i="0">Số khác, làm lại</button>' : ''}${n && !LE ? `<button data-i="1">Làm ${n > 1 ? n + ' ' : ''}câu đề thật</button>` : ''}</div></div>`);
+    bam(i => i ? dong(v.id) : hoc(v, so + 1)); chan(['Về', () => dong(), 1], ke ? ['Câu vẹt kế →', () => { doiUrl('v=' + ke.id); hoc(ke); }] : ['Bắn nhanh 20 cặp', () => ban(20)]);
+  }
+  den();
+}
+const doiUrl = q => history.replaceState(null, '', '?' + q);
+
+// ---------- bắn nhanh ----------
+function ban(n) {
+  doiUrl('ban=' + n); document.title = 'Bắn nhanh'; const D = doc()._b || {}, chon = tron(BAN).sort((a, b) => (D[a[0]] || 0) - (D[b[0]] || 0)).slice(0, n), hang = tron(chon).map((b, i) => ({ b, i })), kq = hang.map(() => ''), t0 = Date.now(); let chuoi = 0, dau = 0; const tong = hang.length;
+  const cau = () => {
+    const h = hang.shift(); if (!h) return het(); const [hoi, dung, xx, m] = h.b, o = tron([dung, ...xx]); vach(kq.map((c, i) => i === h.i ? 'n' : c));
+    than(`<div class="ban"><h1><span>${hoi}</span></h1><div class="pa">${o.map((t, i) => `<button data-i="${i}">${t}</button>`).join('')}</div><div class="chuoi">${chuoi > 2 ? `${chuoi} câu liền` : m ? 'đã ra ở đề ' + tenDe(m).split(' ')[0] : ''}</div></div>`); chan(); let trat = 0;
+    bam((i, b) => { const ok = o[i] === dung; if (ok) { b.className = 'r'; document.querySelectorAll('.pa button').forEach(x => x.disabled = true); if (!trat) { chuoi++; if (!h.lai) { dau++; kq[h.i] = 'g'; } } sua(D => { const B = D._b = D._b || {}; B[hoi] = trat ? 0 : (B[hoi] || 0) + 1; }); return setTimeout(cau, trat ? 500 : 300); }
+      b.className = 'x'; b.disabled = true; if (!trat) { trat = 1; chuoi = 0; kq[h.i] = 'x'; hang.splice(Math.min(3, hang.length), 0, { ...h, lai: 1 }); } const d = document.querySelector(`.pa [data-i="${o.indexOf(dung)}"]`); d.className = 'r nhay'; $('.chuoi').textContent = 'Bấm vào câu đúng'; });
+  };
+  const het = () => { vach(kq); const s = Math.round((Date.now() - t0) / 1000), con = BAN.filter(b => !((doc()._b || {})[b[0]] > 0)).length; than(`<div class="het"><h1>${dau}/${tong} đúng ngay</h1><p>${s} giây${con ? `, còn ${con} cặp chưa thuộc` : ', thuộc hết 70 cặp rồi'}</p></div>`); chan(['Về', () => dong(), 1], [`Thêm ${n} cặp`, () => ban(n)]); };
+  cau();
+}
+
+// ---------- nhìn đề, bật ra câu vẹt ----------
+const chuThay = v => v.thay.flatMap(t => t.split(/ \/ |, |…/)).map(t => t.trim()).filter(t => t.length > 2 && !/^Code1/.test(t)), reThay = v => new RegExp(chuThay(v).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') || '$^', 'gi');
+const deBat = () => VET.flatMap(v => v.de.filter(d => reThay(v).test(chuTho(KHOQ[d].t))).map(d => [v, d]));
+function bat(n) {
+  doiUrl('bat=' + n); document.title = 'Nhìn đề, bật câu'; const D = doc(), roi = deBat().filter(([v]) => (D[v.id] || {}).x), X = tron(roi.length >= n ? roi : deBat()), ra = [], dem = {}; for (const c of X) if (ra.length < n && (dem[c[0].id] = (dem[c[0].id] || 0) + 1) < 3) ra.push(c); for (const c of X) if (ra.length < n && !ra.includes(c)) ra.push(c); const kq = ra.map(() => ''); let i = 0;
+  const cau = () => {
+    if (i >= ra.length) return het(); const [v, d] = ra[i]; vach(kq.map((c, j) => j === i ? 'n' : c)); const kia = tron(VET.filter(x => x !== v && !v.thay.some(t => x.thay.includes(t)))), gan = kia.filter(x => x.nhom === v.nhom).slice(0, 1), O = tron([v, ...gan, ...kia.filter(x => !gan.includes(x)).slice(0, 2 - gan.length)]);
+    than(`<span class="de">Đề thật ${tenDe(d)}</span><p class="cau" id="debai">${KHOQ[d].t}</p><p class="hoi">Bật ra câu nào?</p>${nutPa(O.map(x => to(x.doc)))}`); chan();
+    bam(j => { const ok = O[j] === v; kq[i] = ok ? 'g' : 'x'; vach(kq); khoa(O.indexOf(v), j); $('#debai').innerHTML = chuTho(KHOQ[d].t).replace(reThay(v), x => `<mark>${x}</mark>`); i++; chan(ok ? ['Tiếp →', cau] : ['Học lại câu này', () => { doiUrl('v=' + v.id); hoc(v); }, 1], ...(ok ? [] : [['Tiếp →', cau]])); });
+  };
+  const het = () => { vach(kq); const g = kq.filter(x => x === 'g').length; than(`<div class="het"><h1>Bật đúng ${g}/${ra.length} đề</h1><p>${g === ra.length ? 'Nhìn đề là biết làm gì rồi.' : 'Trật chỗ nào thì học lại đúng câu đó.'}</p></div>`); chan(['Về', () => dong(), 1], [`Thêm ${n} đề`, () => bat(n)]); };
+  cau();
+}
+
+// ---------- đọc cả 40 câu, che rồi bấm xem ----------
+function doc40() {
+  document.title = 'Đọc vẹt'; vach([]); than(`<div class="vet40"><h1>Nhìn chữ, đọc ra miệng, bấm xem</h1>${DOT.map((t, d) => `<h3>${t}</h3>${VET.filter(v => v.dot === d).map(v => `<section class="che">${thay(v).replace('Đề có chữ ', '')}<p class="vet">${to(v.doc)}</p></section>`).join('')}`).join('')}</div>`);
+  $('#than').onclick = e => { const s = e.target.closest('section'); if (s) s.classList.toggle('che'); }; let mo = 0; const nut = () => chan([mo ? 'Che hết' : 'Mở hết', () => { mo ^= 1; document.querySelectorAll('.vet40 section').forEach(s => s.classList.toggle('che', !mo)); nut(); }]); nut();
+}
+function khoanh() {
+  document.title = 'Bí thì khoanh'; vach([]); chan(['Về', () => dong()]);
+  than(`<div class="vet40"><h1>Bí thì khoanh kiểu này</h1>${KHOANH.map(k => `<div class="kh"><h2>${k.ten}</h2>${k.so && !k.o ? `<div class="cham" role="img" aria-label="${k.so[0]} trong ${k.so[1]}">${Array.from({ length: k.so[1] }, (_, i) => `<i class="${i < k.so[0] ? 'g' : ''}"></i>`).join('')}</div>` : ''}${k.o ? `<ul>${k.o.map(([t, d]) => `<li class="${d ? 'g' : ''}">${t}</li>`).join('')}</ul><p style="font-size:16px;color:var(--mute)">${to(k.ghi)}</p>` : ''}<p>${to(k.chu)}</p></div>`).join('')}</div>`);
+}
+
+if (ts.has('ban')) ban(+ts.get('ban') || 20); else if (ts.has('bat')) bat(+ts.get('bat') || 10); else if (ts.has('doc')) doc40(); else if (ts.has('khoanh')) khoanh(); else hoc(VET.find(v => v.id === ts.get('v')) || VET.find(v => !(doc()[v.id] || {}).x) || VET[0], +ts.get('so') || 0);
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('#dau a')) dong(); });
+
+</script>
+</body>
+</html>
