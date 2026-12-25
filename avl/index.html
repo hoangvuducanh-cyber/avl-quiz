@@ -1874,6 +1874,7 @@ const THAT = (() => {
   const ng = cay('67(51(47(44,N),56(N,63)),71(69,82(73,86)))');
   const c6 = (() => { let t = ng; const F = [], D = []; for (const k of [79, 68]) { const a = A.analyze(t, k); F.push({ t: a.b, hl: { [k]: 'new', ...(a.z !== null ? { [a.z]: 'bad' } : {}) }, bf: true, cap: a.z !== null ? `Chèn ${k} → ${a.z} lệch, ca ${a.cas}` : `Chèn ${k}: không ai lệch` }, { t: a.after, hl: a.z !== null ? { [a.mid]: 'mid' } : {}, cap: a.z !== null ? `Số giữa ${a.mid} lên làm cha` : 'Giữ nguyên' }); D.push(`+${k}: ${a.z !== null ? `${a.z} lệch, ca ${a.cas} → ${a.mid} lên` : 'yên'}`); t = a.after; } return { F, D, t }; })();
   const c7 = (() => { const t = cay('13(10(5(4,6),11),15(N,16))'), a = A.analyze(t, 7); return { t, F: [{ t: a.b, hl: { 7: 'new', [a.z]: 'bad', [a.y]: 'path', [a.x]: 'path' }, bf: true, cap: `Chèn 7 → ${a.z} lệch, ca ${a.cas}` }, { t: a.after, hl: { [a.mid]: 'mid' }, cap: `Số giữa ${a.mid} lên làm cha` }] }; })();
+  const v1 = chen('15 10 20 5 25 30'), v2 = chen('5 6 7 9 8');
   return [
     { id: 23102, c: 'avl-code', q: `Hàm chèn AVL. <code>balance</code> = cao trái trừ cao phải. Chỗ trống gọi gì?${ma(`
 int balance = getBalance(subroot);
@@ -1927,6 +1928,11 @@ Tổng: O(N log N) + O(N) = O(N log N) ## lấy cái lớn hơn`, pro: 'Barem c�
       w: ['Ngược chiều cả hai bước.', '', 'Một lần quay chỉ dùng cho ca thẳng hàng RR.', 'Nặng phải thì đụng con phải, không đụng con trái.'], pro: 'Gãy khúc quay hai lần: lần một nắn cho thẳng ở con, lần hai quay ở nút lệch. Lần cuối luôn quay ngược phía nặng: nặng phải thì cuối cùng quay trái.', d: ['nặng phải → lần cuối quay trái', 'lần đầu quay ngược lại: phải, ở con phải'] },
     { id: 21119, c: 'avl-ngoac', q: 'Cây AVL <b>44(38(31(27,34),41(39,N)),109(89,114))</b>. Xóa <b>109</b> rồi <b>89</b> (thay bằng số lớn nhất bên trái). Tổng các khóa ở mức 0 và mức 1?', fig: { t: cay('44(38(31(27,34),41(39,N)),109(89,114))'), hl: { 109: 'bad', 89: 'bad' } }, dien: '113', F: () => x4.F,
       pro: 'Xóa 109: 89 lên thay. Xóa 89: 114 lên thay. Lúc này 44 lệch trái, 38 lên làm gốc. Mức 0 và 1: 38, 31, 44.', d: [...x4.D, '38 + 31 + 44 = 113'] },
+    // Võ Tiến HK243, HK242: kiểu câu kho chưa có, và câu file ghi sai đáp án
+    { id: 24301, c: 'avl-chen', q: 'Chèn vào AVL rỗng, mỗi ca LL, RR, LR, RL tính là <b>1 lần quay</b>. Dãy nào phải quay <b>ít nhất</b>?', o: ['10, 20, 30, 40, 50, 25', '30, 20, 10, 25, 35, 40', '15, 10, 20, 5, 25, 30', '50, 20, 10, 40, 60, 55'], a: 2, F: () => v1.F,
+      w: ['Quay lúc chèn 30, 50 và 25: 3 lần.', 'Quay lúc chèn 10 và 40: 2 lần.', '', 'Quay lúc chèn 10 và 55: 2 lần.'], pro: 'Nhìn <b>ba số đầu</b> trước: tăng một mạch hay giảm một mạch là quay ngay. 15, 10, 20 đứng thành cây đều luôn. File Võ Tiến ghi dãy này quay 0 lần, thật ra chèn 30 vẫn quay <b>1 lần</b>.', d: ['A: 30, 50, 25 → 3', 'B: 10, 40 → 2', 'C: 30 → 1', 'D: 10, 55 → 2'] },
+    { id: 24302, c: 'avl-chen', q: 'Chèn lần lượt <b>5, 6, 7, 9, 8</b> vào AVL rỗng. Quay ở <b>nút nào</b>, cây cuối ra sao? (N là trống)', keys: so('5 6 7 9 8'), o: ['Quay trái ở 5, quay kép phải-trái ở 7. Cây: 7(6(5, N), 8(N, 9))', 'Quay trái ở 5, quay kép phải-trái ở 7. Cây: 6(5, 8(7, 9))', 'Quay trái ở 5, quay kép trái-phải ở 7. Cây: 6(5, 8(7, 9))', 'Quay phải ở 7, quay kép trái-phải ở 9. Cây: 6(5, 8(7, 9))'], a: 1, F: () => v2.F,
+      w: ['Tên quay đúng, cây sai. File Võ Tiến khoanh câu này. 6 đã làm gốc từ lần quay đầu và không ai đụng tới nữa.', '', 'Nặng phải mà gãy khúc là RL: phải trước, trái sau.', '5, 6, 7 nặng phải thì quay trái.'], pro: 'Lần quay sau xảy ra ở <b>nút 7</b>, nằm dưới 6. Nút phía trên chỗ quay đứng yên nên gốc vẫn là 6.', d: ['5 6 7: RR ở 5 → 6 lên', '7 9 8: RL ở 7 → 8 lên', 'gốc 6 đứng yên → 6(5, 8(7, 9))'] },
   ];
 })();
 
@@ -2200,10 +2206,10 @@ function start(i) {
 }
 // tìm một câu đúng dạng; cùng s thì luôn ra cùng câu
 // ---------- đề thật ----------
-const tenDe = id => `HK${Math.floor(id / 100)} câu ${{ 20119: '19a', 20120: '19b' }[id] || id % 100}`;
+const tenDe = id => id > 24300 ? `Võ Tiến ${id % 100}` : `HK${Math.floor(id / 100)} câu ${{ 20119: '19a', 20120: '19b' }[id] || id % 100}`;
 // câu đề thật đúng dạng này để chốt trạm, ưu tiên câu chưa làm
 function chot(c) {
-  const xs = THAT.filter(x => x.c === c.id && !x.tl), da = new Set(DSALog.data().log.filter(e => e.level === 90).map(e => e.seed));
+  const xs = THAT.filter(x => x.c === c.id && !x.tl && x.id < 24300), da = new Set(DSALog.data().log.filter(e => e.level === 90).map(e => e.seed));
   return (xs.find(x => !da.has(x.id)) || xs[Math.floor(Math.random() * xs.length)] || {}).id;
 }
 
@@ -2290,7 +2296,7 @@ function ask() {
     <span class="prog">${S.boss ? 'Câu ' + (S.n + 1) : `Câu ${S.n + 1}/${S.per}`}</span>
     <span class="tleft" id="tl">${S.limit}s</span></div>
   <div class="timer" id="tm"><i id="tb"></i></div></div>
-  <div class="q"><div class="qh"><span class="tag">${q.that ? `Đề thật ${tenDe(q.that)} · ` : q.bay ? '😈 Câu quỷ · ' : ''}${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
+  <div class="q"><div class="qh"><span class="tag">${q.that ? `${q.that > 24300 ? '' : 'Đề thật '}${tenDe(q.that)} · ` : q.bay ? '😈 Câu quỷ · ' : ''}${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
     <div class="stem">${q.stem}</div>
     ${mock ? '' : wordsHTML(q)}
     ${q.fig ? `<div class="fig">${drawFig(q.fig)}</div>` : ''}

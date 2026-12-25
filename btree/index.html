@@ -3666,10 +3666,10 @@ function start(i) {
 }
 // tìm một câu đúng dạng; cùng s thì luôn ra cùng câu
 // ---------- đề thật ----------
-const tenDe = id => `HK${Math.floor(id / 100)} câu ${{ 20119: '19a', 20120: '19b' }[id] || id % 100}`;
+const tenDe = id => id > 24300 ? `Võ Tiến ${id % 100}` : `HK${Math.floor(id / 100)} câu ${{ 20119: '19a', 20120: '19b' }[id] || id % 100}`;
 // câu đề thật đúng dạng này để chốt trạm, ưu tiên câu chưa làm
 function chot(c) {
-  const xs = THAT.filter(x => x.c === c.id && !x.tl), da = new Set(DSALog.data().log.filter(e => e.level === 90).map(e => e.seed));
+  const xs = THAT.filter(x => x.c === c.id && !x.tl && x.id < 24300), da = new Set(DSALog.data().log.filter(e => e.level === 90).map(e => e.seed));
   return (xs.find(x => !da.has(x.id)) || xs[Math.floor(Math.random() * xs.length)] || {}).id;
 }
 
@@ -3756,7 +3756,7 @@ function ask() {
     <span class="prog">${S.boss ? 'Câu ' + (S.n + 1) : `Câu ${S.n + 1}/${S.per}`}</span>
     <span class="tleft" id="tl">${S.limit}s</span></div>
   <div class="timer" id="tm"><i id="tb"></i></div></div>
-  <div class="q"><div class="qh"><span class="tag">${q.that ? `Đề thật ${tenDe(q.that)} · ` : q.bay ? '😈 Câu quỷ · ' : ''}${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
+  <div class="q"><div class="qh"><span class="tag">${q.that ? `${q.that > 24300 ? '' : 'Đề thật '}${tenDe(q.that)} · ` : q.bay ? '😈 Câu quỷ · ' : ''}${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
     <div class="stem">${q.stem}</div>
     ${mock ? '' : wordsHTML(q)}
     ${q.fig ? `<div class="fig">${drawFig(q.fig)}</div>` : ''}

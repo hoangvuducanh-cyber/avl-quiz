@@ -2582,6 +2582,8 @@ bool checkNode(BNode<E>* node, bool& flag, Queue<BNode<E>*>& q) {
   const chuoi = `
 struct Node { string* data; int lLen, rLen; Node *left, *right; };
 // lLen: độ dài phần chữ của cây con trái, rLen: của cây con phải`;
+  const no = (k, l, r) => ({ k, l: l || null, r: r || null }), la = k => no(k);
+  const bt1 = no('-', no('*', no('+', la('a'), la('b')), la('c')), no('/', la('d'), la('e'))), bt2 = no('+', no('*', no('-', la(8), la(5)), la(2)), no('/', la(9), la(3)));
   return [
     { id: 23104, c: 'bst-code-day', q: `Hàm kiểm tra cây có <b>complete</b> không, đi theo tầng bằng queue. <b>Code1</b> là gì?${ma(kt)}`, o: ['flag', '!flag', 'q.empty()', '!q.empty()'], a: 0,
       w: ['', 'Ngược. flag đang false là chưa gặp chỗ trống nào, vẫn ổn.', '', ''], pro: '<code>flag = true</code> nghĩa là đã gặp một chỗ trống. Complete thì sau chỗ trống không được có nút nào nữa. Đang đứng ở nút có thật mà flag đã bật thì sai luôn.', d: ['flag = đã gặp chỗ trống', 'trống rồi mà còn nút → không complete'] },
@@ -2714,6 +2716,14 @@ bool sym(Node* t) {
   return same(t->left, t->right) && sym(t->left); ## hai nhánh giống nhau, và nhánh cũng đối xứng
 }
 bool ExpTree::isSymmetric() { return sym(root); }`, pro: 'Hàm <code>same</code> (so hai cây) là khung hay dùng. Nhớ thứ tự: cùng trống thì đúng, một bên trống thì sai, rồi mới so giá trị. So giá trị trước khi kiểm tra trống là chương trình chết.', d: ['cùng trống → true', 'một trống → false', 'bằng nhau và giống hai nhánh'] },
+    // Võ Tiến HK243, HK242: kiểu câu kho chưa có, và câu file ghi sai đáp án
+    { id: 24303, c: 'bst-ct', q: 'Cây nhị phân có <b>100 nút</b>, cao hết cỡ. Có bao nhiêu <b>hình cây</b> như vậy?', o: ['2^100', '2^99', '1', '100'], a: 1, w: ['Gốc không được chọn bên nào, chỉ 99 nút dưới được chọn.', '', 'Đó là khi bắt mọi nút lệch cùng một phía.', ''], pro: 'Cao hết cỡ là một đường thẳng. Mỗi nút dưới gốc được chọn <b>trái hoặc phải</b>: 99 lần, mỗi lần 2 cách. Công thức: <b>2^(n − 1)</b>.', d: ['thử 2 nút: 2 hình', 'thử 3 nút: 4 hình', 'n nút: 2^(n−1) → 2^99'] },
+    { id: 24304, c: 'bst-dung', q: 'Cây nhị phân có Preorder <b>A B C D E F G</b>. Inorder nào <b>có thể</b> xảy ra?', o: ['C A B D E F G', 'A B C D E F G', 'D A C E F B G', 'A D B C E F G'], a: 1, F: () => [{ t: no('A', null, no('B', null, no('C', null, no('D', null, no('E', null, no('F', null, la('G'))))))), hl: { A: 'mid' }, cap: 'Mọi nút chỉ có con phải: Preorder và Inorder giống hệt nhau' }],
+      w: ['C đứng trước A nên C ở nhánh trái. B được ghé trước C nên B cũng phải ở trái, mà B lại đứng sau A.', '', 'D đứng trước A nên B, C, D đều ở nhánh trái, mà B, C lại đứng sau A.', 'Bên phải A có gốc B. D đứng trước B nên ở trái B, mà C được ghé trước D nên C cũng phải ở trái. C lại đứng sau B.'], pro: 'Chữ đầu là gốc: A. Đám đứng <b>trước gốc</b> trong Inorder phải là <b>khúc liền ngay sau gốc</b> trong Preorder. Không khớp là loại. (Đề gốc của Võ Tiến còn phương án A D C F E G B, cây đó cũng dựng được, nên tao đã thay.)', d: ['gốc = A', 'A: trái {C} mà sau A là B ✗', 'C: trái {D} mà sau A là B ✗', 'D: trái B là {D} mà sau B là C ✗', 'B: toàn con phải ✓'] },
+    { id: 24305, c: 'bst-dung', q: 'Preorder <b>A B D C E F</b>, Postorder <b>D B E F C A</b>. Có <b>mấy cây</b> nhị phân khớp cả hai?', dien: '2', F: () => [{ t: cay('A(B(D,N),C(E,F))'), hl: { D: 'mid' }, cap: 'Cây 1: D là con trái của B' }, { t: cay('A(B(N,D),C(E,F))'), hl: { D: 'mid' }, cap: 'Cây 2: D là con phải của B. Pre và Post vẫn y hệt' }], pro: 'Pre với Post không nói <b>con một</b> nằm trái hay phải. B chỉ có một con là D: đặt bên nào cũng khớp. Mỗi nút một con nhân đôi số cây. File Võ Tiến chỉ nhận một cây, thật ra A và B của câu đó đều đúng.', d: ['A có B và C, C có E và F: đủ hai con', 'B chỉ có D → 2 cách', '2^1 = 2 cây'] },
+    { id: 24306, c: 'bst-duyet', q: 'Đổi <b>(a + b) * c − d / e</b> sang <b>Postfix</b> (hậu tố).', o: ['a b + c * d e / -', 'a b c * + d e / -', '- * + a b c / d e', 'a b + c d e / - *'], a: 0, F: () => [{ t: bt1, hl: { '-': 'mid' }, cap: 'Dấu làm SAU CÙNG là gốc: dấu trừ' }, { t: bt1, hl: { '+': 'path', '*': 'path', '/': 'path' }, cap: 'Đọc trái, phải, gốc: a b + c * d e / -' }],
+      w: ['', 'Quên ngoặc: đang tính b * c trước.', 'Đó là Prefix: dấu đứng đầu.', 'Đang trừ trước rồi mới nhân.'], pro: 'Vẽ cây: phép làm <b>sau cùng</b> là gốc. <b>Prefix = Preorder, Infix = Inorder, Postfix = Postorder.</b> Mẹo loại đáp án: Postfix kết thúc bằng gốc, tức là dấu trừ.', d: ['gốc: dấu trừ', 'trái: a b + c *', 'phải: d e /', 'ghép: trái phải gốc'] },
+    { id: 24307, c: 'bst-duyet', q: 'Biểu thức viết kiểu <b>Prefix</b> (tiền tố): <b>+&nbsp;*&nbsp;-&nbsp;8&nbsp;5&nbsp;2&nbsp;/&nbsp;9&nbsp;3</b>. Tính ra bao nhiêu?', dien: '9', F: () => [{ t: bt2, hl: { '-': 'mid', '/': 'mid' }, cap: '8 - 5 = 3, và 9 / 3 = 3' }, { t: bt2, hl: { '*': 'mid' }, cap: '3 * 2 = 6' }, { t: bt2, hl: { '+': 'mid' }, cap: '6 + 3 = 9' }], pro: 'Tìm chỗ <b>dấu, số, số</b> đứng liền nhau, tính rồi thay bằng một số. Lặp tới khi còn một số. Postfix thì tìm <b>số, số, dấu</b>.', d: ['- 8 5 → 3', '+ * 3 2 / 9 3', '* 3 2 → 6 · / 9 3 → 3', '+ 6 3 → 9'] },
   ];
 })();
 
@@ -3024,10 +3034,10 @@ function start(i) {
 }
 // tìm một câu đúng dạng; cùng s thì luôn ra cùng câu
 // ---------- đề thật ----------
-const tenDe = id => `HK${Math.floor(id / 100)} câu ${{ 20119: '19a', 20120: '19b' }[id] || id % 100}`;
+const tenDe = id => id > 24300 ? `Võ Tiến ${id % 100}` : `HK${Math.floor(id / 100)} câu ${{ 20119: '19a', 20120: '19b' }[id] || id % 100}`;
 // câu đề thật đúng dạng này để chốt trạm, ưu tiên câu chưa làm
 function chot(c) {
-  const xs = THAT.filter(x => x.c === c.id && !x.tl), da = new Set(DSALog.data().log.filter(e => e.level === 90).map(e => e.seed));
+  const xs = THAT.filter(x => x.c === c.id && !x.tl && x.id < 24300), da = new Set(DSALog.data().log.filter(e => e.level === 90).map(e => e.seed));
   return (xs.find(x => !da.has(x.id)) || xs[Math.floor(Math.random() * xs.length)] || {}).id;
 }
 
@@ -3114,7 +3124,7 @@ function ask() {
     <span class="prog">${S.boss ? 'Câu ' + (S.n + 1) : `Câu ${S.n + 1}/${S.per}`}</span>
     <span class="tleft" id="tl">${S.limit}s</span></div>
   <div class="timer" id="tm"><i id="tb"></i></div></div>
-  <div class="q"><div class="qh"><span class="tag">${q.that ? `Đề thật ${tenDe(q.that)} · ` : q.bay ? '😈 Câu quỷ · ' : ''}${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
+  <div class="q"><div class="qh"><span class="tag">${q.that ? `${q.that > 24300 ? '' : 'Đề thật '}${tenDe(q.that)} · ` : q.bay ? '😈 Câu quỷ · ' : ''}${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
     <div class="stem">${q.stem}</div>
     ${mock ? '' : wordsHTML(q)}
     ${q.fig ? `<div class="fig">${drawFig(q.fig)}</div>` : ''}

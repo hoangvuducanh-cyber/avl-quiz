@@ -3262,6 +3262,7 @@ void dijkstra(int src) {
         dist[v] = «Code4»;
   }
 }  // wm[u][v]: trọng số cạnh u-v`;
+  const gV = dt('A B C D E'.split(' '), [[60, 130], [160, 60], [160, 200], [270, 130], [370, 130]], 'AB AC BD CD DE', { huong: 1 });
   return [
     { id: 23101, c: 'g-tplt', q: 'Đồ thị đơn có <b>20 đỉnh</b> và <b>8 đảo</b> (thành phần liên thông). Xóa một đỉnh thì số đảo còn lại nằm trong đoạn nào?', o: ['8 đến 20', '8 đến 19', '7 đến 19', '7 đến 20', 'Tất cả đều sai'], a: 2, w: ['', 'Quên trường hợp đỉnh bị xóa đang đứng một mình.', '', 'Xóa xong chỉ còn 19 đỉnh, không thể có 20 đảo.', ''], pro: 'Ít nhất: xóa đúng đỉnh đứng một mình, mất luôn một đảo, còn 7. Nhiều nhất: 7 đảo mỗi đảo một đỉnh, 13 đỉnh còn lại thành hình sao, xóa tâm thì vỡ ra 12, tổng 7 + 12 = 19.', d: ['ít nhất: C − 1 = 7', 'nhiều nhất: V − 1 = 19'] },
     { id: 23118, c: 'g-bfs', q: `Đồ thị <b>có hướng</b>, ma trận kề ở dưới (hàng trỏ tới cột). Đi <b>BFS</b> từ A tìm F thì ghé qua những đỉnh nào?${bang(V6, M18)}`, o: ['A E F', 'A B D F', 'A B C D F', 'A B C D E F', 'Tất cả đều sai'], a: 3, F: () => bfs(g18, 0), w: ['', '', 'Sót E: E vào queue trước cả F.', '', ''], pro: 'Đọc từng hàng thành danh sách trước: A→B C, B→E, C→D E, D→E F. BFS ghé A, B, C, E, D, F: đủ sáu đỉnh. Đề hỏi “những đỉnh nào”, không hỏi thứ tự, nên chọn D.', d: ['A: B C · B: E · C: D E · D: E F', 'queue: A | B C | E | D | F'] },
@@ -3283,6 +3284,8 @@ void dijkstra(int src) {
     { id: 21103, c: 'g-bfs', q: 'Duyệt <b>BFS</b> bắt đầu từ <b>g</b>, đỉnh kề vào queue theo thứ tự abc. Viết thứ tự ghé.', fig: g03, dien: 'g c e f b a d', phim: 'a b c d e f g'.split(' '), F: () => bfs(g03, 6), pro: 'g cho c, e, f vào queue. c cho b. e không có ai mới. f cho a, d. Bẫy: b do c đưa vào, nên b đứng trước a và d.', d: ['g | c e f | b | a d'] },
     { id: 21114, c: 'g-bac', q: 'Cây trong hình, gốc X. Viết lần lượt ba số: <b>bậc</b> của Q, <b>bậc ngoài</b> (outdegree) của Q, <b>mức lớn nhất</b> của cây (gốc mức 0).', fig: g14, dien: '4 3 3', phim: false, pro: 'Bậc đếm mọi cạnh dính vào Q: ba con và một cha là 4. Bậc ngoài chỉ đếm con: 3. Mức xa nhất là L: X, F, M, L, mức 3. (Đề gốc hỏi thêm đường dài nhất: X F M L.)', d: ['bậc = con + cha = 3 + 1', 'bậc ngoài = số con = 3', 'L ở mức 3'] },
     { id: 21122, c: 'g-krus', q: '<b>Kruskal</b>: cạnh cùng trọng số thì lấy cạnh có tổng hai đỉnh nhỏ hơn trước. Tổng trọng số của cạnh được chọn thứ <b>1, 5 và 6</b>?', fig: g22, dien: '11', F: () => kr(g22), pro: 'Xếp cạnh từ nhỏ lên: 2-5 (1), 1-3 (3), 2-4 (3), 1-6 (4), 5-6 (4), 0-4 (6). Sáu cạnh này không tạo vòng nào. Lấy cạnh thứ 1, 5, 6: 1 + 4 + 6.', d: ['1) 2-5: 1', '2) 1-3: 3 · 3) 2-4: 3', '4) 1-6: 4 · 5) 5-6: 4', '6) 0-4: 6', '1 + 4 + 6 = 11'] },
+    // Võ Tiến HK243, HK242: kiểu câu kho chưa có, và câu file ghi sai đáp án
+    { id: 24313, c: 'g-toposoi', q: 'Đồ thị trong hình. Bốn dãy sau: <b>A B C D E</b> · <b>A C B D E</b> · <b>A B D C E</b> · <b>A C D B E</b>. Có <b>mấy dãy KHÔNG</b> phải thứ tự topo?', fig: gV, dien: '2', pro: 'D cần cả B lẫn C xong trước. Dãy nào D đứng trước B hoặc trước C là hỏng: dãy 3 và dãy 4. File Võ Tiến khoanh A B C D E, mà đó lại là dãy đúng.', d: ['mũi tên vào D: từ B, từ C', 'A B D C E: D trước C ✗', 'A C D B E: D trước B ✗'] },
   ];
 })();
 
@@ -3616,10 +3619,10 @@ function start(i) {
 }
 // tìm một câu đúng dạng; cùng s thì luôn ra cùng câu
 // ---------- đề thật ----------
-const tenDe = id => `HK${Math.floor(id / 100)} câu ${{ 20119: '19a', 20120: '19b' }[id] || id % 100}`;
+const tenDe = id => id > 24300 ? `Võ Tiến ${id % 100}` : `HK${Math.floor(id / 100)} câu ${{ 20119: '19a', 20120: '19b' }[id] || id % 100}`;
 // câu đề thật đúng dạng này để chốt trạm, ưu tiên câu chưa làm
 function chot(c) {
-  const xs = THAT.filter(x => x.c === c.id && !x.tl), da = new Set(DSALog.data().log.filter(e => e.level === 90).map(e => e.seed));
+  const xs = THAT.filter(x => x.c === c.id && !x.tl && x.id < 24300), da = new Set(DSALog.data().log.filter(e => e.level === 90).map(e => e.seed));
   return (xs.find(x => !da.has(x.id)) || xs[Math.floor(Math.random() * xs.length)] || {}).id;
 }
 
@@ -3706,7 +3709,7 @@ function ask() {
     <span class="prog">${S.boss ? 'Câu ' + (S.n + 1) : `Câu ${S.n + 1}/${S.per}`}</span>
     <span class="tleft" id="tl">${S.limit}s</span></div>
   <div class="timer" id="tm"><i id="tb"></i></div></div>
-  <div class="q"><div class="qh"><span class="tag">${q.that ? `Đề thật ${tenDe(q.that)} · ` : q.bay ? '😈 Câu quỷ · ' : ''}${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
+  <div class="q"><div class="qh"><span class="tag">${q.that ? `${q.that > 24300 ? '' : 'Đề thật '}${tenDe(q.that)} · ` : q.bay ? '😈 Câu quỷ · ' : ''}${c.ten}</span>${mock ? '' : '<button id="sos">🆘 Chưa biết làm</button>'}</div>
     <div class="stem">${q.stem}</div>
     ${mock ? '' : wordsHTML(q)}
     ${q.fig ? `<div class="fig">${drawFig(q.fig)}</div>` : ''}
