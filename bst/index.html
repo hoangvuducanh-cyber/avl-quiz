@@ -1094,7 +1094,9 @@ const KIEUBAY = {
   sai: ['Tất cả đều sai', 'Bốn phương án giống nhau gần hết, có khi không cái nào đúng.', 'Tự ra đáp số trước rồi mới nhìn phương án.', [23136, 23147, 23158, 23145, 23115]],
   chu: ['Một chữ lật nghĩa', 'Luôn, chắc chắn, nhiều nhất. Đổi một chữ là câu đúng thành sai.', 'Gạch chân các chữ tuyệt đối, thử tìm một ví dụ ngược.', [22125, 22108, 21109, 22128, 23124]],
 };
-if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP, dienDuoc, KIEUBAY, MAYTHE, MAYDE };
+// tên gọn của một kiểu hỏi: bỏ mã ải, bỏ m = 3/4/5, bỏ max hay min, để các câu cùng cách làm gom vào một dạng
+const tenDang = t => { const x = t.replace(/^[A-Z]\d\s*·\s*/, '').replace(/\((đề )?(CK-)?(HK|R|\d{3}G?-Q)[^)]*\)/g, '').replace(/\s*\(?m ?= ?\d\)?/g, '').replace(/\s*\((Max|Min)-Heap\)/g, '').replace(/ (Max|Min)-Heap/g, ' heap').replace(/\s+/g, ' ').trim(); return x[0].toUpperCase() + x.slice(1); };
+if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP, dienDuoc, KIEUBAY, MAYTHE, MAYDE, tenDang };
 </script>
 <script>// Lõi Cây nhị phân & BST + bộ sinh câu hỏi. Dùng chung cho trang (nhúng inline) và test bằng node.
 // Quy ước đề BK: cây rỗng cao 0, lá cao 1; gốc ở mức (level) 0;
@@ -3212,7 +3214,7 @@ function answer(j) {
   });
   head();
   const last = S.boss ? S.hearts === 0 : S.n + 1 >= S.per || S.hearts === 0, R = q.dien ? esc(q.dien) : 'ABCDE'[q.ans];
-  const say = q.tl ? good ? 'Tốt. Mai viết lại một lần nữa cho chắc tay.' : 'Không sao. Chép lại bài mẫu một lần, mai tự viết lại.' : j === -1 ? `Hết giờ. Đáp án là <b>${R}</b>.` : good ? CHEER[(S.combo + S.n) % CHEER.length] : `Sai. ${q.dien && S.go && tach(q.dien, q).length === 1 ? `Mày ghi <b>${esc(S.go.trim())}</b>. ` : ''}Đáp án là <b>${R}</b>. ${esc(q.opts[j][1])}`;
+  const say = q.tl ? good ? 'Tốt. Mai viết lại một lần nữa cho chắc tay.' : 'Không sao. Chép lại bài mẫu một lần, mai tự viết lại.' : j === -1 ? `${DSA.mode === 'quet' ? '' : 'Hết giờ. '}Đáp án là <b>${R}</b>.` : good ? CHEER[(S.combo + S.n) % CHEER.length] : `Sai. ${q.dien && S.go && tach(q.dien, q).length === 1 ? `Mày ghi <b>${esc(S.go.trim())}</b>. ` : ''}Đáp án là <b>${R}</b>. ${esc(q.opts[j][1])}`;
   const count = q.raw && /^(count|chu)$/.test(q.raw.op), kb = q.bay && KIEUBAY[q.quy];
   document.body.classList.add('ans');
   $('#sol').innerHTML = `<div class="sol">
