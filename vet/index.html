@@ -615,51 +615,51 @@ const rnBST = (n, R) => { const ks = khac(n, 1, 9, R).map((x, i) => x * 10 + (i 
 dotNay = 0;
 V('bst-chen', 'cay', 2, ['BST', 'chèn'], '*Nhỏ rẽ trái, lớn rẽ phải*, trống thì ngồi', [
   [...W('50(30,70)', { 50: 'cam' }, {}, { y0: 60 }), N('n60', 330, 60, 60, 'vang')], [...W('50(30,70)', { 70: 'cam' }, { 70: 'lam' }, { y0: 60 }), N('n60', 330, 116, 60, 'vang')], W('50(30,70(60,))', { 60: 'xanh' }, { 70: 'lam', 60: 'xanh' }, { y0: 60 }),
-], { de: [21113, 23108, 23141], a4: 1, ap: [R => VM.bstChen(so('3 7 12 5 10 2 8'), 9, R, { ma: 23108 }), R => { for (;;) { const ks = khac(8, 1, 60, R), k = ks.pop(); let g = null; for (const x of ks) g = them(g, x); if (cao(g) <= 5 && cao(g) >= 4 && cao(them(g, k)) >= 4) return VM.bstChen(ks, k, R); } }] });
+], { de: [21113, 23108, 23141], a4: 13, ap: [R => VM.bstChen(so('3 7 12 5 10 2 8'), 9, R, { ma: 23108 }), R => { for (;;) { const ks = khac(8, 1, 60, R), k = ks.pop(); let g = null; for (const x of ks) g = them(g, x); if (cao(g) <= 5 && cao(g) >= 4 && cao(them(g, k)) >= 4) return VM.bstChen(ks, k, R); } }] });
 
 V('avl-chen', 'cay', 3, ['AVL', 'chèn lần lượt'], 'Lệch thì lấy 3 nút, *số giữa lên làm cha*', [
   W('30(10(,20),)', { 30: 'do', 10: 'cam', 20: 'cam' }, { 10: 'cam', 20: 'cam' }, { y0: 50 }), W('30(10(,20),)', { 20: 'vang' }, { 10: 'cam', 20: 'cam' }, { y0: 50 }), W('20(10,30)', { 20: 'xanh' }, {}, { y0: 70 }),
-], { de: [20113, 22103, 22111, 22115, 22148, 23106, 23137, 21104], a4: 2, ap: [R => VM.avlChen(so('2 8 12 3 4'), 'pre', R, { ma: 23137 }), R => { for (;;) { const ks = khac(6, 1, 40, R), b = VM.avlChen(ks, lay(['pre', 'post'], R), R); if (b.canh.length === 3) return b; } }] });
+], { de: [20113, 22103, 22111, 22115, 22148, 23106, 23137, 21104], a4: 18, ap: [R => VM.avlChen(so('2 8 12 3 4'), 'pre', R, { ma: 23137 }), R => { for (;;) { const ks = khac(6, 1, 40, R), b = VM.avlChen(ks, lay(['pre', 'post'], R), R); if (b.canh.length === 3) return b; } }] });
 
 const x20 = '50(40(30(10,),45),60(55,))';
 V('xoa-nut', 'cay', 3, ['xóa', 'BST / AVL'], '*Trái một bước, phải hết cỡ*: số đó lên thế', [
   W('50(30(20,40),70)', { 50: 'do' }), W('50(30(20,40),70)', { 50: 'do', 30: 'cam', 40: 'vang' }, { 30: 'cam', 40: 'cam' }), W('40(30(20,),70)', { 40: 'xanh' }),
-], { de: [23136, 21119, 20114, 22121, 22146, 22149, 23145], a4: 1, bay: 'Xóa AVL thì soi lệch *tới tận gốc*.', ap: [R => VM.xoaNut(D(x20), 50, 0, 2, R, { ma: 20114 }), R => { for (;;) { let g = null; const ks = khac(nguyen(7, 9, R), 1, 60, R); for (const k of ks) { g = them(g, k); } if (cao(g) !== 4) continue; const chk = t => !t || (Math.abs(cao(t.l) - cao(t.r)) < 2 && chk(t.l) && chk(t.r)); if (!chk(g)) continue; const S2 = ks.filter(k => { const v = tim(g, k); return v.l && v.r; }), b = VM.xoaNut(g, lay(S2, R), R() < 0.3 ? 1 : 0, 2, R); if (b.canh.length >= 3 && b.canh.length < 5) return b; } }] });
+], { de: [23136, 21119, 20114, 22121, 22146, 22149, 23145], a4: 17, bay: 'Xóa AVL thì soi lệch *tới tận gốc*.', ap: [R => VM.xoaNut(D(x20), 50, 0, 2, R, { ma: 20114 }), R => { for (;;) { let g = null; const ks = khac(nguyen(7, 9, R), 1, 60, R); for (const k of ks) { g = them(g, k); } if (cao(g) !== 4) continue; const chk = t => !t || (Math.abs(cao(t.l) - cao(t.r)) < 2 && chk(t.l) && chk(t.r)); if (!chk(g)) continue; const S2 = ks.filter(k => { const v = tim(g, k); return v.l && v.r; }), b = VM.xoaNut(g, lay(S2, R), R() < 0.3 ? 1 : 0, 2, R); if (b.canh.length >= 3 && b.canh.length < 5) return b; } }] });
 
 V('heap-chen', 'heap', 2, ['heap', 'chèn'], 'Nằm *cuối*, rồi leo lên, *chỉ đấu với cha*', [
   ho([50, 30, 40, 10, 20, 45], { 5: 'vang' }), ho([50, 30, 45, 10, 20, 40], { 2: 'vang' }), ho([50, 30, 45, 10, 20, 40], { 2: 'xanh', 0: 'cam' }),
-], { de: [20107, 20108, 21124, 23121, 23123], a4: 5, ap: [R => VM.heapChen([1, 2, 6, 4, 7, 13, 11, 10], 3, 0, R, { ma: 23123 }), R => { for (;;) { const mx = R() < 0.6, a = khac(nguyen(6, 9, R), 1, 60, R).sort((x, y) => mx ? y - x : x - y), k = a.splice(nguyen(1, 3, R), 1)[0]; const b = VM.heapChen(a, k, mx, R); if (b.canh.length >= 2) return b; } }] });
+], { de: [20107, 20108, 21124, 23121, 23123], a4: 4, ap: [R => VM.heapChen([1, 2, 6, 4, 7, 13, 11, 10], 3, 0, R, { ma: 23123 }), R => { for (;;) { const mx = R() < 0.6, a = khac(nguyen(6, 9, R), 1, 60, R).sort((x, y) => mx ? y - x : x - y), k = a.splice(nguyen(1, 3, R), 1)[0]; const b = VM.heapChen(a, k, mx, R); if (b.canh.length >= 2) return b; } }] });
 
 V('heap-xoa', 'heap', 2, ['heap', 'lấy ra / xóa'], '*Thằng cuối thế chỗ*, rồi tụt: Max đổi *con lớn*', [
   ho([50, 30, 40, 10, 20], { 0: 'do', 4: 'vang' }), ho([20, 30, 40, 10], { 0: 'vang', 1: 'cam', 2: 'cam' }), ho([40, 30, 20, 10], { 2: 'xanh' }),
-], { de: [20109, 20116, 22118, 22145, 23112], a4: 5, bay: 'Min-heap thì đổi với *con nhỏ*.', ap: [R => VM.heapXoa([14, 13, 12, 5, 2, 8, 10, 3], 0, 1, R, { ma: 20109 }), R => { for (;;) { const mx = R() < 0.6, n = nguyen(7, 10, R), v = khac(n, 1, 70, R); let a = []; for (const k of v) { a.push(k); let i = a.length - 1; while (i && (mx ? a[i] > a[(i - 1) >> 1] : a[i] < a[(i - 1) >> 1])) { [a[i], a[(i - 1) >> 1]] = [a[(i - 1) >> 1], a[i]]; i = (i - 1) >> 1; } } const vt = R() < 0.75 ? 0 : 1, b = VM.heapXoa(a, vt, mx, R), d = b.dap.split(' ').map(Number); if (!hong(d, mx) && b.canh.length >= 3) return b; } }] });
+], { de: [20109, 20116, 22118, 22145, 23112], a4: 4, bay: 'Min-heap thì đổi với *con nhỏ*.', ap: [R => VM.heapXoa([14, 13, 12, 5, 2, 8, 10, 3], 0, 1, R, { ma: 20109 }), R => { for (;;) { const mx = R() < 0.6, n = nguyen(7, 10, R), v = khac(n, 1, 70, R); let a = []; for (const k of v) { a.push(k); let i = a.length - 1; while (i && (mx ? a[i] > a[(i - 1) >> 1] : a[i] < a[(i - 1) >> 1])) { [a[i], a[(i - 1) >> 1]] = [a[(i - 1) >> 1], a[i]]; i = (i - 1) >> 1; } } const vt = R() < 0.75 ? 0 : 1, b = VM.heapXoa(a, vt, mx, R), d = b.dap.split(' ').map(Number); if (!hong(d, mx) && b.canh.length >= 3) return b; } }] });
 
 V('heap-soi', 'heap', 2, ['mảng nào', 'heap'], 'Ô i có con ở *2i + 1, 2i + 2*. Cha thua con là *loại*', [
   [N('v1', 180, 60, 'i', 'vang', { r: 24 }), N('v3', 95, 160, '2i+1', 'cam', { r: 27 }), N('v4', 265, 160, '2i+2', 'cam', { r: 27 }), E('v1', 'v3'), E('v1', 'v4'), chu(226, 'ô 0 có con là ô 1 và 2')],
   ho([90, 50, 80, 60, 20], { 1: 'cam' }), ho([90, 50, 80, 60, 20], { 1: 'do', 3: 'do', d3: 'do' }),
-], { de: [21102, 22106, 23116, 22110, 23103, 23148, 23149], a4: 5, ap: [R => VM.heapSoi([[1, 2, 8, 4, 13, 6, 9, 15], [1, 2, 4, 13, 6, 8, 15, 9], [1, 2, 13, 15, 6, 4, 9, 8], [1, 2, 6, 4, 13, 8, 9, 15]], 0, R, { ma: 22106 }), R => { const mx = R() < 0.5, n = 7, ops = [], can = [0, 0, 1]; while (ops.length < 3) { const a = tron(khac(n, 1, 50, R), R).sort((x, y) => (mx ? y - x : x - y) + (R() - 0.5) * 26), h = hong(a, mx); if (can[ops.length] ? !h : h) ops.push(a); } return VM.heapSoi(R() < 0.4 ? [ops[0], ops[2], ops[1]] : ops, mx, R); }], cau: [[22110, 'Max-heap: *cha lớn hơn con*, con trái ở 2i + 1.'], [23148, 'Min-heap: cha *lớn hơn* con trái là sai luật.'], [23149, 'Phải *có* con phải rồi mới được so.']] });
+], { de: [21102, 22106, 23116, 22110, 23103, 23148, 23149], a4: 30, ap: [R => VM.heapSoi([[1, 2, 8, 4, 13, 6, 9, 15], [1, 2, 4, 13, 6, 8, 15, 9], [1, 2, 13, 15, 6, 4, 9, 8], [1, 2, 6, 4, 13, 8, 9, 15]], 0, R, { ma: 22106 }), R => { const mx = R() < 0.5, n = 7, ops = [], can = [0, 0, 1]; while (ops.length < 3) { const a = tron(khac(n, 1, 50, R), R).sort((x, y) => (mx ? y - x : x - y) + (R() - 0.5) * 26), h = hong(a, mx); if (can[ops.length] ? !h : h) ops.push(a); } return VM.heapSoi(R() < 0.4 ? [ops[0], ops[2], ops[1]] : ops, mx, R); }], cau: [[22110, 'Max-heap: *cha lớn hơn con*, con trái ở 2i + 1.'], [23148, 'Min-heap: cha *lớn hơn* con trái là sai luật.'], [23149, 'Phải *có* con phải rồi mới được so.']] });
 
 const bang7 = (k, o, c, them1) => VM.veBang(7, [null, null, null, 10, null, null, null].map((x, i) => them1 && i === them1 ? 17 : x), o === null ? null : { k, o, c }, them1 ? { ['k' + them1]: 'vang' } : {});
 V('bam-do', 'bam', 3, ['h(k, i)', 'dò'], 'Đụng thì *thay i = 1, 2, 3* vào công thức của đề', [
   [...bang7(17, 3, 'do'), chu(30, 'i = 0: ô 3, đụng')], [...bang7(17, 4, 'vang'), chu(30, 'i = 1: ô 4, trống')], [...bang7(17, null, '', 4), chu(30, 'vào ô 4')],
-], { de: [20117, 21121, 21107, 20111, 22102, 21110], a4: 6, bay: 'Đề ghi i = 0, 1, 2 thì *thử i = 0 trước*.', ap: [R => VM.bamDo(11, [5, 7, 12, 25, 36, 58], VM.DO.la(11), 'h = k mod 11, đụng thì dò <b>h + 2i + 1</b>, i từ 0', R, { ma: 22102 }), R => { for (let n = 0; ; n++) { const m = lay([7, 11, 13], R), q = lay([['tt', 'dò tuyến tính <b>h + i</b>'], ['b2', 'dò bậc hai <b>h + i²</b>'], ['kep', 'băm kép, h₂ = 1 + k mod ' + (m - 2)]], R), ks = khac(6, 1, 99, R); let b; try { b = VM.bamDo(m, ks, VM.DO[q[0]](m, m - 2), 'h = k mod ' + m + ', ' + q[1], R); } catch { continue; } const cuoi = b.canh[b.canh.length - 1]; if (b.canh.length >= 4 && b.canh.length <= 6 && cuoi.ask) return b; } }] });
+], { de: [20117, 21121, 21107, 20111, 22102, 21110], a4: 4, bay: 'Đề ghi i = 0, 1, 2 thì *thử i = 0 trước*.', ap: [R => VM.bamDo(11, [5, 7, 12, 25, 36, 58], VM.DO.la(11), 'h = k mod 11, đụng thì dò <b>h + 2i + 1</b>, i từ 0', R, { ma: 22102 }), R => { for (let n = 0; ; n++) { const m = lay([7, 11, 13], R), q = lay([['tt', 'dò tuyến tính <b>h + i</b>'], ['b2', 'dò bậc hai <b>h + i²</b>'], ['kep', 'băm kép, h₂ = 1 + k mod ' + (m - 2)]], R), ks = khac(6, 1, 99, R); let b; try { b = VM.bamDo(m, ks, VM.DO[q[0]](m, m - 2), 'h = k mod ' + m + ', ' + q[1], R); } catch { continue; } const cuoi = b.canh[b.canh.length - 1]; if (b.canh.length >= 4 && b.canh.length <= 6 && cuoi.ask) return b; } }] });
 
 V('bt-chen', 'btree', 3, ['B-Tree bậc m', 'chèn'], 'Đủ *m khóa* là tràn: *số giữa lên cha*, còn lại tách đôi', [
   VM.btVe({ k: [40, 70], c: [] }), VM.btVe({ k: [40, 50, 70], c: [] }, { f: [40], 50: 'vang' }), VM.btVe({ k: [50], c: [{ k: [40], c: [] }, { k: [70], c: [] }] }, { 50: 'xanh' }),
-], { de: [20115, 21115, 22144, 22147, 23140, 22104], a4: 3, bay: 'Bậc 4 đẩy *số thứ 2*, bậc 5 và 6 đẩy *số thứ 3*.', ap: [R => VM.btChen(3, so('50 40 70 55 45 43 56 58'), 'nut', R, { ma: 23140 }), R => { for (;;) { const m = lay([3, 4, 5], R), b = VM.btChen(m, khac(m + 5, 10, 99, R), lay(['cao', 'nut'], R), R); if (b.canh.length >= 3 && b.canh.length <= 5) return b; } }] });
+], { de: [20115, 21115, 22144, 22147, 23140, 22104], a4: 2, bay: 'Bậc 4 đẩy *số thứ 2*, bậc 5 và 6 đẩy *số thứ 3*.', ap: [R => VM.btChen(3, so('50 40 70 55 45 43 56 58'), 'nut', R, { ma: 23140 }), R => { for (;;) { const m = lay([3, 4, 5], R), b = VM.btChen(m, khac(m + 5, 10, 99, R), lay(['cao', 'nut'], R), R); if (b.canh.length >= 3 && b.canh.length <= 5) return b; } }] });
 
 V('chon', 'chon', 1, ['dùng gì', 'hợp nhất'], '*Băm* để tìm, *heap* lấy lớn nhỏ, *B-Tree* cho đĩa', [
   cap([['Tìm nhanh'], ['Lớn / nhỏ nhất'], ['Dữ liệu trên đĩa'], ['Điểm x, y, z']], 0), cap([['Tìm nhanh', 'Bảng băm'], ['Lớn / nhỏ nhất', 'Heap', 'cam'], ['Dữ liệu trên đĩa', 'B-Tree', 'lam'], ['Điểm x, y, z', 'k-D', 'tim']]),
-], { de: [20105, 23156, 23120, 23142, 23131], a4: 'H', cau: [[23156, 'Lấy ra *nhỏ nhất* liên tục: heap.'], [20105, 'Ba cây kia để *tìm*. Heap để lấy *lớn nhỏ*.'], [23120, 'Cơ sở dữ liệu nằm trên đĩa: *B-Tree*.'], [23142, '3 chiều thì *k-D với k = 3*.'], [23131, 'BST có thể thẳng đuột, O(n). *Băm O(1)*.']] });
+], { de: [20105, 23156, 23120, 23142, 23131], a4: 10, cau: [[23156, 'Lấy ra *nhỏ nhất* liên tục: heap.'], [20105, 'Ba cây kia để *tìm*. Heap để lấy *lớn nhỏ*.'], [23120, 'Cơ sở dữ liệu nằm trên đĩa: *B-Tree*.'], [23142, '3 chiều thì *k-D với k = 3*.'], [23131, 'BST có thể thẳng đuột, O(n). *Băm O(1)*.']] });
 
 V('avl-log', 'cay', 1, ['AVL', 'bao lâu / cao mấy'], 'Dính AVL là *log n*. Làm n lần thì *n log n*', [
   cap([['cao mấy'], ['chèn 1 số'], ['chèn n số'], ['chèn n² số']], 0), cap([['cao mấy', 'log n'], ['chèn 1 số', 'log n'], ['chèn n số', 'n log n', 'cam'], ['chèn n² số', 'n² log n', 'cam']]),
-], { de: [23107, 23160, 23130, 20120], a4: 'H', cau: [[23160, 'Dính AVL thì *log*.'], [23107, 'Hai lá lệch nhau vẫn cỡ *log*, không phải 1.'], [23130, '*n² lần* chèn, mỗi lần log n.']],
+], { de: [23107, 23160, 23130, 20120], a4: 32, cau: [[23160, 'Dính AVL thì *log*.'], [23107, 'Hai lá lệch nhau vẫn cỡ *log*, không phải 1.'], [23130, '*n² lần* chèn, mỗi lần log n.']],
   lap: [[20120, 'Sắp xếp N số bằng cây AVL:\n1. «Chèn|Xóa|Tìm» N số vào AVL.   «O(N log N)|O(N)|O(1)»\n2. Đọc «Inorder|Preorder|Postorder».   «O(N)|O(N²)|O(1)»\nTổng: «O(N log N)|O(N)|O(N²)»']] });
 
 V('dij-code', 'dothi', 2, ['dijkstra', 'Code1…4'], '*n − 1* vòng, chốt *u*, nếu *u + cạnh < v* thì gán', [
   cap([['for tới'], ['chốt ai'], ['if'], ['dist[v] =']], 0, { w1: 110, w2: 206, cs: 16 }), cap([['for tới', 'n − 1'], ['chốt ai', 'sptSet[u]', 'vang'], ['if', 'dist[u]+w < dist[v]', 'cam'], ['dist[v] =', 'dist[u] + w', 'cam']], 1, { w1: 110, w2: 206, cs: 16 }),
-], { de: [23152, 23153, 23154, 23155], a4: 'F', cau: [[23152, 'Đỉnh cuối khỏi xét: *nover − 1*.'], [23153, 'Chốt đúng thằng *u* vừa lấy ra.'], [23154, 'Đi vòng qua u mà *rẻ hơn* thì sửa.'], [23155, 'Gán đúng cái *vừa so ở if*.']] });
+], { de: [23152, 23153, 23154, 23155], a4: 22, cau: [[23152, 'Đỉnh cuối khỏi xét: *nover − 1*.'], [23153, 'Chốt đúng thằng *u* vừa lấy ra.'], [23154, 'Đi vòng qua u mà *rẻ hơn* thì sửa.'], [23155, 'Gán đúng cái *vừa so ở if*.']] });
 
 const g4 = { P: { A: [180, 28], B: [80, 100], C: [280, 100], D: [80, 178], E: [180, 178] }, C: [['A', 'B'], ['A', 'C'], ['B', 'D'], ['D', 'E'], ['C', 'E']] };
 const pt = (n, o = {}) => Object.fromEntries('ABCDEFGH'.slice(0, n).split('').map((v, i) => [v, [180 + (o.rx || 128) * Math.sin(2 * Math.PI * i / n), 104 - (o.ry || 78) * Math.cos(2 * Math.PI * i / n)].map(Math.round)]));
@@ -672,7 +672,7 @@ V('dfs', 'dothi', 2, ['DFS'], 'DFS = *Stack*: đâm sâu, *cụt thì lùi một
 dotNay = 1;
 V('splay', 'btree', 3, ['Splay'], 'Đụng ai *người đó lên gốc*. Thẳng: *ông trước*. Gãy: *x hai lần*', [
   W('30(20(10,),40)', { 10: 'vang', 20: 'cam', 30: 'cam' }, { 10: 'cam', 20: 'cam' }), W('20(10,30(,40))', { 10: 'vang' }), W('10(,20(,30(,40)))', { 10: 'xanh' }),
-], { de: [20110, 21125, 20102, 23122], a4: 4, ap: [R => VM.splay(D('30(29,31(,32(,35)))'), [37, 33], 2, R, { ma: 21125 }), R => { for (;;) { const ks = khac(4, 1, 50, R), b = VM.splay(null, ks, 'cao', R); if (b.canh.length >= 4 && b.canh.length <= 5) return b; } }], cau: [[20102, '*Lên gốc*, thế thôi.'], [23122, 'Ghé theo thứ tự tăng thì cây *thẳng đuột*.']] });
+], { de: [20110, 21125, 20102, 23122], a4: 11, ap: [R => VM.splay(D('30(29,31(,32(,35)))'), [37, 33], 2, R, { ma: 21125 }), R => { for (;;) { const ks = khac(4, 1, 50, R), b = VM.splay(null, ks, 'cao', R); if (b.canh.length >= 4 && b.canh.length <= 5) return b; } }], cau: [[20102, '*Lên gốc*, thế thôi.'], [23122, 'Ghé theo thứ tự tăng thì cây *thẳng đuột*.']] });
 
 const dem1 = [1, 2, 4, 8], o4 = k => dem1.slice(0, k).flatMap((n, d) => [...Array.from({ length: n }, (_, i) => N(`t${d}_${i}`, 20 + 270 * (i + 0.5) / n, 26 + 52 * d, '', d === k - 1 ? 'vang' : 'an', { r: 11 })), T('s' + d, 336, 26 + 52 * d, 2 ** (d + 1) - 1, d === k - 1 ? 'dam' : 'mo', { s: 21 })]);
 V('so-nut', 'cay', 1, ['cao h', 'bao nhiêu nút'], 'Nhiều nhất *1 3 7 15 31 63*. Ít nhất *h*', [
@@ -681,36 +681,36 @@ V('so-nut', 'cay', 1, ['cao h', 'bao nhiêu nút'], 'Nhiều nhất *1 3 7 15 31
 
 const gtp = (ten, a) => [T('ten', 180, 26, ten, 'dam', { s: 24 }), ...a.map((k, i) => B('g' + k, 84 + 96 * i, 80, 86, 48, { G: 'Gốc', T: 'Trái', P: 'Phải' }[k], k === 'G' ? 'vang' : 'lam', { cs: 19 })), N('nG', 180, 142, 'G', 'vang'), N('nT', 110, 212, 'T', 'lam'), N('nP', 250, 212, 'P', 'lam'), E('nG', 'nT'), E('nG', 'nP')];
 V('duyet', 'cay', 1, ['Preorder', 'Inorder', 'Postorder'], 'Trái luôn trước phải. *Tên nói chỗ gốc đứng*', [gtp('Pre: gốc ĐẦU', ['G', 'T', 'P']), gtp('In: gốc GIỮA', ['T', 'G', 'P']), gtp('Post: gốc CUỐI', ['T', 'P', 'G'])],
-  { de: [23128, 23126, 22130], a4: 1, cau: [[23128, 'Pre: gốc đứng *đầu*.'], [23126, 'In: cout nằm *giữa* hai lời gọi.'], [22130, 'Pre và Post ngược hẳn: mỗi nút *một con*, nên cao = số nút.']] });
+  { de: [23128, 23126, 22130], a4: 12, cau: [[23128, 'Pre: gốc đứng *đầu*.'], [23126, 'In: cout nằm *giữa* hai lời gọi.'], [22130, 'Pre và Post ngược hẳn: mỗi nút *một con*, nên cao = số nút.']] });
 
 const hg3 = (m, V0 = []) => [T('t1', 34, 150, 'Post', 'mo', { s: 15 }), ...['B', 'C', 'A'].map((k, i) => B('p' + k, 120 + 70 * i, 150, 62, 38, k, m[k] || '')), T('t2', 34, 206, 'In', 'mo', { s: 15 }), ...['B', 'A', 'C'].map((k, i) => B('i' + k, 120 + 70 * i, 206, 62, 38, k, m[k] || '')), ...V0];
 V('dung-cay', 'cay', 3, ['Inorder và', 'Pre / Post'], '*Pre gốc đầu, Post gốc cuối*, In cắt đôi', [hg3({}), hg3({ A: 'vang' }, [N('nA', 180, 30, 'A', 'vang')]), hg3({ A: 'vang', B: 'lam', C: 'tim' }, [N('nA', 180, 30, 'A', 'vang'), N('nB', 110, 92, 'B', 'lam'), N('nC', 250, 92, 'C', 'tim'), E('nA', 'nB'), E('nA', 'nC')])],
-  { de: [21116, 22101, 22114], a4: 1, ap: [R => VM.dungCay(D('25(32,34(38,40(42,)))'), 'post', R, { ma: 21116 }), R => { for (;;) { const ks = khac(6, 10, 60, R); let g = null; const cong = (t, k) => !t ? VM.M(k) : R() < 0.5 ? VM.M(t.k, cong(t.l, k), t.r) : VM.M(t.k, t.l, cong(t.r, k)); for (const k of ks) g = cong(g, k); if (g.l && g.r && cao(g) < 5) return VM.dungCay(g, lay(['pre', 'post'], R), R); } }] });
+  { de: [21116, 22101, 22114], a4: 12, ap: [R => VM.dungCay(D('25(32,34(38,40(42,)))'), 'post', R, { ma: 21116 }), R => { for (;;) { const ks = khac(6, 10, 60, R); let g = null; const cong = (t, k) => !t ? VM.M(k) : R() < 0.5 ? VM.M(t.k, cong(t.l, k), t.r) : VM.M(t.k, t.l, cong(t.r, k)); for (const k of ks) g = cong(g, k); if (g.l && g.r && cao(g) < 5) return VM.dungCay(g, lay(['pre', 'post'], R), R); } }] });
 
 const caySau = (c, d, t) => [...cay('A(B(D,E(,G)),C)', { gap: 52, c, d, y0: 26, dy: 54 }), chu(230, t)];
 V('sau', 'cay', 1, ['độ sâu', 'bậc'], 'Sâu = *số tổ tiên*. Bậc vào = 1, *trừ gốc*', [caySau({ G: 'vang' }, {}, 'G sâu mấy?'), caySau({ G: 'vang', E: 'lam', B: 'lam', A: 'lam' }, { G: 'lam', E: 'lam', B: 'lam' }, '3 tổ tiên: sâu 3'), caySau({ A: 'do' }, {}, 'gốc: không ai trỏ vào')],
-  { de: [23134, 21109, 21114], a4: 1, cau: [[23134, 'Leo lên gốc gặp *mấy người* thì sâu bấy nhiêu.'], [21109, 'Câu 1 quên *trừ gốc*. Câu 4 quên chữ *tối đa*. Còn 2 câu đúng.']] });
+  { de: [23134, 21109, 21114], a4: 20, cau: [[23134, 'Leo lên gốc gặp *mấy người* thì sâu bấy nhiêu.'], [21109, 'Câu 1 quên *trừ gốc*. Câu 4 quên chữ *tối đa*. Còn 2 câu đúng.']] });
 
 V('avl-complete', 'cay', 1, ['AVL', 'complete / BF'], '*Heap là complete*. AVL chỉ cần *lệch ≤ 1*', [
   [...cay('9(7(3,5),8(1,))', { x1: 178, gap: 28, r: 13, pre: 'h', y0: 60, mau: 'xanh', dy: 50 }), T('t1', 88, 20, 'Heap', 'dam', { s: 19 }), T('u1', 88, 212, 'dồn trái: complete', 'chxanh', { s: 16 })],
   [...cay('9(7(3,5),8(1,))', { x1: 178, gap: 28, r: 13, pre: 'h', y0: 60, mau: 'xanh', dy: 50 }), T('t1', 88, 20, 'Heap', 'dam', { s: 19 }), T('u1', 88, 212, 'dồn trái: complete', 'chxanh', { s: 16 }), ...cay('5(3,8(,9))', { x0: 184, x1: 360, gap: 34, r: 13, y0: 60, dy: 50, mau: 'cam' }), T('t2', 272, 20, 'AVL', 'dam', { s: 19 }), T('u2', 272, 212, 'hở trái vẫn được', 'cam', { s: 16 })],
-], { de: [22125, 22131, 23124], a4: 8, cau: [[22131, 'Lệch nhiều nhất 1, về *hai phía*.'], [22125, 'Complete là luật của *heap*.'], [23124, 'Min-heap thì gốc *nhỏ nhất*. Lá có thể ở tầng áp chót.']] });
+], { de: [22125, 22131, 23124], a4: 1, cau: [[22131, 'Lệch nhiều nhất 1, về *hai phía*.'], [22125, 'Complete là luật của *heap*.'], [23124, 'Min-heap thì gốc *nhỏ nhất*. Lá có thể ở tầng áp chót.']] });
 
 V('heap-tg', 'heap', 1, ['heap', 'O( )'], 'Dựng *n*. Chèn, rút *log n*. Sort *n log n*', [
   cap([['xem gốc'], ['chèn / rút'], ['dựng cả heap'], ['HeapSort']], 0), cap([['xem gốc', 'O(1)'], ['chèn / rút', 'O(log n)'], ['dựng cả heap', 'O(n)', 'vang'], ['HeapSort', 'O(n log n)']]),
-], { de: [22129, 23146, 22134], a4: 'H', bay: 'HeapSort *tốt nhất* cũng vẫn n log n.', cau: [[22129, 'Leo một đường từ lá lên gốc: *log n*.'], [23146, 'Một nút *log n*, dựng cả heap *n*.'], [22134, 'Mảng đẹp cỡ nào cũng *n log n*.']] });
+], { de: [22129, 23146, 22134], a4: 32, bay: 'HeapSort *tốt nhất* cũng vẫn n log n.', cau: [[22129, 'Leo một đường từ lá lên gốc: *log n*.'], [23146, 'Một nút *log n*, dựng cả heap *n*.'], [22134, 'Mảng đẹp cỡ nào cũng *n log n*.']] });
 
 V('bam-lt', 'bam', 1, ['đụng độ', 'gom cụm'], 'Tuyến tính *cụm 1*, bậc hai *cụm 2*, *kép tốt nhất*', [
   cap([['h + i'], ['h + i²'], ['h₁ + i × h₂']], 0), cap([['h + i', 'cụm bậc 1', 'do'], ['h + i²', 'cụm bậc 2', 'cam'], ['h₁ + i × h₂', 'tốt nhất']]),
-], { de: [22108, 22136, 23119], a4: 6, cau: [[22136, 'Đụng: *khác khóa*, *cùng ô*.'], [22108, 'Bậc *hai* gây cụm *bậc 2*.'], [23119, 'Băm kép, và *% M ở ngoài cùng*.']] });
+], { de: [22108, 22136, 23119], a4: 4, cau: [[22136, 'Đụng: *khác khóa*, *cùng ô*.'], [22108, 'Bậc *hai* gây cụm *bậc 2*.'], [23119, 'Băm kép, và *% M ở ngoài cùng*.']] });
 
 const chuoi = (a, k) => [...Array.from({ length: 5 }, (_, i) => B('o' + i, 60 + 60 * i, 220, 54, 28, i, 'mo')), ...a.map(([x, s, h, c]) => B('k' + x, 60 + 60 * s, 220 - 36 * h, 48, 31, x, c || 'xanh')), ...(k ? [B('k' + k, 180, 26, 48, 31, k, 'vang')] : [])];
 V('bam-gom', 'bam', 2, ['nối chuỗi', 'đụng nhiều nhất'], 'Tính *số dư*, cùng dư thì *gom một cột*', [chuoi([[12, 2, 1], [6, 1, 1]], 27), chuoi([[12, 2, 1], [6, 1, 1], [27, 2, 2, 'vang']]), chuoi([[12, 2, 1, 'cam'], [6, 1, 1], [27, 2, 2, 'cam'], [42, 2, 3, 'cam']])],
-  { de: [21111, 20103, 23114], a4: 6, ap: [R => VM.bamGom(10, [12, 18, 13, 2, 3, 23, 5, 15], R, { ma: 21111 }), R => { for (;;) { const m = nguyen(7, 10, R), ks = khac(8, 1, 60, R), d = Array(m).fill(0); ks.forEach(k => d[k % m]++); const x = Math.max(...d); if (x >= 3 && x <= 4 && d.filter(y => y === x).length === 1) return VM.bamGom(m, ks, R); } }] });
+  { de: [21111, 20103, 23114], a4: 4, ap: [R => VM.bamGom(10, [12, 18, 13, 2, 3, 23, 5, 15], R, { ma: 21111 }), R => { for (;;) { const m = nguyen(7, 10, R), ks = khac(8, 1, 60, R), d = Array(m).fill(0); ks.forEach(k => d[k % m]++); const x = Math.max(...d); if (x >= 3 && x <= 4 && d.filter(y => y === x).length === 1) return VM.bamGom(m, ks, R); } }] });
 
 V('bt-so', 'btree', 1, ['B-Tree bậc m', 'bao nhiêu'], 'Nhiều nhất *m con, m − 1 khóa*. Cả cây *mʰ − 1*', [
   cap([['con, nhiều nhất'], ['khóa, nhiều nhất'], ['con, ít nhất'], ['cả cây cao h']], 0), cap([['con, nhiều nhất', 'm'], ['khóa, nhiều nhất', 'm − 1'], ['con, ít nhất', '⌈m/2⌉', 'cam'], ['cả cây cao h', 'mʰ − 1', 'vang']]),
-], { de: [22124, 22107, 22128], a4: 3, cau: [[22124, '4⁴ − 1 = *255*.'], [22128, 'Câu i sai: *lá* làm gì có con.'], [22107, 'Ít nhất là *m/2 làm tròn lên*, không cộng trừ gì.']] });
+], { de: [22124, 22107, 22128], a4: 2, cau: [[22124, '4⁴ − 1 = *255*.'], [22128, 'Câu i sai: *lá* làm gì có con.'], [22107, 'Ít nhất là *m/2 làm tròn lên*, không cộng trừ gì.']] });
 
 const lop = k => VM.veG({ P: { A: [180, 28], B: [90, 96], C: [180, 96], D: [270, 96], E: [120, 176], F: [240, 176] }, C: [['A', 'B'], ['A', 'C'], ['A', 'D'], ['B', 'E'], ['C', 'E'], ['D', 'F']] }, { c: { A: 'vang', ...(k > 0 ? { B: 'cam', C: 'cam', D: 'cam' } : {}), ...(k > 1 ? { E: 'lam', F: 'lam' } : {}) } });
 V('bfs', 'dothi', 2, ['BFS', 'theo chiều rộng'], 'BFS = *Queue*: vào hàng là *đánh dấu*, đọc hàng là xong', [[...lop(0), ...VM.hangDoi(['A'], 0, 'Hàng đợi')], [...lop(1), ...VM.hangDoi(['A', 'B', 'C', 'D'], 1, 'Hàng đợi')], [...lop(2), ...VM.hangDoi(['A', 'B', 'C', 'D', 'E', 'F'], 4, 'Hàng đợi')]],
@@ -719,80 +719,80 @@ V('bfs', 'dothi', 2, ['BFS', 'theo chiều rộng'], 'BFS = *Queue*: vào hàng 
 const cayDem = (t, c) => [...cay('A(B(D,E),C)', { gap: 56, c, y0: 26, dy: 56, sub: t }), ];
 V('code-dem', 'cay', 2, ['hàm đếm', 'return'], 'Rỗng *return 0*. Đếm thì *+ 1*, cao thì *max*, lá thì *bỏ + 1*', [
   [...cayDem({ A: '5', B: '3', C: '1', D: '1', E: '1' }), chu(214, 'đếm nút: trái + phải + 1')], [...cayDem({ A: '3', B: '2', C: '1', D: '1', E: '1' }, { C: 'vang', D: 'vang', E: 'vang' }), chu(214, 'đếm lá: trái + phải')], [...cayDem({ A: '3', B: '2', C: '1', D: '1', E: '1' }, { A: 'lam', B: 'lam', D: 'lam' }), chu(214, 'cao: max(trái, phải) + 1')],
-], { de: [21105, 22142, 23147], a4: 'B', lap: [[22142, 'int height(Node* p) {\n  if («p == NULL|p != NULL|p->left») return «0|1|-1»;\n  return 1 + «max|min»(height(p->left), height(p->right));\n}'], [21105, '// đếm nút có đúng hai con\nint foo(Node* p) {\n  if (p == NULL) return «0|1»;\n  if (p->left «&&|||» p->right)\n    return foo(p->left) + foo(p->right) «+ 1|+ 0|- 1»;\n  return foo(p->left) + foo(p->right);\n}']], cau: [[23147, 'Đếm lá mà dòng cuối *còn + 1* là hỏng sẵn. Điền gì cũng sai.']] });
+], { de: [21105, 22142, 23147], a4: 12, lap: [[22142, 'int height(Node* p) {\n  if («p == NULL|p != NULL|p->left») return «0|1|-1»;\n  return 1 + «max|min»(height(p->left), height(p->right));\n}'], [21105, '// đếm nút có đúng hai con\nint foo(Node* p) {\n  if (p == NULL) return «0|1»;\n  if (p->left «&&|||» p->right)\n    return foo(p->left) + foo(p->right) «+ 1|+ 0|- 1»;\n  return foo(p->left) + foo(p->right);\n}']], cau: [[23147, 'Đếm lá mà dòng cuối *còn + 1* là hỏng sẵn. Điền gì cũng sai.']] });
 
 // ================= đợt 3 =================
 dotNay = 2;
 V('avl-ten', 'cay', 1, ['LL RR LR RL', 'quay'], 'Đọc tên *từ sau ra trước*, chữ nào cũng *quay ngược lại*', [
   [B('r', 120, 60, 70, 56, 'R', '', { cs: 26 }), B('l', 240, 60, 70, 56, 'L', 'vang', { cs: 26 }), L('ng', 275, 112, 85, 112, 'cam', { huong: 1 }), chu(160, 'L trước: con quay PHẢI')], [B('r', 120, 60, 70, 56, 'R', 'vang', { cs: 26 }), B('l', 240, 60, 70, 56, 'L', 'xanh', { cs: 26 }), L('ng', 275, 112, 85, 112, 'cam', { huong: 1 }), chu(160, 'rồi R: gốc quay TRÁI')], [B('r', 120, 60, 70, 56, 'L', 'vang', { cs: 26 }), B('l', 240, 60, 70, 56, 'L', 'vang', { cs: 26 }), chu(160, 'hai chữ giống: quay một lần, PHẢI')],
-], { de: [21106, 23102], a4: 2, cau: [[21106, 'L: con quay *phải*. R: gốc quay *trái*.'], [23102, 'Lệch trái, chèn vào trái: LL, gốc quay *phải*.']] });
+], { de: [21106, 23102], a4: 18, cau: [[21106, 'L: con quay *phải*. R: gốc quay *trái*.'], [23102, 'Lệch trái, chèn vào trái: LL, gốc quay *phải*.']] });
 
 const epP = [[180, 60], [100, 116], [260, 116], [60, 172], [140, 172]], epT = [40, 20, 60, 10, 30], epC = [[0, 1], [0, 2], [1, 3], [1, 4]];
 V('bst-in', 'cay', 1, ['BST', 'Inorder'], 'Inorder của BST là *xếp tăng dần*', [
   [...epT.map((k, i) => N('n' + k, ...epP[i], k, 'lam')), ...epC.map(([a, b]) => E('n' + epT[a], 'n' + epT[b]))], [...epT.map((k, i) => N('n' + k, 60 + 60 * (k / 10 - 1) * (k > 40 ? 0.8 : 1), 130, k, 'xanh')), chu(210, 'ép dẹp xuống: 10 20 30 40 60')],
-], { de: [23110, 23150], a4: 1, cau: [[23110, 'Inorder *tăng dần* thì là BST.'], [23150, 'Khỏi vẽ cây. *Xếp tăng dần* là xong.']] });
+], { de: [23110, 23150], a4: 17, cau: [[23110, 'Inorder *tăng dần* thì là BST.'], [23150, 'Khỏi vẽ cây. *Xếp tăng dần* là xong.']] });
 
 V('bst-post', 'cay', 2, ['BST', 'chỉ cho Postorder'], 'Đọc *ngược từ cuối*, rồi chèn như BST', [
   [...[10, 30, 20, 60, 40].map((k, i) => B('p' + k, 60 + 60 * i, 210, 52, 38, k)), L('mt', 320, 166, 60, 166, 'cam', { huong: 1 })], [...[10, 30, 20, 60, 40].map((k, i) => B('p' + k, 60 + 60 * i, 210, 52, 38, k, k === 40 ? 'vang' : '')), N('n40', 180, 28, 40, 'vang')], [...[10, 30, 20, 60, 40].map((k, i) => B('p' + k, 60 + 60 * i, 210, 52, 38, k, 'mo')), ...W('40(20(10,30),60)', {}, {}, { dy: 52, y0: 28 }).map(o => o.id === 'n40' ? { ...o, c: 'xanh' } : o)],
-], { de: [21120], a4: 1, ap: [R => VM.bstPost(so('28 30 29 33 35 34 31'), R, { ma: 21120 }), R => { for (;;) { let g = null; for (const k of khac(7, 1, 60, R)) g = them(g, k); if (cao(g) === 4 || cao(g) === 3) return VM.bstPost(VM.post(g), R); } }] });
+], { de: [21120], a4: 17, ap: [R => VM.bstPost(so('28 30 29 33 35 34 31'), R, { ma: 21120 }), R => { for (;;) { let g = null; for (const k of khac(7, 1, 60, R)) g = them(g, k); if (cao(g) === 4 || cao(g) === 3) return VM.bstPost(VM.post(g), R); } }] });
 
 V('lca', 'cay', 1, ['tổ tiên chung'], 'Đi từ gốc, *hai đứa tách hai phía* là dừng', [
   W('50(30(20,40),70)', { 20: 'vang', 40: 'vang', 50: 'cam' }), W('50(30(20,40),70)', { 20: 'vang', 40: 'vang', 30: 'xanh' }, { 20: 'cam', 40: 'cam', 30: 'lam' }),
-], { de: [23138], a4: 1, cau: [[23138, '*Hai phía*, hoặc chính nó là một trong hai.']] });
+], { de: [23138], a4: 20, cau: [[23138, '*Hai phía*, hoặc chính nó là một trong hai.']] });
 
 V('code-bst', 'cay', 2, ['chèn BST', 'kiểm tra BST'], 'Nhỏ trái, lớn phải, *bằng thì return*. Kiểm tra thì *cha thành cận*', [
   cap([['val < key'], ['val > key'], ['val == key']], 0, { w2: 170 }), cap([['val < key', 'sang trái', 'lam'], ['val > key', 'sang phải', 'tim'], ['val == key', 'return', 'do']], 1, { w2: 160 }),
-], { de: [23132, 22143], a4: 'B', cau: [[23132, 'Trùng khóa thì *return*. break ra là chèn nhầm.']], lap: [[22143, 'bool check(Node* p, Node* lo, Node* hi) {\n  if (!p) return «true|false»;\n  if (lo && p->key «<|>» lo->key) return false;\n  if (hi && p->key «>|<» hi->key) return false;\n  return check(p->left, «lo, p|p, hi»)\n      && check(p->right, «p, hi|lo, p»);\n}']] });
+], { de: [23132, 22143], a4: 14, cau: [[23132, 'Trùng khóa thì *return*. break ra là chèn nhầm.']], lap: [[22143, 'bool check(Node* p, Node* lo, Node* hi) {\n  if (!p) return «true|false»;\n  if (lo && p->key «<|>» lo->key) return false;\n  if (hi && p->key «>|<» hi->key) return false;\n  return check(p->left, «lo, p|p, hi»)\n      && check(p->right, «p, hi|lo, p»);\n}']] });
 
 V('code-khung', 'cay', 3, ['tự luận', 'viết hàm trên cây'], '*Rỗng thì về*. Xử mình. Gọi trái, gọi phải', [
   cap([['1'], ['2'], ['3'], ['4']], 0, { w1: 40, w2: 270 }), cap([['1', 'if (!p) return …;', 'do'], ['2', 'xử p->key', 'vang'], ['3', 'f(p->left)', 'lam'], ['4', 'f(p->right)', 'tim']], 1, { w1: 40, w2: 270 }),
-], { de: [20118, 21126], a4: 'I', lap: [[21126, '// hai cây giống hệt nhau?\nbool same(Node* a, Node* b) {\n  if (!a «&&|||» !b) return true;\n  if (!a «|||&&» !b) return false;\n  return a->key «==|!=» b->key\n      && same(a->left, «b->left|b->right»)\n      && same(a->right, «b->right|b->left»);\n}'], [20118, '// gom các số nằm giữa lo và hi\nvoid get(Node* p, int lo, int hi, vector<int>& v) {\n  if (!p) «return|break»;\n  if (p->key > lo) get(«p->left|p->right», lo, hi, v);\n  if (p->key > lo && p->key < hi) v.«push_back|pop_back»(p->key);\n  if (p->key < hi) get(«p->right|p->left», lo, hi, v);\n}']] });
+], { de: [20118, 21126], a4: 16, lap: [[21126, '// hai cây giống hệt nhau?\nbool same(Node* a, Node* b) {\n  if (!a «&&|||» !b) return true;\n  if (!a «|||&&» !b) return false;\n  return a->key «==|!=» b->key\n      && same(a->left, «b->left|b->right»)\n      && same(a->right, «b->right|b->left»);\n}'], [20118, '// gom các số nằm giữa lo và hi\nvoid get(Node* p, int lo, int hi, vector<int>& v) {\n  if (!p) «return|break»;\n  if (p->key > lo) get(«p->left|p->right», lo, hi, v);\n  if (p->key > lo && p->key < hi) v.«push_back|pop_back»(p->key);\n  if (p->key < hi) get(«p->right|p->left», lo, hi, v);\n}']] });
 
 const tangC = (c, t) => [...cay('A(B(D,),C(F,G))', { gap: 54, c, y0: 30, dy: 58 }), N('x', 153, 146, '', 'thieu', { r: 14 }), chu(214, t)];
 V('code-complete', 'cay', 1, ['isComplete', 'flag'], '*flag = đã gặp lỗ*. Sau lỗ còn thấy nút là *false*', [
   cay('A(B(D,),C(F,G))', { gap: 54, y0: 30, dy: 58, c: { D: 'xanh' } }), tangC({ D: 'xanh' }, 'gặp lỗ: flag = true'), tangC({ D: 'xanh', F: 'do' }, 'còn nút F: return false'),
-], { de: [23104, 23105], a4: 1, cau: [[23104, 'Đã gặp lỗ mà còn nút: *if (flag)*.'], [23105, 'Có nút thì cho *vào hàng đợi*.']] });
+], { de: [23104, 23105], a4: 15, cau: [[23104, 'Đã gặp lỗ mà còn nút: *if (flag)*.'], [23105, 'Có nút thì cho *vào hàng đợi*.']] });
 
 V('heap-dung', 'heap', 2, ['dựng heap', 'O(n)'], 'Từ ô *n/2 − 1* lùi về *0*, ô nào cũng *tụt xuống*', [
   ho([10, 20, 30, 40, 50], { 1: 'vang' }), ho([10, 50, 30, 40, 20], { 1: 'xanh', 0: 'vang' }), ho([50, 40, 30, 10, 20], { 0: 'xanh', 1: 'xanh' }),
-], { de: [23115, 20119], a4: 'D', ap: [R => VM.heapDung([1, 3, 5, 4, 6, 11, 10, 8, 7, 13, 15], 2, R, { ma: 23115 }), R => { for (;;) { const a = khac(nguyen(6, 7, R), 1, 40, R); if (hong(a, 1)) return VM.heapDung(a, 3, R); } }], lap: [[20119, 'void buildHeap(int a[], int n) {\n  for (int i = «n/2 - 1|0|n - 1»; «i >= 0|i < n»; «i--|i++»)\n    «reHeapDown|reHeapUp»(a, i, n);\n}']] });
+], { de: [23115, 20119], a4: 29, ap: [R => VM.heapDung([1, 3, 5, 4, 6, 11, 10, 8, 7, 13, 15], 2, R, { ma: 23115 }), R => { for (;;) { const a = khac(nguyen(6, 7, R), 1, 40, R); if (hong(a, 1)) return VM.heapDung(a, 3, R); } }], lap: [[20119, 'void buildHeap(int a[], int n) {\n  for (int i = «n/2 - 1|0|n - 1»; «i >= 0|i < n»; «i--|i++»)\n    «reHeapDown|reHeapUp»(a, i, n);\n}']] });
 
 const day3 = (o, m) => { const x = { A: 0, B: 1, C: 2 }, p = Object.fromEntries(o.map((v, i) => [v, 80 + 100 * i])); return [...['AB', 'BC'].map(([a, b]) => { const lui = p[a] > p[b]; return L('m' + a + b, p[a], lui ? 152 : 98, p[b], lui ? 152 : 98, m ? (lui ? 'do' : 'xanh') : '', { huong: 1, cong: lui ? -24 : 24 }); }), ...o.map(v => B('o' + v, p[v], 125, 62, 46, v, m ? 'xanh' : '', { cs: 20 }))]; };
 V('topo', 'dothi', 2, ['thứ tự topo', 'dãy nào'], 'Đừng chạy. Mũi tên nào *chạy lùi* là *loại* dãy đó', [
   [...day3(['A', 'C', 'B'], 0), chu(28, 'A → B → C')], [...day3(['A', 'C', 'B'], 1), chu(28, 'B → C chạy lùi: loại', 'do')], [...day3(['A', 'B', 'C'], 1), chu(28, 'toàn sang phải: chọn', 'chxanh')],
-], { de: [20101, 21101], a4: 7, ap: [R => VM.topo(['UP', 'UH', 'PB', 'PH', 'BJ', 'SB', 'ST', 'TJ', 'OH'].map(e => [e[0], e[1]]), ['OUPHWBSTJ', 'OUPHWSBJT', 'OUHPWSBTJ', 'OUPHWSBTJ'].map(s => s.split('')), R, { ma: 20101 }), R => { for (;;) { const n = 6, d = tron('ABCDEF'.split(''), R), C = []; const co = new Set(); while (C.length < 6) { const i = nguyen(0, n - 2, R), j = nguyen(i + 1, n - 1, R), k = d[i] + d[j]; if (!co.has(k)) { co.add(k); C.push([d[i], d[j]]); } } const sai = o => { const p = Object.fromEntries(o.map((v, i) => [v, i])); return C.some(([a, b]) => p[a] > p[b]); }, x = [], hd = i => { const q = d.slice(); [q[i], q[i + 1]] = [q[i + 1], q[i]]; return q; }; for (let i = 0; i < n - 1; i++) if (sai(hd(i))) x.push(hd(i)); if (x.length >= 2) { const c = tron(x, R).slice(0, 2); return VM.topo(C.sort(), R() < 0.4 ? [c[0], d, c[1]] : [...c, d], R); } } }] });
+], { de: [20101, 21101], a4: 8, ap: [R => VM.topo(['UP', 'UH', 'PB', 'PH', 'BJ', 'SB', 'ST', 'TJ', 'OH'].map(e => [e[0], e[1]]), ['OUPHWBSTJ', 'OUPHWSBJT', 'OUHPWSBTJ', 'OUPHWSBTJ'].map(s => s.split('')), R, { ma: 20101 }), R => { for (;;) { const n = 6, d = tron('ABCDEF'.split(''), R), C = []; const co = new Set(); while (C.length < 6) { const i = nguyen(0, n - 2, R), j = nguyen(i + 1, n - 1, R), k = d[i] + d[j]; if (!co.has(k)) { co.add(k); C.push([d[i], d[j]]); } } const sai = o => { const p = Object.fromEntries(o.map((v, i) => [v, i])); return C.some(([a, b]) => p[a] > p[b]); }, x = [], hd = i => { const q = d.slice(); [q[i], q[i + 1]] = [q[i + 1], q[i]]; return q; }; for (let i = 0; i < n - 1; i++) if (sai(hd(i))) x.push(hd(i)); if (x.length >= 2) { const c = tron(x, R).slice(0, 2); return VM.topo(C.sort(), R() < 0.4 ? [c[0], d, c[1]] : [...c, d], R); } } }] });
 
 V('kruskal', 'dothi', 2, ['cây khung', 'nhỏ nhất'], '*Rẻ lấy trước*, khép vòng thì *bỏ*, đủ *n − 1* là dừng', [
   dt({ A: [80, 60], B: [280, 60], C: [180, 190] }, [['A', 'B', 1], ['B', 'C', 2], ['A', 'C', 3]]), dt({ A: [80, 60], B: [280, 60], C: [180, 190] }, [['A', 'B', 1], ['B', 'C', 2], ['A', 'C', 3]], { d: { AB: 'xanh', BC: 'xanh' } }), dt({ A: [80, 60], B: [280, 60], C: [180, 190] }, [['A', 'B', 1], ['B', 'C', 2], ['A', 'C', 3]], { d: { AB: 'xanh', BC: 'xanh', AC: 'do' } }),
-], { de: [20104, 21122], a4: 7, ap: [R => VM.kruskal({ P: { A: [190, 80], B: [270, 28], C: [40, 172], D: [150, 140], E: [320, 180], F: [130, 28], G: [40, 90] }, C: [['G', 'F', 4], ['F', 'B', 1], ['F', 'A', 2], ['A', 'B', 6], ['A', 'G', 5], ['G', 'C', 2], ['C', 'D', 3], ['A', 'D', 5], ['C', 'E', 1], ['B', 'E', 2]] }, R, { ma: 20104 }), R => { for (;;) { const b = VM.kruskal(rnG(5, 7, R, 1), R); if (b.canh.length >= 5 && b.canh.length <= 6) return b; } }] });
+], { de: [20104, 21122], a4: 6, ap: [R => VM.kruskal({ P: { A: [190, 80], B: [270, 28], C: [40, 172], D: [150, 140], E: [320, 180], F: [130, 28], G: [40, 90] }, C: [['G', 'F', 4], ['F', 'B', 1], ['F', 'A', 2], ['A', 'B', 6], ['A', 'G', 5], ['G', 'C', 2], ['C', 'D', 3], ['A', 'D', 5], ['C', 'E', 1], ['B', 'E', 2]] }, R, { ma: 20104 }), R => { for (;;) { const b = VM.kruskal(rnG(5, 7, R, 1), R); if (b.canh.length >= 5 && b.canh.length <= 6) return b; } }] });
 
 const dj = (sub, c, d) => dt({ A: [60, 100], C: [180, 178], B: [300, 100] }, [['A', 'B', 9], ['A', 'C', 2], ['C', 'B', 3]], { sub, c, d });
 V('dij', 'dothi', 3, ['Dijkstra', 'đường ngắn nhất'], '*Chốt số nhỏ nhất*, rồi *cộng ra* hàng xóm', [
   dj({ A: '0', B: '∞', C: '∞' }, { A: 'vang' }), dj({ A: '0', B: '9', C: '2' }, { A: 'xanh', C: 'vang' }, { AB: 'cam', AC: 'cam' }), dj({ A: '0', B: '5', C: '2' }, { A: 'xanh', C: 'xanh', B: 'vang' }, { AC: 'xanh', CB: 'xanh' }),
-], { de: [], a4: 'G', bay: 'Prim chỉ nhìn *một cạnh*. Dijkstra *cộng cả đường*.', ap: [R => VM.dij({ P: { A: [40, 104], B: [130, 34], C: [130, 174], D: [250, 34], E: [320, 150] }, C: [['A', 'B', 4], ['A', 'C', 1], ['B', 'C', 2], ['B', 'D', 5], ['C', 'D', 8], ['D', 'E', 3], ['C', 'E', 10]] }, 'A', R), R => { for (;;) { const b = VM.dij(rnG(5, 7, R, 1), 'A', R); if (b.canh.filter(c => c.sau.say.includes('Cộng ra')).length >= 3) return b; } }] });
+], { de: [], a4: 5, bay: 'Prim chỉ nhìn *một cạnh*. Dijkstra *cộng cả đường*.', ap: [R => VM.dij({ P: { A: [40, 104], B: [130, 34], C: [130, 174], D: [250, 34], E: [320, 150] }, C: [['A', 'B', 4], ['A', 'C', 1], ['B', 'C', 2], ['B', 'D', 5], ['C', 'D', 8], ['D', 'E', 3], ['C', 'E', 10]] }, 'A', R), R => { for (;;) { const b = VM.dij(rnG(5, 7, R, 1), 'A', R); if (b.canh.filter(c => c.sau.say.includes('Cộng ra')).length >= 3) return b; } }] });
 
 const LA = { a: [50, 50], b: [170, 50], c: [50, 160], d: [170, 160] }, dao = (g, le, t, c = {}) => [...Object.entries(LA).map(([k, [x, y]]) => N('d' + k, x, y, '', c.la || 'lam', { r: 14 })), ...(g ? [N('dg', 110, 105, '', c.g || 'lam', { r: 17 }), ...Object.keys(LA).map(k => E('dg', 'd' + k))] : []), ...(le ? [N('dl', 290, 105, '', c.le || 'tim', { r: 17 })] : []), chu(224, t)];
 V('dao', 'dothi', 1, ['đảo', 'xóa một đỉnh'], 'V đỉnh, C đảo: còn từ *C − 1* tới *V − 1*', [dao(1, 1, 'V = 6 đỉnh, C = 2 đảo'), dao(1, 1, 'xóa đỉnh lẻ loi', { le: 'do' }), dao(1, 0, 'còn 1 đảo: C − 1'), dao(1, 1, 'xóa đỉnh ở giữa', { g: 'do' }), dao(0, 1, 'vỡ thành 5 đảo: V − 1', { la: 'xanh', le: 'xanh' })],
-  { de: [23101], a4: 8, cau: [[23101, '8 − 1 = *7*, 20 − 1 = *19*.']] });
+  { de: [23101], a4: 3, cau: [[23101, '8 − 1 = *7*, 20 − 1 = *19*.']] });
 
 V('cham', 'cay', 1, ['avl.insert', 'dấu chấm hay ->'], 'Khai báo có *\u2217* thì *->*, không có thì *dấu chấm*', [cap([['AVL a;'], ['AVL* a;']], 0), cap([['AVL a;', 'a.insert()'], ['AVL* a;', 'a->insert()', 'cam']])],
-  { de: [23151], a4: 'A', cau: [[23151, 'Khai báo không có dấu sao: *dấu chấm*.']] });
+  { de: [23151], a4: 0, cau: [[23151, 'Khai báo không có dấu sao: *dấu chấm*.']] });
 
 V('lam-theo', 'bam', 2, ['ra gì', 'hàm nào đúng'], 'Đề bày sao làm vậy. *Thử một số* là loại gần hết', [
   [B('a', 90, 60, 100, 48, '1026', 'vang', { cs: 22 }), chu(140, 'thử mỗi số đầu')], [B('a', 90, 60, 100, 48, '2610', 'cam', { cs: 22 }), B('b', 265, 60, 120, 48, '% 107 = 42', 'xanh', { cs: 19 }), E('a', 'b', 'xanh', { huong: 1 }), chu(140, 'đáp án nào bắt đầu bằng 42?')],
-], { de: [23129, 23158], a4: 6, cau: [[23129, '1026 quay thành 2610. 2610 mod 107 = *42*. Dừng ở đó.'], [23158, 'Đề có *nhân*, cả hai hàm đều không nhân.']] });
+], { de: [23129, 23158], a4: 0, cau: [[23129, '1026 quay thành 2610. 2610 mod 107 = *42*. Dừng ở đó.'], [23158, 'Đề có *nhân*, cả hai hàm đều không nhân.']] });
 
 const btx = (a, b, c, m = {}) => [B('fc', 180, 60, a.length * 36 + 6, 42, '', 'an'), ...a.map((k, i) => B('k' + k, 180 + 36 * (i - (a.length - 1) / 2), 60, 32, 32, k, m[k] || '', { tren: 1 })), ...[[b, 100], [c, 260]].filter(x => x[0].length).flatMap(([v, x0], j) => { const x = c.length ? x0 : 180; return [B('f' + j, x, 170, v.length * 34 + 6, 42, '', 'an'), L('l' + j, 180 + (x - 180) * 0.25, 82, x, 148), ...v.map((k, i) => B('k' + k, x + 34 * (i - (v.length - 1) / 2), 170, 30, 32, k, m[k] || '', { tren: 1 }))]; })];
 V('bt-xoa', 'btree', 2, ['B-Tree', 'xóa'], 'Thiếu thì *mượn anh em*, hết cách thì *gộp* với khóa cha', [
   btx([60, 90], [56, 57], [64, 68], { 57: 'do' }), btx([60, 90], [56], [64, 68], { 56: 'do', 60: 'vang' }), btx([90], [56, 60, 64, 68], [], { 60: 'xanh' }),
-], { de: [21117], a4: 3, ap: [() => { const c4 = [60, 70, 76, 98], o = VM.chon; return { ma: 21117, de: 'B-Tree <b>bậc 5</b> (cắt ra một góc). Xóa <b>57</b>.', dap: '70 76 98', thu: { op: 'btxoa' }, canh: [
+], { de: [21117], a4: 2, ap: [() => { const c4 = [60, 70, 76, 98], o = VM.chon; return { ma: 21117, de: 'B-Tree <b>bậc 5</b> (cắt ra một góc). Xóa <b>57</b>.', dap: '70 76 98', thu: { op: 'btxoa' }, canh: [
   { say: 'Bậc 5: ít nhất *2 khóa*.', hinh: btx(c4, [56, 57], [64, 68], { 57: 'do' }), ask: o('Bỏ 57 thì nút đó sao?', ['Còn đủ', 'Thiếu khóa'], 1), sau: { say: 'Còn mỗi 56: *thiếu*.', hinh: btx(c4, [56], [64, 68], { 56: 'do' }) } },
   { say: 'Hỏi mượn anh em *64 68*.', hinh: btx(c4, [56], [64, 68], { 56: 'do', 64: 'cam', 68: 'cam' }), ask: o('Mượn được không?', ['Được', 'Không, nó vừa đủ'], 1), sau: { say: 'Nó cũng chỉ có 2. *Phải gộp.*', hinh: btx(c4, [56], [64, 68], { 56: 'do', 60: 'vang' }) } },
   { say: 'Gộp thì kéo *khóa cha ở giữa* xuống.', hinh: btx(c4, [56], [64, 68], { 56: 'do' }), ask: o('Kéo số nào xuống?', ['60', '70', '64'], 0), sau: { say: 'Cha còn *70 76 98*.', hinh: btx([70, 76, 98], [56, 60, 64, 68], [], { 60: 'xanh' }) } }] }; }] });
 
 V('splay-xoa', 'btree', 2, ['Splay', 'xóa bottom-up'], 'Xóa *như BST*, rồi đưa *cha nó* lên gốc', [
   W('40(20(10,30),50)', { 10: 'do' }), W('40(20(,30),50)', { 20: 'vang' }, { 20: 'cam' }), W('20(,40(30,50))', { 20: 'xanh' }),
-], { de: [23127], a4: 4, bay: 'Không có đáp án thì thử kiểu kia: *đưa nó lên gốc rồi bỏ*.' });
+], { de: [23127], a4: 11, bay: 'Không có đáp án thì thử kiểu kia: *đưa nó lên gốc rồi bỏ*.' });
 }
 
 // bắn nhanh: [hỏi, đúng, [sai…], mã đề thật?]

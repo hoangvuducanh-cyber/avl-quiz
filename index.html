@@ -507,18 +507,29 @@ textarea{width:100%;min-height:90px;padding:10px;font:13px "JetBrains Mono",mono
 .saiw>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border:1.5px solid var(--edge-soft);border-radius:var(--r-doc);padding:8px 8px 8px 16px;background:var(--card)}
 .saiw small{display:block;color:var(--mute)}
 @media(max-width:620px){nav button{padding:0 11px;font-size:15px}.saiw>div{grid-template-columns:1fr 1fr}.saiw>div>b{grid-column:1/-1}.barr{grid-template-columns:120px minmax(0,1fr) 40px}.rbar{gap:6px}.rbar button{padding:0 11px}.nextup{padding:18px 16px}}
-.a4w{container-type:inline-size;margin:0 0 22px}
-.a4{aspect-ratio:210/297;background:#fff;color:#16241c;border:1.5px solid var(--edge);border-radius:4px;padding:2.6cqw 2.8cqw;display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw;font-size:1.72cqw;line-height:1.36;overflow:hidden}
-.a4 section{margin-bottom:.55em}.a4 h3{margin:0 0 .1em;font-size:1.14em;color:#1d4fb0;break-after:avoid;border-bottom:1px solid #1d4fb0}
-.a4>div{min-width:0}.a4 ul{margin:0;padding:0 0 0 .9em;list-style:'· '}.a4 li,.a4 pre,.a4 table,.a4 figure{break-inside:avoid}.a4 p{margin:0}.a4 sup{line-height:0}
-.a4 em{font-style:normal;color:#b3261e;font-weight:700}.a4 pre{margin:.15em 0;font:600 .86em/1.35 "JetBrains Mono",monospace;white-space:pre-wrap;color:#16241c;background:none;padding:0 0 0 .7em;border:0;border-left:2px solid #1d4fb0;border-radius:0}.a4 pre i{color:#b3261e;font-style:normal}
-.a4 code{font:600 .88em "JetBrains Mono",monospace;background:none;padding:0;border:0;color:inherit}
-.a4 pre,.a4 code{font-variant-ligatures:none}.a4 span{white-space:nowrap}.a4 table{border-collapse:collapse;width:100%;margin:.2em 0}.a4 td,.a4 th{border:1px solid #9fb0a2;padding:0 .4em;text-align:center;font-size:1em}.a4 tr>th:first-child{text-align:left;font-weight:600}
-.a4 .cay{display:flex;align-items:center;gap:.3em}.a4 figure{margin:0;flex:1;text-align:center}.a4 svg{width:100%;display:block}.a4 figcaption{font-weight:700;font-size:.95em;line-height:1.1}.a4 .ra{font-size:1.5em}
-.a4 path{stroke:#16241c;stroke-width:1.6}.a4 circle{fill:#fff;stroke:#16241c;stroke-width:1.6}.a4 .g circle{stroke:#b3261e;stroke-width:2.4}.a4 text{font:700 10.5px "Be Vietnam Pro",sans-serif;text-anchor:middle;fill:#16241c}
-@media(max-width:700px){.a4{aspect-ratio:auto;grid-template-columns:minmax(0,1fr);font-size:15px;padding:14px}.a4 .cay{max-width:420px}}
-@page{size:A4;margin:0}
-@media print{nav,#run,.noprint,.tab:not(#t-phao){display:none!important}#t-phao{display:block!important}body{background:#fff}main.wrap{padding:0;margin:0;max-width:none}.a4w{width:210mm;margin:0}.a4w+.a4w{break-before:page}#t-phao{padding:0;margin:0}.a4{height:296mm;aspect-ratio:auto;border:0;font-size:1.72cqw;padding:2.6cqw 2.8cqw}}
+/* tờ phao: --m là 1 mm trên giấy thật, mọi dòng cao đúng 4 mm nên chép theo dòng kẻ được */
+.a4w{container-type:inline-size;min-width:0}.mat{margin:0 0 20px}.mat .doi{display:grid;gap:14px}
+.a4{--m:calc(100cqw/148.5);height:calc(210*var(--m));position:relative;background:#fffefa;color:#1b2a52;border:1.5px solid var(--edge);border-radius:4px;padding:calc(4*var(--m)) calc(4.5*var(--m)) 0;overflow:hidden}
+.a4,.oto{font:400 calc(3.75*var(--m))/calc(4*var(--m)) "Patrick Hand","Be Vietnam Pro",sans-serif;letter-spacing:.012em}
+.a4.hai{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 calc(3.5*var(--m))}.a4.hai>div{min-width:0}
+.a4 section{cursor:zoom-in;position:relative}.a4 section+section{margin-top:calc(4*var(--m))}.a4.hai section+section{margin-top:0}.a4.hai section+section h3{margin-top:0}
+.a4 h3,.oto h3{margin:0;font-size:1em;line-height:inherit;font-weight:400;color:#c02418;display:flex;gap:.45em;align-items:center;box-shadow:inset 0 -1px #c02418}.a4 h3 b,.oto h3 b{font-weight:400;min-width:1.25em;text-align:center;background:#c02418;color:#fff;border-radius:3px;font-size:.88em;line-height:1.12}
+.a4 h4,.oto h4{margin:0;font-size:1em;line-height:inherit;font-weight:400;color:#c02418}
+.a4 p,.oto p{margin:0;padding-left:.75em;text-indent:-.75em}.a4 p::before,.oto p::before{content:"· ";color:#c02418}.a4 .ba h4+table+p::before,.oto .ba h4+table+p::before{content:"";}.a4 b,.oto b{font-weight:400;background:#ffe36e;mix-blend-mode:multiply}.a4 .ke{position:absolute;inset:0;pointer-events:none}.a4 .ke i{display:block;box-sizing:border-box;height:calc(8*var(--m));border-bottom:1px solid #c9dcee}.a4>div{position:relative}.a4 h3 b,.oto h3 b{background:#c02418;mix-blend-mode:normal}
+.a4 em,.oto em{font-style:normal;color:#c02418}.a4 sup,.oto sup{line-height:0;font-size:.74em}
+.a4 pre,.oto pre{margin:0;padding:0;border:0;background:none;color:inherit;font:600 calc(3.05*var(--m))/calc(4*var(--m)) "JetBrains Mono",monospace;letter-spacing:-.025em;white-space:pre;overflow:hidden;font-variant-ligatures:none}.a4 pre i,.oto pre i{font:400 calc(3.4*var(--m))/1 "Patrick Hand",sans-serif;color:#c02418}
+.a4 code,.oto code{font:600 .78em/1 "JetBrains Mono",monospace;letter-spacing:-.03em;background:none;padding:0;border:0;color:inherit;font-variant-ligatures:none;white-space:nowrap}
+.a4 table,.oto table{border-collapse:collapse;width:100%;font-size:inherit}.a4 td,.a4 th,.oto td,.oto th{height:calc(4*var(--m));padding:0 .25em;line-height:1;text-align:center;font-weight:400;font-size:1em;border:0;box-shadow:inset -1px -1px #8fa3c4;white-space:nowrap}.a4 tr>th:first-child,.oto tr>th:first-child{text-align:left;padding-left:0}.a4 tr:first-child th,.oto tr:first-child th,.a4 .o th+th,.oto .o th+th{color:#c02418}
+.a4 .ba,.oto .ba{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(43*var(--m)),1fr));gap:0 calc(3.5*var(--m))}.a4 .hep,.oto .hep{grid-template-columns:repeat(auto-fit,minmax(calc(60*var(--m)),1fr))}
+.a4 svg,.oto svg{display:block;max-width:100%;margin:0}.a4 path,.oto path{stroke:#1b2a52;stroke-width:.7}.a4 circle,.oto circle{fill:#fff;stroke:#1b2a52;stroke-width:.7}.a4 rect,.oto rect{fill:#fffefa}.a4 text,.oto text{font:400 6px "Patrick Hand",sans-serif;text-anchor:middle;fill:#1b2a52}.a4 rect+text,.oto rect+text{fill:#c02418}
+.pdf{display:inline-flex;align-items:center;min-height:54px;padding:0 20px;border:1.5px solid var(--edge);border-radius:14px;background:var(--card);color:var(--ink);font-weight:700;text-decoration:none}
+.a4 section.ok h3::after{content:"✓ chép rồi";margin-left:auto;font-size:.8em;color:#1c7a43}
+#oto{position:fixed;inset:0;z-index:60;background:#fffefa;color:#1b2a52;display:grid;grid-template-rows:auto 1fr auto}#oto>div{padding:10px max(14px,3vw);display:flex;gap:10px;align-items:center;justify-content:space-between}#oto>div:first-child{padding-top:max(10px,env(safe-area-inset-top));font-weight:700}#oto>div:last-child{padding-bottom:max(12px,env(safe-area-inset-bottom))}#oto button{min-height:50px;padding:0 18px;border-radius:12px;font-weight:700;font-size:17px;border:1.5px solid #1b2a52;color:#1b2a52;background:#fff}#oto button.big{flex:1;background:#1b2a52;color:#fff}
+.oto{--m:clamp(4.7px,.62vw,7.2px);display:block!important;overflow:auto;padding:8px max(14px,3vw) 20px;max-width:calc(150*var(--m));width:100%;margin:0 auto;box-sizing:border-box}.oto pre,.oto .cuon{overflow-x:auto}.oto section{cursor:default}
+@media(max-width:600px){.oto{--m:calc((100vw - 28px)/67.5)}}
+@media(min-width:1000px){.mat .doi{grid-template-columns:1fr 1fr;gap:0}.mat{margin-inline:calc(50% - min(50vw - 16px,700px))}.mat .a4w+.a4w .a4{border-left:1.5px dashed #9fb0a2}}
+@page{size:A4 landscape;margin:0}
+@media print{nav,#run,.noprint,.tab:not(#t-phao),.mat h2{display:none!important}#t-phao{display:block!important}body{background:#fff}main.wrap{padding:0;margin:0;max-width:none}#t-phao{padding:0;margin:0}.mat{margin:0;width:297mm;height:209.5mm;overflow:hidden}.mat+.mat{break-before:page}.mat .doi{display:grid;grid-template-columns:148.5mm 148.5mm;gap:0}.a4{border:0;border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.a4 section.ok h3::after{content:none}.mat .a4w+.a4w .a4{border-left:.3mm dashed #9fb0a2}}
 </style>
 </head>
 <body>
@@ -1117,107 +1128,267 @@ const KIEUBAY = {
 };
 if (typeof module !== 'undefined') module.exports = { CARDS, TU, cardOf, QCLIP, dienDuoc, KIEUBAY, MAYTHE, MAYDE };
 </script>
-<script>// Tờ A4 chép tay đem vào phòng thi. Đúng tỉ lệ giấy thật: hiện vừa một mặt thì chép cũng vừa một mặt.
+<script>// Tờ phao chép tay: 1 tờ A4 gấp đôi = 4 trang nhỏ 148,5 × 210 mm, mỗi dòng chữ 4 mm (hai dòng chữ trong một dòng kẻ 8 mm).
+// Số trong bảng do máy tính ra, code nằm riêng ở CODE để kiem-a4.js biên dịch và chạy thử. Màn hình chỉ vẽ lại đúng tỉ lệ giấy.
 const A4 = (() => {
-  const cay = (ten, n, e, do_) => `<figure><svg viewBox="0 0 74 66" role="img" aria-label="${ten}: ${n.map(q => q[2]).join(', ')}">${e.map(([a, b]) => `<path d="M${n[a][0]} ${n[a][1]}L${n[b][0]} ${n[b][1]}"/>`).join('')}${n.map(([x, y, t]) => `<g class="${t === do_ ? 'g' : ''}"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y + 3.8}">${t}</text></g>`).join('')}</svg><figcaption>${ten}</figcaption></figure>`;
-  const c = s => `<pre>${s.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\/\/(.*)/g, '<i>$1</i>')}</pre>`;
-  const o = (h, b) => `<section><h3>${h}</h3>${b}</section>`, p = (...x) => `<ul>${x.map(t => `<li>${t}</li>`).join('')}</ul>`;
+  const tran = m => Math.ceil(m / 2), day = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1));
+  const avl = h => { let a = 0, b = 1; for (let i = 1; i < h; i++) [a, b] = [b, a + b + 1]; return b; };
+  const SO = { // hàng: [tên, dãy số]
+    cay: [['nhiều nút nhất: 2<sup>h</sup> − 1', day(10, h => 2 ** h - 1)], ['AVL ít nhất: 2 số trước + 1', day(10, avl)], ['heap ít nhất: 2<sup>h−1</sup>', day(10, h => 2 ** (h - 1))], ['full ít nhất: 2h − 1', day(10, h => 2 * h - 1)]],
+    bt: [3, 4, 5, 6, 7].map(m => ({ m, khoaMax: m - 1, conMin: tran(m), khoaMin: tran(m) - 1, cao: [2, 3, 4].map(h => [2 * tran(m) ** (h - 1) - 1, m ** h - 1]) })),
+  };
   const CODE = {
     dem: `
-int f(Node* p) {
+int f(N* p) {
   if (!p) return 0;
-  return f(p->left) + f(p->right) + 1; }`,
+  return f(p->L) + f(p->R) + 1; }`,
     chen: `
-Node* insert(Node* p, int k) {
-  if (!p) return new Node(k);
-  if (k < p->key) p->left = insert(p->left, k);
-  else p->right = insert(p->right, k);
+N* chen(N* p, int k) {
+  if (!p) return new N(k);
+  if (k < p->key)
+    p->L = chen(p->L, k);
+  else p->R = chen(p->R, k);
   return p; }`,
     bst: `
-bool bst(Node* p, Node* lo, Node* hi) {
+bool bst(N* p, N* lo, N* hi) {
   if (!p) return true;
-  if (lo && p->key <= lo->key) return false;
-  if (hi && p->key >= hi->key) return false;
-  return bst(p->left, lo, p)
-      && bst(p->right, p, hi); }`,
-    gom: `
-void get(Node* p, int a, int b, vector<int>& v) {
-  if (!p) return;
-  if (p->key > a) get(p->left, a, b, v);
-  if (p->key >= a && p->key <= b)
-    v.push_back(p->key);
-  if (p->key < b) get(p->right, a, b, v); }`,
-    giong: `
-bool same(Node* a, Node* b) {
-  if (!a || !b) return !a && !b;
-  return a->key == b->key
-      && same(a->left, b->left)
-      && same(a->right, b->right); }`,
+  if (lo && p->key <= lo->key)
+    return false;
+  if (hi && p->key >= hi->key)
+    return false;
+  return bst(p->L, lo, p)
+      && bst(p->R, p, hi); }`,
+    xoa: `
+N* xoa(N* p, int k) {
+  if (!p) return p;
+  if (k < p->key) p->L = xoa(p->L, k);
+  else if (k > p->key)
+    p->R = xoa(p->R, k);
+  else if (!p->L) return p->R;
+  else if (!p->R) return p->L;
+  else { N* t = p->L; //trái 1 bước
+    while (t->R) t = t->R; //phải hết cỡ
+    p->key = t->key;
+    p->L = xoa(p->L, t->key); }
+  return p; }`,
+    lca: `
+N* lca(N* p, int a, int b) {
+  if (a < p->key && b < p->key)
+    return lca(p->L, a, b);
+  if (a > p->key && b > p->key)
+    return lca(p->R, a, b);
+  return p; }`,
+    complete: `
+bool complete(N* r) {
+  queue<N*> q; q.push(r);
+  bool flag = false; //đã gặp lỗ chưa
+  while (!q.empty()) {
+    N* p = q.front(); q.pop();
+    if (!p) { flag = true; continue; }
+    if (flag) return false;
+    q.push(p->L); q.push(p->R); }
+  return true; }`,
     quay: `
-Node* rotateRight(Node* y) {
-  Node* x = y->left; Node* T2 = x->right;
-  x->right = y; y->left = T2;
-  updateHeight(y); updateHeight(x); //thấp trước
-  return x; } //thằng vừa đi lên`,
-    len: `
-void up(int i) {
-  while (i > 0 && a[i] > a[(i-1)/2]) {
-    swap(a[i], a[(i-1)/2]); i = (i-1)/2; } }`,
-    xuong: `
-void down(int i) {
-  while (2*i+1 < n) { int c = 2*i+1;
-    if (c+1 < n && a[c+1] > a[c]) c++;
-    if (a[i] >= a[c]) break;
-    swap(a[i], a[c]); i = c; } }`,
-    dung: `for (int i = n/2-1; i >= 0; i--) down(i);`,
+N* quayPhai(N* y) {
+  N* x = y->L;
+  y->L = x->R; x->R = y;
+  caoLai(y); caoLai(x); //y trước
+  return x; }`,
+    can: `
+int b = cao(p->L) - cao(p->R);
+if (b > 1) { //nặng trái
+  if (k > p->L->key) //LR
+    p->L = quayTrai(p->L);
+  return quayPhai(p); }
+if (b < -1) { //nặng phải
+  if (k < p->R->key) //RL
+    p->R = quayPhai(p->R);
+  return quayTrai(p); }`,
+    gom: `
+void gom(N* p, int a, int b) {
+  if (!p) return;
+  if (p->key > a) gom(p->L, a, b);
+  if (p->key > a && p->key < b)
+    v.push_back(p->key);
+  if (p->key < b) gom(p->R, a, b); }`,
+    giong: `
+bool giong(N* a, N* b) {
+  if (!a || !b) return a == b;
+  return a->key == b->key
+      && giong(a->L, b->L)
+      && giong(a->R, b->R); }`,
+    doi: `
+bool doiXung(N* p) {
+  return !p || (giong(p->L, p->R)
+    && doiXung(p->L)
+    && doiXung(p->R)); }`,
+    soi: `
+for (int i = n/2-1; i >= 0; i--) {
+  if (a[i] < a[2*i+1]) return false;
+  if (2*i+2 < n && a[i] < a[2*i+2])
+    return false; }
+return true;`,
+    tut: `
+void tut(int a[], int i, int n) {
+  int c = 2*i + 1; //con trái
+  if (c >= n) return;
+  if (c+1 < n && a[c+1] > a[c]) c++;
+  if (a[i] >= a[c]) return;
+  swap(a[i], a[c]); tut(a, c, n); }`,
+    leo: `
+void leo(int a[], int i) {
+  int c = (i-1) / 2; //cha
+  if (i > 0 && a[i] > a[c]) {
+    swap(a[i], a[c]); leo(a, c); } }`,
+    dung: `
+for (int i = n/2-1; i >= 0; i--)
+  tut(a, i, n);`,
+    sort: `
+for (int i = n-1; i > 0; i--) {
+  swap(a[0], a[i]); tut(a, 0, i); }`,
     bam: `
 int i = 0, v = k % m;
-while (a[v] != EMPTY) {
+while (a[v] != -1) { //còn đụng
   i++; v = (k % m + i) % m; }
 a[v] = k;`,
     bfs: `
 q.push(s); vis[s] = 1;
 while (!q.empty()) {
-  u = q.front(); q.pop();
-  mỗi v kề u: if (!vis[v]) {
-    vis[v] = 1; q.push(v); } }`,
+  int u = q.front(); q.pop();
+  for (int v = 0; v < n; v++)
+    if (w[u][v] && !vis[v]) {
+      vis[v] = 1; q.push(v); } }`,
     dfs: `
 void dfs(int u) { vis[u] = 1;
-  mỗi v kề u: if (!vis[v]) dfs(v); }`,
+  for (int v = 0; v < n; v++)
+    if (w[u][v] && !vis[v]) dfs(v); }`,
+    dij: `
+//d[] = INT_MAX, xong[] = false, d[s] = 0
+for (int t = 0; t < n-1; t++) {
+  int u = nhoNhat(); xong[u] = true;
+  for (int v = 0; v < n; v++)
+    if (!xong[v] && w[u][v]
+        && d[u] != INT_MAX
+        && d[u] + w[u][v] < d[v])
+      d[v] = d[u] + w[u][v]; }`,
+    prim: `
+    if (!xong[v] && w[u][v]
+        && w[u][v] < d[v])
+      d[v] = w[u][v];`,
+    nho: `
+int nhoNhat() { int u = -1;
+  for (int v = 0; v < n; v++)
+    if (!xong[v] && (u < 0
+        || d[v] < d[u])) u = v;
+  return u; }`,
+    kruskal: `
+int goc(int x) {
+  return p[x] == x ? x : goc(p[x]); }
+sort(canh.begin(), canh.end());
+for (auto [c, u, v] : canh) {
+  int a = goc(u), b = goc(v);
+  if (a != b) { //khác đảo thì lấy
+    p[a] = b; tong += c; } }`,
+    bell: `
+for (int t = 1; t < n; t++)
+  for (auto [c, u, v] : canh)
+    if (d[u] != INT_MAX
+        && d[u] + c < d[v])
+      d[v] = d[u] + c;`,
+    floyd: `
+for (int k = 0; k < n; k++)
+  for (int i = 0; i < n; i++)
+    for (int j = 0; j < n; j++)
+      d[i][j] = min(d[i][j],
+                d[i][k] + d[k][j]);`,
+    kahn: `
+//ai có vao[u] == 0 thì q.push(u) trước
+while (!q.empty()) {
+  int u = q.front(); q.pop();
+  cout << u; dem++;
+  for (int v = 0; v < n; v++)
+    if (w[u][v] && --vao[v] == 0)
+      q.push(v); }
+//dem < n: có vòng, không có topo`,
   };
-  const truoc = o('1. Cây nhị phân, BST', p(
-    'G gốc, T trái, P phải<br><b>Pre</b> G T P &nbsp; <b>In</b> T G P &nbsp; <b>Post</b> T P G',
-    'Cao h (1 nút là cao 1) chứa nhiều nhất 2<sup>h</sup> − 1 nút:<br><b>1 3 7 15 31 63 127 255 511 1023</b>',
-    'n nút: cao nhất là n, thấp nhất: số đầu tiên ≥ n ở dãy trên',
-    'Tầng k (gốc là 0) nhiều nhất 2<sup>k</sup> nút. Số lá = số nút đủ 2 con + 1',
-    '<b>Full</b>: 0 hoặc 2 con. <b>Complete</b>: đầy, tầng cuối dồn trái',
-    'BST: nhỏ trái, lớn phải, số mới thành lá. In = tăng dần',
-    'Dựng: Pre gốc ở ĐẦU, Post gốc ở CUỐI, In để chia hai nhánh',
-    'BST chỉ cho Pre: đọc xuôi rồi chèn. Chỉ cho Post: đọc NGƯỢC rồi chèn',
-    'Xóa nút 2 con: <b>trái 1 bước, phải hết cỡ</b>, lên thế chỗ',
-    'Số kế sau: phải 1 bước, trái hết cỡ'))
-  + o('2. AVL', p('BF = cao trái − cao phải. ±2 là lệch. Soi từ dưới lên', '<b>Số giữa trong 3 nút lên làm cha.</b> Con thừa thì treo theo lớn nhỏ')
-    + `<div class="cay">${cay('LL', [[56, 12, 30], [37, 33, 20], [18, 54, 10]], [[0, 1], [1, 2]], 20)}${cay('LR', [[54, 12, 30], [20, 33, 10], [42, 54, 20]], [[0, 1], [1, 2]], 20)}${cay('RL', [[20, 12, 10], [54, 33, 30], [32, 54, 20]], [[0, 1], [1, 2]], 20)}${cay('RR', [[18, 12, 10], [37, 33, 20], [56, 54, 30]], [[0, 1], [1, 2]], 20)}<b class="ra">→</b>${cay('cả 4 ca', [[37, 14, 20], [15, 46, 10], [59, 46, 30]], [[0, 1], [0, 2]], 20)}</div>`
-    + p('LL: quay phải. RR: quay trái', 'LR: con quay trái, rồi gốc quay phải. RL: ngược lại', 'Chèn: sửa 1 chỗ là xong. <em>Xóa: sửa xong vẫn soi tiếp tới gốc</em>', 'Xóa mà con bên nặng có BF = 0: quay 1 lần như LL, RR', 'Cao h có ít nhất: <b>1 2 4 7 12 20 33 54</b> (trước + trước nữa + 1)'))
-  + o('3. B-Tree bậc m', `<table><tr><th>m</th><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><th>khóa nhiều nhất (m − 1)</th><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><th>khóa ít nhất (⌈m/2⌉ − 1)</th><td>1</td><td>1</td><td>2</td><td>2</td><td>3</td></tr><tr><th>tràn: đẩy lên số thứ</th><td>2</td><td>2</td><td>3</td><td>3</td><td>4</td></tr></table>`
-    + p('Con = khóa + 1. Gốc chỉ cần 1 khóa. Mọi lá cùng tầng', 'Cao h chứa nhiều nhất m<sup>h</sup> − 1 khóa', 'Xóa ở trong: lớn nhất bên trái lên thế, rồi xóa ở lá', 'Lá thiếu: mượn anh em (đi vòng qua cha). Hết thì gộp, kéo khóa cha xuống', 'B+: lá <b>chép</b> khóa lên, nút trong <b>đẩy</b> lên. Lá nối nhau. B*: đầy ≥ 2/3'))
-  + o('4. Splay: đụng ai, người đó lên gốc', p('Chỉ có cha: quay 1 lần', 'Thẳng hàng: <b>cha với ông trước</b>, rồi x với cha. Gãy khúc: quay x 2 lần', 'Tìm hụt: nút cuối ghé qua lên gốc', 'Xóa: đưa lên gốc, bỏ. Lớn nhất bên trái lên gốc, nối nửa phải vào. <em>Không có đáp án</em>: xóa như BST, rồi đưa CHA nó lên gốc'))
-  + '</div><div>' + o('5. Heap (ô từ 0)', p('Con <b>2i + 1, 2i + 2</b>. Cha <b>(i − 1) / 2</b>, bỏ lẻ', 'Heap 3 con: con 3i + 1, 3i + 2, 3i + 3. Cha (i − 1) / 3', 'Mảng đếm từ 1: con 2i, 2i + 1. Cha i / 2', 'Chèn: để cuối, leo LÊN, chỉ so với cha', 'Xóa: số cuối thế chỗ, tụt XUỐNG, đổi với con lớn hơn (Max). Xóa ở giữa mà lớn hơn cha thì leo lên', 'Dựng: từ ô n/2 − 1 lùi về 0, mỗi ô tụt xuống', 'HeapSort tăng dần: Max-Heap, đổi gốc với ô cuối, tụt gốc', 'Max-Heap: số nhỏ nhất nằm ở một lá nào đó'))
-  + o('6. Bảng băm (m ô, từ 0)', p('Casio k mod m: k ÷ m, lấy phần nguyên q, rồi k − qm', 'Tuyến tính: gốc + 0, 1, 2, 3. <br>Bậc hai: <b>gốc</b> + 0, 1, 4, 9, 16', 'Băm kép: h₁ + i × h₂. Cộng xong mới mod m', 'Tìm: gặp ô trống là không có, ô trống tính 1 lần dò', 'Ô đã xóa ✕: tìm thì đi tiếp, chèn thì dùng lại', 'α = số khóa / số ô. Nối chuỗi: gom theo số dư', 'Gấp: Shift cộng thẳng. Boundary <b>lật khúc đầu và cuối</b>. Bỏ phần tràn', 'Phương pháp nhân: k × 0,618033, lấy phần sau dấu phẩy × m, cắt lẻ', 'Tuyến tính gom cụm sơ cấp, bậc hai gom cụm thứ cấp, kép đỡ nhất'))
-  + o('7. Đồ thị (n đỉnh, m cạnh)', p('Tổng bậc = 2m. Đủ cạnh: n(n − 1) / 2. Ma trận n², danh sách kề 2m (có hướng: m)', 'Ma trận: hàng là đi ra, cột là đi vào. Trải phẳng: <span>hàng × n + cột</span>', '<b>BFS</b> queue, đánh dấu lúc cho VÀO. <b>DFS</b> đi sâu, cụt lùi 1 bước', 'DFS stack: đẩy tăng dần nên số lớn ra trước, đánh dấu lúc lấy RA', 'Topo: chỉ khi không có vòng. Kahn: ai 0 mũi tên vào thì đi trước. DFS: xong sau đứng trước', 'Không trọng số: BFS. Dương: Dijkstra. Có âm: Bellman-Ford. Mọi cặp: Floyd', 'Bellman-Ford: n − 1 lượt, theo thứ tự cạnh đề cho. Lượt n còn sửa: vòng âm', '<b>Dijkstra</b>: chốt số nhỏ nhất chưa chốt, sửa hàng xóm = min(cũ, nó + cạnh)', '<b>Kruskal</b>: cạnh nhẹ trước, tạo vòng thì bỏ. <b>Prim</b>: lấy cạnh nhẹ nhất nối từ cây đang có ra ngoài', 'Cây khung: n − 1 cạnh. Cộng c mọi cạnh: tổng tăng <span>(n − 1) × c</span>', '<em>Dijkstra cộng dồn cả đường. Prim chỉ nhìn 1 cạnh</em>'))
-  + o('8. Bẫy trong đề cũ', p('AVL: hai <b>nhánh</b> lệch ≤ 1, còn hai <b>lá</b> có thể lệch cỡ log n', 'Complete là luật của heap, AVL không bắt', 'Có C đảo, xóa 1 đỉnh: còn từ C − 1 tới V − 1 đảo', 'Đáp án lệch 1 so với mình: đề tính gốc cao 0', 'Max-Heap: chèn số lớn nhất thì leo nhiều nhất', 'Topo: có mũi tên nào đi lùi là loại dãy đó'));
-  const sau = o('A. Dịch code', p('<code>p->left</code> con trái của p. <code>!p</code> p rỗng. <code>&&</code> cả hai. <code>||</code> một trong hai', '<code>Node*& p</code>: sửa p là sửa cây thật. Không có <code>&</code> thì phải gán lại', '<code>7/2</code> là 3, <code>7%2</code> là 1. <code>i++</code> dùng xong mới tăng, <code>++i</code> tăng rồi mới dùng'))
-  + o('B. Đệ quy trên cây', c(CODE.dem) + p('Có + 1: đếm nút. Thay + bằng <code>max</code>: chiều cao', 'Đếm lá: <code>if (!p->left && !p->right) return 1;</code> và BỎ + 1', '<code>cout</code> trước 2 lời gọi là Pre, ở giữa là In, cuối là Post', 'Đếm nút đủ 2 con: chỉ + 1 khi <code>p->left && p->right</code>') + c(CODE.chen) + p('Có phải BST không (gọi <code>bst(root, 0, 0)</code>):') + c(CODE.bst) + p('Gom các số trong [a, b]:') + c(CODE.gom))
-  + o('C. AVL', c(CODE.quay) + p('<code>rotateLeft</code>: đổi hết left ↔ right', '<code>balance > 1</code> và k < con trái: LL. k > con trái: LR', 'LR: <code>p->left = rotateLeft(p->left); return rotateRight(p);</code>'))
-  + o('D. Max-Heap', c(CODE.len) + c(CODE.xuong) + c(CODE.dung) + p('Min-Heap: đổi chiều dấu so sánh', 'Xóa 9 ở [9 7 8 3 5 6]: 6 lên, đổi với 8 → <b>[8 7 6 3 5]</b>', 'Chèn 10 vào [9 7 8 3 5]: vượt 8, 9 → <b>[10 7 9 3 5 8]</b>'))
-  + '</div><div>' + o('E. Bảng băm', c(CODE.bam) + p('Bậc hai: <code>+ i*i</code>. Băm kép: <code>+ i*h2(k)</code>', 'm = 7, chèn 10, 17, 24 (đều dư 3).<br>Tuyến tính vào ô <b>3, 4, 5</b>. Bậc hai vào ô <b>3, 4, 0</b>'))
-  + o('F. Đồ thị', c(CODE.bfs) + c(CODE.dfs) + p('Dijkstra: <code>if (d[u] + w < d[v]) d[v] = d[u] + w;</code>', 'Prim: <code>if (w < key[v]) key[v] = w;</code>', 'Kahn: <code>if (--in[v] == 0) q.push(v);</code>', 'Floyd: k ngoài cùng, <br><code>d[i][j] = min(d[i][j], d[i][k] + d[k][j])</code>', 'Topo DFS: gọi hết hàng xóm rồi mới <code>st.push(u)</code>'))
-  + o('G. Bài mẫu', p('Cạnh AB, AC, BD, CD, DE, bắt đầu A:<br>BFS <b>A B C D E</b>, DFS <b>A B D C E</b><br>DFS stack <b>A C D E B</b>', 'Queue: [A] → [B C] → [C D] → [D] → [E]')
-    + `<p>Dijkstra từ A: AB 4, AC 1, BC 2, BD 5, CD 8</p><table><tr><th>chốt</th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>A</th><td>0</td><td>4</td><td>1</td><td>∞</td></tr><tr><th>C</th><td></td><td>3</td><td>1</td><td>9</td></tr><tr><th>B</th><td></td><td>3</td><td></td><td>8</td></tr></table>`
-    + p('Kruskal: AC 1, BC 2, <s>AB 4</s> (vòng), BD 5. Tổng <b>8</b>', 'Prim từ A: AC, CB, BD. Tổng cũng 8', 'B-Tree m = 3: [5 7] thêm 9 → 7 lên cha, còn [5] và [9]'))
-  + o('H. Độ phức tạp', `<table class="o"><tr><th></th><th>trung bình</th><th>xấu nhất</th></tr><tr><th>BST</th><td>log n</td><td>n</td></tr><tr><th>AVL, B-Tree</th><td>log n</td><td>log n</td></tr><tr><th>Splay</th><td>log n</td><td>n</td></tr><tr><th>Bảng băm</th><td>1</td><td>n</td></tr><tr><th>Heap chèn, xóa gốc</th><td colspan="2">log n (xem gốc: 1)</td></tr><tr><th>Dựng heap / HeapSort</th><td colspan="2">n / n log n</td></tr><tr><th>BFS, DFS, topo</th><td colspan="2">V + E (ma trận V²)</td></tr><tr><th>Dijkstra, Prim</th><td colspan="2">V² (có heap: E log V)</td></tr><tr><th>Bellman-Ford / Floyd</th><td colspan="2">V × E / V³</td></tr><tr><th>Kruskal</th><td colspan="2">E log E</td></tr></table>`)
-  + o('I. Hai cây giống hệt nhau', c(CODE.giong));
-  return { CODE, html: `<div class="a4w"><article class="a4" aria-label="Mặt 1"><div>${truoc}</div></article></div><div class="a4w"><article class="a4" aria-label="Mặt 2"><div>${sau}</div></article></div>` };
+  // đồ thị mẫu: cùng một hình mà Dijkstra và Prim đi hai đường
+  const MAU = { dinh: { A: [9, 25], B: [36, 8], C: [36, 42], D: [72, 8], E: [72, 42] }, canh: [['A', 'B', 6], ['A', 'C', 5], ['B', 'C', 3], ['B', 'D', 4], ['C', 'D', 7], ['C', 'E', 2], ['D', 'E', 1]] };
+  const di = prim => { // chạy thật, trả về các hàng của bảng
+    const d = { A: 0, B: Infinity, C: Infinity, D: Infinity, E: Infinity }, cha = {}, xong = new Set(), H = [];
+    while (xong.size < 5) { const u = Object.keys(d).filter(x => !xong.has(x)).reduce((a, b) => d[b] < d[a] ? b : a); xong.add(u); const sua = [];
+      for (const [a, b, c] of MAU.canh) for (const [x, y] of [[a, b], [b, a]]) if (x === u && !xong.has(y) && (prim ? 0 : d[u]) + c < d[y]) { d[y] = (prim ? 0 : d[u]) + c; cha[y] = u; sua.push(y); }
+      H.push({ u, so: d[u], d: { ...d }, sua, xong: [...xong] }); }
+    return { H, cha, d }; };
+  const krus = () => { const p = {}, g = x => p[x] ? g(p[x]) : x, r = []; let n = 0; for (const [a, b, c] of [...MAU.canh].sort((x, y) => x[2] - y[2])) { const x = g(a), y = g(b); if (x !== y) { p[x] = y; n++; } r.push([a + b, c, x !== y]); if (n === 4) break; } return r; };
+  const BE = [['A', 'B', 4], ['A', 'C', 5], ['B', 'D', 2], ['C', 'B', -3]], bell = () => { const d = { A: 0 }, r = []; for (let t = 0; t < 3; t++) r.push(BE.filter(([a, b, c]) => { if (!(a in d) || d[a] + c >= (b in d ? d[b] : Infinity)) return 0; d[b] = d[a] + c; r[t] = r[t] || 1; (r.x = r.x || []).push([t, b, d[b]]); return 1; }).length); return r.x; };
+  const BELL = bell(), luot = t => BELL.filter(x => x[0] === t).map(x => `${x[1]} ${x[2]}`).join(', ') || 'đứng yên';
+  const DIJ = di(0), PRIM = di(1), KRU = krus();
+
+  const hinh = (D, C, rong, ti) => { const cao = Math.max(...Object.values(D).map(p => p[1])) + 8; return `<svg viewBox="0 0 ${rong} ${cao}" style="height:calc(${cao}*var(--m)*${ti})" role="img" aria-label="Cạnh ${C.map(c => c.join(' ')).join(', ')}">${C.map(([a, b]) => `<path d="M${D[a]}L${D[b]}"/>`).join('')}${C.filter(c => c[2]).map(([a, b, c]) => { const t = a + b === 'CD' ? .42 : .5, x = D[a][0] + (D[b][0] - D[a][0]) * t, y = D[a][1] + (D[b][1] - D[a][1]) * t; return `<rect x="${x - 2.8}" y="${y - 3}" width="5.6" height="6"/><text x="${x}" y="${y + 2}">${c}</text>`; }).join('')}${Object.entries(D).map(([k, [x, y]]) => `<circle cx="${x}" cy="${y}" r="4.6"/><text x="${x}" y="${y + 2}">${k}</text>`).join('')}</svg>`; };
+  const bang = ({ H }) => `<table><tr><th>chốt</th>${'BCDE'.split('').map(x => `<th>${x}</th>`).join('')}</tr>${H.slice(0, -1).map((h, i) => `<tr><th>${h.u}${i ? ' ' + h.so : ''}</th>${'BCDE'.split('').map(x => `<td>${h.xong.includes(x) ? '' : h.sua.includes(x) ? `<em>${h.d[x]}</em>` : h.d[x] === Infinity ? '∞' : h.d[x]}</td>`).join('')}</tr>`).join('')}<tr><th>${H[4].u} ${H[4].so}</th><td colspan="4">xong</td></tr></table>`;
+  const c = s => `<pre>${s.replace(/^\n/, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\/\/(.*)/g, '<i>$1</i>')}</pre>`;
+  const p = (...x) => x.map(t => `<p>${t}</p>`).join(''), k = s => `<code>${s.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</code>`;
+  const O2 = a => `<table class="o">${a.map(r => `<tr><th>${r[0]}</th>${r.slice(1).map(y => r[0] ? `<td>${y}</td>` : `<th>${y}</th>`).join('')}</tr>`).join('')}</table>`;
+  let so = 0; const O = [], HET = []; const o = (ten, than) => { so++; O.push({ id: so, ten }); return `<section data-o="${so}"><h3><b>${so}</b>${ten}</h3>${than}</section>`; };
+  const hang = (ten, a, t = 'td') => `<tr><th>${ten}</th>${a.map(x => `<${t}>${x}</${t}>`).join('')}</tr>`;
+
+  const t1 = o('Cây: ít nhất, nhiều nhất (cây 1 nút cao 1)', `<div class="cuon"><table class="so">${hang('cao h', day(10, h => h), 'th')}${SO.cay.map(([t, a]) => hang(t, a)).join('')}</table></div>`
+    + p('Cho n nút, hỏi cao <b>ít nhất</b>: hàng 1, số đầu tiên <em>≥ n</em>. Cao nhất: n (thành một hàng dọc)',
+      'Cho n nút, AVL cao <b>nhiều nhất</b>: hàng AVL, số cuối cùng <em>≤ n</em>',
+      '<em>Đề tính gốc cao 0: lấy cột h + 1</em>. Cây thường cao h có ít nhất h nút',
+      'Tầng k (gốc tầng 0) nhiều nhất 2<sup>k</sup> nút. Lá nhiều nhất 2<sup>h−1</sup>',
+      '<b>Số lá = số nút đủ 2 con + 1</b>. Số chỗ trống (NULL) = n + 1',
+      'Full (0 hoặc 2 con): lá (n + 1) / 2. Heap: lá n / 2 làm tròn lên',
+      'Cây m con: tầng k có m<sup>k</sup>, cả cây (m<sup>h</sup> − 1) / (m − 1) nút',
+      'n khóa xếp được mấy BST (n = 1 tới 6): <b>1 2 5 14 42 132</b>',
+      'Hai lá AVL lệch nhau tới cỡ log₂n tầng. AVL không cần complete, heap thì cần'))
+  + o('B-Tree bậc m (mỗi nút nhiều nhất m con)', `<div class="cuon"><table class="so b">${hang('bậc m = con nhiều nhất', SO.bt.map(x => x.m), 'th')}${hang('khóa nhiều nhất: m − 1', SO.bt.map(x => x.khoaMax))}${hang('con ít nhất: ⌈m/2⌉', SO.bt.map(x => x.conMin))}${hang('khóa ít nhất: ⌈m/2⌉ − 1', SO.bt.map(x => x.khoaMin))}${[2, 3, 4].map((h, i) => hang(`cây cao ${h}: ít – nhiều khóa`, SO.bt.map(x => x.cao[i].join(' – ')))).join('')}</table></div>`
+    + p('⌈ ⌉ là làm tròn lên: ⌈5/2⌉ = 3. <b>Tràn</b> thì đẩy số thứ ⌈m/2⌉, trùng hàng “con ít nhất”',
+      'Cả cây cao h: nhiều nhất <b>m<sup>h</sup> − 1</b> khóa, ít nhất <b>2 × ⌈m/2⌉<sup>h−1</sup> − 1</b>',
+      'Con = khóa + 1. Gốc chỉ cần 1 khóa, 2 con. Mọi lá cùng một tầng',
+      '<b>Đủ m khóa là tràn</b>: số thứ ⌈m/2⌉ lên cha, còn lại tách đôi. Cha tràn thì tách tiếp',
+      'Xóa ở trong: lớn nhất bên trái lên thế. Lá thiếu: mượn anh em (vòng qua cha), không ai dư thì gộp, kéo khóa cha xuống',
+      'B+: lá <b>chép</b> khóa lên, lá nối nhau. B*: nút đầy ít nhất 2/3'))
+  + o('Đồ thị V đỉnh, E cạnh', p('Nhiều cạnh nhất: <b>V(V − 1) / 2</b>, có hướng thì khỏi chia 2',
+      'Liền một mảnh: ít nhất <b>V − 1</b> cạnh. Cây khung: đúng V − 1',
+      'C đảo: ít nhất V − C cạnh, nhiều nhất (V − C)(V − C + 1) / 2',
+      'Xóa 1 đỉnh: còn từ <b>C − 1 tới V − 1</b> đảo. Thêm 1 cạnh: bớt nhiều nhất 1 đảo',
+      'Tổng bậc = 2E. Có hướng: tổng vào = tổng ra = E. Danh sách kề: 2E ô, có hướng E'))
+  + o('Heap, bảng băm', p('Ô i (từ 0): con <b>2i + 1, 2i + 2</b>, cha (i − 1) / 2. Heap d con: d×i + 1 tới d×i + d, cha (i − 1) / d',
+      'Nút trong cuối cùng: ô n/2 − 1. Max-heap: số nhỏ nhất là một lá. Leo nhiều nhất h − 1 lần',
+      'Chèn: để cuối rồi leo. Rút gốc: <b>số cuối thế chỗ rồi tụt</b>. Dựng: ô n/2 − 1 lùi về 0, ô nào cũng tụt',
+      'Đụng: tuyến tính + 1 2 3, bậc hai <b>+ 1 4 9 16</b>, kép + i × h₂. Tính từ ô GỐC, cộng xong mới mod',
+      'Đề ghi h + 2i + 1: ô gốc trước, đụng thì + 1, + 3, + 5',
+      'Tìm: gặp ô trống thì dừng. Ô đã xóa: tìm thì đi tiếp, chèn thì dùng lại',
+      'Tuyến tính gom cụm bậc 1, bậc hai gom cụm bậc 2, kép đỡ nhất. Nối chuỗi: cùng số dư thì chung ô',
+      'Gấp: chia khúc rồi cộng, bỏ phần tràn. Boundary: <b>lật khúc đầu và khúc cuối</b>. α = số khóa / số ô'));
+  const duong = (cha, x) => x === 'A' ? 'A' : duong(cha, cha[x]) + ' ' + x, tong = Object.keys(PRIM.cha).reduce((s, x) => s + PRIM.d[x], 0);
+  HET.push(so); const t2 = o('Một hình, hai cách đi (từ A)', `<div class="ba"><div>${hinh(MAU.dinh, MAU.canh, 81, .72)}</div><div><h4>Dijkstra: đường ngắn nhất</h4>${bang(DIJ)}<p>số mới = <em>số của nó + cạnh</em></p></div><div><h4>Prim: cây khung</h4>${bang(PRIM)}<p>số mới = <em>chỉ cạnh đó</em></p></div></div>`
+    + p('Mỗi hàng: <b>chốt số nhỏ nhất</b>, rồi sửa hàng xóm chưa chốt nếu số mới nhỏ hơn. <em>Đỏ</em> là vừa sửa', `Dijkstra ra: B ${DIJ.d.B}, C ${DIJ.d.C}, D ${DIJ.d.D}, E ${DIJ.d.E}. Đường tới D: D sửa cuối ở hàng ${DIJ.cha.D}, ${DIJ.cha.D} sửa ở hàng ${DIJ.cha[DIJ.cha.D]}, vậy là <b>${duong(DIJ.cha, 'D')}</b>`,
+      `Prim lấy lần lượt: ${PRIM.H.slice(1).map(h => `${PRIM.cha[h.u]}${h.u} ${h.so}`).join(', ')}. Tổng <b>${tong}</b>`,
+      '<em>Hàng thứ ba khác nhau</em>: Dijkstra chốt B (6) vì E xa 5 + 2 = 7. Prim chốt E vì cạnh chỉ có 2'))
+  + o('Kruskal (cũng hình trên)', p('Xếp cạnh nhẹ trước. Hai đầu <b>khác đảo thì lấy</b>, cùng đảo là khép vòng thì bỏ. Đủ V − 1 cạnh thì dừng',
+      `${KRU.map(([e, w, l]) => l ? `${e} ${w} ✓` : `<em>${e} ${w} ✗ vòng</em>`).join(' &nbsp; ')} &nbsp; Tổng <b>${KRU.filter(x => x[2]).reduce((s, x) => s + x[1], 0)}</b>, bằng Prim`,
+      'Cộng c vào mọi cạnh: cây khung y nguyên, tổng + (V − 1)c. Đường ngắn nhất thì <em>có thể đổi</em>'))
+  + o('BFS, DFS (chữ nhỏ trước)', `<div class="ba hep"><div>${hinh({ A: [8, 24], B: [30, 8], C: [30, 40], D: [54, 24], E: [78, 24] }, [['A', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'D'], ['D', 'E']], 86, .48)}</div><div>${p('<b>BFS = Queue</b>: A B C D E', '[A] → [B C] → [C D] → [D] → [E]', 'Vào hàng là đánh dấu luôn', '<b>DFS = Stack</b>: A B D C E', 'Đâm sâu, cụt thì lùi 1 bước', 'Tự đẩy stack: số đẩy sau ra trước: A C D E B')}</div></div>`)
+  + o('Topo (việc nào trước)', p('Có dãy sẵn: thấy <b>mũi tên nào chạy lùi thì loại</b> dãy đó',
+      'Kahn: ai <b>0 mũi tên vào</b> thì ra, xóa mũi tên của nó, làm lại',
+      'DFS: xong sau đứng trước. Có vòng thì không có topo', 'A→C, B→C, B→D, C→D: A B C D và B A C D đều đúng'))
+  + o('Bellman-Ford, Floyd', p('<b>Bellman</b> (có cạnh âm): V − 1 lượt, mỗi lượt đi hết cạnh theo thứ tự đề cho, sửa được là sửa ngay. Lượt thứ V còn sửa: có vòng âm',
+      `Cạnh ${BE.map(([a, b, c]) => `${a}→${b} ${String(c).replace('-', '−')}`).join(', ')}. Lượt 1: ${luot(0)}. Lượt 2: <b>${luot(1)}</b>. Lượt 3: ${luot(2)}`,
+      '<b>Floyd</b> (mọi cặp): lần lượt k = A, B, C… Hàng k, cột k giữ. Ô khác = min(nó, <em>đầu hàng + đầu cột</em>)'))
+  + o('Đề hỏi dùng cái gì', `<div class="ba hep">${p('không trọng số → <b>BFS</b>', 'trọng số dương → <b>Dijkstra</b>', 'có cạnh âm → <b>Bellman-Ford</b>', 'mọi cặp đỉnh → <b>Floyd</b>', 'nối hết rẻ nhất → <b>Prim, Kruskal</b>').replace(/^/, '<div>')}</div><div>${p('tìm cho nhanh → <b>bảng băm</b>', 'lấy lớn, nhỏ nhất → <b>heap</b>', 'cần thứ tự → <b>AVL</b>', 'dữ liệu trên đĩa → <b>B-Tree</b>', 'điểm x, y, z → <b>k-D</b>')}</div></div>`)
+  + o('Splay: đụng ai, người đó lên gốc', p('Chỉ có cha: quay 1 lần. <b>Thẳng hàng: quay ông trước</b>, rồi cha. Gãy: quay x hai lần',
+      'Tìm hụt: nút cuối ghé qua lên gốc. Xóa bottom-up: xóa như BST, rồi <b>cha nó</b> lên gốc'));
+  HET.push(so); const t3 = `<div>${o('Tự gọi trên cây', '<p><em>Viết tắt</em>: N là Node, L là left, R là right</p>' + c(CODE.dem) + p('Cao: ' + k('max(f(p->L), f(p->R)) + 1'), 'Lá: thêm ' + k('if (!p->L && !p->R)') + '<br>' + k('return 1;') + ' và <em>bỏ + 1</em>', 'Đủ 2 con: + 1 đổi thành ' + k('(p->L && p->R)'), 'Tổng: + 1 đổi thành ' + k('p->key'), k('cout') + ' trước 2 lời gọi: Pre, giữa: In, sau: Post', 'Dựng: Pre gốc đầu, Post gốc cuối, In cắt đôi'))
+    + o('Chèn BST', c(CODE.chen) + p('Bằng vòng lặp: ' + k('k < p->key') + ' thì ' + k('p = p->L') + '<br>' + k('k > p->key') + ' thì ' + k('p = p->R'))) + o('Phải BST không: bst(root, 0, 0)', c(CODE.bst)) + o('Cây complete không', c(CODE.complete)) + o('Hai cây giống nhau, cây đối xứng', c(CODE.giong) + c(CODE.doi))}</div><div>${
+    o('Xóa trong BST', c(CODE.xoa) + p('<b>In của BST là dãy tăng dần</b>', 'Chỉ cho Post: đọc ngược từ cuối rồi chèn')) + o('Quay AVL', c(CODE.quay) + p(k('quayTrai') + ': đổi hết L ↔ R', 'Làm tay: 3 nút, <b>số giữa lên làm cha</b>', 'LR: con quay trái, rồi gốc quay phải', '<em>Xóa</em>: sửa xong vẫn soi tiếp tới gốc')) + o('Chèn AVL: chèn như BST, rồi', c(CODE.can)) + o('Tổ tiên chung trong BST', c(CODE.lca) + p('Độ sâu = số tổ tiên. Bậc vào = 1, trừ gốc')) + o('Gom số trong khoảng (a, b)', c(CODE.gom))}</div>`;
+  HET.push(so); const t4 = `<div>${o('Dijkstra', c(CODE.dij) + p('Đề gọi ' + k('xong') + ' là ' + k('sptSet') + ', ' + k('d') + ' là ' + k('dist')) + c(CODE.nho)) + o('Prim: y hệt, thay khúc if', c(CODE.prim)) + o('Kruskal', c(CODE.kruskal)) + o('Bellman-Ford', c(CODE.bell)) + o('Floyd', c(CODE.floyd)) + o('Topo kiểu Kahn', c(CODE.kahn))}</div><div>${
+    o('BFS, DFS', c(CODE.bfs) + c(CODE.dfs)) + o('Max-heap: tụt, leo, dựng, xếp', c(CODE.tut) + c(CODE.leo) + c(CODE.dung) + c(CODE.sort) + p('Min-heap: đảo dấu &lt; &gt; giữa các ô ' + k('a[ ]'))) + o('Mảng này phải max-heap không', c(CODE.soi)) + o('Băm, dò tuyến tính', c(CODE.bam) + p('Bậc hai: ' + k('+ i*i') + '. Kép: ' + k('+ i*h2')))
+    + o('Độ phức tạp', O2([['', 'thường', 'xấu nhất'], ['BST, Splay', 'log n', 'n'], ['AVL, B-Tree', 'log n', 'log n'], ['Bảng băm', '1', 'n'], ['Heap chèn, rút', 'log n', 'log n'], ['HeapSort', 'n log n', 'n log n'], ['', 'danh sách kề', 'ma trận'], ['BFS, DFS, topo', 'V + E', 'V²'], ['Dijkstra, Prim', 'E log V', 'V²']]) + p('Dựng heap <b>n</b>. Kruskal E log E. Bellman V × E. Floyd V³'))}</div>`;
+  const trang = (n, ten, h, hai) => `<div class="a4w"><article class="a4 ${hai ? 'hai' : ''}" aria-label="Trang ${n}: ${ten}"><span class="ke" aria-hidden="true">${'<i></i>'.repeat(26)}</span>${h}</article></div>`;
+  const mat = (n, a, b) => `<div class="mat"><h2 class="sec">Mặt ${n} <small>trái là trang ${2 * n - 1}, phải là trang ${2 * n}</small></h2><div class="doi">${a}${b}</div></div>`;
+  return { CODE, HET, SO, BE, BELL, MAU, DIJ, PRIM, KRU, O, html: mat(1, trang(1, 'ít nhất, nhiều nhất', t1), trang(2, 'đường đi', t2)) + mat(2, trang(3, 'code cây', t3, 1), trang(4, 'code đồ thị, heap, băm', t4, 1)) };
 })();
 if (typeof module !== 'undefined') module.exports = { A4 };
 </script>
@@ -1372,6 +1543,13 @@ function rVet() {
   <div class="duo"><button class="act" data-vet="ban=20"><b>Bắn nhanh</b><span>20 cặp hỏi đáp, thuộc ${kt}/70</span></button><button class="act" data-vet="bat=10"><b>Nhìn đề, bật câu</b><span>10 đề thật</span></button><button class="act" data-vet="doc"><b>Đọc cả 40 câu</b><span>Che rồi bấm xem</span></button><button class="act" data-vet="khoanh"><b>Bí thì khoanh</b><span>Đếm từ đề thật</span></button></div>
   ${VETBAI.dot.map((ten, d) => { const vs = L.filter(v => v.dot === d); return `<h2 class="chang">${ten}<small>${hm(vs.reduce((s, v) => s + v.p, 0))}</small></h2><div class="ga">${vs.map(v => `<div class="${xong(v) ? 'xong' : ''} ${v === nx ? 'nay' : ''}"><span class="tick"><i>✓</i></span><button class="go" data-vet="v=${v.id}"><b>${esc(v.thay.join(' · '))}</b><span>${v.de.length ? `ăn ${v.de.length} câu` : 'phòng khi ra'}</span></button></div>`).join('')}</div>`; }).join('')}`;
 }
+// phóng to từng ô để chép, chép xong đánh dấu
+function phongO(id) {
+  const i = A4.O.findIndex(x => x.id === +id), x = A4.O[i], ke = A4.O[i + 1], dong = () => { $('#oto').remove(); document.body.style.overflow = ''; const y = scrollY; render(); scrollTo(0, y); };
+  if (!$('#oto')) { document.body.insertAdjacentHTML('beforeend', '<div id="oto" role="dialog" aria-label="Chép từng ô"></div>'); document.body.style.overflow = 'hidden'; }
+  $('#oto').innerHTML = `<div><span>Ô ${x.id}/${A4.O.length}, trang ${x.id <= A4.HET[0] ? 1 : x.id <= A4.HET[1] ? 2 : x.id <= A4.HET[2] ? 3 : 4}</span><button data-x>Đóng</button></div><div class="oto">${document.querySelector(`.a4 [data-o="${x.id}"]`).outerHTML}</div><div>${i ? '<button data-lui>←</button>' : ''}<button class="big" data-ke>${ke ? 'Chép xong, ô kế →' : 'Chép xong hết'}</button></div>`;
+  $('#oto').onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('x' in b.dataset) return dong(); if ('lui' in b.dataset) return phongO(x.id - 1); const D = so('dsa_phao'); D[x.id] = 1; try { localStorage.setItem('dsa_phao', JSON.stringify(D)); } catch (e) {} ke ? phongO(ke.id) : dong(); };
+}
 const xongVet = y => m => { render(); scrollTo(0, y); const v = m && VETBAI.v.find(x => x.id === m.lam); if (v) run('that', v.de.map(i => DETHAT.find(x => x.id === i)).map(x => ({ topic: x.t, level: 90, seed: x.id, card: x.c, k: x.k }))); };
 function rChuong() {
   const m = statOf(), ok = id => { const x = (m[id] || []).slice(-4); return x.length >= 3 && x.filter(Boolean).length / x.length >= 0.75; };
@@ -1381,12 +1559,16 @@ function rChuong() {
   <div class="duo">${LESSONS.map(x => `<a class="act" href="hoc/${x.id}/"><b>${esc(x.name)}</b>${['search', 'sort'].includes(x.id) ? '<span>Không thi</span>' : ''}</a>`).join('')}</div>`;
 }
 function rPhao() {
-  $('#t-phao').innerHTML = `<div class="noprint"><h1>Tờ A4 đem vào phòng thi</h1><p class="lead">Chép tay y hệt hai mặt này. Khung dưới đây đúng tỉ lệ giấy thật, chữ nhỏ cỡ này là vừa. Nếu thầy chỉ cho viết một mặt thì chép mặt 1.</p><p><button class="plain" onclick="print()">In ra để nhìn mà chép</button></p></div>
+  const da = so('dsa_phao'), n = A4.O.filter(x => da[x.id]).length;
+  $('#t-phao').innerHTML = `<div class="noprint"><h1>Tờ phao đem vào phòng thi</h1>
+  <div class="the"><ol><li><span>Giấy đôi B5 mở ra <mark>to hơn A4</mark>. Úp tờ A4 lên, cắt phần thừa rồi gấp đôi lại.</span></li><li>Bút xanh chép, bút đỏ chỗ đỏ, tô vàng chỗ vàng. Một dòng kẻ viết hai dòng chữ.</li><li>Chép theo số ô. Thầy chỉ cho một mặt thì chép mặt 1.</li></ol></div>
+  <p style="display:flex;flex-wrap:wrap;gap:10px;margin:0"><button class="big" data-o="${(A4.O.find(x => !da[x.id]) || A4.O[0]).id}">${n ? `Chép tiếp, xong ${n}/${A4.O.length} ô` : 'Chép từng ô, chữ to'}</button> <a class="pdf" href="to-phao.pdf" target="_blank">Mở bản PDF</a></p></div>
   ${A4.html}
   <div class="noprint"><h2 class="sec">Mỗi dạng một câu <small>Đọc lại trước khi vào phòng</small></h2>
   <div class="phao">${THI.map(x => `<section><h3>${x.ten}</h3><dl>${x.ids.map(i => C[i]).map(c => `<div><dt>${c.ten}</dt><dd>${c.nho}</dd></div>`).join('')}</dl></section>`).join('')}</div></div>`;
+  document.querySelectorAll('.a4 [data-o]').forEach(x => x.classList.toggle('ok', !!da[x.dataset.o]));
 }
-const SOKHAC = ['dsa_code', 'dsa_ly', 'dsa_vet']; // tiến độ của trang đọc code và trang lý thuyết, đi kèm mã sao lưu
+const SOKHAC = ['dsa_code', 'dsa_ly', 'dsa_vet', 'dsa_phao']; // tiến độ của trang đọc code và trang lý thuyết, đi kèm mã sao lưu
 function rSo() {
   const s = L.data(), log = s.log, bad = log.filter(e => !e.ok), n = {};
   bad.forEach(e => { const c = cardOf(e.topic, e.type); if (c) n[c.id] = (n[c.id] || 0) + 1; });
@@ -1408,7 +1590,7 @@ function rSo() {
 }
 function dl() { const ex = L.data().exam; if (!ex) return 'Chưa đặt.'; const [y, m, d] = ex.split('-').map(Number), n = Math.round((new Date(y, m - 1, d) - new Date(new Date().toDateString())) / 864e5); return n < 0 ? 'Đã thi xong.' : n ? `Còn ${n} ngày.` : 'Hôm nay thi!'; }
 
-const TABS = [['dem', 'Một đêm', rDem], ['vet', 'Học vẹt', rVet], ['ly', 'Lý thuyết', rLy], ['code', 'Đọc code', rCode], ['de', 'Làm đề', rDe], ['bay', 'Bẫy', rBay], ['chuong', 'Theo chương', rChuong], ['phao', 'Tờ A4', rPhao], ['so', 'Sổ lỗi', rSo]];
+const TABS = [['dem', 'Một đêm', rDem], ['vet', 'Học vẹt', rVet], ['ly', 'Lý thuyết', rLy], ['code', 'Đọc code', rCode], ['de', 'Làm đề', rDe], ['bay', 'Bẫy', rBay], ['chuong', 'Theo chương', rChuong], ['phao', 'Tờ phao', rPhao], ['so', 'Sổ lỗi', rSo]];
 let tab = TABS.some(t => '#' + t[0] === location.hash) ? location.hash.slice(1) : 'dem';
 function render() {
   $('#nav').innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('');
@@ -1416,7 +1598,7 @@ function render() {
   for (const [k, , f] of TABS) { $('#t-' + k).classList.toggle('hide', k !== tab); if (k === tab) f(); }
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-tab],[data-h],[data-go],[data-tick],[data-mock],[data-de],[data-gio],[data-bay],[data-bt],[data-code],[data-ly],[data-vet],#bBay,#bQuy,#bToday,#bMiss,#bDien'); if (!b) return; const d = b.dataset;
+  const b = e.target.closest('[data-tab],[data-h],[data-go],[data-tick],[data-mock],[data-de],[data-gio],[data-bay],[data-bt],[data-code],[data-ly],[data-vet],[data-o],#bBay,#bQuy,#bToday,#bMiss,#bDien'); if (!b) return; const d = b.dataset;
   if (d.tab) { tab = d.tab; history.replaceState(null, '', '#' + tab); render(); scrollTo(0, 0); }
   else if (d.h) { night.h = +d.h; keep(); render(); }
   else if (d.tick) { night.done[d.tick] = isDone(C[d.tick]) ? null : true; keep(); render(); }
@@ -1425,6 +1607,7 @@ document.addEventListener('click', e => {
   else if (d.de) { const cs = cauDe(+d.de), da = new Set(L.data().log.filter(e => e.level === 90).map(e => e.seed)), con = cs.filter(x => !da.has(x.seed)); run('that', con.length ? con : cs); }
   else if (d.gio) { const cs = cauDe(+d.gio), xs = cs.filter(x => x.k !== 'tl'), p = phutDe(xs), ten = NAM.find(x => x[0] === +d.gio)[1]; hoi(`Đề ${ten}: ${xs.length} câu trong ${p} phút.${xs.length < cs.length ? ` Còn ${cs.length - xs.length} câu viết code thì làm ở nút bên cạnh.` : ''}`, 'Bắt đầu', () => run('mock', xs, p, ten)); }
   else if (d.ly) { const y = scrollY; moTrang(`ly/?${d.ly}`, () => { render(); scrollTo(0, y); }); }
+  else if (d.o) phongO(d.o);
   else if (d.vet) moTrang(`vet/?${d.vet}`, xongVet(scrollY));
   else if (d.code) { const y = scrollY; moTrang(`code/?bai=${d.code}`, () => { render(); scrollTo(0, y); }); }
   else if (d.bay) run('bay', mauQuy(trongPhamVi.filter(x => x.k === d.bay), 8));
