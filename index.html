@@ -443,6 +443,11 @@ code,.opt,.draft,.sh-ans button{font-variant-ligatures:none}
 nav{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1.5px solid var(--edge);padding:max(6px,env(safe-area-inset-top)) max(10px,3vw) 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 nav button{flex:none;min-height:50px;padding:0 15px;font-weight:700;font-size:16px;color:var(--mute);border-bottom:4px solid transparent;white-space:nowrap}
 nav button.on{color:var(--ink);border-color:var(--moss)}
+#moi{padding-top:12px;padding-bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#moi>b{grid-column:1/-1;font-size:15px;font-weight:800;color:var(--ink)}
+#moi button{background:#f0c24b;color:#17241c;border-radius:16px;padding:11px 14px;min-height:60px;text-align:left;display:grid;gap:2px;font-size:17px;font-weight:800;line-height:1.25}
+#moi button span{font-size:15px;font-weight:600}
+#cu button{width:100%;min-height:52px;padding:8px 16px;background:var(--moss);color:var(--on-moss);font-size:16px;font-weight:700}
 .tab{display:grid;gap:14px;padding-top:6px}
 h1{font-size:clamp(28px,5vw,40px);line-height:1.12;letter-spacing:-.025em;margin:10px 0 0;font-weight:800;text-wrap:balance}
 .lead{margin:0;font-size:17px;color:var(--mute);max-width:36em}
@@ -533,11 +538,13 @@ textarea{width:100%;min-height:90px;padding:10px;font:13px "JetBrains Mono",mono
 @media(max-width:600px){.oto{--m:calc((100vw - 28px)/67.5)}}
 @media(min-width:1000px){.mat .doi{grid-template-columns:1fr 1fr;gap:0}.mat{margin-inline:calc(50% - min(50vw - 16px,700px))}.mat .a4w+.a4w .a4{border-left:1.5px dashed #9fb0a2}}
 @page{size:A4 landscape;margin:0}
-@media print{nav,#run,.noprint,.tab:not(#t-phao),.mat h2{display:none!important}#t-phao{display:block!important}body{background:#fff}main.wrap{padding:0;margin:0;max-width:none}#t-phao{padding:0;margin:0}.mat{margin:0;width:297mm;height:209.5mm;overflow:hidden}.mat+.mat{break-before:page}.mat .doi{display:grid;grid-template-columns:148.5mm 148.5mm;gap:0}.a4{border:0;border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.a4 section.ok h3::after{content:none}.mat .a4w+.a4w .a4{border-left:.3mm dashed #9fb0a2}}
+@media print{nav,#moi,#cu,#run,.noprint,.tab:not(#t-phao),.mat h2{display:none!important}#t-phao{display:block!important}body{background:#fff}main.wrap{padding:0;margin:0;max-width:none}#t-phao{padding:0;margin:0}.mat{margin:0;width:297mm;height:209.5mm;overflow:hidden}.mat+.mat{break-before:page}.mat .doi{display:grid;grid-template-columns:148.5mm 148.5mm;gap:0}.a4{border:0;border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.a4 section.ok h3::after{content:none}.mat .a4w+.a4w .a4{border-left:.3mm dashed #9fb0a2}}
 </style>
 </head>
 <body>
 <nav id="nav"></nav>
+<div id="cu" hidden><button>Có bản mới. Bấm để tải lại, tiến độ giữ nguyên</button></div>
+<div id="moi" class="wrap"></div>
 <main class="wrap">
 <div class="tab" id="t-dem"></div>
 <div class="tab" id="t-quet"></div>
@@ -1682,7 +1689,13 @@ function dl() { const ex = L.data().exam; if (!ex) return 'Chưa đặt.'; const
 
 const TABS = [['dem', 'Một đêm', rDem], ['quet', 'Quét dạng', rQuet], ['vet', 'Học vẹt', rVet], ['ly', 'Lý thuyết', rLy], ['code', 'Đọc code', rCode], ['de', 'Làm đề', rDe], ['bay', 'Bẫy', rBay], ['chuong', 'Theo chương', rChuong], ['phao', 'Tờ phao', rPhao], ['so', 'Sổ lỗi', rSo]];
 let tab = TABS.some(t => '#' + t[0] === location.hash) ? location.hash.slice(1) : 'dem';
+// dải "Mới thêm": mở web ra là thấy, ở tab nào cũng có
+function rMoi() {
+  const DL = so('dsa_lt'), lt = LYBAI.lt.filter(x => DL[x[0]] === 1).length, lam = new Set(L.data().log.filter(e => e.level === 90).map(e => e.seed)), vt = cauDe(243);
+  $('#moi').innerHTML = `<b>Mới thêm</b><button data-ly="gom=all">Luyện lý thuyết<span>đúng ${lt}/${LYBAI.lt.length} câu</span></button><button data-de="243">Võ Tiến<span>làm ${vt.filter(x => lam.has(x.seed)).length}/${vt.length} câu</span></button>`;
+}
 function render() {
+  rMoi();
   $('#nav').innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('');
   $('#nav').scrollLeft = $('#nav .on').offsetLeft - 60; // iPhone: 6 tab không vừa màn
   for (const [k, , f] of TABS) { $('#t-' + k).classList.toggle('hide', k !== tab); if (k === tab) f(); }
@@ -1770,6 +1783,9 @@ function submit() {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && R && R.mode !== 'mock') close(); });
 window.addEventListener('storage', () => { if (!R) render(); });
+// trang mở sẵn từ lâu thì không tự có phần mới: quay lại trang là hỏi mã bản, khác thì mời tải lại
+const BAN = '08c79f1b1497', hoiBan = () => document.hidden || fetch('ban.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { if (/^[0-9a-f]{12}$/.test(t = t.trim())) $('#cu').hidden = t === BAN; }).catch(() => {});
+$('#cu').onclick = () => location.reload(); document.addEventListener('visibilitychange', hoiBan); hoiBan();
 render();
 }
 </script>
