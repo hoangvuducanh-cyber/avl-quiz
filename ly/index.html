@@ -212,6 +212,13 @@ body.le #dau{padding-top:max(8px,env(safe-area-inset-top))}
 .luot svg{display:block;width:100%;max-height:300px}
 .luot .goc{border-radius:0}
 .luot h3{margin:14px 0 0;font-size:18px}
+/* luyện dồn */
+#vach .dai{flex:1;height:9px;border-radius:9px;background:var(--surface);overflow:hidden;align-self:center}#vach .dai i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .3s}#vach b{font-size:15px;min-width:58px;text-align:right}
+.nhan{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.nho{font-size:15px;font-weight:700;color:var(--mute)}
+#than.lt{max-width:620px}.lien{white-space:nowrap}.pa .bo{display:none}.lt .pa.ds .x~.bo,.lt .pa.ds .bo{display:none}
+#giai{display:flex;flex-direction:column;gap:12px}#giai .hinh svg{max-height:34dvh}
+#giai .vi b{background:var(--amber-bg);color:var(--amber-ink);border-radius:5px;padding:1px 5px}.dg{color:var(--grn-e)}.sg{color:var(--red-e)}
+#giai .nhacgoc b{margin-bottom:2px}#chan .phu:only-child{flex:1}
 /* đồ vẽ */
 svg text{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-weight:700;fill:var(--ink);text-anchor:middle}
 svg g{transition:opacity .28s}
@@ -321,7 +328,7 @@ const LY = [], LYNHOM = [['cay', 'Cây'], ['heap', 'Heap'], ['bam', 'Bảng băm
 const Y = (id, nhom, ten, goc, canh, cau) => LY.push({ id, nhom, ten, goc, canh: canh.map(([say, hinh, ask]) => ({ say, hinh, ask })), cau });
 const C = (q, o, a, v, h, de) => ({ q, o, a, v, h, de });
 const D = (q, dung, v, h, de) => ({ q, o: ['Đúng', 'Sai'], a: dung ? 0 : 1, v, h, de, ds: 1 });
-const tenDe = n => `HK${Math.floor(n / 100)} câu ${n % 100}`;
+const tenDe = n => n > 24300 ? `Võ Tiến ${n % 100}` : `HK${Math.floor(n / 100)} câu ${n % 100}`;
 // Ý gốc phần cây. Y(mã, nhóm, tên, ý gốc, cảnh, câu)
 // cảnh: [lời, hình] hoặc [lời, hình, {hoi, o, a}] (đoán trước). câu: C(đề, phương án, đúng, vì sao, hình, đề thật) · D(phát biểu, 1|0, vì sao, hình, đề thật)
 {
@@ -760,8 +767,51 @@ Y('chon', 'chon', 'Chọn đồ nghề theo việc', 'Hỏi: việc này cần g
   C('Vì sao B-Tree hợp với dữ liệu trên đĩa?', ['Mỗi nút chứa nhiều khóa nên cây rất thấp, ít lần đọc đĩa', 'Vì nó là cây nhị phân', 'Vì nó không cần cân bằng', 'Vì nó dùng hàm băm'], 0, 'Mỗi lần xuống một tầng là một lần đọc đĩa. Cây thấp thì đọc ít.', nghe('bt')),
 ]);
 }
+// Câu lý thuyết chỉ có trong phần luyện dồn (?gom), lấy từ câu đúng/sai của các trang luyện, đề thật và file Võ Tiến.
+// K(nhóm, mã, C(...) hoặc D(...)). Mã là khóa lưu tiến độ, đặt rồi đừng đổi. Phương án toàn số thì không bị xáo nên phải ghi tăng dần.
+const THEM = [], K = (nhom, id, c) => THEM.push({ ...c, id, nhom });
+// lời dặn thêm cho câu của 24 ý, chỉ hiện trong phần luyện dồn
+const DAN = { 'chon.2': 'File Võ Tiến khoanh <b>k-D</b>. Đề HK231 chưa có đáp án chính thức, thầy giảng khác thì theo thầy.' };
 
-// Trang lý thuyết: ?y=<ý> học một ý · ?on=<số câu> ôn trộn · ?luot lướt hết ý gốc. Không có gì thì mở ý chưa học kế tiếp.
+K('cay', 'la-max', C('Cây nhị phân 100 nút có nhiều nhất mấy lá?', ['49', '50', '64', '99'], 1, 'Lá nhiều nhất là <b>nửa số nút, làm tròn lên</b>: 100 / 2 = 50.'));
+K('cay', 'hinh-cao', C('Cây nhị phân có 100 nút, cao hết cỡ. Có mấy hình cây như vậy?', ['2<sup>99</sup>', '2<sup>100</sup>', '1', '100'], 0, 'Cao hết cỡ là một đường thẳng. 99 nút dưới gốc, mỗi nút chọn trái hoặc phải: <b>2<sup>n − 1</sup></b>.', null, 24303));
+K('cay', 'pre', C('Duyệt trước (Preorder) đi theo thứ tự nào?', ['Gốc, trái, phải', 'Trái, gốc, phải', 'Phải, gốc, trái', 'Phải, trái, gốc'], 0, 'Tên gọi nói chỗ đứng của <b>gốc</b>. Pre là trước nên gốc đi đầu. Trái luôn trước phải.', null, 23128));
+K('cay', 'nguoc', C('Preorder và Postorder của một cây nhị phân ngược hẳn nhau, ví dụ A B C D và D C B A. Câu nào đúng nhất?', ['Chiều cao đúng bằng số nút', 'Không nút nào có con trái', 'Không nút nào có con phải', 'Cây rỗng hoặc chỉ có một nút'], 0, 'Không nút nào đủ hai con nên cây thành <b>một đường</b>, mỗi tầng một nút. Rẽ trái hay rẽ phải đều được.', null, 22130));
+K('cay', 'lca', C('Tìm tổ tiên chung thấp nhất của hai nút trong BST: đi từ gốc xuống và dừng khi nào?', ['Khi hai nút nằm hai phía, hoặc một trong hai chính là nút đang đứng', 'Khi hai nút nằm cùng một phía', 'Khi hai nút cùng nhỏ hơn hoặc cùng lớn hơn nút đang đứng', 'Khi gặp một nút lá'], 0, 'Cùng phía thì đi tiếp phía đó. <b>Tách ra hai phía</b> là tới nơi.', null, 23138));
+K('cay', 'postfix', C('Viết biểu thức kiểu Postfix (hậu tố) là đọc cây biểu thức theo thứ tự nào?', ['Postorder', 'Preorder', 'Inorder', 'Theo tầng'], 0, 'Tên giống nhau thì đi với nhau: <b>Prefix = Preorder, Infix = Inorder, Postfix = Postorder</b>.'));
+K('cay', 'goc-bt', C('Trong cây biểu thức, dấu nào nằm ở gốc?', ['Dấu của phép làm sau cùng', 'Dấu của phép làm đầu tiên', 'Dấu đứng đầu biểu thức', 'Dấu nằm trong ngoặc'], 0, 'Gốc phải chờ hai nhánh ra số rồi mới tính. Ví dụ (a + b) * c − d: gốc là <b>dấu trừ</b>.'));
+K('cay', 'cap-pre', C('Có Preorder rồi. Cần thêm dãy nào thì dựng lại được đúng một cây nhị phân bất kỳ?', ['Inorder', 'Postorder'], 0, 'Phải có <b>Inorder</b> mới biết ai bên trái, ai bên phải. Preorder với Postorder thì nút một con không biết nằm bên nào.'));
+K('cay', 'min-la', D('Số nhỏ nhất của BST luôn là một lá.', 0, 'Nó chắc chắn <b>không có con trái</b>, nhưng vẫn có thể có con phải.'));
+K('cay', 'cung-bst', D('Cùng một tập số, chèn theo hai thứ tự khác nhau vẫn có thể ra cùng một BST.', 1, 'Ví dụ 2 1 3 và 2 3 1: gốc 2, con 1 và 3, y hệt nhau.'));
+K('cay', 'cung-avl', D('Cùng một tập số, chèn theo thứ tự nào cũng ra cùng một cây AVL.', 0, 'Chèn 1 2 thì gốc là 1. Chèn 2 1 thì gốc là 2.'));
+K('cay', 'la-hai-con', C('Cây nhị phân khác rỗng: số lá luôn bằng số nút nào cộng 1?', ['Nút đủ hai con', 'Nút có con', 'Nút đúng một con', 'Nút không phải gốc'], 0, 'Lá = <b>nút đủ hai con</b> + 1. Nút một con không làm đổi số lá.'));
+K('cay', 'cao-them', C('Chèn một số vào BST thường. Chiều cao cây tăng nhiều nhất mấy?', ['0', '1', '2', '3'], 1, 'Mỗi lần chỉ thêm đúng <b>một lá</b>, nên nhiều nhất thêm một tầng.'));
+K('cay', 'bcong', D('B+Tree: mỗi khóa chỉ xuất hiện đúng một lần trong cây.', 0, 'Khóa ở nút trên chỉ để <b>chỉ đường</b>, bản thật vẫn nằm ở lá.'));
+K('cay', 'bsao', C('B*Tree bắt mỗi nút (trừ gốc) phải đầy ít nhất cỡ nào?', ['Hai phần ba', 'Một nửa', 'Ba phần tư', 'Đầy hẳn'], 0, 'Chặt hơn B-Tree. B-Tree chỉ cần một nửa, B*Tree cần <b>hai phần ba</b>.'));
+K('cay', 'tran5', C('B-Tree bậc 5, một nút tràn lên 5 khóa. Đẩy khóa thứ mấy lên cha?', ['2', '3', '4', '5'], 1, 'Khóa thứ ⌈m/2⌉ = ⌈5/2⌉ = <b>3</b>, đúng ở giữa.'));
+K('cay', 'tran4', C('B-Tree bậc 4, một nút tràn lên 4 khóa. Theo quy ước đẩy khóa thứ ⌈m/2⌉ thì khóa nào lên cha?', ['1', '2', '3', '4'], 1, '⌈4/2⌉ = <b>2</b>. Bậc chẵn thì hai khóa cùng ở giữa, quy ước này lấy khóa bên trái.'));
+K('cay', 'thieu', C('Xóa xong, một nút của B-Tree bị thiếu khóa. Làm gì trước?', ['Mượn anh em kề, chuyển qua cha', 'Gộp với anh em ngay', 'Tách nút', 'Quay như AVL'], 0, 'Anh em còn dư thì <b>mượn</b>. Không ai dư mới gộp.'));
+K('cay', 'splay-loat', D('Splay: làm một loạt nhiều thao tác thì trung bình mỗi thao tác tốn O(log n).', 1, 'Một lần có thể tới O(n), nhưng <b>chia đều cả loạt</b> thì O(log n).'));
+
+K('heap', 'tot-nhat', C('Trường hợp tốt nhất, HeapSort tốn bao nhiêu?', ['O(n log n)', 'O(log n)', 'O(n)', 'O(n²)'], 0, 'Tốt hay xấu đều vậy: <b>n lần</b> lấy đỉnh, mỗi lần kéo xuống log n.', null, 22134));
+K('heap', 'on-dinh', D('HeapSort là thuật toán sắp xếp ổn định (stable).', 0, 'Nó đổi chỗ hai số ở xa nhau, nên hai số <b>bằng nhau</b> có thể đảo thứ tự.'));
+K('heap', 'rut', C('Lấy đỉnh ra khỏi heap n số (xóa luôn) tốn:', ['O(log n)', 'O(1)', 'O(n)', 'O(n log n)'], 0, 'Chỉ xem đỉnh thì O(1). Lấy ra thì số cuối lên thế chỗ rồi <b>kéo xuống hết chiều cao</b>: O(log n).'));
+K('heap', 'gop', C('Hai heap, tổng cộng n số. Nối hai mảng lại rồi dựng heap từ dưới lên thì tốn:', ['O(n)', 'O(n log n)', 'O(log n)', 'O(1)'], 0, 'Dựng heap từ dưới lên luôn là <b>O(n)</b>.'));
+
+K('bam', 'cum2', C('Gom cụm thứ cấp (secondary clustering) xảy ra khi nào?', ['Các khóa có cùng giá trị băm ban đầu', 'Các khóa nằm rải đều khắp bảng', 'Mỗi khóa có bước nhảy riêng', 'Bảng dùng nối chuỗi'], 0, '<b>Cùng ô đầu</b> thì đi y hệt một đường, đụng nhau cả đường. File Võ Tiến khoanh “phân tán đều” là sai.', null, 24310));
+K('bam', 'h2-m', C('Băm kép: h2(k) nên thế nào với kích thước bảng?', ['Nguyên tố cùng nhau', 'Là ước của kích thước bảng', 'Bằng kích thước bảng', 'Luôn là số chẵn'], 0, 'Để đường dò đi qua được <b>mọi ô</b>. Vì vậy bảng hay lấy cỡ là số nguyên tố.'));
+K('bam', 'dai-tb', C('Bảng nối chuỗi có n khóa, m ô. Mỗi danh sách dài trung bình:', ['n / m', 'm / n', 'n × m', 'log n'], 0, 'Chính là <b>hệ số tải</b>: số khóa chia số ô.'));
+K('bam', 'it-phu-thuoc', C('Số khóa cứ tăng dần theo thời gian. Cách xử lý đụng độ nào ít phụ thuộc vào kích thước bảng nhất?', ['Nối chuỗi', 'Dò tuyến tính', 'Dò bậc hai', 'Băm kép'], 0, 'Mỗi ô là một <b>danh sách</b>, dài thêm bao nhiêu cũng được. Ba kiểu dò kia đầy ô là hết chỗ.'));
+K('bam', 'gap', C('Gấp số kiểu boundary (folding boundary) thì đảo ngược khúc nào?', ['Khúc đầu và khúc cuối', 'Khúc giữa', 'Mọi khúc', 'Không khúc nào'], 0, 'Boundary là <b>hai biên</b>. Khúc giữa để nguyên, rồi cộng hết lại. Kiểu shift mới là không đảo khúc nào.'));
+
+K('dothi', 'bfs-gi', C('Đường ngắn nhất mà BFS tìm được là ngắn theo nghĩa nào?', ['Ít cạnh nhất', 'Tổng trọng số nhỏ nhất'], 0, 'BFS không nhìn trọng số. Có trọng số thì dùng <b>Dijkstra</b>.'));
+K('dothi', 'dfs-ngan', D('Đồ thị không trọng số: DFS luôn tìm được đường ít cạnh nhất.', 0, 'DFS đâm thẳng một mạch nên dễ đi vòng. <b>BFS</b> mới lan từng vòng.'));
+K('dothi', 'bfs-mt', C('BFS dùng ma trận kề, V đỉnh, E cạnh, tốn:', ['O(V²)', 'O(V + E)', 'O(E)', 'O(V log V)'], 0, 'Mỗi đỉnh phải dò hết <b>một hàng V ô</b>. Dùng danh sách kề mới là O(V + E).'));
+K('dothi', 'hang', C('Ma trận kề của đồ thị có hướng (hàng trỏ tới cột). Đếm số 1 trên hàng của đỉnh X thì ra gì?', ['Bậc ra của X', 'Bậc vào của X', 'Số vòng qua X', 'Số đỉnh của đồ thị'], 0, '<b>Hàng</b> là mũi tên đi ra. <b>Cột</b> là mũi tên đi vào.'));
+K('dothi', 'ds-nho', C('Danh sách kề của đồ thị n đỉnh, m cạnh tốn bộ nhớ:', ['O(n + m)', 'O(n²)', 'O(n × m)', 'O(m²)'], 0, 'Có bao nhiêu cạnh thì ghi bấy nhiêu. <b>Ma trận kề</b> mới tốn O(n²).'));
+K('dothi', 'floyd', C('Floyd-Warshall trên đồ thị n đỉnh tốn:', ['O(n³)', 'O(n²)', 'O(n log n)', 'O(n + m)'], 0, '<b>Ba vòng lặp</b> lồng nhau, mỗi vòng n lần.'));
+
+// Trang lý thuyết: ?y=<ý> học một ý · ?on=<số câu> ôn trộn · ?luot lướt hết ý gốc · ?gom=all|de|sai|<nhóm> luyện dồn. Không có gì thì mở ý chưa học kế tiếp.
 const $ = s => document.querySelector(s), LE = parent === window, ts = new URLSearchParams(location.search);
 if (LE) document.body.classList.add('le');
 // tiến độ: {mã ý: {x: học xong, d: {số câu: 1 đúng ngay | 0 sai}}}
@@ -825,6 +875,30 @@ function hoi(ds, { y, ten } = {}) {
   };
   cau();
 }
+// ---------- luyện dồn: mọi câu lý thuyết ở một chỗ. Tiến độ riêng ở dsa_lt {mã câu: 1 đúng | 0 sai}, không đụng tiến độ học từng ý ----------
+const KLT = 'dsa_lt', docLT = () => { try { return JSON.parse(localStorage.getItem(KLT)) || {}; } catch { return {}; } }, ghiLT = (ma, ok) => { const D = docLT(); D[ma] = ok ? 1 : 0; try { localStorage.setItem(KLT, JSON.stringify(D)); } catch {} };
+const BO = [...LY.flatMap(y => y.cau.map((c, k) => ({ ma: `${y.id}.${k}`, n: y.nhom, y, c }))), ...THEM.map(c => ({ ma: 't.' + c.id, n: c.nhom, c }))], laDe = h => h.c.de && h.c.de < 24300;
+function gom(loc) {
+  const D0 = docLT(), bo = BO.filter(h => loc === 'de' ? laDe(h) : loc === 'sai' ? D0[h.ma] === 0 : loc === 'all' || h.n === loc), con = bo.filter(h => D0[h.ma] !== 1), lai = !con.length;
+  const bac = h => D0[h.ma] === 0 ? 0 : laDe(h) ? 1 : 2, hang = tron(lai ? bo : con).sort((a, b) => bac(a) - bac(b)).map(h => ({ ...h })), tong = hang.length; let dung = 0, xong = 0;
+  document.title = 'Luyện dồn lý thuyết'; if (!tong) { vach([]); than('<div class="het"><h1>Không còn câu sai nào</h1></div>'); return chan(['Về', dong]); }
+  const dau = () => { const co = lai ? xong : bo.length - tong + xong; $('#vach').innerHTML = `<div class="dai"><i style="width:${100 * co / bo.length}%"></i></div><b>${co}/${bo.length}</b>`; };
+  const cau = () => {
+    const h = hang.shift(); if (!h) return het(); const c = h.c, I = xep(c); dau();
+    than(`<div class="nhan">${c.de ? `<span class="de">${laDe(h) ? 'Đề thật ' : ''}${tenDe(c.de)}</span>` : ''}<span class="nho">${LYNHOM.find(n => n[0] === h.n)[1]}${h.lai ? ' · lúc nãy sai' : ''}</span></div><p class="cau">${c.q.replace(/B-Tree/g, '<span class="lien">B-Tree</span>')}</p><div class="pa ${kieu(c)}">${I.map(i => `<button data-i="${i}">${c.o[i]}</button>`).join('')}</div><div id="giai"></div>`).classList.add('lt');
+    let roi = 0; const tra = i => {
+      if (roi) return; roi = 1; const ok = i === c.a; ghiLT(h.ma, ok); if (ok) { xong++; if (!h.lai) dung++; } else hang.splice(Math.min(4, hang.length), 0, { ...h, lai: 1 }); dau();
+      document.querySelectorAll('.pa button').forEach(b => { const k = +b.dataset.i; b.className = k === c.a ? 'r' : k === i ? 'x' : 'bo'; }); if (!c.ds) $('.pa').className = 'pa';
+      $('#giai').innerHTML = `<p class="vi"><strong class="${ok ? 'dg' : 'sg'}">${ok ? 'Đúng.' : i < 0 ? 'Nhớ nhé.' : 'Sai.'}</strong> ${c.v}</p>${DAN[h.ma] ? `<p class="vi">${DAN[h.ma]}</p>` : ''}${c.h ? khungHinh : ''}${h.y ? `<div class="nhacgoc mo"><b>${h.y.ten}</b><span>${h.y.goc}</span></div>` : ''}`;
+      if (c.h) { const S = san(); S.ve(h.y.canh[h.y.canh.length - 1].hinh, 1); setTimeout(() => $('.hinh') && S.ve(c.h), 420); }
+      chan([hang.length ? 'Tiếp →' : 'Xong →', cau]);
+      const t = $('#than'), thieu = [...document.querySelectorAll('#giai .vi')].pop().getBoundingClientRect().bottom - t.getBoundingClientRect().bottom; if (thieu > 0) t.scrollTop += thieu + 8;
+    };
+    $('.pa').onclick = e => { const b = e.target.closest('[data-i]'); if (b) tra(+b.dataset.i); }; chan(['Chưa biết, xem luôn', () => tra(-1), 1]);
+  };
+  const het = () => { dau(); than(`<div class="het"><h1>Đúng ngay ${dung}/${tong} câu</h1><p>${dung === tong ? 'Không sai câu nào.' : `${tong - dung} câu kia mày đã làm lại tới khi đúng.`}</p></div>`); chan(['Về', dong, 1], ['Luyện lại từ đầu', () => gom(loc === 'sai' ? 'all' : loc)]); };
+  cau();
+}
 const doiUrl = q => history.replaceState(null, '', '?' + q);
 
 // ---------- ôn trộn: câu sai trước, rồi câu chưa làm của ý đã học, rồi câu khác ----------
@@ -842,7 +916,7 @@ function luot() {
   document.querySelectorAll('.luot section').forEach(s => { const y = tim(s.dataset.y); HV.san(s.querySelector('svg')).ve(y.canh[y.luot ?? y.canh.length - 1].hinh, 1); });
 }
 
-if (ts.has('luot')) luot(); else if (ts.has('on')) on(+ts.get('on') || 10); else hoc(tim(ts.get('y')) || LY.find(y => !(doc()[y.id] || {}).x) || LY[0]);
+if (ts.has('gom')) gom(ts.get('gom')); else if (ts.has('luot')) luot(); else if (ts.has('on')) on(+ts.get('on') || 10); else hoc(tim(ts.get('y')) || LY.find(y => !(doc()[y.id] || {}).x) || LY[0]);
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('#dau a')) dong(); });
 
 </script>
